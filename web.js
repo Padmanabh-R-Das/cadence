@@ -38,7 +38,13 @@
   const save = () => { const d = new Date(), a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify({ app: "cadence", v: 1, at: d.toISOString(), data: keys() })], { type: "application/json" })), download: "cadence-backup-" + ymd(d) + ".json" }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); put("cad-backup", ymd(d)); };
   const load = (done) => { const f = el("input", { type: "file", accept: ".json,application/json", style: "display:none", onchange: async () => { let o; try { o = JSON.parse(await f.files[0].text()); if (!o || o.app !== "cadence" || !o.data || !Object.keys(o.data).length || !Object.entries(o.data).every(([k, v]) => /^(cadence:|cad-|mc-)/.test(k) && typeof v === "string")) throw 0; } catch (e) { done("That isn't a Cadence backup. Nothing was changed."); return; } finally { f.remove(); }
     const old = keys(); try { Object.keys(old).forEach((k) => localStorage.removeItem(k)); Object.entries(o.data).forEach(([k, v]) => localStorage.setItem(k, v)); } catch (e) { Object.entries(old).forEach(([k, v]) => put(k, v)); done("There wasn't room for that backup. Nothing was changed."); return; } location.reload(); } }); document.body.append(f); f.click(); };
-  window.CADWEB = { feed, save, load, last: () => get("cad-backup") };
+  // what is shared between devices: the plan's own documents, not copies, reports or this device's settings
+  const PRE = "cadence:data/users/me/", OWN = /^(diag-|lock-|backup-|archive-|brief)/;
+  const read = () => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), n = k.startsWith(PRE) && k.slice(PRE.length); if (n && !OWN.test(n)) try { o[n] = JSON.parse(localStorage.getItem(k)); } catch (e) {} } } catch (e) {} return o; };
+  let fire = null, whole = false;
+  const write = (d, was) => { const same = (x, y) => JSON.stringify(x) === JSON.stringify(y); if (!same(d.setup, was.setup)) whole = true; for (const n of new Set([...Object.keys(was), ...Object.keys(d)])) { if (same(d[n], was[n])) continue; if (d[n] === undefined) localStorage.removeItem(PRE + n); else localStorage.setItem(PRE + n, JSON.stringify(d[n])); if (fire) fire("data/users/me/" + n); } };
+  const sync = (f) => { fire = f; const Y = window.CADSYNC; if (Y && Y.ready) Y.init({ file: "cadence.json", privacy: "privacy.html", read, has: (d) => !!d.setup, write, done: () => { if (whole) location.reload(); } }); };
+  window.CADWEB = { feed, save, load, sync, last: () => get("cad-backup") };
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if (location.protocol === "https:" || location.hostname === "localhost") if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
