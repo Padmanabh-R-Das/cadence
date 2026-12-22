@@ -12,3 +12,4 @@
 .wc summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--t2)}.wc pre{margin:0;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 "JetBrains Mono",monospace;background:var(--b2);border-radius:12px;padding:12px}
 .wc :focus-visible{outline:2px solid var(--a);outline-offset:2px}
 .wg{display:grid;gap:10px}
+a.wb{display:flex;align-items:center;justify-content:center;text-decoration:none}
