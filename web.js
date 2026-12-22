@@ -53,7 +53,19 @@
   let fire = null, whole = false;
   const write = (d, was) => { const same = (x, y) => JSON.stringify(x) === JSON.stringify(y); if (!same(d.setup, was.setup)) whole = true; for (const n of new Set([...Object.keys(was), ...Object.keys(d)])) { if (same(d[n], was[n])) continue; if (d[n] === undefined) localStorage.removeItem(PRE + n); else localStorage.setItem(PRE + n, JSON.stringify(d[n])); if (fire) fire("data/users/me/" + n); } };
   const sync = (f) => { fire = f; const Y = window.CADSYNC; if (Y && Y.ready) Y.init({ file: "cadence.json", privacy: "privacy.html", read, has: (d) => !!d.setup, write, done: () => { if (whole) location.reload(); } }); };
-  window.CADWEB = { feed, save, load, sync, last: () => get("cad-backup") };
+  // ── installing: the browser offers it on Android and on laptops; an iPhone has it in Safari's Share menu
+  let offer = null, box = null; addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); offer = e; }); addEventListener("appinstalled", () => { offer = null; });
+  const installed = () => matchMedia("(display-mode: standalone)").matches || !!navigator.standalone;
+  function install() {
+    if (box) return; const back = document.activeElement, end = () => { box.remove(); box = null; document.removeEventListener("keydown", esc, true); if (back && back.focus) back.focus(); }, esc = (e) => { if (e.key === "Escape") { e.preventDefault(); end(); } }, p = (t) => el("p", { class: "wn" }, t), U = navigator.userAgent, ios = /iPhone|iPad/.test(U) || (/Macintosh/.test(U) && navigator.maxTouchPoints > 1), mac = !ios && /Macintosh/.test(U) && /Safari/.test(U) && !/Chrome|Chromium|Edg/.test(U);
+    const how = el("div", { class: "wg" }), show = (...k) => how.replaceChildren(...k), steps = () => ios ? show(p("In Safari, tap Share, then Add to Home Screen."), p("An iPhone app keeps its own copy of your plan. If you have already set one up here, save a backup file first, then load it in the app."))
+      : mac ? show(p("In Safari, open the File menu and choose Add to Dock.")) : phone ? show(p("In Chrome, tap the ⋮ menu, then Add to Home screen or Install app."))
+      : show(p("In Chrome or Edge, click the install icon at the right end of the address bar. If it isn't there, open the browser menu and look for Install Cadence."));
+    if (offer) show(el("button", { type: "button", class: "wb p", onclick: async () => { const o = offer; offer = null; let r = null; try { o.prompt(); r = await o.userChoice; } catch (e) {} if (r && r.outcome === "accepted") show(p(phone ? "Installed. Look for Cadence on your home screen or in your app list." : "Installed. Look for Cadence in your Start menu or on your desktop.")); else steps(); } }, "Install")); else steps();
+    const card = el("div", { class: "wc", role: "dialog", "aria-modal": "true", "aria-label": "Install Cadence", tabindex: "-1" }, el("h2", null, "Install Cadence"), p("It opens in its own window with its own icon, works without internet and updates itself." + (ios ? "" : " Your plan stays the same.")), how, el("button", { type: "button", class: "wb", onclick: end }, "Close"));
+    box = el("div", { class: "wo", onclick: (e) => { if (e.target === box) end(); } }, card); document.body.append(box); document.addEventListener("keydown", esc, true); card.focus();
+  }
+  window.CADWEB = { install, installed, feed, save, load, sync, last: () => get("cad-backup") };
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if (location.protocol === "https:" || location.hostname === "localhost") if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
