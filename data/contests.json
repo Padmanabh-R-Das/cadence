@@ -1,0 +1,233 @@
+{
+ "v": 1,
+ "fetchedAt": "2026-12-21T15:41:57.971Z",
+ "sources": {
+  "cf": {
+   "ok": true,
+   "n": 8,
+   "at": "2026-12-21T15:41:57.971Z"
+  },
+  "lc": {
+   "ok": true,
+   "n": 1,
+   "at": "2026-12-21T15:41:57.971Z"
+  },
+  "cc": {
+   "ok": true,
+   "n": 3,
+   "at": "2026-12-21T15:41:57.971Z"
+  },
+  "ac": {
+   "ok": true,
+   "n": 8,
+   "at": "2026-12-21T15:41:57.971Z"
+  },
+  "hr": {
+   "ok": true,
+   "n": 0,
+   "at": "2026-12-21T15:41:57.971Z"
+  }
+ },
+ "contests": [
+  {
+   "p": "cf",
+   "id": "cf2302",
+   "name": "Codeforces Round 1142 (Div. 1)",
+   "start": "2026-12-22T14:35:00.000Z",
+   "dur": 180,
+   "url": "https://codeforces.com/contests/2302",
+   "rated": true,
+   "div": 1
+  },
+  {
+   "p": "cf",
+   "id": "cf2303",
+   "name": "Codeforces Round 1142 (Div. 2)",
+   "start": "2026-12-22T14:35:00.000Z",
+   "dur": 180,
+   "url": "https://codeforces.com/contests/2303",
+   "rated": true,
+   "div": 2
+  },
+  {
+   "p": "cf",
+   "id": "cf2304",
+   "name": "Codeforces Round 1142 (Div. 3)",
+   "start": "2026-12-22T14:35:00.000Z",
+   "dur": 180,
+   "url": "https://codeforces.com/contests/2304",
+   "rated": true,
+   "div": 3
+  },
+  {
+   "p": "cc",
+   "id": "cc-START270",
+   "name": "Starters 270",
+   "start": "2026-12-23T14:30:00.000Z",
+   "dur": 120,
+   "url": "https://www.codechef.com/START270",
+   "rated": true,
+   "div": "starters"
+  },
+  {
+   "p": "cf",
+   "id": "cf2305",
+   "name": "Codeforces Round 1143 (Div. 3)",
+   "start": "2026-12-24T14:35:00.000Z",
+   "dur": 150,
+   "url": "https://codeforces.com/contests/2305",
+   "rated": true,
+   "div": 3
+  },
+  {
+   "p": "ac",
+   "id": "ac-ahc076",
+   "name": "AtCoder Heuristic Contest 076",
+   "start": "2026-12-26T06:00:00.000Z",
+   "dur": 240,
+   "url": "https://atcoder.jp/contests/ahc076",
+   "rated": false,
+   "div": "ahc"
+  },
+  {
+   "p": "ac",
+   "id": "ac-abc490",
+   "name": "AtCoder Goods Programming Contest (AtCoder Beginner Contest 490)",
+   "start": "2026-12-26T12:00:00.000Z",
+   "dur": 100,
+   "url": "https://atcoder.jp/contests/abc490",
+   "rated": true,
+   "div": "abc"
+  },
+  {
+   "p": "cf",
+   "id": "cf2300",
+   "name": "Codeforces Round 1144 (Div. 2)",
+   "start": "2026-12-26T14:35:00.000Z",
+   "dur": 120,
+   "url": "https://codeforces.com/contests/2300",
+   "rated": true,
+   "div": 2
+  },
+  {
+   "p": "lc",
+   "id": "lc-weekly-contest-534",
+   "name": "Weekly Contest 534",
+   "start": "2026-12-27T02:30:00.000Z",
+   "dur": 90,
+   "url": "https://leetcode.com/contest/weekly-contest-534",
+   "rated": true,
+   "div": "weekly"
+  },
+  {
+   "p": "ac",
+   "id": "ac-agc081",
+   "name": "AtCoder Grand Contest 081",
+   "start": "2026-12-27T12:00:00.000Z",
+   "dur": 180,
+   "url": "https://atcoder.jp/contests/agc081",
+   "rated": true,
+   "div": "agc"
+  },
+  {
+   "p": "cf",
+   "id": "cf2301",
+   "name": "Good Bye 2026",
+   "start": "2026-12-29T14:35:00.000Z",
+   "dur": 180,
+   "url": "https://codeforces.com/contests/2301",
+   "rated": true,
+   "div": "other"
+  },
+  {
+   "p": "cc",
+   "id": "cc-START271",
+   "name": "Starters 271",
+   "start": "2026-12-30T14:30:00.000Z",
+   "dur": 120,
+   "url": "https://www.codechef.com/START271",
+   "rated": true,
+   "div": "starters"
+  },
+  {
+   "p": "ac",
+   "id": "ac-abc491",
+   "name": "AtCoder Beginner Contest 491 (Promotion of Engineer Guild Fes)",
+   "start": "2027-01-02T12:00:00.000Z",
+   "dur": 100,
+   "url": "https://atcoder.jp/contests/abc491",
+   "rated": true,
+   "div": "abc"
+  },
+  {
+   "p": "cf",
+   "id": "cf2306",
+   "name": "Hello 2027",
+   "start": "2027-01-05T14:35:00.000Z",
+   "dur": 180,
+   "url": "https://codeforces.com/contests/2306",
+   "rated": true,
+   "div": "other"
+  },
+  {
+   "p": "cc",
+   "id": "cc-START272",
+   "name": "Starters 272",
+   "start": "2027-01-06T14:30:00.000Z",
+   "dur": 120,
+   "url": "https://www.codechef.com/START272",
+   "rated": true,
+   "div": "starters"
+  },
+  {
+   "p": "cf",
+   "id": "cf2307",
+   "name": "Codeforces Round (Div. 2)",
+   "start": "2027-01-07T14:35:00.000Z",
+   "dur": 120,
+   "url": "https://codeforces.com/contests/2307",
+   "rated": true,
+   "div": 2
+  },
+  {
+   "p": "ac",
+   "id": "ac-abc492",
+   "name": "AtCoder Beginner Contest 492 (Promotion of Engineer Guild Fes)",
+   "start": "2027-01-09T12:00:00.000Z",
+   "dur": 100,
+   "url": "https://atcoder.jp/contests/abc492",
+   "rated": true,
+   "div": "abc"
+  },
+  {
+   "p": "ac",
+   "id": "ac-arc235",
+   "name": "ALGO ARTIS Programming Contest 2027 January（AtCoder Regular Contest-- 235）",
+   "start": "2027-01-10T12:00:00.000Z",
+   "dur": 120,
+   "url": "https://atcoder.jp/contests/arc235",
+   "rated": true,
+   "div": "arc"
+  },
+  {
+   "p": "ac",
+   "id": "ac-agc082",
+   "name": "AtCoder Grand Contest 082",
+   "start": "2027-01-17T12:00:00.000Z",
+   "dur": 180,
+   "url": "https://atcoder.jp/contests/agc082",
+   "rated": true,
+   "div": "agc"
+  },
+  {
+   "p": "ac",
+   "id": "ac-agc083",
+   "name": "AtCoder Grand Contest 083",
+   "start": "2027-01-24T12:00:00.000Z",
+   "dur": 180,
+   "url": "https://atcoder.jp/contests/agc083",
+   "rated": true,
+   "div": "agc"
+  }
+ ]
+}
