@@ -398,19 +398,17 @@ export function snapshot(w: World, plan: Plan) {
         subject: name(t.s),
       })),
     weekly_busy: w.busy.map((b) => ({ title: b.n, days: b.days.map((d) => DAYS[d]), from: b.a, to: b.b })),
-    plan: plan.days
-      .slice(0, 7)
-      .map((d) => ({
-        date: d.d,
-        sessions: d.rows
-          .filter((r) => r.type === 'session' && !r.done)
-          .map((r) => ({
-            at: `${String(Math.floor(r.a / 60) % 24).padStart(2, '0')}:${String(r.a % 60).padStart(2, '0')}`,
-            minutes: r.b - r.a,
-            title: r.n,
-            subject: name(r.s),
-          })),
-      })),
+    plan: plan.days.slice(0, 7).map((d) => ({
+      date: d.d,
+      sessions: d.rows
+        .filter((r) => r.type === 'session' && !r.done)
+        .map((r) => ({
+          at: `${String(Math.floor(r.a / 60) % 24).padStart(2, '0')}:${String(r.a % 60).padStart(2, '0')}`,
+          minutes: r.b - r.a,
+          title: r.n,
+          subject: name(r.s),
+        })),
+    })),
     done_last_7_days: w.did.filter((x) => x.d >= from).map((x) => ({ date: x.d, title: x.n, minutes: x.m })),
     goals: w.goals.map((g) => ({ title: g.n, by: g.by || undefined })),
   };

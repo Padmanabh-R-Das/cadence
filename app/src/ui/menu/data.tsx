@@ -9,6 +9,33 @@ import { Btn, closeSheet, download, say, Switch } from '../kit';
 
 const del = signal({ sure: false, busy: false }),
   unsent = signal(false);
+/** Reads a backup file. Also offered on the welcome page, where there is no menu yet. */
+export async function restore(e: Event) {
+  const f = (e.target as HTMLInputElement).files?.[0];
+  if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()) as { cadence?: number; buckets?: Buckets };
+    if (j.cadence !== 1 || !j.buckets?.setup) throw 0;
+    const l = Object.entries(j.buckets)
+      .filter(([b]) => /^(setup|study|tasks|events|practice|log-20\d\d-\d\d)$/.test(b))
+      .flatMap(([b, items]) =>
+        Object.values(items)
+          .filter((x) => x && x.id && x.k)
+          .map((x) => {
+            const { id, u: _u, ...rest } = x;
+            void _u;
+            if (rest.url && !/^https:\/\//.test(String(rest.url))) rest.url = null;
+            return { b, id, f: { ...rest, del: null } };
+          }),
+      );
+    if (!l.length) throw 0;
+    change(l, 'Backup restored. Anything newer was kept');
+    closeSheet(true);
+  } catch {
+    say("That file isn't a Cadence backup.");
+  }
+}
+
 export function Data() {
   const u = user.value,
     d = del.value;
@@ -26,31 +53,6 @@ export function Data() {
         ),
       }),
     );
-  };
-  const restore = async (e: Event) => {
-    const f = (e.target as HTMLInputElement).files?.[0];
-    if (!f) return;
-    try {
-      const j = JSON.parse(await f.text()) as { cadence?: number; buckets?: Buckets };
-      if (j.cadence !== 1 || !j.buckets?.setup) throw 0;
-      const l = Object.entries(j.buckets)
-        .filter(([b]) => /^(setup|study|tasks|events|practice|log-20\d\d-\d\d)$/.test(b))
-        .flatMap(([b, items]) =>
-          Object.values(items)
-            .filter((x) => x && x.id && x.k)
-            .map((x) => {
-              const { id, u: _u, ...rest } = x;
-              void _u;
-              if (rest.url && !/^https:\/\//.test(String(rest.url))) rest.url = null;
-              return { b, id, f: { ...rest, del: null } };
-            }),
-        );
-      if (!l.length) throw 0;
-      change(l, 'Backup restored. Anything newer was kept');
-      closeSheet(true);
-    } catch {
-      say("That file isn't a Cadence backup.");
-    }
   };
   const leave = async (anyway: boolean) => {
     if (anyway) backup();

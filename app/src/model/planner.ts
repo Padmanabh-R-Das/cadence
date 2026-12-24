@@ -390,6 +390,18 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       return true;
     };
     const taskDays = (t: Task) => (t.due ? Math.max(0, gap(d, t.due) - 1) : 14);
+    // a long task gets a fair share of each day until it is due, not all of the first days
+    const ofTask = (id: string) => (key: string) => key.startsWith(`task:${id}:`);
+    const taskCount = (id: string) =>
+      [...used, ...cant, ...picked.map((r) => r.key)].filter((k, i, l) => ofTask(id)(k) && l.indexOf(k) === i).length;
+    const share = new Map(
+      tasks.map((x) => {
+        // measured from the morning, so that finishing one session doesn't change the rest of the day
+        const spent = did.filter((y) => ofTask(x.t.id)(y.key)).reduce((n, y) => n + y.m, 0);
+        const left = isToday ? Math.max(5, x.t.m - (x.t.x || 0)) + spent : x.left;
+        return [x.t.id, Math.max(1, Math.ceil(Math.ceil(left / LEN) / Math.max(1, taskDays(x.t))))];
+      }),
+    );
     if (!off)
       for (const x of [...tasks].sort(
         (a, b) => (a.t.due || '9').localeCompare(b.t.due || '9') || a.t.id.localeCompare(b.t.id),
@@ -454,7 +466,8 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
     };
 
     // 3. study: the subject whose remaining work is largest for the days it has left goes first
-    const learn = (more = false) => {
+    /** 0: the usual limits. 1: a second session of a long task may fill what is left. 2: more was asked for, so no limits. */
+    const learn = (more: 0 | 1 | 2 = 0) => {
       type C = { score: number; tie: string; go: () => boolean };
       const list: C[] = [];
       for (const [s, all] of bySub) {
@@ -462,7 +475,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
         const sub = subs.get(s)!,
           { e, inRev } = phase(s);
         if (!e && ended.has(s) && !all.some((x) => x.t.pd === d)) continue;
-        if (!cramming && !more && (count.get(s) || 0) >= 2) continue; // no more than two of one subject a day, unless more was asked for
+        if (!cramming && more < 2 && (count.get(s) || 0) >= 2) continue; // no more than two of one subject a day, unless more was asked for
         const can = (l: SimTopic[]) =>
           l.filter((x) => x.left > 0 && !(x.t.pd && x.t.pd > d) && !cant.has('top:' + x.t.id));
         const part = scope(e, all),
@@ -562,7 +575,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       for (const x of tasks)
         if (x.left > 0 && !x.t.pd && (!x.t.from || x.t.from <= d) && !cramming) {
           const { key } = taskRow(x);
-          if (blocked(key)) continue;
+          if (blocked(key) || (more < 2 && taskCount(x.t.id) >= Math.max(more ? 2 : 1, share.get(x.t.id)!))) continue;
           const D = Math.max(1, taskDays(x.t));
           list.push({
             score: Math.ceil(x.left / LEN) / D + 0.1 * Math.min(7, x.t.u ? gap(isoOf(x.t.u), d) : 3),
@@ -632,7 +645,8 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
         if (turn % 4 === 1) recall();
         else if (turn % 4 === 3) code();
       }
-      while (room > 0 && learn(isToday && !!day?.mo));
+      while (room > 0 && learn(1));
+      while (room > 0 && isToday && !!day?.mo && learn(2));
       if (codeOn && room > 0 && !hadCode && !picked.some((r) => r.kind === 'code' || r.kind === 'again')) code();
       if (room > 0 && !hadRecall && !picked.some((r) => r.kind === 'recall')) recall();
       // the session that makes the day count comes first: study before a recall or a problem

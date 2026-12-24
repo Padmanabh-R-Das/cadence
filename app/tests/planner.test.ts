@@ -476,6 +476,21 @@ describe('what the second review found', () => {
       'Assignment, part 3',
     ]);
   });
+  it('a long task is spread until it is due, and leaves room for the rest', () => {
+    const w = mk(
+      {
+        ...sub('dd', 8),
+        tasks: [{ id: 'k', k: 'task', n: 'First PR', m: 450, due: addDays(T, 13) }] as World['tasks'],
+      },
+      { win: ['09:00-18:00'], winOff: ['09:00-18:00'], cap: 180, capOff: 180, practice: 'off' },
+    );
+    const days = makePlan(w, at())
+      .days.slice(0, 7)
+      .map((d) => d.rows.filter((r) => r.kind === 'task').length);
+    expect(Math.max(...days)).toBeLessThanOrEqual(2);
+    expect(makePlan(w, at()).days[0].rows.some((r) => r.kind === 'learn')).toBe(true);
+    expect(all(makePlan(w, at())).filter((r) => r.kind === 'task').length).toBe(10);
+  });
   it('overlapping study times count once', () => {
     expect(freeSpans(mk({}, { win: ['16:00-19:00', '18:00-21:00'] }), T)).toEqual([[960, 1260]]);
   });

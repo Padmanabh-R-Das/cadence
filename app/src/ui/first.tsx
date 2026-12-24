@@ -11,6 +11,7 @@ import { isJunk } from '../model/parse';
 import { revisionDays } from '../model/planner';
 import type { Change } from '../model/types';
 import { openSignIn } from './account';
+import { restore } from './menu/data';
 import { BLOCKS } from './ring';
 import { incoming, takeShared } from './shared';
 import { Btn, Chips, Field, glide, say, Switch, val } from './kit';
@@ -151,6 +152,10 @@ function Welcome() {
       <p class="soft small">
         For students of computer science, AI, data science and IT. Free, works offline, and installs on your phone and
         laptop. <a href="privacy.html">Privacy</a>
+        <label class="file">
+          I have a backup file
+          <input class="vh" type="file" accept="application/json,.json" onChange={restore} />
+        </label>
       </p>
     </main>
   );
