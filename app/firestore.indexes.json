@@ -1,0 +1,5 @@
+{ "indexes": [], "fieldOverrides": [
+  { "collectionGroup": "b", "fieldPath": "items", "indexes": [] },
+  { "collectionGroup": "bridge", "fieldPath": "snap", "indexes": [] },
+  { "collectionGroup": "pulse", "fieldPath": "days", "indexes": [] }
+] }

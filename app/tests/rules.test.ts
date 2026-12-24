@@ -1,0 +1,171 @@
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+  type RulesTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import {
+  collection,
+  deleteDoc,
+  deleteField,
+  doc,
+  getDoc,
+  getDocs,
+  serverTimestamp,
+  setDoc,
+  Timestamp,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore';
+import { readFileSync } from 'node:fs';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
+let env: RulesTestEnvironment;
+beforeAll(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-cadence',
+    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8180 },
+  });
+});
+afterAll(() => env.cleanup());
+beforeEach(() => env.clearFirestore());
+const as = (u?: string) => (u ? env.authenticatedContext(u) : env.unauthenticatedContext()).firestore();
+const plan = (items: Record<string, unknown> = { me: { k: 'me' } }, v = 1) => ({ v, at: serverTimestamp(), items });
+const KEY = 'A'.repeat(43),
+  SHARE = 'a'.repeat(22);
+
+describe('a plan belongs to one person', () => {
+  it('lets the owner write and read, and nobody else', async () => {
+    const r = (u?: string) => doc(as(u), 'users/asha/b/setup');
+    await assertSucceeds(setDoc(r('asha'), plan()));
+    await assertSucceeds(getDoc(r('asha')));
+    for (const u of ['ravi', undefined]) {
+      await assertFails(getDoc(r(u)));
+      await assertFails(setDoc(r(u), plan()));
+      await assertFails(deleteDoc(r(u)));
+      await assertFails(getDocs(collection(as(u), 'users/asha/b')));
+    }
+  });
+  it('merges fields and deletes, but refuses an older app, odd buckets, extra fields and mass loss', async () => {
+    const r = doc(as('asha'), 'users/asha/b/study'),
+      many = Object.fromEntries(Array.from({ length: 100 }, (_, i) => ['t' + i, { k: 'top', n: 'x' }]));
+    await assertSucceeds(setDoc(r, plan(many, 2)));
+    await assertSucceeds(
+      setDoc(r, { v: 2, at: serverTimestamp(), items: { t1: { x: 1 }, t2: deleteField() } }, { merge: true }),
+    );
+    const got = (await getDoc(r)).data()!.items;
+    expect([got.t1, got.t2, Object.keys(got).length]).toEqual([{ k: 'top', n: 'x', x: 1 }, undefined, 99]);
+    await assertFails(setDoc(r, { v: 1, at: serverTimestamp(), items: { t1: { x: 2 } } }, { merge: true }));
+    await assertFails(setDoc(r, plan({ t1: {} }, 2)));
+    await assertFails(setDoc(doc(as('asha'), 'users/asha/b/evil'), plan()));
+    await assertFails(setDoc(doc(as('asha'), 'users/asha/other/x'), plan()));
+    await assertFails(setDoc(doc(as('asha'), 'users/asha/b/tasks'), { ...plan(), extra: 1 }));
+    await assertFails(setDoc(doc(as('asha'), 'users/asha/b/tasks'), { ...plan(), at: Timestamp.fromMillis(5) }));
+    await assertSucceeds(setDoc(doc(as('asha'), 'users/asha/b/log-2027-01'), plan()));
+    await assertFails(setDoc(doc(as('asha'), 'users/asha/b/log-2027-13'), plan()));
+  });
+});
+
+describe('connect your AI', () => {
+  const b = (f = {}) => ({
+    owner: 'asha',
+    at: serverTimestamp(),
+    exp: Timestamp.fromMillis(Date.now() + 864e5),
+    write: true,
+    snap: '{}',
+    ...f,
+  });
+  it('gives the key holder one snapshot and an inbox, nothing more', async () => {
+    await assertSucceeds(setDoc(doc(as('asha'), 'bridge/' + KEY), b()));
+    await assertSucceeds(getDoc(doc(as(), 'bridge/' + KEY)));
+    await assertFails(getDocs(collection(as(), 'bridge')));
+    await assertSucceeds(setDoc(doc(as(), `bridge/${KEY}/inbox/07`), { at: serverTimestamp(), ops: '[]' }));
+    await assertFails(setDoc(doc(as(), `bridge/${KEY}/inbox/07`), { at: serverTimestamp(), ops: '[1]' })); // a taken slot
+    await assertFails(setDoc(doc(as(), `bridge/${KEY}/inbox/99`), { at: serverTimestamp(), ops: '[]' }));
+    await assertFails(getDocs(collection(as(), `bridge/${KEY}/inbox`)));
+    await assertSucceeds(getDocs(collection(as('asha'), `bridge/${KEY}/inbox`)));
+    await assertFails(updateDoc(doc(as(), 'bridge/' + KEY), { snap: 'x' }));
+    await assertFails(deleteDoc(doc(as('ravi'), 'bridge/' + KEY)));
+    await assertFails(getDoc(doc(as(), 'users/asha/b/setup')));
+  });
+  it('closes when it expires, is read-only, or is revoked', async () => {
+    await env.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), 'bridge/' + KEY), {
+        ...b(),
+        at: Timestamp.now(),
+        exp: Timestamp.fromMillis(Date.now() - 1000),
+      });
+    });
+    await assertFails(getDoc(doc(as(), 'bridge/' + KEY)));
+    await assertFails(setDoc(doc(as(), `bridge/${KEY}/inbox/01`), { at: serverTimestamp(), ops: '[]' }));
+    await assertSucceeds(updateDoc(doc(as('asha'), 'bridge/' + KEY), b({ write: false })));
+    await assertFails(setDoc(doc(as(), `bridge/${KEY}/inbox/01`), { at: serverTimestamp(), ops: '[]' }));
+    await assertSucceeds(deleteDoc(doc(as('asha'), 'bridge/' + KEY)));
+    await assertFails(updateDoc(doc(as('asha'), 'bridge/' + KEY), { snap: 'late', at: serverTimestamp() }));
+    await assertFails(setDoc(doc(as(), `bridge/${KEY}/inbox/02`), { at: serverTimestamp(), ops: '[]' }));
+  });
+  it("nobody can open a bridge in someone else's name", async () => {
+    await assertFails(setDoc(doc(as('ravi'), 'bridge/' + KEY), b()));
+    await assertFails(setDoc(doc(as(), 'bridge/' + KEY), b()));
+  });
+});
+
+describe('share a subject', () => {
+  const s = (f = {}) => ({
+    v: 1,
+    at: serverTimestamp(),
+    n: 'Databases',
+    topics: 'SQL\nJoins',
+    exam: 'Mid-sem',
+    date: '2027-02-26',
+    from: '',
+    to: '',
+    cov: 8,
+    gs: 0,
+    ...f,
+  });
+  const make = async (u: string, f = {}) => {
+    const d = as(u),
+      w = writeBatch(d);
+    w.set(doc(d, 'shareOwners/' + SHARE), { uid: u });
+    w.set(doc(d, 'shares/' + SHARE), s(f));
+    return w.commit();
+  };
+  it('anyone with the link can read it, only its owner can change or stop it, and it never says who that is', async () => {
+    await assertSucceeds(make('asha'));
+    const got = await getDoc(doc(as(), 'shares/' + SHARE));
+    expect(JSON.stringify(got.data())).not.toContain('asha');
+    await assertFails(getDoc(doc(as('ravi'), 'shareOwners/' + SHARE)));
+    await assertFails(getDocs(collection(as('ravi'), 'shares')));
+    await assertFails(setDoc(doc(as('ravi'), 'shares/' + SHARE), s({ n: 'Hacked' })));
+    await assertFails(make('ravi'));
+    await assertFails(deleteDoc(doc(as('ravi'), 'shares/' + SHARE)));
+    await assertSucceeds(setDoc(doc(as('asha'), 'shares/' + SHARE), s({ date: '2027-02-27' })));
+    const stop = async (u: string) => {
+      const db = as(u),
+        b = writeBatch(db);
+      b.delete(doc(db, 'shares/' + SHARE));
+      b.set(doc(db, 'shareOwners/' + SHARE), { uid: '' });
+      return b.commit();
+    };
+    await assertFails(stop('ravi'));
+    await assertSucceeds(stop('asha'));
+    await assertFails(make('ravi'));
+    await assertFails(make('asha')); // a stopped link never comes back, for anyone
+  });
+  it('refuses extra or oversized content', async () => {
+    await assertFails(make('asha', { email: 'a@b.c' }));
+    await assertFails(make('asha', { topics: 'x'.repeat(7000) }));
+    await assertFails(make('asha', { date: 'soon' }));
+  });
+});
+
+it('the day counter can be written but never read, and holds nothing personal', async () => {
+  const p = { made: '2027-01-11', from: 'share', days: { w1: 3 }, back: false },
+    r = (u?: string) => doc(as(u), 'pulse/' + 'b'.repeat(22));
+  await assertFails(setDoc(r(), p));
+  await assertSucceeds(setDoc(r('asha'), p));
+  await assertFails(getDoc(r('asha')));
+  await assertFails(setDoc(r('asha'), { ...p, email: 'x' }));
+  await assertFails(setDoc(r('asha'), { ...p, made: '2027-01-12' }));
+});

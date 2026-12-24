@@ -1,0 +1,90 @@
+rules_version = '2';
+// Who may read and write what. Everything not listed here is refused.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function d() { return request.resource.data; }
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // A student's plan: only that student.
+    match /users/{uid}/b/{bucket} {
+      function ok() {
+        return bucket.matches('^(setup|study|tasks|events|practice|log-20(2[6-9]|3[0-9])-(0[1-9]|1[0-2]))$')
+          && d().keys().hasOnly(['v', 'at', 'items'])
+          && d().v is int && d().v >= 1
+          && d().at == request.time
+          && d().items is map && d().items.size() <= 2000;
+      }
+      allow read, delete: if me(uid);
+      allow create: if me(uid) && ok();
+      // An old version of the app may not overwrite newer data, and nobody loses more than 60 items at once.
+      allow update: if me(uid) && ok() && d().v >= resource.data.v
+        && resource.data.items.keys().removeAll(d().items.keys()).size() <= 60;
+    }
+
+    // "Connect your AI": whoever holds the 43-character key may read one snapshot and suggest changes, until it expires or is revoked.
+    match /bridge/{key} {
+      function good() {
+        return key.matches('^[A-Za-z0-9_-]{43}$')
+          && d().keys().hasOnly(['owner', 'at', 'exp', 'write', 'snap'])
+          && d().owner == request.auth.uid
+          && d().at == request.time && d().write is bool
+          && d().exp is timestamp && d().exp <= request.time + duration.value(370, 'd')
+          && d().snap is string && d().snap.size() <= 120000;
+      }
+      allow get: if resource == null || resource.data.exp > request.time || me(resource.data.owner);
+      allow list: if false;
+      allow create: if request.auth != null && good();
+      allow update: if request.auth != null && good() && resource.data.owner == request.auth.uid;
+      allow delete: if resource != null && me(resource.data.owner);
+      match /inbox/{slot} {
+        function parent() { return get(/databases/$(db)/documents/bridge/$(key)).data; }
+        allow read, delete: if request.auth != null && parent().owner == request.auth.uid;
+        allow create: if slot.matches('^[0-4][0-9]$')
+          && parent().write && parent().exp > request.time
+          && d().keys().hasOnly(['at', 'ops']) && d().at == request.time
+          && d().ops is string && d().ops.size() <= 40000;
+      }
+    }
+
+    // "Share a subject": a subject, its topics and its exam date. Nothing about the person who shared it.
+    match /shares/{id} {
+      function good() {
+        return id.matches('^[a-z0-9]{22}$')
+          && d().keys().hasOnly(['v', 'at', 'n', 'topics', 'exam', 'date', 'from', 'to', 'cov', 'gs'])
+          && d().cov is int && d().cov >= 0 && d().cov <= 80 && d().gs in [0, 1]
+          && d().v == 1 && d().at == request.time
+          && d().n is string && d().n.size() >= 2 && d().n.size() <= 60
+          && d().topics is string && d().topics.size() <= 6000
+          && d().exam is string && d().exam.size() <= 90
+          && d().date is string && d().date.matches('^(20[0-9]{2}-[0-9]{2}-[0-9]{2})?$')
+          && d().from is string && d().from.size() <= 5 && d().to is string && d().to.size() <= 5;
+      }
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if request.auth != null && good() && getAfter(/databases/$(db)/documents/shareOwners/$(id)).data.uid == request.auth.uid;
+      allow delete: if request.auth != null && get(/databases/$(db)/documents/shareOwners/$(id)).data.uid == request.auth.uid;
+    }
+    // Who made a link. When it is stopped the name is emptied but the row stays, so nobody can take the same link over.
+    match /shareOwners/{id} {
+      allow read: if request.auth != null && (resource == null || resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null && d().keys().hasOnly(['uid']) && d().uid == request.auth.uid;
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid && d().keys().hasOnly(['uid']) && d().uid == '';
+      allow delete: if false;
+    }
+
+    // Anonymous count of active days. It holds a random number, never who it belongs to, and nobody can read it from the app.
+    match /pulse/{id} {
+      function good() {
+        return id.matches('^[a-z0-9]{22}$')
+          && d().keys().hasOnly(['made', 'from', 'days', 'back'])
+          && d().made is string && d().made.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+          && d().from in ['direct', 'share']
+          && d().days is map && d().days.size() <= 10
+          && d().back is bool;
+      }
+      allow create: if request.auth != null && good();
+      allow update: if request.auth != null && good() && d().made == resource.data.made;
+      allow read, delete: if false;
+    }
+  }
+}

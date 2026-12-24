@@ -1,0 +1,29 @@
+{
+  "name": "cadence",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-cadence",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-cadence 'vitest run --config vitest.rules.config.ts'"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.12.0",
+    "firebase": "^13.5.1",
+    "idb-keyval": "^6.3.0",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "fake-indexeddb": "^6.2.9",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,592 @@
+// Accounts and sync. Loaded only when someone signs in, so that the app itself stays small and fast.
+//
+// How sync works: the device always holds its own copy (store.ts). Changes wait in a queue. When the cloud's version of a
+// bucket has arrived once, the queue is sent as "set these fields of these items", so two devices never overwrite each other's work.
+
+import { initializeApp } from 'firebase/app';
+import {
+  browserLocalPersistence,
+  browserPopupRedirectResolver,
+  connectAuthEmulator,
+  deleteUser,
+  getAdditionalUserInfo,
+  GithubAuthProvider,
+  GoogleAuthProvider,
+  indexedDBLocalPersistence,
+  initializeAuth,
+  linkWithCredential,
+  linkWithPopup,
+  onAuthStateChanged,
+  reauthenticateWithPopup,
+  signInWithCredential,
+  signInWithPopup,
+  signOut as fbSignOut,
+  type AuthCredential,
+  type AuthError,
+  type User,
+} from 'firebase/auth';
+import {
+  connectFirestoreEmulator,
+  deleteDoc,
+  deleteField,
+  doc,
+  getDocs,
+  collection,
+  initializeFirestore,
+  onSnapshot,
+  runTransaction,
+  query,
+  serverTimestamp,
+  setDoc,
+  Timestamp,
+  updateDoc,
+  where,
+  writeBatch,
+  type DocumentReference,
+  type Unsubscribe,
+} from 'firebase/firestore';
+import { emulator, firebaseConfig, SCHEMA } from '../config';
+import { addDays, dayOf } from '../model/dates';
+import type { Buckets, Item } from '../model/types';
+import { bridge, checked, rememberSignedIn, state, user } from './account';
+import { read, write } from './local';
+import { joinGuest, keepable } from './merge';
+import * as store from './store';
+import { forget } from './store';
+
+const app = initializeApp(firebaseConfig);
+const auth = initializeAuth(app, {
+  persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+  popupRedirectResolver: browserPopupRedirectResolver,
+});
+const db = initializeFirestore(app, { ignoreUndefinedProperties: true });
+if (emulator) {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', 8180);
+}
+
+const show = (u: User | null) => {
+  user.value = u && {
+    uid: u.uid,
+    name: u.displayName || '',
+    email: u.email || u.providerData[0]?.email || '',
+    photo: u.photoURL || '',
+    ways: u.providerData.map((p) => p.providerId),
+  };
+};
+
+// Google and GitHub only: both have already checked that the email belongs to the person.
+// With a password, someone could open an account under a friend's address and wait for the friend's plan to arrive in it.
+
+// ── signing in ───────────────────────────────────────────────────────────
+export type Way = 'google' | 'github';
+const provider = (w: Way) => {
+  if (w === 'google') {
+    const p = new GoogleAuthProvider();
+    p.setCustomParameters({ prompt: 'select_account' });
+    return p;
+  }
+  return new GithubAuthProvider();
+};
+let held: { cred: AuthCredential; email: string; way: Way } | null = null;
+
+export class SignInError extends Error {
+  constructor(
+    message: string,
+    public code = '',
+    public quiet = false,
+  ) {
+    super(message);
+  }
+}
+function explain(e: unknown, way?: Way): SignInError {
+  const x = e as AuthError,
+    code = x.code || '';
+  if (code === 'auth/account-exists-with-different-credential') {
+    const cred =
+      way === 'github' ? GithubAuthProvider.credentialFromError(x) : GoogleAuthProvider.credentialFromError(x);
+    if (cred && way) held = { cred, email: String(x.customData?.email || '').toLowerCase(), way };
+    return new SignInError(
+      `You already have a Cadence account with ${x.customData?.email || 'this email'}. Sign in the way you did before, and ${way === 'github' ? 'GitHub' : 'Google'} will be added to it.`,
+      code,
+    );
+  }
+  const say: Record<string, string> = {
+    'auth/popup-blocked': 'Your browser blocked the sign-in window. Allow pop-ups for this site, then tap again.',
+    'auth/operation-not-supported-in-this-environment':
+      "This in-app browser can't open a sign-in window. Open Cadence in Chrome or Safari.",
+    'auth/network-request-failed': 'No connection. Your plan is safe on this device. Try again when you are online.',
+    'auth/too-many-requests': 'Too many tries. Wait a few minutes.',
+    'auth/operation-not-allowed': "This way of signing in isn't switched on yet. Try another one.",
+    'auth/user-disabled': 'This account has been switched off.',
+    'auth/requires-recent-login': 'Sign in again first, then repeat this.',
+    'auth/unauthorized-domain': "Sign-in isn't allowed from this address yet.",
+    'auth/credential-already-in-use': 'That login already belongs to another Cadence account.',
+  };
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/user-cancelled')
+    return new SignInError('Sign-in was closed.', code, true);
+  return new SignInError(say[code] || `Sign-in didn't work (${code || 'unknown reason'}). Try again.`, code);
+}
+/** After signing in the old way, attach the login that was waiting. */
+async function attachHeld(u: User) {
+  if (!held) return '';
+  const h = held;
+  held = null;
+  if (h.email && u.email && h.email !== u.email.toLowerCase()) return '';
+  try {
+    await linkWithCredential(u, h.cred);
+    show(auth.currentUser);
+    return h.way === 'github' ? 'GitHub' : 'Google';
+  } catch {
+    return '';
+  }
+}
+/** Must run directly inside a tap, or browsers block the window. */
+export async function signIn(way: Way): Promise<{ fresh: boolean; added: string }> {
+  try {
+    const r = await signInWithPopup(auth, provider(way));
+    const added = await attachHeld(r.user);
+    return { fresh: !!getAdditionalUserInfo(r)?.isNewUser, added };
+  } catch (e) {
+    throw explain(e, way);
+  }
+}
+export async function addWay(way: Way) {
+  try {
+    await linkWithPopup(auth.currentUser!, provider(way));
+    show(auth.currentUser);
+  } catch (e) {
+    throw explain(e, way);
+  }
+}
+/** Only for tests against the local emulator. */
+export async function testSignIn(email: string, way: Way = 'google') {
+  const claim = JSON.stringify({ sub: way + email, email, email_verified: true, name: email.split('@')[0] });
+  const r = await signInWithCredential(
+    auth,
+    way === 'google' ? GoogleAuthProvider.credential(claim) : GithubAuthProvider.credential(claim),
+  );
+  return r.user.uid;
+}
+
+// ── sync ─────────────────────────────────────────────────────────────────
+let stops: Unsubscribe[] = [],
+  cloud: Buckets = {},
+  arrived = new Set<string>(),
+  asked = new Set<string>(),
+  holding = false,
+  sending = false,
+  timer = 0,
+  refused = false,
+  current = '',
+  known = false;
+/** Remembers that this account had a plan online, so that its disappearance means it was deleted. */
+const KNOWN = () => `${current}:known`;
+const ref = (b: string) => doc(db, 'users', current, 'b', b);
+/** Last month to four months ahead: far enough for a day off that is already known. */
+const months = () => {
+  let m = addDays(dayOf(new Date()).slice(0, 7) + '-01', -1).slice(0, 7);
+  return Array.from({ length: 6 }, () => {
+    const x = m;
+    m = addDays(m + '-28', 7).slice(0, 7);
+    return x;
+  });
+};
+const names = () => ['setup', 'study', 'tasks', 'events', 'practice', ...months().map((m) => 'log-' + m)];
+const clean = (items: unknown) =>
+  Object.fromEntries(
+    Object.entries((items || {}) as Record<string, Item>)
+      .filter(([, x]) => x && typeof x === 'object')
+      .map(([id, x]) => [id, { ...x, id }]),
+  );
+
+function listen(b: string) {
+  if (asked.has(b)) return;
+  asked.add(b);
+  stops.push(
+    onSnapshot(
+      ref(b),
+      (s) => {
+        if (s.metadata.fromCache && !s.exists()) return;
+        if (s.metadata.hasPendingWrites) return;
+        const v = s.data() as { v?: number; items?: unknown } | undefined;
+        if (v?.v && v.v > SCHEMA) {
+          state.value = 'refused';
+          refused = true;
+          return;
+        }
+        if (b === 'setup') {
+          if (s.exists() && !known) {
+            known = true;
+            void write(KNOWN(), 1);
+          } else if (!s.exists() && known) {
+            void leave('Your account was deleted on another device.');
+            return;
+          } // stop here, or this device would put pieces of the plan back
+        }
+        cloud[b] = clean(v?.items);
+        arrived.add(b);
+        if (!holding) store.receive(b, cloud[b]);
+        settle();
+        push();
+      },
+      () => {
+        state.value = navigator.onLine ? 'refused' : 'offline';
+      },
+    ),
+  );
+}
+function settle() {
+  if (refused) return;
+  const left = store.waiting().length;
+  state.value = !navigator.onLine
+    ? 'offline'
+    : names().some((b) => !arrived.has(b))
+      ? 'starting'
+      : left
+        ? 'saving'
+        : 'synced';
+}
+
+function push(soon = false) {
+  clearTimeout(timer);
+  timer = window.setTimeout(send, soon ? 0 : 900);
+}
+async function send() {
+  if (sending || !current || refused || holding) return;
+  for (const p of store.waiting()) listen(p.b); // an older or a later month than the usual ones
+  const all = store.waiting().filter((p) => arrived.has(p.b));
+  if (!all.length) {
+    settle();
+    return;
+  }
+  if (!navigator.onLine) {
+    settle();
+    return;
+  }
+  sending = true;
+  settle();
+  const b = all[0].b,
+    mine = all.filter((p) => p.b === b).slice(0, 300);
+  let again = 0;
+  try {
+    // Looks at the server's version in the same step as writing, so that an edit made offline days ago can't undo a newer one.
+    await runTransaction(
+      db,
+      async (tx) => {
+        const s = await tx.get(ref(b)),
+          now = clean(s.data()?.items),
+          items: Record<string, Record<string, unknown>> = {};
+        if (Number(s.data()?.v || 0) > SCHEMA) throw Object.assign(new Error('newer'), { code: 'permission-denied' });
+        for (const p of mine) {
+          const f = keepable(p, now[p.id]);
+          if (!Object.keys(f).length) continue;
+          if (now[p.id]) now[p.id] = { ...now[p.id], ...f } as Item; // the next edit of the same field builds on this one
+          const at = (items[p.id] ||= {});
+          for (const [k, v] of Object.entries(f)) at[k] = v == null ? deleteField() : v;
+          at.u = Math.max(Number(at.u) || 0, p.at);
+        }
+        // things deleted more than a month ago leave for good, a few at a time
+        for (const x of Object.values(now)
+          .filter((y) => y.del && (y.u || 0) < Date.now() - 30 * 864e5 && !items[y.id])
+          .slice(0, 40))
+          items[x.id] = deleteField() as never;
+        if (Object.keys(items).length) tx.set(ref(b), { v: SCHEMA, at: serverTimestamp(), items }, { merge: true });
+      },
+      { maxAttempts: 4 },
+    );
+    store.sent(new Set(mine.map((p) => p.seq)));
+    wait = 2000;
+  } catch (e) {
+    const code = (e as { code?: string }).code || '';
+    if (code === 'permission-denied' || code === 'invalid-argument') {
+      refused = true;
+      state.value = 'refused';
+    } else {
+      again = wait;
+      wait = Math.min(60000, wait * 2);
+    } // no connection, or the server is busy: try again later
+  }
+  sending = false;
+  settle();
+  if (!refused && store.waiting().length) {
+    clearTimeout(timer);
+    timer = window.setTimeout(send, again);
+  }
+}
+let wait = 2000;
+/** Waits until everything has reached the cloud, or gives up after a few seconds. */
+export async function drain(ms = 6000) {
+  push(true);
+  const end = Date.now() + ms;
+  while (store.waiting().length && Date.now() < end && !refused) await new Promise((r) => setTimeout(r, 120));
+  return !store.waiting().length;
+}
+export function retry() {
+  refused = false;
+  settle();
+  push(true);
+}
+
+addEventListener('online', () => {
+  wait = 2000;
+  settle();
+  push(true);
+});
+addEventListener('offline', settle);
+addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && store.waiting().length) void send();
+});
+
+function stop() {
+  for (const f of stops) f();
+  stops = [];
+  cloud = {};
+  arrived = new Set();
+  asked = new Set();
+  holding = false;
+  refused = false;
+  current = '';
+  store.whenChanged(null);
+  clearTimeout(timer);
+}
+
+/** Opens the plan of whoever is signed in, bringing along what was made on this device before signing in. */
+async function begin(u: User) {
+  if (current === u.uid) return;
+  stop();
+  current = u.uid;
+  state.value = 'starting';
+  known = !!(await read(KNOWN()));
+  const made = (g: Buckets) => Object.values(g).some((b) => Object.values(b).some((x) => !x.del));
+  const guest = made(await store.guestCopy());
+  // With a plan made here, that plan stays on the screen until the account's own has arrived. Without a connection nothing changes.
+  holding = guest;
+  if (!guest) await enter(u.uid);
+  for (const b of names()) listen(b);
+  if (guest) {
+    await new Promise<void>((ok) => {
+      const t = setInterval(() => {
+        if (current !== u.uid || refused || names().every((b) => arrived.has(b))) {
+          clearInterval(t);
+          ok();
+        }
+      }, 60);
+    });
+    if (current !== u.uid || refused) return;
+    const mine = await store.guestCopy();
+    await enter(u.uid);
+    holding = false;
+    for (const [b, items] of Object.entries(cloud)) store.receive(b, items);
+    const join = joinGuest(mine, cloud);
+    if (join.length) {
+      store.change(join);
+      await store.flush();
+    }
+    await forget(store.GUEST);
+    store.announce();
+    push(true);
+  }
+  settle();
+}
+async function enter(who: string) {
+  if (store.uid.value !== who) await store.open(who);
+  store.whenChanged(() => {
+    settle();
+    push();
+  });
+}
+
+/** Starts with the account this device knows, even without a connection. */
+export function boot() {
+  onAuthStateChanged(auth, async (u) => {
+    show(u);
+    rememberSignedIn(!!u);
+    if (u) await begin(u);
+    else if (current) {
+      stop();
+      state.value = 'off';
+    }
+    checked.value = true;
+  });
+}
+/** Leaves the account on this device and clears its copy here. */
+async function leave(text = '') {
+  const who = current;
+  stop();
+  state.value = 'off';
+  bridge.value = null;
+  await fbSignOut(auth);
+  await store.open(store.GUEST);
+  await forget(who);
+  store.announce();
+  if (text) store.toast.value = { text, at: Date.now() };
+}
+/** Refuses while something hasn't been saved online, unless the student has kept a backup file. */
+export async function signOut(anyway = false) {
+  if (!anyway && !(await drain()))
+    throw new SignInError("Some of your last changes haven't reached your account yet.", 'unsent');
+  await leave();
+}
+/** Removes the plan from the cloud, then the account itself, then this device's copy. */
+export async function deleteAccount() {
+  const u = auth.currentUser!,
+    who = u.uid;
+  try {
+    if (!emulator)
+      await reauthenticateWithPopup(
+        u,
+        provider(u.providerData.some((p) => p.providerId === 'google.com') ? 'google' : 'github'),
+      );
+  } catch (e) {
+    throw explain(e);
+  }
+  await disconnectAI();
+  stop();
+  await deleteDoc(doc(db, 'users', who, 'b', 'setup')); // first: this tells the other devices to stop
+  for (const d of (await getDocs(query(collection(db, 'shareOwners'), where('uid', '==', who)))).docs)
+    await stopSharing(d.id);
+  for (const d of (await getDocs(collection(db, 'users', who, 'b'))).docs) await deleteDoc(d.ref);
+  await deleteUser(u);
+  state.value = 'off';
+  await store.open(store.GUEST);
+  await forget(who);
+  store.announce();
+}
+
+// ── connect your AI ──────────────────────────────────────────────────────
+const KEY = 'bridge';
+let lastSnap = '',
+  stopInbox: Unsubscribe | null = null;
+export async function loadBridge() {
+  const x = store.buckets.value.setup?.[KEY];
+  bridge.value = x && !x.del && x.key ? { key: String(x.key), exp: Number(x.exp), write: x.write === 1 } : null;
+  return bridge.value;
+}
+export async function connectAI(snap: string, canWrite: boolean) {
+  await disconnectAI();
+  const key = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=/g, ''),
+    exp = Date.now() + 365 * 864e5;
+  await setDoc(doc(db, 'bridge', key), {
+    owner: current,
+    at: serverTimestamp(),
+    exp: Timestamp.fromMillis(exp),
+    write: canWrite,
+    snap,
+  });
+  store.change([{ b: 'setup', id: KEY, f: { k: 'bridge', key, exp, write: canWrite ? 1 : 0 } }]);
+  lastSnap = snap;
+  return loadBridge();
+}
+export async function disconnectAI() {
+  const b = await loadBridge();
+  stopInbox?.();
+  stopInbox = null;
+  if (!b) return;
+  try {
+    const box = await getDocs(collection(db, 'bridge', b.key, 'inbox'));
+    for (const d of box.docs) await deleteDoc(d.ref);
+    await deleteDoc(doc(db, 'bridge', b.key));
+  } catch {
+    /* already gone */
+  }
+  store.change([{ b: 'setup', id: KEY, f: { key: null, del: 1 } }]);
+  bridge.value = null;
+  lastSnap = '';
+}
+/** updateDoc, never setDoc: a phone that was offline must not bring a revoked key back to life. */
+export async function refreshSnapshot(snap: string) {
+  const b = bridge.value;
+  if (!b || snap === lastSnap || !current) return;
+  lastSnap = snap;
+  try {
+    await updateDoc(doc(db, 'bridge', b.key), { snap, at: serverTimestamp() });
+  } catch {
+    /* next time */
+  }
+}
+/** Takes one message out of the inbox. With two devices open, only one of them gets it. */
+const claim = (r: DocumentReference) =>
+  runTransaction(db, async (tx) => {
+    const s = await tx.get(r);
+    if (!s.exists()) return '';
+    tx.delete(r);
+    return String(s.data().ops || '');
+  });
+export function watchInbox(apply: (ops: string) => void) {
+  stopInbox?.();
+  const b = bridge.value;
+  if (!b) return;
+  stopInbox = onSnapshot(
+    collection(db, 'bridge', b.key, 'inbox'),
+    (s) => {
+      for (const c of s.docChanges())
+        if (c.type === 'added')
+          void claim(c.doc.ref)
+            .then((ops) => {
+              if (ops) apply(ops);
+            })
+            .catch(() => {});
+    },
+    () => {},
+  );
+}
+
+// ── share a subject ──────────────────────────────────────────────────────
+export interface Shared {
+  n: string;
+  topics: string;
+  exam: string;
+  date: string;
+  from: string;
+  to: string;
+  cov: number;
+  gs: number;
+}
+export async function share(x: Shared, id = ''): Promise<string> {
+  const put = async (sid: string, fresh: boolean) => {
+    const batch = writeBatch(db);
+    if (fresh) batch.set(doc(db, 'shareOwners', sid), { uid: current });
+    batch.set(doc(db, 'shares', sid), { v: 1, at: serverTimestamp(), ...x });
+    await batch.commit();
+    return sid;
+  };
+  if (id)
+    try {
+      return await put(id, false);
+    } catch (e) {
+      if ((e as { code?: string }).code !== 'permission-denied') throw e;
+    } // that link was stopped: make a new one
+  return put(
+    Array.from(crypto.getRandomValues(new Uint8Array(22)), (n) => '0123456789abcdefghijklmnopqrstuvwxyz'[n % 36]).join(
+      '',
+    ),
+    true,
+  );
+}
+/** The link stops working for good. An empty owner row stays, so that nobody else can bring the same link back. */
+export async function stopSharing(id: string) {
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'shares', id));
+  batch.set(doc(db, 'shareOwners', id), { uid: '' });
+  await batch.commit();
+}
+
+// ── one anonymous number a day ───────────────────────────────────────────
+export async function pulse(x: {
+  id: string;
+  made: string;
+  from: string;
+  days: Record<string, number>;
+  back: boolean;
+}) {
+  const { id, ...f } = x;
+  try {
+    await setDoc(doc(db, 'pulse', id), f);
+  } catch {
+    /* it doesn't matter */
+  }
+}

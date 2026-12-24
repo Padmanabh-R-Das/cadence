@@ -1,0 +1,211 @@
+import { signal } from '@preact/signals';
+import { useEffect } from 'preact/hooks';
+import { canSignIn, state, user, wasSignedIn } from '../data/account';
+import { durable } from '../data/local';
+import { hasPlan, history, ready, today, undo, world } from '../data/store';
+import { gap, longDate } from '../model/dates';
+import { face, openSignIn } from './account';
+import { First } from './first';
+import { AddLine } from './forms';
+import { Btn, glide, Icon, Logo, Sheets, sheets, Toast } from './kit';
+import { openMenu } from './menu';
+import { Practice } from './practice';
+import { Subjects } from './subjects';
+import { WeekRing } from './ring';
+import { Countdown, Today } from './today';
+import { Week } from './week';
+
+const TABS = [
+  ['today', 'Today', Today],
+  ['week', 'Week', Week],
+  ['subjects', 'Subjects', Subjects],
+  ['practice', 'Practice', Practice],
+] as const;
+type Tab = (typeof TABS)[number][0];
+const fromHash = (): Tab => {
+  const h = location.hash.slice(1);
+  return TABS.some(([k]) => k === h) ? (h as Tab) : 'today';
+};
+const tab = signal<Tab>(fromHash());
+addEventListener('hashchange', () =>
+  glide(() => {
+    tab.value = fromHash();
+    scrollTo(0, 0);
+  }),
+);
+
+/** On a laptop: N adds something, Ctrl+Z takes the last change back. */
+addEventListener('keydown', (e) => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName);
+  if (typing || !hasPlan.value) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    const s = history.value.find((x) => x.label && !x.undone);
+    if (s) {
+      e.preventDefault();
+      undo(s.id);
+    }
+  } else if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey && !sheets.value.length) {
+    e.preventDefault();
+    if (tab.value !== 'today') location.hash = '#today';
+    setTimeout(() => document.getElementById('add')?.focus(), 60);
+  }
+});
+
+export function App() {
+  const theme = world.value.me.theme,
+    dark = matchMedia('(prefers-color-scheme: dark)');
+  useEffect(() => {
+    const set = () => {
+      const on = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme;
+      document.documentElement.dataset.theme = on;
+      document
+        .querySelector('meta[name=theme-color]')
+        ?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--ground').trim());
+      try {
+        localStorage.setItem('cadence-theme', theme);
+      } catch {
+        /* fine */
+      }
+    };
+    set();
+    dark.addEventListener('change', set);
+    return () => dark.removeEventListener('change', set);
+  }, [theme]);
+  if (!ready.value) return null;
+  const over = (
+    <>
+      <Sheets />
+      {!sheets.value.length && <Toast />}
+    </>
+  );
+  if (!hasPlan.value)
+    return (
+      <>
+        {user.value && state.value === 'starting' ? (
+          <main class="first">
+            <p class="logo">
+              <Logo /> Cadence
+            </p>
+            <p style={{ marginTop: '30px' }} role="status">
+              Getting your plan…
+            </p>
+          </main>
+        ) : (
+          <First />
+        )}
+        {over}
+      </>
+    );
+  const t = tab.value,
+    [, name, View] = TABS.find(([k]) => k === t)!,
+    u = user.value;
+  const nudge =
+    canSignIn && !u && !wasSignedIn() && t === 'today' && gap(world.value.me.made, today.value) >= 2 && !hushed.value;
+  const bars = (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 8h14M5 12h14M5 16h14" />
+    </svg>
+  );
+  return (
+    <>
+      <div class={`app ${t}`}>
+        <nav class="tabs" aria-label="Main">
+          <p class="brand logo">
+            <Logo /> Cadence
+          </p>
+          {TABS.map(([k, n]) => (
+            <a key={k} class="tab" href={`#${k}`} aria-current={k === t ? 'page' : undefined}>
+              <Icon n={k} />
+              {n}
+            </a>
+          ))}
+          <button type="button" class="me" onClick={openMenu}>
+            <span class="face">{face() || bars}</span>
+            <span class="grow">
+              <b>{u ? u.name || u.email : 'Menu'}</b>
+              <small>{u ? SHORT[state.value] : 'Settings and account'}</small>
+            </span>
+          </button>
+        </nav>
+        <main tabIndex={-1}>
+          <header class="top">
+            <div>
+              {t === 'today' && <WeekRing />}
+              <div>
+                <h1>
+                  {t === 'today'
+                    ? longDate(today.value).replace(/([A-Z][a-z]{2})[a-z]+$/, '$1')
+                    : t === 'week'
+                      ? 'The next seven days'
+                      : name}
+                </h1>
+                {t === 'today' && <Countdown />}
+              </div>
+            </div>
+            <button type="button" class="menu-btn" aria-label="Menu" onClick={openMenu}>
+              <span class="face">{face() || bars}</span>
+            </button>
+          </header>
+          {!durable.value && (
+            <p class="notice" role="alert">
+              <span>This browser isn't keeping your data. Open the menu, Your data, and save a backup file.</span>
+            </p>
+          )}
+          {state.value === 'refused' && (
+            <p class="notice" role="status">
+              <span>Your last changes are safe here but haven't reached your account. Reload the page.</span>
+            </p>
+          )}
+          <View />
+          {nudge && (
+            <div class="notice" style={{ marginTop: '14px' }}>
+              <span>Saved only on this device</span>
+              <span class="row keep" style={{ gap: 0 }}>
+                <Btn kind="bare" tight onClick={openSignIn}>
+                  Sign in
+                </Btn>
+                <Btn
+                  kind="bare"
+                  tight
+                  onClick={() => {
+                    hushed.value = true;
+                    try {
+                      localStorage.setItem('cadence-hush', '1');
+                    } catch {
+                      /* fine */
+                    }
+                  }}
+                >
+                  Later
+                </Btn>
+              </span>
+            </div>
+          )}
+          {t === 'today' && (
+            <div class="dock">
+              <AddLine />
+            </div>
+          )}
+        </main>
+      </div>
+      {over}
+    </>
+  );
+}
+const SHORT = {
+  off: '',
+  starting: 'Getting your plan…',
+  synced: 'Saved to your account',
+  saving: 'Saving…',
+  offline: 'Offline, saved here',
+  refused: 'Not saved online',
+};
+const hushed = signal(
+  (() => {
+    try {
+      return localStorage.getItem('cadence-hush') === '1';
+    } catch {
+      return false;
+    }
+  })(),
+);

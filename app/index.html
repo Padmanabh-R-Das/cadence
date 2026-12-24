@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Cadence: know what to study today</title>
+<meta name="description" content="Add your subjects and exam dates. Cadence tells you what to study today, and re-plans when you miss a day. For students of computer science, AI, data science and IT.">
+<meta name="theme-color" content="#e3e8f1">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/bitter.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:title" content="Cadence">
+<meta property="og:description" content="Know what to study today. Miss a day, and it re-plans the rest.">
+<meta property="og:image" content="https://cadence-today.web.app/icons/share.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cadence-today.web.app/">
+<link rel="canonical" href="https://cadence-today.web.app/">
+<meta name="twitter:card" content="summary_large_image">
+<script src="theme.js"></script>
+<noscript><style>#wait{display:none}</style></noscript>
+</head>
+<body>
+<div id="root"></div>
+<div id="wait" style="position:fixed;inset:0;display:grid;place-items:center"><img src="icons/logo.svg" width="72" height="72" alt="Cadence is opening"></div>
+<noscript><p style="padding:24px">Cadence needs JavaScript to plan your days.</p></noscript>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
