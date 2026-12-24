@@ -1,0 +1,334 @@
+// Small pieces used on every screen.
+import { signal } from '@preact/signals';
+import type { ComponentChildren, JSX } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
+import { toast, undo, world } from '../data/store';
+
+const P = {
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': 1.9,
+  'stroke-linecap': 'round',
+  'stroke-linejoin': 'round',
+} as const;
+const shapes: Record<string, JSX.Element> = {
+  today: (
+    <>
+      <circle cx="5.5" cy="4.6" r="2.3" fill="currentColor" stroke="none" />
+      <rect x="2.5" y="9" width="19" height="6" rx="3" fill="currentColor" stroke="none" />
+      <circle cx="5.5" cy="19.4" r="2.3" fill="currentColor" stroke="none" />
+    </>
+  ),
+  week: <path {...P} d="M4 5v14M9.3 5v9M14.7 5v14M20 5v6" />,
+  subjects: (
+    <path
+      {...P}
+      d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.500M12 6.500C14 5 17 4.5 20.5 5v13c-3.5-.5-6.5 0-8.5 1.500M12 6.500v13"
+    />
+  ),
+  practice: <path {...P} d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />,
+  close: <path {...P} d="M6 6l12 12M18 6L6 18" />,
+  back: <path {...P} d="M14.5 5.500L8 12l6.5 6.5" />,
+  on: <path {...P} d="M9.5 5.500L16 12l-6.5 6.5" />,
+  plus: <path {...P} d="M12 5v14M5 12h14" />,
+  share: <path {...P} d="M12 15V4m0 0L8 8m4-4l4 4M5 13v6h14v-6" />,
+  tick: <path {...P} d="M5 12.500l4.5 4.500L19 7.5" />,
+  out: <path {...P} d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9" />,
+};
+export const Icon = ({ n, size = 24 }: { n: string; size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+    {shapes[n]}
+  </svg>
+);
+export const Logo = () => (
+  <svg viewBox="0 0 512 512" aria-hidden="true">
+    <rect width="512" height="512" fill="#161b2e" />
+    <g transform="translate(61.44 61.44) scale(3.8912)">
+      <path
+        d="M80.24 15.57A40.8 40.8 0 0 0 65.48 6.60L61.53 21.77A25.2 25.2 0 0 1 68.60 26.07Z"
+        fill="#7aa2ff"
+        stroke="#7aa2ff"
+        stroke-width="6.4"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M50.19 11.26A40.8 40.8 0 0 0 33.14 14.00L39.97 28.11A25.2 25.2 0 0 1 48.13 26.80Z"
+        fill="#ffffff"
+        stroke="#ffffff"
+        stroke-width="6.4"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M23.25 19.57A40.8 40.8 0 0 0 12.05 32.71L26.40 39.02A25.2 25.2 0 0 1 31.76 32.73Z"
+        fill="#ffffff"
+        stroke="#ffffff"
+        stroke-width="6.4"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M8.12 43.36A40.8 40.8 0 0 0 8.12 60.64L23.14 56.13A25.2 25.2 0 0 1 23.14 47.87Z"
+        fill="#ffffff"
+        stroke="#ffffff"
+        stroke-width="6.4"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M12.05 71.29A40.8 40.8 0 0 0 23.25 84.43L31.76 71.27A25.2 25.2 0 0 1 26.40 64.98Z"
+        fill="#ffffff"
+        stroke="#ffffff"
+        stroke-width="6.4"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M33.14 90.00A40.8 40.8 0 0 0 50.19 92.74L48.13 77.20A25.2 25.2 0 0 1 39.97 75.89Z"
+        fill="#ffffff"
+        stroke="#ffffff"
+        stroke-width="6.4"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M61.33 90.56A40.8 40.8 0 0 0 76.09 81.59L64.44 71.10A25.2 25.2 0 0 1 57.38 75.39Z"
+        fill="#ffffff"
+        stroke="#ffffff"
+        stroke-width="6.4"
+        stroke-linejoin="round"
+      />
+    </g>
+  </svg>
+);
+
+type BtnProps = {
+  onClick?: () => void;
+  kind?: 'main' | 'bare' | 'warn';
+  wide?: boolean;
+  tight?: boolean;
+  disabled?: boolean;
+  type?: 'button' | 'submit';
+  label?: string;
+  children: ComponentChildren;
+};
+export const Btn = ({ onClick, kind, wide, tight, disabled, type = 'button', label, children }: BtnProps) => (
+  <button
+    type={type}
+    class={`btn ${kind || ''} ${wide ? 'wide' : ''} ${tight ? 'tight' : ''}`}
+    disabled={disabled}
+    onClick={onClick}
+    aria-label={label}
+  >
+    {children}
+  </button>
+);
+
+export function Chips<T extends string | number>({
+  options,
+  value,
+  onPick,
+  label,
+}: {
+  options: [T, string][];
+  value: T[] | T | null;
+  onPick: (v: T) => void;
+  label: string;
+}) {
+  const on = (v: T) => (Array.isArray(value) ? value.includes(v) : value === v);
+  return (
+    <div class="chips" role="group" aria-label={label}>
+      {options.map(([v, n]) => (
+        <button
+          type="button"
+          key={String(v)}
+          class={`chip ${on(v) ? 'on' : ''}`}
+          aria-pressed={on(v)}
+          onClick={() => onPick(v)}
+        >
+          {n}
+        </button>
+      ))}
+    </div>
+  );
+}
+export const Field = ({ label, hint, children }: { label: string; hint?: string; children: ComponentChildren }) => (
+  <label class="field">
+    <span>{label}</span>
+    {children}
+    {hint && <small class="soft">{hint}</small>}
+  </label>
+);
+export const Switch = ({ on, onFlip, label }: { on: boolean; onFlip: () => void; label: string }) => (
+  <button type="button" role="switch" class="switch" aria-checked={on} aria-label={label} onClick={onFlip} />
+);
+
+/** What was typed or chosen in a field. */
+export const val = (e: Event) => (e.target as HTMLInputElement).value;
+
+/** The colour of a subject, as a style. */
+export const tint = (s?: string | null): Record<string, string> => {
+  const x = world.value.subs.find((y) => y.id === s);
+  return (x ? { '--c': `var(--s${(x.c || 0) % 8})` } : {}) as Record<string, string>;
+};
+export const subName = (s?: string | null) => world.value.subs.find((x) => x.id === s)?.n || '';
+
+// ── sheets: one at a time, closed by Escape, the back button, or a tap outside ──
+type Sheet = { title: string; body: () => ComponentChildren; key: number };
+export const sheets = signal<Sheet[]>([]);
+export function openSheet(title: string, body: () => ComponentChildren) {
+  if (!sheets.value.length)
+    try {
+      history.pushState({ sheet: 1 }, '');
+    } catch {
+      /* fine */
+    }
+  sheets.value = [...sheets.value, { title, body, key: Date.now() + Math.random() }];
+}
+export function closeSheet(all = false) {
+  const left = all ? [] : sheets.value.slice(0, -1);
+  sheets.value = left;
+  if (!left.length && (history.state as { sheet?: number } | null)?.sheet) history.back();
+}
+addEventListener('popstate', () => {
+  if (sheets.value.length) sheets.value = [];
+});
+
+function SheetBox({ s, top }: { s: Sheet; top: boolean }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current!,
+      from = document.activeElement as HTMLElement | null;
+    if (!d.open) d.showModal();
+    d.scrollTop = 0;
+    // back to where the student was, unless that would open the phone's keyboard
+    return () => {
+      if (d.open) d.close();
+      requestAnimationFrame(() => {
+        const typing = from?.tagName === 'INPUT' && matchMedia('(pointer: coarse)').matches;
+        if (from?.isConnected && !typing && (document.activeElement === document.body || !document.activeElement))
+          from.focus({ preventScroll: true });
+      });
+    };
+  }, []);
+  return (
+    <dialog
+      class="sheet"
+      ref={ref}
+      aria-label={s.title}
+      hidden={!top}
+      onCancel={(e) => {
+        e.preventDefault();
+        closeSheet();
+      }}
+      onMouseDown={(e) => {
+        if (e.target === ref.current) closeSheet();
+      }}
+    >
+      <div>
+        <header>
+          <h2>{s.title}</h2>
+          <button
+            type="button"
+            class="icon"
+            aria-label={sheets.value.length > 1 ? 'Back' : 'Close'}
+            onClick={() => closeSheet()}
+          >
+            <Icon n={sheets.value.length > 1 ? 'back' : 'close'} />
+          </button>
+        </header>
+        {s.body()}
+      </div>
+      {top && <Toast />}
+    </dialog>
+  );
+}
+export const Sheets = () => (
+  <>
+    {sheets.value.map((s, i) => (
+      <SheetBox key={s.key} s={s} top={i === sheets.value.length - 1} />
+    ))}
+  </>
+);
+
+export function Toast() {
+  const t = toast.value;
+  useEffect(() => {
+    if (!t) return;
+    const x = setTimeout(
+      () => {
+        if (toast.value === t) toast.value = null;
+      },
+      t.step ? 8000 : 3500,
+    );
+    return () => clearTimeout(x);
+  }, [t]);
+  return (
+    <div role="status" aria-live="polite">
+      {t && (
+        <div class="toast">
+          <span>{t.text}</span>
+          {t.step && (
+            <Btn
+              onClick={() => {
+                undo(t.step!);
+                document.querySelector<HTMLElement>('dialog[open]:not([hidden]), main')?.focus({ preventScroll: true });
+              }}
+            >
+              Undo
+            </Btn>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+export const say = (text: string) => {
+  toast.value = { text, at: Date.now() };
+};
+
+/** Lets the Now bar glide to its next place instead of jumping. */
+export function glide(f: () => void) {
+  const d = document as Document & { startViewTransition?: (f: () => Promise<void>) => void };
+  if (!d.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || sheets.value.length) {
+    f();
+    return;
+  }
+  d.startViewTransition(async () => {
+    f();
+    await new Promise((r) => setTimeout(r, 0));
+  });
+}
+export const buzz = () => {
+  try {
+    navigator.vibrate?.(12);
+  } catch {
+    /* fine */
+  }
+};
+export async function copy(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const t = document.createElement('textarea');
+    t.value = text;
+    t.style.position = 'fixed';
+    t.style.opacity = '0';
+    (document.querySelector('dialog[open]') || document.body).append(t);
+    t.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      /* no */
+    }
+    t.remove();
+    return ok;
+  }
+}
+export function download(name: string, text: string, type = 'application/json') {
+  const u = URL.createObjectURL(new Blob([text], { type })),
+    a = document.createElement('a');
+  a.href = u;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 5000);
+}

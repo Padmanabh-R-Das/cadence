@@ -1,0 +1,41 @@
+name: Publish
+# Tests, builds and publishes Cadence to cadence-today.web.app. No key is stored: Google trusts this repository's main branch by name,
+# and the robot account can only publish the site, the database rules and the indexes.
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/publish.yml']
+  workflow_dispatch: {}
+permissions: { contents: read }
+concurrency: { group: publish, cancel-in-progress: false }
+defaults: { run: { working-directory: app } }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - run: npm ci
+      - run: npm test
+      - run: npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-cadence 'npx vitest run --config vitest.rules.config.ts'
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with: { name: site, path: app/dist, retention-days: 7 }
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: site, path: app/dist }
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/459053019442/locations/global/workloadIdentityPools/github/providers/cadence
+          service_account: publisher@cadence-today.iam.gserviceaccount.com
+      - run: npx --yes firebase-tools@15 deploy --only hosting,firestore --project cadence-today --non-interactive

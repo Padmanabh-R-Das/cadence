@@ -1,0 +1,25 @@
+// The public address of Cadence's database. These values are not secrets: every visitor's browser needs them.
+// What protects the data is firestore.rules, which lets each account read and write only its own plan.
+export const firebaseConfig = {
+  apiKey: 'AIzaSyDNhSxVmhG285rLXZ5x-ddya065OBubpp0',
+  authDomain: 'cadence-today.firebaseapp.com',
+  projectId: 'cadence-today',
+  appId: '1:459053019442:web:aaf96d3ebfc6a011e3272b',
+};
+/** Tests run against a local copy of the database. */
+export const emulator = import.meta.env.VITE_EMULATOR === '1';
+if (emulator)
+  Object.assign(firebaseConfig, {
+    apiKey: 'demo',
+    authDomain: 'demo-cadence.firebaseapp.com',
+    projectId: 'demo-cadence',
+    appId: 'demo',
+  });
+export const accountsOn = !!firebaseConfig.projectId;
+export const REST = `${emulator ? 'http://127.0.0.1:8180' : 'https://firestore.googleapis.com'}/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
+/** Raised only when the stored shape changes. Older apps then refuse to write. */
+export const SCHEMA = 1;
+/** Refreshed every six hours by a job in the repository, which publishes it there. */
+export const CONTESTS = emulator
+  ? 'data/contests.json'
+  : 'https://padmanabh-r-das.github.io/cadence/data/contests.json';

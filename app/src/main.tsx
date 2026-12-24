@@ -1,0 +1,113 @@
+import { effect } from '@preact/signals';
+import { render } from 'preact';
+import './styles.css';
+import { emulator } from './config';
+import { bridge, canSignIn, cloud, loadCloud, rememberSignedIn, user, wasSignedIn } from './data/account';
+import { askToKeep } from './data/local';
+import { takeOld } from './data/old';
+import { keepTime, plan } from './data/plan';
+import { change, GUEST, hasPlan, lastUser, open, ready, today, uid, world } from './data/store';
+import { gap } from './model/dates';
+import { extract, readOps, snapshot } from './model/ops';
+import { App } from './ui/app';
+import { readLink } from './ui/shared';
+
+async function main() {
+  takeOld();
+  const who = await lastUser();
+  await open(who || GUEST); // the last person's copy opens at once, even without a connection
+  render(<App />, document.getElementById('root')!);
+  document.getElementById('wait')?.remove();
+  keepTime();
+  void readLink();
+  if (canSignIn && (wasSignedIn() || (who && who !== GUEST))) loadCloud().catch(() => {});
+  effect(() => {
+    const c = cloud.value;
+    if (c) c.boot();
+  });
+  // if this device remembered an account that has since been signed out elsewhere, go back to a clean start
+  effect(() => {
+    if (user.value) rememberSignedIn(true);
+  });
+  let asked = false;
+  effect(() => {
+    if (hasPlan.value && !asked) {
+      asked = true;
+      askToKeep();
+    }
+  });
+  agent();
+  counting();
+  if (import.meta.env.PROD && 'serviceWorker' in navigator && !emulator)
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+}
+
+/** Keeps a connected AI agent's copy fresh, and applies what it asked for. */
+function agent() {
+  let t = 0;
+  effect(() => {
+    const c = cloud.value,
+      u = user.value,
+      b = world.value;
+    if (!c || !u || uid.value !== u.uid) return;
+    void b;
+    void c.loadBridge();
+  });
+  effect(() => {
+    const c = cloud.value,
+      k = bridge.value?.key;
+    if (!c || !k) return;
+    c.watchInbox((ops) => {
+      const r = readOps(extract(ops) || []);
+      if (r.ok.length)
+        change(
+          r.ok.flatMap((x) => x.changes),
+          r.ok.length === 1 ? `Your AI: ${r.ok[0].say}` : 'Changed by your AI',
+        );
+    });
+  });
+  effect(() => {
+    const c = cloud.value,
+      b = bridge.value;
+    if (!c || !b || !ready.value) return;
+    const s = JSON.stringify(snapshot(world.value, plan.value));
+    clearTimeout(t);
+    t = window.setTimeout(() => void c.refreshSnapshot(s), 6000);
+  });
+}
+
+/** In the first eight weeks: on how many days of each week Cadence was opened, under a random number that is never linked to the account. */
+function counting() {
+  effect(() => {
+    const c = cloud.value,
+      d = today.value,
+      w = world.value;
+    if (!c || !user.value || !hasPlan.value || w.me.count === 0) return;
+    const week = Math.floor(gap(w.me.made, d) / 7);
+    if (week < 0 || week > 7) return;
+    try {
+      const x = JSON.parse(localStorage.getItem('cadence-count') || 'null') as {
+        id: string;
+        days: Record<string, number>;
+        last: string;
+        back: boolean;
+      } | null;
+      if (x?.last === d) return;
+      const k = `w${week + 1}`,
+        days = { ...(x?.days || {}), [k]: ((x?.days || {})[k] || 0) + 1 };
+      const id =
+          x?.id ||
+          Array.from(
+            crypto.getRandomValues(new Uint8Array(22)),
+            (n) => '0123456789abcdefghijklmnopqrstuvwxyz'[n % 36],
+          ).join(''),
+        back = x?.back || (!!x && gap(x.last, d) > 1);
+      localStorage.setItem('cadence-count', JSON.stringify({ id, days, last: d, back }));
+      void c.pulse({ id, made: w.me.made, from: w.me.src === 'share' ? 'share' : 'direct', days, back });
+    } catch {
+      /* it doesn't matter */
+    }
+  });
+}
+void main();
+if (emulator) Object.assign(globalThis, { __cad: { loadCloud, world, plan, uid, change } });
