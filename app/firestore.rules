@@ -21,6 +21,27 @@ service cloud.firestore {
         && resource.data.items.keys().removeAll(d().items.keys()).size() <= 60;
     }
 
+    // Class 10 (a separate app, for a family that was given a code). One document holds the whole plan as text.
+    // Only its owner reads or writes it, a new one needs a code that exists, and each write builds on the version before it.
+    match /class10/{uid} {
+      function ok() {
+        return d().keys().hasOnly(['v', 'rev', 'code', 'data', 'at']) && d().v == 1 && d().rev is int
+          && d().code is string && d().code.matches('^[a-z0-9-]{8,40}$')
+          && d().data is string && d().data.size() <= 900000 && d().at == request.time;
+      }
+      allow read, delete: if me(uid);
+      allow create: if me(uid) && ok() && d().rev == 1 && exists(/databases/$(db)/documents/class10Invites/$(d().code));
+      allow update: if me(uid) && ok() && d().rev == resource.data.rev + 1 && d().code == resource.data.code;
+      // The plan as it was before, one copy for each day of the week.
+      match /back/{day} {
+        allow read, delete: if me(uid);
+        allow create, update: if me(uid) && day.matches('^[0-6]$') && existsAfter(/databases/$(db)/documents/class10/$(uid))
+          && d().keys().hasOnly(['rev', 'data', 'at']) && d().rev is int && d().data is string && d().data.size() <= 900000 && d().at == request.time;
+      }
+    }
+    // The codes. They are made by hand in the console, and no app can read, list or write them.
+    match /class10Invites/{code} { allow read, write: if false; }
+
     // "Connect your AI": whoever holds the 43-character key may read one snapshot and suggest changes, until it expires or is revoked.
     match /bridge/{key} {
       function good() {

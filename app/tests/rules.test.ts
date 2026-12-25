@@ -169,3 +169,36 @@ it('the day counter can be written but never read, and holds nothing personal', 
   await assertFails(setDoc(r('asha'), { ...p, email: 'x' }));
   await assertFails(setDoc(r('asha'), { ...p, made: '2027-01-12' }));
 });
+
+describe('Class 10: invited families only', () => {
+  const CODE = 'tulsi-abcd1234',
+    doc10 = (rev: number, code = CODE, more = {}) => ({ v: 1, rev, code, data: '{"plan":{}}', at: serverTimestamp(), ...more });
+  beforeEach(() => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'class10Invites/' + CODE), { for: 'a family' })));
+  it('opens a plan with a real code only, for its owner only', async () => {
+    const r = (u?: string) => doc(as(u), 'class10/radha');
+    await assertFails(setDoc(r('radha'), doc10(1, 'wrong-code-12')));
+    await assertFails(setDoc(r('ravi'), doc10(1)));
+    await assertSucceeds(setDoc(r('radha'), doc10(1)));
+    await assertSucceeds(getDoc(r('radha')));
+    for (const u of ['ravi', undefined]) {
+      await assertFails(getDoc(r(u)));
+      await assertFails(setDoc(r(u), doc10(2)));
+      await assertFails(deleteDoc(r(u)));
+    }
+  });
+  it('lets each write build only on the version before it', async () => {
+    const r = doc(as('radha'), 'class10/radha');
+    await assertSucceeds(setDoc(r, doc10(1)));
+    await assertSucceeds(setDoc(r, doc10(2)));
+    for (const bad of [doc10(2), doc10(4), doc10(3, 'other-code-99'), doc10(3, CODE, { extra: 1 }), doc10(3, CODE, { data: 5 })])
+      await assertFails(setDoc(r, bad));
+    await assertSucceeds(setDoc(doc(as('radha'), 'class10/radha/back/3'), { rev: 1, data: '{}', at: serverTimestamp() }));
+    await assertFails(setDoc(doc(as('radha'), 'class10/radha/back/9'), { rev: 1, data: '{}', at: serverTimestamp() }));
+    await assertFails(getDoc(doc(as('ravi'), 'class10/radha/back/3')));
+  });
+  it('keeps the codes out of reach', async () => {
+    await assertFails(getDoc(doc(as('radha'), 'class10Invites/' + CODE)));
+    await assertFails(getDocs(collection(as('radha'), 'class10Invites')));
+    await assertFails(setDoc(doc(as('radha'), 'class10Invites/mine-12345'), { a: 1 }));
+  });
+});
