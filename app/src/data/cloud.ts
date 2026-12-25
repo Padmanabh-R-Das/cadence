@@ -30,7 +30,7 @@ import {
   deleteDoc,
   deleteField,
   doc,
-  getDocs,
+  getDocsFromServer,
   collection,
   initializeFirestore,
   onSnapshot,
@@ -182,7 +182,8 @@ let stops: Unsubscribe[] = [],
   known = false;
 /** Remembers that this account had a plan online, so that its disappearance means it was deleted. */
 const KNOWN = () => `${current}:known`;
-const ref = (b: string) => doc(db, 'users', current, 'b', b);
+const ref2 = (who: string, b: string) => doc(db, 'users', who, 'b', b);
+const ref = (b: string) => ref2(current, b);
 /** Last month to four months ahead: far enough for a day off that is already known. */
 const months = () => {
   let m = addDays(dayOf(new Date()).slice(0, 7) + '-01', -1).slice(0, 7);
@@ -206,6 +207,9 @@ function listen(b: string) {
   stops.push(
     onSnapshot(
       ref(b),
+      // told as well when the copy on the device is confirmed by the server: without it, a device opened offline
+      // never learns that it is up to date, and keeps its changes to itself until it is opened again
+      { includeMetadataChanges: true },
       (s) => {
         if (s.metadata.fromCache && !s.exists()) return;
         if (s.metadata.hasPendingWrites) return;
@@ -220,9 +224,9 @@ function listen(b: string) {
             known = true;
             void write(KNOWN(), 1);
           } else if (!s.exists() && known) {
-            void leave('Your account was deleted on another device.');
+            void gone();
             return;
-          } // stop here, or this device would put pieces of the plan back
+          }
         }
         cloud[b] = clean(v?.items);
         arrived.add(b);
@@ -235,6 +239,27 @@ function listen(b: string) {
       },
     ),
   );
+}
+/** The account's first row has vanished. Only if the account itself is gone does this device let go of the plan. */
+async function gone() {
+  const who = current;
+  try {
+    await auth.currentUser?.reload();
+  } catch (e) {
+    const code = (e as { code?: string }).code || '';
+    if (/user-not-found|user-token-expired|invalid-user-token|user-disabled/.test(code)) {
+      if (current === who) await leave('Your account was deleted on another device.');
+      return;
+    }
+    return; // no connection: ask again when something changes
+  }
+  if (current !== who) return;
+  // the account is there, only the row is missing: this device has it, so it goes up again
+  cloud.setup = {};
+  arrived.add('setup');
+  store.sendAll('setup');
+  settle();
+  push(true);
 }
 function settle() {
   if (refused) return;
@@ -441,13 +466,48 @@ export async function deleteAccount() {
   } catch (e) {
     throw explain(e);
   }
+  // Looked up at the server, then removed in one step. Never as an ordinary write: those wait on the device and go out when
+  // the connection is back, after the student has been told that nothing was deleted.
+  let over = false;
+  const slow = <T>(p: Promise<T>) =>
+    Promise.race([
+      p,
+      new Promise<never>((_, no) =>
+        setTimeout(() => {
+          over = true;
+          no(new SignInError('No connection. Nothing was deleted. Try again when you are online.'));
+        }, 20000),
+      ),
+    ]);
+  let shares: string[], rows: DocumentReference[];
+  try {
+    shares = (await slow(getDocsFromServer(query(collection(db, 'shareOwners'), where('uid', '==', who))))).docs.map(
+      (d) => d.id,
+    );
+    rows = (await slow(getDocsFromServer(collection(db, 'users', who, 'b')))).docs.map((d) => d.ref);
+  } catch {
+    throw new SignInError('No connection. Nothing was deleted. Try again when you are online.');
+  }
   await disconnectAI();
+  for (const s of shares) await stopSharing(s);
   stop();
-  await deleteDoc(doc(db, 'users', who, 'b', 'setup')); // first: this tells the other devices to stop
-  for (const d of (await getDocs(query(collection(db, 'shareOwners'), where('uid', '==', who)))).docs)
-    await stopSharing(d.id);
-  for (const d of (await getDocs(collection(db, 'users', who, 'b'))).docs) await deleteDoc(d.ref);
-  await deleteUser(u);
+  try {
+    await slow(
+      runTransaction(
+        db,
+        async (tx) => {
+          await tx.get(ref2(who, 'setup'));
+          if (over) throw new Error('too late');
+          for (const r of rows) tx.delete(r);
+        },
+        { maxAttempts: 1 },
+      ),
+    );
+    await slow(deleteUser(u));
+  } catch (e) {
+    await begin(u); // the plan is still on this device, and goes back if the account stayed
+    throw e instanceof SignInError ? e : explain(e);
+  }
   state.value = 'off';
   await store.open(store.GUEST);
   await forget(who);
@@ -487,7 +547,7 @@ export async function disconnectAI() {
   stopInbox = null;
   if (!b) return;
   try {
-    const box = await getDocs(collection(db, 'bridge', b.key, 'inbox'));
+    const box = await getDocsFromServer(collection(db, 'bridge', b.key, 'inbox'));
     for (const d of box.docs) await deleteDoc(d.ref);
     await deleteDoc(doc(db, 'bridge', b.key));
   } catch {

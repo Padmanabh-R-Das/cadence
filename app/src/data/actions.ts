@@ -278,7 +278,14 @@ export function readTopics(text: string, clean = false): [string, number][] {
     }
     l = l.replace(/^[\s•*\-–]*(\d+[.)]\s*)*/, '').trim();
     const split = !clean && !/\|/.test(l) && (l.match(/[,;]/g) || []).length >= (l.length > 60 ? 1 : 2);
-    out.push(...(split ? l.split(/[,;](?![^(]*\))|(?<=[a-z)])\.\s+(?=[A-Z])/) : clean ? [l] : l.split(';')));
+    // a full stop before a capital ends a topic too (written without looking back, which older iPhones can't read)
+    out.push(
+      ...(split
+        ? l.replace(/([a-z)])\.\s+(?=[A-Z])/g, '$1\n').split(/[,;](?![^(]*\))|\n/)
+        : clean
+          ? [l]
+          : l.split(';')),
+    );
   }
   return out
     .map((x) =>

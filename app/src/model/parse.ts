@@ -93,8 +93,9 @@ export function parse(text: string, today: string, subs: Subject[] = []): Parsed
       range(future(+x[1], MON.indexOf(x[3])), future(+x[2], MON.indexOf(x[3]))),
     );
   if (!d)
-    take(new RegExp(` (?:from |on )?${mon} ${nth}${till}${nth} `), (x) =>
-      range(future(+x[2], MON.indexOf(x[1])), future(+x[3], MON.indexOf(x[1]))),
+    take(
+      new RegExp(`(\\d(?:st|nd|rd|th)?)? (?:from |on )?${mon} ${nth}${till}${nth} `),
+      (x) => (x[1] ? false : range(future(+x[3], MON.indexOf(x[2])), future(+x[4], MON.indexOf(x[2])))), // "9 jan 9 to 12": hours, not days
     );
 
   // times
@@ -108,7 +109,8 @@ export function parse(text: string, today: string, subs: Subject[] = []): Parsed
     / (?:from |at )?(\d{1,2})(?::(\d\d))? ?(am|pm)? ?(?:-|–|to|till|until) ?(\d{1,2})(?::(\d\d))? ?(am|pm)? /,
     (x) => {
       if (!x[3] && !x[6] && !x[2] && !x[5]) {
-        if (+x[1] > 12 || +x[4] > 12 || !/ (from|at|busy|class|out) /.test(low())) return false;
+        if (+x[1] > 12 || +x[4] > 12 || !/ (from|at|busy|class|out|exams?|external|viva|lab) /.test(low()))
+          return false;
       }
       const e = to24(+x[4], +(x[5] || 0), x[6] || (x[3] && +x[4] > +x[1] ? x[3] : undefined)),
         s = to24(
@@ -140,16 +142,16 @@ export function parse(text: string, today: string, subs: Subject[] = []): Parsed
 
   // dates
   if (!d)
-    take(/ (day after tomorrow|overmorrow) /, () => {
+    take(/ (day after tomorrow|overmorrow|parso|parson) /, () => {
       d = addDays(today, 2);
     });
   if (!d)
-    take(/ (?:on |by |due )?(today|tonight|tod) /, (x) => {
+    take(/ (?:on |by |due )?(today|tonight|tod|aaj) /, (x) => {
       d = today;
       if (x[1] === 'tonight' && !a && !b) a = null;
     });
   if (!d)
-    take(/ (?:on |by |due )?(tomorrow|tmrw|tmr|tom|kal) /, () => {
+    take(/ (?:on |by |due )?(tom+or+ow|tmrw|tmr|tomm?|kal) /, () => {
       d = addDays(today, 1);
     });
   if (!d)
@@ -197,8 +199,9 @@ export function parse(text: string, today: string, subs: Subject[] = []): Parsed
   // what kind of thing it is
   const L = low();
   const exam =
-    /\b(exam|mid ?-?sem|end ?-?sem|midterm|quiz|viva|test|internals?|paper on)\b/.test(L) &&
-    !/\b(paper presentation|test cases?|unit test|testing)\b/.test(L);
+    /\b(exams?|mid ?-?sems?|end ?-?sems?|midterms?|quiz(?:zes)?|vivas?|tests?|internals?|externals?|cia|mst|sessionals?|paper on)\b/.test(
+      L,
+    ) && !/\b(paper presentation|test cases?|unit tests? for|testing)\b/.test(L);
   const off =
     /\b(day off|holiday|take (?:the |a )?(?:day|rest)|rest day|sick|unwell|fever|not (?:well|studying)|no study|vacation|trip|on leave|going home|(?:can'?t|cannot|won'?t) study)\b/.test(
       L,
@@ -257,6 +260,7 @@ export function parse(text: string, today: string, subs: Subject[] = []): Parsed
         : event
           ? 'event'
           : 'task';
+  if (kind === 'task' && a && b && rep) kind = 'busy'; // tuition, bus, college: hours taken every week
   if (kind === 'busy' && !a && !rep) kind = 'off';
   let n = t
     .replace(/\b(due|submit by|submission by|deadline)\b(?= *$)/i, ' ')

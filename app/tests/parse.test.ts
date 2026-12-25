@@ -46,3 +46,14 @@ it('turns away junk', () => {
     expect([t, isJunk(t)]).toEqual([t, true]);
   for (const t of ['DBMS lab', 'प्रोजेक्ट', 'gym', 'NLP', 'OS']) expect([t, isJunk(t)]).toEqual([t, false]);
 });
+
+describe('hours after a date, and a stretch of exams', () => {
+  it('reads "9 jan 9 to 12" as hours on one day', () => {
+    const x = p('maths exam 9 jan 9 to 12');
+    expect(x.d).toBe('2027-01-09');
+    expect(x.a).toBe('09:00');
+  });
+  it('never turns mid sems into days off', () => {
+    expect(p('mid sems 4 to 9 jan').kind).not.toBe('off');
+  });
+});

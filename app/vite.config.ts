@@ -11,7 +11,8 @@ function offline(): Plugin {
     enforce: 'post',
     generateBundle(_, bundle) {
       const own = Object.keys(bundle).filter((f) => !f.endsWith('.map')),
-        core = own.filter((f) => !/cloud/.test(f));
+        core = own.filter((f) => !/cloud/.test(f)),
+        accounts = own.filter((f) => /cloud/.test(f));
       const files = [
         './',
         ...core.filter((f) => f !== 'index.html'),
@@ -35,7 +36,9 @@ function offline(): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'sw.js',
-        source: SW.replace('__V__', v).replace('__FILES__', JSON.stringify(files)),
+        source: SW.replace('__V__', v)
+          .replace('__FILES__', JSON.stringify(files))
+          .replace('__ACC__', JSON.stringify(accounts)),
       });
     },
   };
@@ -68,11 +71,14 @@ function policy(): Plugin {
   };
 }
 const SW = `// Keeps Cadence on the device. Files with a hash in their name never change, so the stored copy is always right.
-const V = "cad-app-__V__", FILES = __FILES__;
+const V = "cad-app-__V__", FILES = __FILES__, ACC = __ACC__;
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(V).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))))); });
 // Only this app's own caches are cleared: other apps live on the same address. A page still showing an older version opens again.
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   const old = (await caches.keys()).filter((k) => k.startsWith("cad-app-") && k !== V), first = old.some((k) => k.startsWith("cad-app-20"));
+  // whoever had the accounts part before the update has it after the update too, also without a connection
+  let had = false; for (const k of old) for (const r of await (await caches.open(k)).keys()) if (/cloud/.test(r.url)) had = true;
+  if (had) await (await caches.open(V)).addAll(ACC).catch(() => {});
   await Promise.all(old.map((k) => caches.delete(k))); await self.clients.claim();
   if (first) for (const c of await self.clients.matchAll({ type: "window" })) c.navigate(c.url).catch(() => {});
 })()));

@@ -3,6 +3,7 @@ import { signal } from '@preact/signals';
 import { cloud, user } from '../../data/account';
 import { setMe } from '../../data/actions';
 import { durable } from '../../data/local';
+import { fromBackup } from '../../data/merge';
 import { buckets, change, clearGuest, today, world } from '../../data/store';
 import { type Buckets } from '../../model/types';
 import { Btn, closeSheet, download, say, Switch } from '../kit';
@@ -18,18 +19,19 @@ export async function restore(e: Event) {
     if (j.cadence !== 1 || !j.buckets?.setup) throw 0;
     const l = Object.entries(j.buckets)
       .filter(([b]) => /^(setup|study|tasks|events|practice|log-20\d\d-\d\d)$/.test(b))
-      .flatMap(([b, items]) =>
-        Object.values(items)
-          .filter((x) => x && x.id && x.k)
-          .map((x) => {
-            const { id, u: _u, ...rest } = x;
-            void _u;
-            if (rest.url && !/^https:\/\//.test(String(rest.url))) rest.url = null;
-            return { b, id, f: { ...rest, del: null } };
-          }),
-      );
-    if (!l.length) throw 0;
-    change(l, 'Backup restored. Anything newer was kept');
+      .map(([b, items]) => [
+        b,
+        Object.fromEntries(
+          Object.values(items)
+            .filter((x) => x && x.id && x.k)
+            .map((x) => [x.id, x.url && !/^https:\/\//.test(String(x.url)) ? { ...x, url: undefined } : x]),
+        ),
+      ]);
+    if (!l.some(([, x]) => Object.keys(x).length)) throw 0;
+    const back = fromBackup(Object.fromEntries(l) as Buckets, buckets.value);
+    if (back.length)
+      change(back, `Backup restored: ${back.length} ${back.length === 1 ? 'thing' : 'things'} came back`);
+    else say('Everything in this backup is already in your plan.');
     closeSheet(true);
   } catch {
     say("That file isn't a Cadence backup.");

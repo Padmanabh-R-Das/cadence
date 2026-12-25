@@ -95,6 +95,17 @@ const key = (s: Flat) =>
  * Someone used Cadence without an account and now signs in to an account that already has a plan.
  * Nothing is lost: the account's settings win, subjects with the same name become one, and everything else is added.
  */
+export function fromBackup(file: Buckets, now: Buckets): Change[] {
+  // what is in the plan today stays as it is, even where the file says something else; what was deleted since comes back
+  const live = Object.fromEntries(
+    Object.entries(now).map(([b, items]) => [b, Object.fromEntries(Object.entries(items).filter(([, x]) => !x.del))]),
+  );
+  return joinGuest(file, live).map((c) => {
+    const { u: _u, ...f } = c.f;
+    void _u;
+    return { ...c, f: { ...f, del: null } };
+  });
+}
 export function joinGuest(guest: Buckets, cloud: Buckets): Change[] {
   const out: Change[] = [],
     live = (b: Record<string, Item> | undefined) => Object.values(b || {}).filter((x) => !x.del);

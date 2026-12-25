@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals';
-import { useEffect } from 'preact/hooks';
-import { canSignIn, state, user, wasSignedIn } from '../data/account';
+import { useEffect, useState } from 'preact/hooks';
+import { canSignIn, cloud, state, user, wasSignedIn } from '../data/account';
 import { durable } from '../data/local';
 import { hasPlan, history, ready, today, undo, world } from '../data/store';
 import { gap, longDate } from '../model/dates';
@@ -51,6 +51,29 @@ addEventListener('keydown', (e) => {
   }
 });
 
+/** While the plan is on its way. After ten seconds it says why it may take longer, and offers two ways on. */
+function Getting() {
+  const [long, set] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => set(true), 10000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div style={{ marginTop: '30px' }} class="stack">
+      <p role="status">{long ? "Your plan hasn't arrived yet. The connection may be slow." : 'Getting your plan…'}</p>
+      {long && (
+        <>
+          <Btn wide kind="main" onClick={() => location.reload()}>
+            Try again
+          </Btn>
+          <Btn wide onClick={() => void cloud.value?.signOut(true)}>
+            Sign out, and go on without it
+          </Btn>
+        </>
+      )}
+    </div>
+  );
+}
 export function App() {
   const theme = world.value.me.theme,
     dark = matchMedia('(prefers-color-scheme: dark)');
@@ -86,9 +109,7 @@ export function App() {
             <p class="logo">
               <Logo /> Cadence
             </p>
-            <p style={{ marginTop: '30px' }} role="status">
-              Getting your plan…
-            </p>
+            <Getting />
           </main>
         ) : (
           <First />

@@ -87,6 +87,16 @@ export const announce = () => wire?.postMessage({ who: true, uid: uid.value, at:
 
 // ── changing things ──────────────────────────────────────────────────────
 /** Applies changes everywhere. With a label the student can undo them. */
+/** Puts everything this device holds of one bucket back in the queue. */
+export function sendAll(b: string) {
+  const at = Date.now();
+  for (const x of Object.values(buckets.value[b] || {})) {
+    const { id, u: _u, ...f } = x;
+    void _u;
+    pending.push({ b, id, f, seq: ++seq, at, was: {} });
+  }
+  later();
+}
 export function change(changes: Change[], label = '', say = !!label): string {
   if (!changes.length) return '';
   // doing something again after Undo: the item is still marked as deleted, so clear the mark

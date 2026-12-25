@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as A from '../src/data/actions';
-import { overlay, type Pending } from '../src/data/merge';
+import { fromBackup, overlay, type Pending } from '../src/data/merge';
 import * as S from '../src/data/store';
+import type { Buckets } from '../src/model/types';
 import { addDays, minuteOf } from '../src/model/dates';
 import { readOps } from '../src/model/ops';
 import { makePlan, whatMoved } from '../src/model/planner';
@@ -164,4 +165,37 @@ it('reads a pasted syllabus', () => {
     A.readTopics('Database systems, schemas and users|1\nDivide and conquer: merge, quick and heap sort|2', true)
       .length,
   ).toBe(2);
+});
+
+describe('a backup file', () => {
+  const file: Buckets = {
+    setup: { me: { id: 'me', k: 'me', n: 'Old name' } },
+    study: {
+      s1: { id: 's1', k: 'sub', n: 'Physics' },
+      t1: { id: 't1', k: 'top', s: 's1', n: 'Optics', x: 1 },
+      t2: { id: 't2', k: 'top', s: 's1', n: 'Waves' },
+    },
+  } as never;
+  it('never overwrites newer work, and brings back what is gone', () => {
+    const now: Buckets = {
+      setup: { me: { id: 'me', k: 'me', n: 'New name' } },
+      study: {
+        s1: { id: 's1', k: 'sub', n: 'Physics' },
+        t1: { id: 't1', k: 'top', s: 's1', n: 'Optics', x: 3 },
+        t2: { id: 't2', k: 'top', s: 's1', n: 'Waves', del: 1 },
+      },
+    } as never;
+    const back = fromBackup(file, now);
+    expect(back.map((c) => c.id)).toEqual(['t2']);
+    expect(back[0].f.del).toBeNull();
+  });
+  it('does not double a subject that has another id now', () => {
+    const now: Buckets = {
+      setup: { me: { id: 'me', k: 'me', n: 'New name' } },
+      study: { z9: { id: 'z9', k: 'sub', n: 'physics' }, t7: { id: 't7', k: 'top', s: 'z9', n: 'Optics', x: 3 } },
+    } as never;
+    const back = fromBackup(file, now);
+    expect(back.some((c) => c.f.k === 'sub')).toBe(false);
+    expect(back.find((c) => c.id === 't2')?.f.s).toBe('z9');
+  });
 });

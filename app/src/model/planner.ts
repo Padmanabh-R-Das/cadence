@@ -88,7 +88,8 @@ export function freeSpans(w: World, d: string, from = 0): Span[] {
   const off = isOffDay(w, d);
   let free = (off ? w.me.winOff : w.me.win).map((x) => {
     const [a, b] = x.split('-').map(mins);
-    return [a, b <= a ? b + 1440 : b] as Span;
+    const e = b <= a ? b + 1440 : b;
+    return (a < mins(w.me.flip) ? [a + 1440, e + 1440] : [a, e]) as Span;
   });
   const cut = (a: number, b: number) => {
     free = free.flatMap(
@@ -333,18 +334,13 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       n = i === 0 && missed >= 7 ? Math.min(n, 1) : i === 0 || (missed >= 7 && i <= 3) ? Math.ceil(n / 2) : n;
     if (day?.lite) n = Math.min(n, 1);
     const skipped = putOff([...cant]);
-    if (isToday) n = Math.max(0, Math.max(n, day?.mo || 0) - skipped);
+    if (isToday) n = Math.max(n, day?.mo || 0);
     const off = !!day?.off;
     if (off) n = 0;
 
     const picked: Row[] = [];
     const count = new Map<string, number>();
     for (const x of did) if (x.s) count.set(x.s, (count.get(x.s) || 0) + 1);
-    for (const k of cant)
-      if (k.startsWith('top:')) {
-        const s = subOf.get(k.slice(4));
-        if (s) count.set(s, (count.get(s) || 0) + 1);
-      } // its place stays empty
     let lastRef = did.filter((x) => x.t === 'learn').pop()?.key || '';
     let room = Math.max(0, n - did.length - (running ? 1 : 0));
     const used = new Set(did.map((x) => x.key));
@@ -359,7 +355,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       }
       if (r.kind === 'learn') lastRef = r.key;
     };
-    const blocked = (key: string) => used.has(key) || cant.has(key) || picked.some((r) => r.key === key);
+    const blocked = (key: string) => used.has(key) || picked.some((r) => r.key === key);
 
     // 1. repeating tasks, tasks fixed to this day, and tasks that can't wait any longer
     for (const t of w.tasks)
@@ -393,7 +389,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
     // a long task gets a fair share of each day until it is due, not all of the first days
     const ofTask = (id: string) => (key: string) => key.startsWith(`task:${id}:`);
     const taskCount = (id: string) =>
-      [...used, ...cant, ...picked.map((r) => r.key)].filter((k, i, l) => ofTask(id)(k) && l.indexOf(k) === i).length;
+      [...used, ...picked.map((r) => r.key)].filter((k, i, l) => ofTask(id)(k) && l.indexOf(k) === i).length;
     const share = new Map(
       tasks.map((x) => {
         // measured from the morning, so that finishing one session doesn't change the rest of the day
@@ -437,7 +433,6 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
             (!cramming || cramming.includes(x.t.s)) &&
             !(phase(x.t.s).inRev && !cramming) &&
             !(ended.has(x.t.s) && !examOf(x.t.s, d)) &&
-            !cant.has('rec:' + x.t.id) &&
             !did.some((y) => y.t === 'recall' && y.key.includes(x.t.id)),
         )
         .sort((a, b) => a.rn!.localeCompare(b.rn!) || a.t.id.localeCompare(b.t.id));
@@ -477,7 +472,12 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
         if (!e && ended.has(s) && !all.some((x) => x.t.pd === d)) continue;
         if (!cramming && more < 2 && (count.get(s) || 0) >= 2) continue; // no more than two of one subject a day, unless more was asked for
         const can = (l: SimTopic[]) =>
-          l.filter((x) => x.left > 0 && !(x.t.pd && x.t.pd > d) && !cant.has('top:' + x.t.id));
+          l.filter(
+            (x) =>
+              x.left > 0 &&
+              !(x.t.pd && x.t.pd > d) &&
+              !(cant.has('top:' + x.t.id) && picked.some((r) => r.ref?.[0] === x.t.id)),
+          );
         const part = scope(e, all),
           inside = can(part),
           open = inside.length ? inside : can(all),
@@ -509,7 +509,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
                 return true;
               },
             });
-          else if (had < total || last || cramming) {
+          else if (had < total || ((last || cramming) && !inside.length)) {
             let at = had;
             while (at < had + 8 && blocked(`rev:${e.id}:${at}`)) at++; // put off, or already in today: take the next three
             const set = revisionSet(part, at),
@@ -578,7 +578,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
           if (blocked(key) || (more < 2 && taskCount(x.t.id) >= Math.max(more ? 2 : 1, share.get(x.t.id)!))) continue;
           const D = Math.max(1, taskDays(x.t));
           list.push({
-            score: Math.ceil(x.left / LEN) / D + 0.1 * Math.min(7, x.t.u ? gap(isoOf(x.t.u), d) : 3),
+            score: Math.ceil(x.left / LEN) / D + 0.3,
             tie: (x.t.due || '9') + x.t.id,
             go: () => doTask(x),
           });
@@ -594,8 +594,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
         focus ||
         (typeof me.nocode === 'string' && d < me.nocode) ||
         doneKinds.has('code') ||
-        doneKinds.has('again') ||
-        cant.has('code')
+        doneKinds.has('again')
       )
         return false;
       const old = again.find((x) => x.nx && x.nx <= d);
@@ -620,13 +619,12 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
     };
 
     if (!off) {
-      const planned = did.length + (running ? 1 : 0) + picked.length + room + skipped,
+      const planned = did.length + (running ? 1 : 0) + picked.length + room,
         turn = gap(me.made, d);
-      const hadRecall = doneKinds.has('recall') || [...cant].some((k) => k.startsWith('rec:')),
+      const hadRecall = doneKinds.has('recall'),
         hadCode = doneKinds.has('code') || doneKinds.has('again');
-      const codeOn =
-        me.practice !== 'off' && !focus && !cant.has('code') && !(typeof me.nocode === 'string' && d < me.nocode);
-      const had = hadRecall || hadCode || cant.has('code');
+      const codeOn = me.practice !== 'off' && !focus && !(typeof me.nocode === 'string' && d < me.nocode);
+      const had = hadRecall || hadCode;
       if (planned >= 4) {
         // a full day: one recall, study, one problem
         if (room > 0 && !hadRecall) recall();
@@ -635,7 +633,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
         if (room > 0 && !hadCode) code();
       } else if (planned >= 2) {
         // two or three sessions: study first, and one place shared by recall and coding on alternate days
-        if (!had && (room > 1 || doneKinds.has('learn') || doneKinds.has('revise'))) {
+        if (!had && room > 0 && (room > 1 || doneKinds.has('learn') || doneKinds.has('revise'))) {
           if (turn % 2 === 0) {
             if (!recall()) code();
           } else if (!code()) recall();
@@ -649,6 +647,24 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       while (room > 0 && isToday && !!day?.mo && learn(2));
       if (codeOn && room > 0 && !hadCode && !picked.some((r) => r.kind === 'code' || r.kind === 'again')) code();
       if (room > 0 && !hadRecall && !picked.some((r) => r.kind === 'recall')) recall();
+      // "Not today": the day is planned as before and only that session goes, so its place stays empty
+      if (cant.size) {
+        const put = (r: Row) =>
+          r.kind === 'learn'
+            ? cant.has('top:' + r.ref![0])
+            : r.kind === 'code' || r.kind === 'again'
+              ? cant.has('code')
+              : r.kind === 'recall'
+                ? r.ref!.some((id) => cant.has('rec:' + id))
+                : cant.has(r.key);
+        const gone = picked.filter(put);
+        for (let k = picked.length - 1; k >= 0 && gone.length < skipped; k--)
+          if (!gone.includes(picked[k]) && picked[k].kind !== 'task') gone.push(picked[k]);
+        for (const r of gone) {
+          giveBack(r);
+          picked.splice(picked.indexOf(r), 1);
+        }
+      }
       // the session that makes the day count comes first: study before a recall or a problem
       const rank = (r: Row) =>
         r.kind === 'task'
@@ -893,10 +909,6 @@ const partName = (t: Topic, done: number) => ((t.m || 1) > 1 ? `${t.n}, part\u00
 /** A long task is planned in parts, and each says which one it is. */
 const taskName = (t: Task, done: number, len: number) =>
   t.m > len * 1.4 ? `${t.n}, part\u00a0${Math.floor((done + 5) / len) + 1}` : t.n;
-const isoOf = (ms: number) => {
-  const x = new Date(ms);
-  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-};
 
 /** Everything that was planned since the last open day and wasn't done, and the day each one moved to. */
 export function whatMoved(w: World, plan: Plan): { n: string; to: string }[] {

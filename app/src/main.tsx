@@ -20,7 +20,11 @@ async function main() {
   document.getElementById('wait')?.remove();
   keepTime();
   void readLink();
-  if (canSignIn && (wasSignedIn() || (who && who !== GUEST))) loadCloud().catch(() => {});
+  if (canSignIn && (wasSignedIn() || (who && who !== GUEST))) {
+    const load = () => loadCloud().catch(() => {});
+    void load();
+    addEventListener('online', load); // opened without a connection right after an update: the accounts part comes later
+  }
   effect(() => {
     const c = cloud.value;
     if (c) c.boot();
