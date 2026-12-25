@@ -220,6 +220,7 @@ function listen(b: string) {
           return;
         }
         if (b === 'setup') {
+          if (s.exists()) restoring = false;
           if (s.exists() && !known) {
             known = true;
             void write(KNOWN(), 1);
@@ -240,19 +241,33 @@ function listen(b: string) {
     ),
   );
 }
-/** The account's first row has vanished. Only if the account itself is gone does this device let go of the plan. */
+/**
+ * The account's first row has vanished. Only if the account itself is gone does this device let go of the plan.
+ * Another device deletes the rows first and the account a moment later, so one look right away would find the account still
+ * there, and this device would put a deleted plan back. It waits, looks twice, and sends nothing meanwhile.
+ */
+let doubting = false,
+  restoring = false;
 async function gone() {
+  if (doubting) return;
   const who = current;
+  doubting = true;
   try {
-    await auth.currentUser?.reload();
+    for (const ms of [2500, 7500]) {
+      await new Promise((r) => setTimeout(r, ms));
+      if (current !== who) return;
+      await auth.currentUser?.reload();
+    }
   } catch (e) {
     const code = (e as { code?: string }).code || '';
-    if (/user-not-found|user-token-expired|invalid-user-token|user-disabled/.test(code)) {
-      if (current === who) await leave('Your account was deleted on another device.');
-      return;
-    }
-    return; // no connection: ask again when something changes
+    // the sign-in itself may have been dropped already by this answer, so what counts is whose plan is open here
+    if (/user-not-found|user-token-expired|invalid-user-token|user-disabled/.test(code) && store.uid.value === who)
+      await leave('Your account was deleted on another device.', who);
+    return; // otherwise no connection: the next change asks again
+  } finally {
+    doubting = false;
   }
+  restoring = true;
   if (current !== who) return;
   // the account is there, only the row is missing: this device has it, so it goes up again
   cloud.setup = {};
@@ -278,7 +293,7 @@ function push(soon = false) {
   timer = window.setTimeout(send, soon ? 0 : 900);
 }
 async function send() {
-  if (sending || !current || refused || holding) return;
+  if (sending || !current || refused || holding || doubting) return;
   for (const p of store.waiting()) listen(p.b); // an older or a later month than the usual ones
   const all = store.waiting().filter((p) => arrived.has(p.b));
   if (!all.length) {
@@ -299,8 +314,11 @@ async function send() {
     await runTransaction(
       db,
       async (tx) => {
-        const s = await tx.get(ref(b)),
-          now = clean(s.data()?.items),
+        const s = await tx.get(ref(b));
+        // a plan that was deleted elsewhere is never started again by what this device still had to say
+        if (known && !restoring && !(b === 'setup' ? s : await tx.get(ref('setup'))).exists())
+          throw Object.assign(new Error('gone'), { code: 'gone' });
+        const now = clean(s.data()?.items),
           items: Record<string, Record<string, unknown>> = {};
         if (Number(s.data()?.v || 0) > SCHEMA) throw Object.assign(new Error('newer'), { code: 'permission-denied' });
         for (const p of mine) {
@@ -324,6 +342,11 @@ async function send() {
     wait = 2000;
   } catch (e) {
     const code = (e as { code?: string }).code || '';
+    if (code === 'gone') {
+      sending = false;
+      void gone();
+      return;
+    }
     if (code === 'permission-denied' || code === 'invalid-argument') {
       refused = true;
       state.value = 'refused';
@@ -381,6 +404,7 @@ async function begin(u: User) {
   if (current === u.uid) return;
   stop();
   current = u.uid;
+  restoring = false;
   state.value = 'starting';
   known = !!(await read(KNOWN()));
   const made = (g: Buckets) => Object.values(g).some((b) => Object.values(b).some((x) => !x.del));
@@ -436,8 +460,7 @@ export function boot() {
   });
 }
 /** Leaves the account on this device and clears its copy here. */
-async function leave(text = '') {
-  const who = current;
+async function leave(text = '', who = current) {
   stop();
   state.value = 'off';
   bridge.value = null;

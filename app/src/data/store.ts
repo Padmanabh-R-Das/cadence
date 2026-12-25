@@ -57,23 +57,67 @@ export const newId = (p = '') =>
 let dirty = new Set<string>(),
   timer = 0;
 const K = (rest: string) => `${uid.value}:${rest}`;
+/** Changes that the device's store hasn't confirmed yet. It is too slow for a page that is closing, localStorage isn't. */
+interface Fresh {
+  changes: Change[];
+  at: number;
+  wait: Pending[];
+}
+let fresh: Fresh[] = [];
+const LAST = 'cadence-last:';
+const jot = (list: Fresh[]) => {
+  try {
+    if (list.length) localStorage.setItem(LAST + tab, JSON.stringify({ who: uid.value, list }));
+    else localStorage.removeItem(LAST + tab);
+  } catch {
+    /* full or refused: the store itself is still written */
+  }
+};
+/** The last seconds of a page that was closed: whatever the store missed is put back, and nothing newer is overwritten. */
+function rescue(who: string) {
+  try {
+    for (const key of Object.keys(localStorage).filter((k) => k.startsWith(LAST))) {
+      const x = JSON.parse(localStorage.getItem(key) || '{}') as { who?: string; list?: Fresh[] };
+      if (x.who !== who) continue;
+      for (const { changes, at, wait } of x.list || []) {
+        const missed = changes.filter((c) => (buckets.value[c.b]?.[c.id]?.u || 0) < at);
+        buckets.value = apply(buckets.value, missed, at);
+        for (const c of missed) dirty.add(c.b);
+        pending.push(...wait.filter((w) => !pending.some((p) => p.seq === w.seq)));
+        fresh.push({ changes, at, wait });
+      }
+      localStorage.removeItem(key);
+    }
+  } catch {
+    /* not offered, or unreadable */
+  }
+  jot(fresh);
+}
 export async function flush() {
   clearTimeout(timer);
   timer = 0;
-  const which = [...dirty];
+  const which = [...dirty],
+    these = fresh;
   dirty = new Set();
   const jobs = which.map((b) => write(K('b:' + b), buckets.value[b] || {}));
   if (uid.value !== GUEST) jobs.push(write(K('pend:' + tab), pending));
   jobs.push(write(K('hist'), history.value.slice(0, 60)));
   await Promise.all(jobs);
+  const had = fresh.length;
+  fresh = fresh.filter((x) => !these.includes(x));
+  if (had && !fresh.length) jot(fresh);
 }
 const later = () => {
-  if (!timer) timer = window.setTimeout(flush, 150);
+  if (!timer) timer = window.setTimeout(flush, 60);
+};
+const closing = () => {
+  if (fresh.length) jot(fresh);
+  void flush();
 };
 addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') void flush();
+  if (document.visibilityState === 'hidden') closing();
 });
-addEventListener('pagehide', () => void flush());
+addEventListener('pagehide', closing);
 
 // ── other tabs of the same app ───────────────────────────────────────────
 const wire = 'BroadcastChannel' in globalThis ? new BroadcastChannel('cadence') : null;
@@ -115,15 +159,18 @@ export function change(changes: Change[], label = '', say = !!label): string {
   buckets.value = apply(before, changes, at);
   for (const c of changes) dirty.add(c.b);
   for (const f of heard) f(changes, at);
-  if (uid.value !== GUEST)
-    for (const c of changes)
-      pending.push({
-        ...c,
-        f: { ...c.f },
-        seq: ++seq,
-        at,
-        was: Object.fromEntries(Object.keys(c.f).map((k) => [k, before[c.b]?.[c.id]?.[k] ?? null])),
-      });
+  const wait: Pending[] =
+    uid.value === GUEST
+      ? []
+      : changes.map((c) => ({
+          ...c,
+          f: { ...c.f },
+          seq: ++seq,
+          at,
+          was: Object.fromEntries(Object.keys(c.f).map((k) => [k, before[c.b]?.[c.id]?.[k] ?? null])),
+        }));
+  pending.push(...wait);
+  fresh.push({ changes, at, wait });
   let id = '';
   if (label) {
     id = newId('h');
@@ -185,6 +232,7 @@ export async function open(who: string) {
   uid.value = who;
   pending = [];
   dirty = new Set();
+  fresh = [];
   const all = await list(who + ':'),
     b: Buckets = {};
   for (const [k, v] of all) if (k.startsWith(who + ':b:')) b[k.slice(who.length + 3)] = v as Record<string, Item>;
@@ -205,9 +253,10 @@ export async function open(who: string) {
         await remove(k);
       }
     }
+  rescue(who);
   pending.sort((x, y) => x.at - y.at || x.seq - y.seq);
   await write('who', who);
-  if (pending.length) later();
+  if (pending.length || dirty.size) later();
   ready.value = true;
 }
 try {
@@ -228,6 +277,7 @@ export async function clearGuest() {
   clearTimeout(timer);
   timer = 0;
   dirty = new Set();
+  fresh = [];
   buckets.value = {};
   history.value = [];
   await forget(GUEST);
@@ -235,6 +285,14 @@ export async function clearGuest() {
 }
 /** Removes everything this device holds for one person. */
 export async function forget(who: string) {
+  fresh = [];
+  try {
+    for (const k of Object.keys(localStorage))
+      if (k.startsWith(LAST) && (JSON.parse(localStorage.getItem(k) || '{}') as { who?: string }).who === who)
+        localStorage.removeItem(k);
+  } catch {
+    /* not offered */
+  }
   for (const [k] of await list(who + ':')) await remove(k);
 }
 

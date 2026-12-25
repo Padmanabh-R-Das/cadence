@@ -5,3 +5,13 @@ g.removeEventListener ||= () => {};
 g.document ||= { visibilityState: 'visible', addEventListener() {} };
 g.window ||= g;
 g.location ||= { reload() {}, hash: '', search: '' };
+if (!g.localStorage) {
+  // like the browser's: the saved keys are its own enumerable properties
+  const shelf = Object.create({
+    getItem: (k: string) => shelf[k] ?? null,
+    setItem: (k: string, v: string) => void (shelf[k] = String(v)),
+    removeItem: (k: string) => void delete shelf[k],
+    clear: () => Object.keys(shelf).forEach((k) => delete shelf[k]),
+  });
+  g.localStorage = shelf;
+}
