@@ -2,7 +2,8 @@
 import { signal } from '@preact/signals';
 import { REST } from '../config';
 import { DEFAULT_ME, change, hasPlan, newId, today, world } from '../data/store';
-import { freeColour, examChange, readTopics, subjectChanges } from '../data/actions';
+import { freeColour, examChange, subjectChanges } from '../data/actions';
+import { readShared } from '../data/share';
 import { gap, inDays, isDate, isTime, shortDate } from '../model/dates';
 import { revisionDays } from '../model/planner';
 import { Btn, closeSheet, Logo, openSheet, say } from './kit';
@@ -19,10 +20,10 @@ interface Shared {
   gs: boolean;
 }
 export const incoming = signal<Shared | null>(null);
-export async function readLink() {
-  const m = location.hash.match(/^#s=([a-z0-9]{22})$/);
+export async function readLink(id?: string) {
+  const m = id ? ['', id] : location.hash.match(/^#s=([a-z0-9]{22})$/);
   if (!m) return;
-  history.replaceState(null, '', location.pathname);
+  if (!id) history.replaceState(null, '', location.pathname);
   try {
     const r = await fetch(`${REST}/shares/${m[1]}`);
     if (!r.ok) throw new Error(String(r.status));
@@ -53,7 +54,7 @@ function accept(done: () => void) {
   const x = incoming.value!,
     w = world.value,
     t = today.value,
-    l = readTopics(x.topics, true),
+    l = readShared(x.topics),
     old = w.subs.find((s) => s.from === x.id || s.n.toLowerCase() === x.n.toLowerCase());
   const exam = x.date && x.date >= t ? x.date : '';
   if (old) {
@@ -65,7 +66,11 @@ function accept(done: () => void) {
         { b: 'study', id: old.id, f: { from: x.id } },
         ...l
           .filter(([n]) => !have.has(n.toLowerCase()))
-          .map(([n, m], i) => ({ b: 'study', id: newId('t'), f: { k: 'top', s: old.id, n, m, o: last + i } })),
+          .map(([n, m, un], i) => ({
+            b: 'study',
+            id: newId('t'),
+            f: { k: 'top', s: old.id, n, m, o: last + i, ...(un ? { un } : {}) },
+          })),
         ...(exam
           ? [
               e
@@ -114,7 +119,7 @@ function accept(done: () => void) {
 function Offer({ done }: { done: () => void }) {
   const x = incoming.value;
   if (!x) return null;
-  const l = readTopics(x.topics, true),
+  const l = readShared(x.topics),
     old = world.value.subs.some((s) => s.from === x.id || s.n.toLowerCase() === x.n.toLowerCase());
   return (
     <div class="stack">

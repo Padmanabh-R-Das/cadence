@@ -1,0 +1,894 @@
+/* Practice: five rings on the sky, an open book under them. Phones first. */
+div.app.practice main {
+  max-width: none;
+}
+.pr {
+  color: var(--text);
+  position: relative;
+}
+
+/* ── the rings ── */
+.pr-head {
+  color: var(--on);
+  display: grid;
+  gap: 16px;
+  padding: 10px 0 18px;
+}
+.pr-hello > p {
+  margin-top: 5px;
+  color: var(--on-soft);
+  font-size: 16px;
+  line-height: 1.38;
+}
+.pr-next {
+  margin-top: 14px;
+  display: grid;
+  gap: 3px;
+}
+.pr-next > small {
+  color: var(--on-soft);
+  font-weight: 600;
+  font-size: 15px;
+}
+.pr-next > b {
+  font:
+    680 21px/1.2 Bitter,
+    Georgia,
+    serif;
+  font-feature-settings: 'lnum';
+  overflow-wrap: break-word;
+}
+.pr-next .row {
+  margin-top: 9px;
+  gap: 8px;
+}
+.pr-next .btn.main {
+  padding-inline: 34px;
+}
+.pr-next .none {
+  color: var(--on-soft);
+  padding: 0;
+  font-size: 15.5px;
+}
+.pr-next .none .btn {
+  margin-top: 8px;
+}
+.rings {
+  --S: 104px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 10px;
+}
+.ring-btn {
+  width: var(--S);
+  text-align: center;
+  line-height: 1.2;
+  color: var(--on);
+  border-radius: 20px;
+  flex: none;
+}
+.ring-face {
+  display: block;
+  position: relative;
+  width: var(--S);
+  height: var(--S);
+  border-radius: 50%;
+  margin-bottom: 7px;
+  color: var(--text);
+  background: linear-gradient(var(--card), var(--card-low));
+  box-shadow:
+    0 0 0 1px var(--line),
+    inset 0 1px 0 var(--sheen),
+    var(--lift);
+  transition: box-shadow 0.18s;
+}
+.ring-face svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ring-btn.open .ring-face {
+  box-shadow:
+    0 0 0 3px var(--sun),
+    0 0 34px 4px var(--glow);
+}
+.ring-in {
+  position: absolute;
+  inset: 19%;
+  display: grid;
+  place-content: center;
+}
+.ring-in b {
+  font:
+    700 calc(var(--S) * 0.2)/1.05 Bitter,
+    Georgia,
+    serif;
+  font-feature-settings: 'lnum', 'tnum';
+}
+.ring-in small {
+  color: var(--soft);
+  font-size: 14.5px;
+  line-height: 1.12;
+  margin-top: 2px;
+}
+.ring-btn > b {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 650;
+}
+.ring-btn > small {
+  display: block;
+  color: var(--on-soft);
+  font-size: 14.5px;
+}
+.ring-btn.off .ring-face {
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  box-shadow: 0 0 0 1.5px var(--rim);
+}
+.ring-btn.off.open .ring-face {
+  box-shadow: 0 0 0 3px var(--sun);
+}
+.week-line {
+  color: var(--on);
+  font-weight: 560;
+  font-size: 16px;
+  text-align: center;
+}
+.sky-link {
+  font-weight: 660;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 8px 2px;
+  color: var(--on);
+}
+
+/* ── pages and sections ── */
+.pr-pages {
+  display: grid;
+  gap: 12px;
+  margin: 0 -6px;
+}
+.pr-pages > .page {
+  border-radius: 22px;
+  padding: 18px 16px 18px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    inset 0 1px 0 var(--sheen),
+    var(--lift);
+}
+.pr .page {
+  container: page / inline-size;
+}
+.sheet > div:has(> .step-page),
+.pr-part {
+  container: page / inline-size;
+}
+.pr-sec > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+}
+.pr-sec > header h2 {
+  font-size: 21px;
+  min-width: 0;
+}
+.pr-sec .side {
+  color: var(--soft);
+  font-size: 15.5px;
+  white-space: nowrap;
+  flex: none;
+}
+.pr-sec .side .mini-btn {
+  margin: 0 -8px 0 0;
+  padding-block: 10px;
+}
+.pr-sec .hint {
+  margin-top: 7px;
+}
+.on-off {
+  gap: 9px;
+}
+.pr-sec .none {
+  padding: 10px 0 2px;
+}
+.pr-sec .none .btn {
+  margin-top: 8px;
+}
+.foot-row {
+  margin-top: 10px;
+  gap: 8px;
+}
+.pr h3.sub,
+.sheet h3.sub {
+  margin-top: 18px;
+  font-size: 16.5px;
+}
+h3.pr-ask {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+/* ── one line: a dial, the words, and its buttons ── */
+.pr-rows {
+  margin-top: 4px;
+}
+.prob {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 9px 12px;
+  align-items: center;
+  padding: 12px 0;
+}
+.pr-rows > .prob + .prob {
+  border-top: 1px solid var(--line);
+}
+.prob > .t {
+  min-width: 0;
+  line-height: 1.3;
+}
+.prob > .t > b {
+  display: block;
+  font-size: 16.5px;
+  line-height: 1.28;
+  font-weight: 640;
+  overflow-wrap: anywhere;
+}
+.prob > .t small {
+  display: block;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.32;
+  margin-top: 1px;
+}
+.prob > .acts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.prob > .acts > .btn {
+  flex: 1 1 auto;
+  padding-inline: 11px;
+  white-space: nowrap;
+}
+.prob > .more {
+  grid-column: 3;
+  grid-row: 1;
+  margin-right: -9px;
+  color: var(--soft);
+}
+.prob:not(:has(> .more)) > .t {
+  grid-column: 2 / -1;
+}
+.prob.found > .t {
+  grid-column: 1 / 3;
+}
+.prob.found:not(:has(> .more)) > .t {
+  grid-column: 1 / -1;
+}
+.prob.slim:not(:has(> svg, > .num-dial, > .mark-btn)) > .t {
+  grid-column: 1 / -1;
+}
+.prob.slim:not(.line-prob) > .acts,
+.prob.note > .acts,
+.prob.round > .acts {
+  grid-column: 2 / -1;
+}
+.prob.slim > .acts > .btn,
+.prob.note > .acts > .btn,
+.prob.round > .acts > .btn {
+  flex: 0 1 auto;
+  padding-inline: 15px;
+}
+.pr-sec > .btn.bare {
+  margin-left: -14px;
+}
+.btn.how {
+  font-weight: 600;
+}
+.prob.done {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+}
+.prob.done > .acts {
+  grid-column: 3;
+  grid-row: 1;
+}
+.prob.done > .t {
+  grid-column: 2;
+}
+.prob.done > .t > b {
+  font-weight: 560;
+}
+.mark-box,
+.mark-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.mark-dot {
+  display: block;
+}
+.num-dial {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.num-dial > svg {
+  position: absolute;
+  inset: 0;
+}
+.num-dial > b {
+  position: relative;
+  font:
+    700 15px/1 Bitter,
+    Georgia,
+    serif;
+  font-feature-settings: 'lnum', 'tnum';
+}
+.kept {
+  color: var(--ok);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.35;
+}
+span.kept {
+  padding: 9px 0;
+}
+p.kept {
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.prob .note-form {
+  margin: 8px 0 0;
+}
+.note-form .btn {
+  flex: none;
+  min-height: 48px;
+}
+.extra {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.extra .t {
+  grid-column: 1 / -1;
+  line-height: 1.3;
+}
+.extra small {
+  display: block;
+  color: var(--soft);
+  font-size: 15px;
+}
+.extra .t b {
+  font-weight: 640;
+}
+.extra .btn {
+  white-space: nowrap;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sheet .answer[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--act);
+}
+.last8 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.last8 i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--hole);
+}
+.last8 i.x {
+  background: var(--ok);
+}
+.last8 i.y {
+  background: var(--sun);
+}
+.prob > .t .last8 small {
+  margin: 0 0 0 5px;
+  font-size: 14.5px;
+}
+
+/* ── the path of steps ── */
+.path {
+  position: relative;
+  margin: 14px 0 0;
+}
+.way {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.way path {
+  fill: none;
+  stroke-width: 9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.path > li {
+  position: absolute;
+  transform: translate(-50%, -24px);
+  display: grid;
+  justify-items: center;
+}
+.stop {
+  display: grid;
+  justify-items: center;
+  grid-template-rows: 48px auto;
+  align-items: center;
+  width: 100%;
+  border-radius: 16px;
+  line-height: 1.12;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 520;
+  color: var(--soft);
+  min-height: 82px;
+  align-content: start;
+}
+.stop > svg {
+  transition: transform 0.16s;
+}
+.stop > span {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  padding: 0 2px;
+}
+.stop.end > span {
+  background: var(--card);
+  border-radius: 6px;
+}
+.whole {
+  white-space: nowrap;
+}
+.stop.now > span {
+  color: var(--act);
+  font-weight: 680;
+}
+.stop.open > span {
+  color: var(--text);
+  font-weight: 680;
+}
+.stop.open > svg {
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--act);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  color: var(--soft);
+  font-size: 14.5px;
+  margin: 8px 0 2px;
+}
+.legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+/* ── a step and its problems ── */
+.step-head {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.step-head > div:last-child {
+  width: 100%;
+}
+.step-head h2 {
+  font-size: 25px;
+}
+.step-head .what {
+  margin-top: 6px;
+  font-size: 16.5px;
+  line-height: 1.4;
+}
+.step-head .how {
+  margin-top: 7px;
+  color: var(--soft);
+  font-size: 15.5px;
+  line-height: 1.38;
+  font-weight: 450;
+}
+.step-head .bigdial b {
+  font-size: 27px;
+}
+.line-prob {
+  padding: 7px 0;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+}
+.line-prob > .acts > .btn:last-child {
+  min-width: 76px;
+}
+.line-prob > .t {
+  grid-column: 2 / 3 !important;
+}
+.prob.line-prob > .acts {
+  grid-column: 3;
+  grid-row: 1;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+/* ── the notebook ── */
+.notes-list .prob {
+  align-items: start;
+}
+.ask-line {
+  display: block;
+  margin-top: 5px;
+  font-size: 15.5px;
+  line-height: 1.38;
+}
+.word-btn {
+  color: var(--act);
+  font-weight: 640;
+  padding: 6px 0;
+  margin: -6px 0;
+}
+.codes {
+  display: grid;
+  gap: 5px;
+  margin-top: 7px;
+  justify-items: start;
+}
+.codes code {
+  font:
+    14.5px/1.4 ui-monospace,
+    Consolas,
+    monospace;
+  background: var(--well);
+  box-shadow:
+    inset 3px 0 0 var(--k),
+    inset 0 0 0 1px var(--line);
+  border-radius: 8px;
+  padding: 5px 10px 5px 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.codes .was {
+  --k: var(--plum);
+}
+.codes .is {
+  --k: var(--ok);
+}
+.fold-btn,
+.folded summary {
+  display: block;
+  width: 100%;
+  color: var(--act);
+  font-weight: 640;
+  min-height: 44px;
+  padding: 10px 0;
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.points {
+  margin: 8px 0 4px;
+  display: grid;
+  gap: 7px;
+  color: var(--soft);
+  font-size: 15.5px;
+  line-height: 1.38;
+}
+.points li {
+  position: relative;
+  padding-left: 18px;
+}
+.points li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.5em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sun);
+}
+.trouble {
+  margin: 8px 0;
+  line-height: 1.4;
+}
+.trouble p {
+  margin-top: 3px;
+}
+.code-say {
+  margin: 4px 0 6px;
+  line-height: 1.42;
+  font-size: 15.5px;
+}
+.file-path {
+  overflow-wrap: anywhere;
+}
+.warm {
+  color: var(--act) !important;
+  font-weight: 560;
+}
+.back-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 10px 0 2px;
+}
+.back-head svg {
+  flex: none;
+}
+.back-head b {
+  display: block;
+  font-size: 16.5px;
+}
+.back-head small {
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.35;
+  display: block;
+  margin-top: 2px;
+}
+.svg-num {
+  font:
+    700 24px Bitter,
+    Georgia,
+    serif;
+  fill: var(--text);
+  font-feature-settings: 'lnum';
+}
+
+/* a wide enough page keeps everything of a line on one line */
+@container page (min-width: 560px) {
+  .prob > .t,
+  .prob:not(:has(> .more)) > .t {
+    grid-column: 2;
+  }
+  .prob > .acts,
+  .prob.slim:not(.line-prob) > .acts,
+  .prob.note > .acts,
+  .prob.round > .acts {
+    grid-column: auto;
+    flex-wrap: nowrap;
+    gap: 7px;
+  }
+  .prob > .acts > .btn {
+    padding-inline: 11px !important;
+  }
+  .prob {
+    grid-template-columns: 44px minmax(0, 1fr) auto auto;
+  }
+  .prob:not(:has(> .more)) {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+  .prob > .more {
+    grid-column: 4;
+    margin: 0 -9px 0 -8px;
+  }
+  .prob.found {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .prob.found:not(:has(> .more)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .prob.found > .t,
+  .prob.found:not(:has(> .more)) > .t {
+    grid-column: 1;
+  }
+  .prob.found > .more {
+    grid-column: 3;
+  }
+  .prob.slim:not(:has(> svg, > .num-dial, > .mark-btn)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .prob.slim:not(:has(> svg, > .num-dial, > .mark-btn)) > .t {
+    grid-column: 1;
+  }
+  .extra {
+    grid-template-columns: 1fr auto auto;
+  }
+  .extra .t {
+    grid-column: auto;
+  }
+  .step-head {
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+}
+@container page (max-width: 330px) {
+  .line-prob > .acts > .btn:last-child {
+    display: none;
+  }
+  .prob:not(.line-prob, .done, .slim, .note, .round) > .acts > .btn {
+    flex: 1 1 40%;
+  }
+}
+
+@media (hover: hover) {
+  .ring-btn:hover .ring-face {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--sun) 60%, transparent),
+      var(--lift);
+  }
+  .ring-btn.open:hover .ring-face {
+    box-shadow:
+      0 0 0 3px var(--sun),
+      0 0 34px 4px var(--glow);
+  }
+  .stop:hover {
+    color: var(--text);
+  }
+  .stop:hover > svg {
+    transform: scale(1.1);
+  }
+  .mark-btn:hover {
+    background: var(--press);
+  }
+  .word-btn:hover,
+  .fold-btn:hover,
+  .folded summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@media (min-width: 760px) {
+  .rings {
+    --S: 122px;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  .ring-btn > b {
+    font-size: 16.5px;
+  }
+  .pr-pages {
+    margin: 0;
+    gap: 14px;
+  }
+  .pr-pages > .page {
+    padding: 20px 28px 22px;
+  }
+  .pr-hello h1 {
+    font-size: 34px;
+  }
+}
+@media (min-width: 1100px) {
+  .pr-head {
+    grid-template-columns: minmax(270px, 320px) minmax(0, 1fr);
+    gap: 0 44px;
+    padding: 6px 2px 20px;
+  }
+  .rings {
+    --S: clamp(132px, 11.6vw, 168px);
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .ring-btn {
+    margin-top: calc((var(--i) - 1.6) * (var(--i) - 1.6) * 6px);
+  }
+  .ring-in b {
+    font-size: 31px;
+  }
+  .ring-in small {
+    font-size: 14.5px;
+  }
+  .week-line {
+    grid-column: 2;
+    margin-top: -20px;
+  }
+  .pr-book {
+    position: relative;
+    display: grid;
+    grid-template-columns: 54fr 46fr;
+  }
+  .pr-book > .page {
+    padding: 18px 34px 28px;
+  }
+  .pr-book > .l {
+    border-radius: 22px 0 0 22px;
+  }
+  .pr-book > .r {
+    border-radius: 0 22px 22px 0;
+  }
+  .pr-fold {
+    position: absolute;
+    pointer-events: none;
+    inset: 0 auto 0 calc(54% - 34px);
+    width: 68px;
+    background: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.13) 49%, rgb(0 0 0 / 0.18) 50%, transparent);
+  }
+  .pr-book .pr-sec + .pr-sec {
+    margin-top: 26px;
+  }
+  .pr-book .pr-sec > header h2 {
+    font-size: 22px;
+  }
+}
+@media (min-width: 1100px) and (max-height: 760px) {
+  .rings {
+    --S: 132px;
+  }
+  .ring-btn {
+    margin-top: calc((var(--i) - 1.6) * (var(--i) - 1.6) * 4px);
+  }
+  .pr-head {
+    padding-bottom: 14px;
+  }
+  .pr-hello h1 {
+    font-size: 30px;
+  }
+}
+@media (max-width: 359px) {
+  div.app.practice {
+    padding-inline: 4px;
+  }
+  .rings {
+    --S: 88px;
+    gap: 10px 7px;
+  }
+  .ring-in {
+    inset: 14%;
+  }
+  .pr-next .btn {
+    padding-inline: 12px;
+  }
+  .pr-pages {
+    margin: 0 -4px;
+  }
+  .pr-pages > .page {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 759px) {
+  .pr-next .btn {
+    flex: 1;
+    white-space: nowrap;
+  }
+  .pr-next .btn.tight {
+    padding-inline: 10px;
+  }
+}
+@media (forced-colors: active) {
+  .ring-face,
+  .num-dial,
+  .stop svg,
+  .mark-dot {
+    forced-color-adjust: none;
+  }
+}
+@media (pointer: coarse) {
+  .word-btn {
+    display: block;
+    min-height: 44px;
+    margin: 0;
+  }
+  .part-nav button,
+  .pr-sec .side .mini-btn,
+  .sky-link {
+    min-height: 44px;
+  }
+}

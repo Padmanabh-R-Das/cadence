@@ -9,21 +9,40 @@ export const toDate = (d: string) => {
   return new Date(y, m - 1, day);
 };
 export const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+// The planner asks for thousands of days at a time, so each day is worked out once and then remembered.
+const numbers = new Map<string, number>(),
+  names = new Map<number, string>();
+/** Days since 1 January 1970. Counted in UTC, so that no clock change ever makes a day longer. */
+const dayNo = (d: string) => {
+  let n = numbers.get(d);
+  if (n === undefined) {
+    const [y, m, day] = d.split('-').map(Number);
+    numbers.set(d, (n = Math.round(Date.UTC(y, m - 1, day) / 864e5)));
+  }
+  return n;
+};
 export const addDays = (d: string, n: number) => {
-  const x = toDate(d);
-  x.setDate(x.getDate() + n);
-  return iso(x);
+  const k = dayNo(d) + n;
+  if (!(Math.abs(k) < 1e6)) return d; // not a day
+  let x = names.get(k);
+  if (x === undefined) names.set(k, (x = new Date(k * 864e5).toISOString().slice(0, 10)));
+  return x;
 };
 /** days from a to b: positive when b is later */
-export const gap = (a: string, b: string) => Math.round((toDate(b).getTime() - toDate(a).getTime()) / 864e5);
-export const weekday = (d: string) => toDate(d).getDay();
+export const gap = (a: string, b: string) => dayNo(b) - dayNo(a);
+export const weekday = (d: string) => (((dayNo(d) + 4) % 7) + 7) % 7;
 export const isDate = (d: unknown): d is string =>
   typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && iso(toDate(d)) === d;
 export const isTime = (t: unknown): t is string => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 
+const times = new Map<string, number>();
 export const mins = (t: string) => {
-  const [h, m] = t.split(':').map(Number);
-  return h * 60 + m;
+  let x = times.get(t);
+  if (x === undefined) {
+    const [h, m] = t.split(':').map(Number);
+    times.set(t, (x = h * 60 + m));
+  }
+  return x;
 };
 export const hhmm = (m: number) => `${pad(Math.floor(m / 60) % 24)}:${pad(Math.round(m) % 60)}`;
 

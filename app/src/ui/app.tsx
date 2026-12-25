@@ -3,23 +3,30 @@ import { useEffect, useState } from 'preact/hooks';
 import { canSignIn, cloud, state, user, wasSignedIn } from '../data/account';
 import { durable } from '../data/local';
 import { hasPlan, history, ready, today, undo, world } from '../data/store';
-import { gap, longDate } from '../model/dates';
+import { clock, dayShort, gap, monthShort } from '../model/dates';
 import { face, openSignIn } from './account';
 import { First } from './first';
-import { AddLine } from './forms';
-import { Btn, glide, Icon, Logo, Sheets, sheets, Toast } from './kit';
+import { openPart } from './book';
+import { AddLine, openAdd } from './forms';
+import { bringAll, later } from './later';
+import { LookSwitch } from './look';
+import { Btn, closeSheet, glide, Icon, Logo, openSheet, Sheets, sheets, Toast } from './kit';
 import { openMenu } from './menu';
-import { Practice } from './practice';
-import { Subjects } from './subjects';
-import { WeekRing } from './ring';
-import { Countdown, Today } from './today';
-import { Week } from './week';
+import { large } from './live';
+import { Mini } from './mini';
+import { Sky } from './skybox';
+import { flipSound, soundOn } from './sound';
+import { Today } from './today';
+import { Tour } from './tour';
+import { minute } from '../data/plan';
 
 const TABS = [
   ['today', 'Today', Today],
-  ['week', 'Week', Week],
-  ['subjects', 'Subjects', Subjects],
-  ['practice', 'Practice', Practice],
+  ['week', 'Week', later(() => import('./week'), 'Week')],
+  ['subjects', 'Subjects', later(() => import('./subjects'), 'Subjects')],
+  ['practice', 'Practice', later(() => import('./practice'), 'Practice')],
+  ['roadmap', 'Roadmap', later(() => import('./roadmap'), 'Roadmap')],
+  ['log', 'Log', later(() => import('./log'), 'Log')],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 const fromHash = (): Tab => {
@@ -27,6 +34,7 @@ const fromHash = (): Tab => {
   return TABS.some(([k]) => k === h) ? (h as Tab) : 'today';
 };
 const tab = signal<Tab>(fromHash());
+bringAll();
 addEventListener('hashchange', () =>
   glide(() => {
     tab.value = fromHash();
@@ -46,7 +54,7 @@ addEventListener('keydown', (e) => {
     }
   } else if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey && !sheets.value.length) {
     e.preventDefault();
-    if (tab.value !== 'today') location.hash = '#today';
+    openSheet('Add anything', () => <Adding />);
     setTimeout(() => document.getElementById('add')?.focus(), 60);
   }
 });
@@ -79,7 +87,7 @@ export function App() {
     dark = matchMedia('(prefers-color-scheme: dark)');
   useEffect(() => {
     const set = () => {
-      const on = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme;
+      const on = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme === 'dark' ? 'dark' : 'light';
       document.documentElement.dataset.theme = on;
       document
         .querySelector('meta[name=theme-color]')
@@ -118,55 +126,70 @@ export function App() {
       </>
     );
   const t = tab.value,
-    [, name, View] = TABS.find(([k]) => k === t)!,
+    [, , View] = TABS.find(([k]) => k === t)!,
     u = user.value;
   const nudge =
     canSignIn && !u && !wasSignedIn() && t === 'today' && gap(world.value.me.made, today.value) >= 2 && !hushed.value;
-  const bars = (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 8h14M5 12h14M5 16h14" />
-    </svg>
-  );
+  const now = today.value;
   return (
     <>
+      <Sky />
       <div class={`app ${t}`}>
-        <nav class="tabs" aria-label="Main">
-          <p class="brand logo">
-            <Logo /> Cadence
-          </p>
-          {TABS.map(([k, n]) => (
-            <a key={k} class="tab" href={`#${k}`} aria-current={k === t ? 'page' : undefined}>
-              <Icon n={k} />
-              {n}
-            </a>
-          ))}
-          <button type="button" class="me" onClick={openMenu}>
-            <span class="face">{face() || bars}</span>
-            <span class="grow">
-              <b>{u ? u.name || u.email : 'Menu'}</b>
-              <small>{u ? SHORT[state.value] : 'Settings and account'}</small>
+        <header class="bar">
+          <a class="home" href="#today" aria-label="Cadence, Today">
+            <Logo />
+          </a>
+          <nav class="tabs" aria-label="Parts of Cadence">
+            {TABS.map(([k, n]) => (
+              <a key={k} class="tab" href={`#${k}`} aria-current={k === t ? 'page' : undefined}>
+                <Icon n={k} />
+                {n}
+              </a>
+            ))}
+          </nav>
+          <span class="space" />
+          <button type="button" class="tool add-btn" onClick={() => openSheet('Add anything', () => <Adding />)}>
+            <Icon n="plus" size={20} />
+            <span>Add</span>
+          </button>
+          <LookSwitch />
+          <button
+            type="button"
+            class="tool sound"
+            aria-pressed={soundOn.value}
+            aria-label="Sound of the dial"
+            title={soundOn.value ? 'Sound is on' : 'Sound is off'}
+            onClick={flipSound}
+          >
+            <Icon n={soundOn.value ? 'sound' : 'mute'} size={21} />
+          </button>
+          <time class="clock-now" dateTime={now}>
+            <i>{dayShort(now)} </i>
+            {Number(now.slice(8))} {monthShort(now)}, {clock(minute.value)}
+          </time>
+          <button
+            type="button"
+            class="me"
+            onClick={openMenu}
+            aria-label={u ? `Menu, ${u.name || u.email}. ${SHORT[state.value]}` : 'Menu'}
+            title="Menu"
+          >
+            <span class="face">
+              {face() || (
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    d="M5 8h14M5 12h14M5 16h14"
+                  />
+                </svg>
+              )}
             </span>
           </button>
-        </nav>
+        </header>
         <main tabIndex={-1}>
-          <header class="top">
-            <div>
-              {t === 'today' && <WeekRing />}
-              <div>
-                <h1>
-                  {t === 'today'
-                    ? longDate(today.value).replace(/([A-Z][a-z]{2})[a-z]+$/, '$1')
-                    : t === 'week'
-                      ? 'The next seven days'
-                      : name}
-                </h1>
-                {t === 'today' && <Countdown />}
-              </div>
-            </div>
-            <button type="button" class="menu-btn" aria-label="Menu" onClick={openMenu}>
-              <span class="face">{face() || bars}</span>
-            </button>
-          </header>
           {!durable.value && (
             <p class="notice" role="alert">
               <span>This browser isn't keeping your data. Open the menu, Your data, and save a backup file.</span>
@@ -178,7 +201,7 @@ export function App() {
             </p>
           )}
           <View />
-          {nudge && (
+          {nudge && !large.value && (
             <div class="notice" style={{ marginTop: '14px' }}>
               <span>Saved only on this device</span>
               <span class="row keep" style={{ gap: 0 }}>
@@ -202,17 +225,50 @@ export function App() {
               </span>
             </div>
           )}
-          {t === 'today' && (
-            <div class="dock">
-              <AddLine />
-            </div>
-          )}
         </main>
       </div>
+      <Mini here={t === 'today'} />
+      <Tour />
       {over}
     </>
   );
 }
+/** One line for everything. Under it, what else can be added, each with its own short form. */
+const Adding = () => {
+  const go = (f: () => void) => () => {
+    closeSheet(true);
+    f();
+  };
+  const L: [string, string, () => void][] = [
+    ['A task', 'Lab record, resume, a form to send', go(() => openAdd({ kind: 'task' }))],
+    ['An exam or a date', 'Your days before it are planned around it', go(() => openAdd({ kind: 'exam' }))],
+    ['A subject or a course', 'With its topics, in one go', go(() => (location.hash = '#subjects'))],
+    ['A doubt or a thought', 'It waits in the book, you go on working', go(() => { location.hash = '#today'; openPart('doubts'); })],
+    ['Work you did already', 'It counts on its own day', go(() => { location.hash = '#today'; openPart('fill'); })],
+  ]; // prettier-ignore
+  return (
+    <div class="stack">
+      <AddLine />
+      <p class="soft">
+        Write it as you would say it: "Maths quiz 12 Jan, chapters 1 to 3" or "busy Saturday 4 to 6". Cadence shows what
+        it understood before anything changes.
+      </p>
+      <ul class="menu">
+        {L.map(([n, d, f]) => (
+          <li key={n}>
+            <button type="button" onClick={f}>
+              <span>
+                {n}
+                <small>{d}</small>
+              </span>
+              <Icon n="on" size={18} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
 const SHORT = {
   off: '',
   starting: 'Getting your plan…',

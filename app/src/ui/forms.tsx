@@ -309,6 +309,7 @@ const KINDS: [AddKind, string][] = [
   ['event', 'Event'],
   ['busy', 'Busy'],
   ['off', 'Day off'],
+  ['break', 'No classes'],
 ];
 function AddForm() {
   const p = got.value!,
@@ -317,7 +318,7 @@ function AddForm() {
     },
     needs = p.kind !== 'task' && !p.rep,
     sub = world.value.subs.find((s) => s.id === p.s);
-  const several = p.kind === 'off' || (p.kind === 'event' && !!p.to),
+  const several = p.kind === 'off' || p.kind === 'break' || (p.kind === 'event' && !!p.to),
     auto = p.kind === 'exam' && sub ? `${sub.n} exam` : '';
   const save = () => {
     const n = p.n.trim() || auto;
@@ -328,7 +329,8 @@ function AddForm() {
     if (needs && !p.d) return say('Choose a date.');
     if (needs && p.d! < today.value) return say('Choose a date from today on.');
     if (p.kind === 'busy' && !p.a) return say('Choose when you are busy.');
-    if (p.kind === 'busy' && p.b && mins(p.b) <= mins(p.a!)) return say('It has to end after it starts.');
+    if (p.kind === 'busy' && p.b && mins(p.b) <= mins(p.a!) && !(mins(p.a!) >= 1020 && mins(p.b) < 360))
+      return say('It has to end after it starts.');
     closeSheet(true);
     addParsed({ ...p, n });
     text.value = '';
@@ -430,7 +432,8 @@ function AddForm() {
           />
         </div>
       ) : (
-        p.kind !== 'off' && (
+        p.kind !== 'off' &&
+        p.kind !== 'break' && (
           <div class="two">
             <Field label="From">
               <input class="in" type="time" value={p.a || ''} onChange={(e) => set({ a: val(e) || null })} />

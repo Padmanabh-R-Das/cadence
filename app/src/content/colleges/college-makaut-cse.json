@@ -1,0 +1,1615 @@
+{
+  "src": [
+    [
+      "MAKAUT Detailed Syllabus, First Year (Semesters I and II), common to all B.Tech programmes, effective 2026-27",
+      "https://makautexam.net/aicte_details/Syllabusnep/btechnepdetailsyllabus.pdf",
+      "2026-12-25"
+    ],
+    [
+      "Syllabus and Curricular Mapping for B. Tech. in Computer Science and Engineering, effective 2023-24",
+      "https://makautexam.net/aicte_details/Syllabus/CSE/AllSem23.pdf",
+      "2026-12-25"
+    ],
+    [
+      "Syllabus for B. Tech in Computer Science & Engineering, Semester V (applicable from 2018-2019)",
+      "https://makautexam.net/aicte_details/Syllabus/CSE/sem5.pdf",
+      "2026-12-25"
+    ],
+    [
+      "Syllabus for B. Tech in Computer Science & Engineering, Semester VI (applicable from 2018-2019)",
+      "https://makautexam.net/aicte_details/Syllabus/CSE/sem6.pdf",
+      "2026-12-25"
+    ],
+    [
+      "Syllabus for B. Tech in Computer Science & Engineering, Semester VII (applicable from 2018-2019)",
+      "https://www.makautexam.net/aicte_details/Syllabus/CSE/sem7.pdf",
+      "2026-12-25"
+    ]
+  ],
+  "sems": {
+    "1": [
+      [
+        "Mathematics – I",
+        "BS-M101",
+        3,
+        "c",
+        "Mathematics",
+        [
+          [
+            "Calculus of a Single Variable",
+            "Review of limits, continuity and differentiation|Successive differentiation and Leibnitz's theorem|Rolle's and mean-value theorems|Taylor's and Maclaurin's series with applications|Maxima and minima of one variable|Definite and improper integrals|Reduction formulae in outline"
+          ],
+          [
+            "Calculus of Several Variables",
+            "Functions of two and more variables|Partial derivatives|Total differential and error estimation|The chain rule|Euler's theorem on homogeneous functions|Maxima and minima of two variables|Method of Lagrange multipliers in outline"
+          ],
+          [
+            "Multiple Integrals",
+            "Double integrals in Cartesian and polar coordinates|Change of order of integration|Computation of area and volume|Idea of the triple integral"
+          ],
+          [
+            "Matrices and Linear Algebra",
+            "Rank of a matrix by elementary transformation|Consistency and solution of linear equations|Eigenvalues and eigenvectors|Cayley–Hamilton theorem and its use|Diagonalisation in outline"
+          ]
+        ]
+      ],
+      [
+        "Physics",
+        "BS-PH101",
+        3,
+        "c",
+        "Physics",
+        [
+          [
+            "Oscillations and Waves",
+            "Simple harmonic motion and its differential equation|Damped harmonic oscillation: under-, critically and over-damped|Forced oscillation|Amplitude and phase resonance|Sharpness of resonance and quality factor|Superposition of collinear and perpendicular oscillations|Lissajous figures|One-dimensional wave equation and its solution|Energy transport by a wave"
+          ],
+          [
+            "Wave Optics",
+            "Coherence and conditions for interference|Division of wavefront and of amplitude|Interference in thin films|Wedge-shaped film|Newton's rings and measurement of wavelength|Fraunhofer diffraction at a single slit|Double slit and plane transmission grating|Resolving power|Polarisation|Malus' law|Brewster's law|Double refraction|Quarter- and half-wave plates"
+          ],
+          [
+            "Lasers and Fibre Optics",
+            "Spontaneous and stimulated emission|Einstein's A and B coefficients|Population inversion and pumping|Optical resonator|Helium–neon, ruby and semiconductor lasers|Holography in outline|Industrial and metrological applications of lasers|Optical fibre: total internal reflection|Acceptance angle|Numerical aperture|Step-index and graded-index fibre|Attenuation and dispersion|Fibre sensors"
+          ],
+          [
+            "Quantum Mechanics",
+            "Inadequacy of classical physics|Photoelectric and Compton effects revisited|de Broglie hypothesis and Davisson–Germer experiment|Wave function and its interpretation|Heisenberg's uncertainty principle with applications|Time-independent Schrödinger equation|Particle in one-dimensional infinite potential well|Step potential and quantum tunnelling in outline"
+          ],
+          [
+            "Physics of Materials",
+            "Free electron theory and its failures|Origin of the energy band|Classification of solids on band structure|Intrinsic and extrinsic semiconductors|Fermi level and carrier concentration|Hall effect|Dielectric and magnetic materials in outline|Superconductivity: Meissner effect|Type I and Type II superconductors and applications|Introduction to nanomaterials: quantum confinement|Nanomaterial synthesis in outline|Nanomaterial characterisation and engineering uses"
+          ]
+        ]
+      ],
+      [
+        "Basic Electrical and Electronics Engineering",
+        "ES-EE101",
+        4,
+        "c",
+        "",
+        [
+          [
+            "Direct Current Circuits",
+            "Circuit elements and their v–i relations|Independent and dependent sources|Kirchhoff's voltage and current laws|Mesh and nodal analysis|Star–delta transformation|Superposition theorem|Thevenin, Norton and maximum power transfer theorems|Transient response of RL and RC circuits"
+          ],
+          [
+            "Alternating Current Circuits",
+            "Generation of alternating voltage|Average and root mean square values|Form and peak factors|Phasor representation|Analysis of R, L, C circuits|Series and parallel RLC circuits|Impedance and admittance|Real, reactive and apparent power|Power factor and its improvement|Series and parallel resonance|Balanced three-phase systems|Star and delta connection|Three-phase power measurement in outline"
+          ],
+          [
+            "Transformers and Rotating Machines",
+            "Single-phase transformer: construction and principle|Transformer equivalent circuit|Transformer losses, efficiency and regulation|Auto-transformer in outline|DC machines: construction|DC machine e.m.f. and torque equations|Types of excitation|DC machine characteristics and starting|Three-phase induction motor: rotating magnetic field|Slip and torque–slip characteristic|Induction motor starting methods|Stepper motor and brushless DC motor"
+          ],
+          [
+            "Semiconductor Devices",
+            "Intrinsic and extrinsic semiconductors|p–n junction forward and reverse characteristics|Half-wave, full-wave and bridge rectifiers|Capacitor filter and ripple factor|Zener diode and voltage regulation|Light-emitting and photo diodes|BJT configurations and characteristics|BJT as a switch and amplifier|Operational amplifier as an ideal block|Inverting and non-inverting configurations|Feedback and amplifier gain|Op-amp as summing, difference and integrator block|Regulated power supply as a complete system"
+          ],
+          [
+            "Digital Logic, Measurement and Safety",
+            "Binary, octal and hexadecimal systems and conversion|Boolean algebra and De Morgan's theorems|Logic gates and simplifying small expressions|Half and full adder|Moving-coil and moving-iron instruments|Digital multimeter and cathode ray oscilloscope|Electrical safety: effects of current on body|Earthing, fuse and miniature circuit breaker|Residual current device|Elements of Indian wiring practice|Multiplexer and decoder and their use|Flip-flop, register and counter in outline|Analog-to-digital and digital-to-analog conversion idea|Introduction to the microcontroller"
+          ]
+        ]
+      ],
+      [
+        "English for Communication Skills",
+        "AEC-101",
+        2,
+        "c",
+        "",
+        [
+          [
+            "The Grammar and Vocabulary of Technical English",
+            "Common error analysis for Indian learners|Articles, prepositions and subject–verb agreement|Tense sequence, modals and voice|Sentence structure and avoiding run-ons|Technical vocabulary building|Word roots, affixes and collocation|Register: formal, neutral and informal usage"
+          ],
+          [
+            "Reading and Comprehension",
+            "Skimming, scanning and intensive reading|Identifying thesis, argument and evidence|Reading a data table, graph and specification|Note-making in linear and diagrammatic form|Summarising and précis writing|Paraphrase and avoiding plagiarism"
+          ],
+          [
+            "Technical Writing",
+            "Paragraph unity, coherence and cohesion|Technical definition and description of an object|Describing a process and a mechanism|Instructions and procedures|Classification and comparison|Business correspondence: e-mail, memorandum, notice, circular|Letters of enquiry, order and complaint|Short technical report and its structure|Use of visual aids in text"
+          ],
+          [
+            "Listening and Speaking",
+            "Listening for gist and for detail|Note-taking from a lecture|Barriers to listening|Pronunciation, stress and intonation|Oral presentation: structure, delivery and slides|Handling questions in presentations|Group discussion: initiating, agreeing, disagreeing, summarising|Telephone and video-conference etiquette"
+          ],
+          [
+            "Communication for Employability",
+            "Résumé and CV: structure and action verbs|Quantified achievement and common faults|Covering letter and statement of purpose|Selection interview preparation|Behavioural questions and the STAR method|Post-interview follow-up|Building a professional digital presence|Ethics of self-representation"
+          ]
+        ]
+      ],
+      ["Physics Lab", "BS-PH191", 1.5, "l", "", []],
+      ["Engineering Graphics & Design / Workshop Practice", "ES-ME191 / ES-ME192", 1.5, "l", "", []],
+      ["Basic Electrical and Electronics Engineering Lab", "ES-EE191", 2, "l", "", []],
+      ["NCC / NSS / Yoga and Sports", "VAC-181", 3, "o", "", []],
+      ["Skill Enhancement Course: MOOCs / Skills", "SEC-181", 3, "o", "", []],
+      ["Indian Knowledge Systems / Indian Constitution", "MC-181 / MC-182", 0, "o", "", []]
+    ],
+    "2": [
+      [
+        "Mathematics – II",
+        "BS-M201",
+        3,
+        "c",
+        "Mathematics",
+        [
+          [
+            "Ordinary Differential Equations",
+            "First order linear differential equations|Exact equations and integrating factors|Higher order linear equations, constant coefficients|Complementary function and particular integral|Method of variation of parameters|Cauchy–Euler equation|Applications to growth, decay and oscillation"
+          ],
+          [
+            "Laplace Transform",
+            "Laplace transform and elementary properties|Transforms of standard functions|Inverse Laplace transform|Shifting theorems|Transforms of derivatives and integrals|Solving initial-value problems by Laplace transform|Unit-step function in outline"
+          ],
+          [
+            "Vector Calculus",
+            "Scalar and vector fields|Gradient, divergence and curl|Line, surface and volume integrals|Theorems of Green, Gauss and Stokes"
+          ],
+          [
+            "Functions of a Complex Variable",
+            "Functions of a complex variable|Analyticity and Cauchy–Riemann equations|Harmonic functions|Elementary conformal mappings in outline|Cauchy's integral theorem and formula"
+          ],
+          [
+            "Fourier Series",
+            "Periodic functions and Fourier series|Euler formulae|Even and odd functions|Half-range series|Elements of harmonic analysis"
+          ]
+        ]
+      ],
+      [
+        "Biology for Engineers",
+        "BS-BI201",
+        2,
+        "c",
+        "Biology",
+        [
+          [
+            "Why Biology for the Engineer",
+            "Living and non-living systems|Hierarchy of biological organisation|Classification and diversity of life|Prokaryotic and eukaryotic cells|Principal organelles and their function|Cell membrane as a selective barrier|Scale in biology and square–cube law|Biology as a source of engineering design"
+          ],
+          [
+            "Biomolecules and Enzymes",
+            "Carbohydrates, lipids, proteins and nucleic acids|Peptide bond and levels of protein structure|Enzymes as catalysts: active site, specificity|Effect of temperature and pH on enzymes|Michaelis–Menten kinetics in outline|Enzyme inhibition|Industrial and diagnostic uses of enzymes|Immobilised enzymes"
+          ],
+          [
+            "Biological Information",
+            "Structure of DNA and RNA|Replication, transcription and translation|Genetic code|Gene and chromosome|Mendelian inheritance in outline|Mutation and its causes|Recombinant DNA technology in principle|Polymerase chain reaction|Outline of gene editing|Bioinformatics and biological databases"
+          ],
+          [
+            "Energy and Transport in Living Systems",
+            "Bioenergetics: thermodynamics of the living cell|Free energy and ATP|Photosynthesis and cellular respiration in outline|Diffusion, osmosis and active transport|Circulatory system and mechanics of blood flow|Nerve impulse as a signal|Homeostasis and feedback control"
+          ],
+          [
+            "Biology in Engineering Practice",
+            "Biomimetics: lotus effect, gecko foot, honeycomb|Biomimetic design method|Biomaterials and biocompatibility|Implants and prostheses|Tissue engineering and scaffolds|Biosensors: principle, transduction, applications|Bioinstrumentation: ECG and imaging modalities|Environmental biotechnology: bioremediation, biofuels|Bioethics and biosafety"
+          ]
+        ]
+      ],
+      [
+        "Chemistry",
+        "BS-CH201",
+        3,
+        "c",
+        "",
+        [
+          [
+            "Atomic and Molecular Structure",
+            "Failure of classical mechanics|Schrödinger equation and particle in a box|Atomic and molecular orbitals|MO theory of diatomic molecules|Bond order and magnetic behaviour|π-molecular orbitals of conjugated systems|Band theory: conductors, semiconductors, insulators|Crystal-field splitting and colour of complexes"
+          ],
+          [
+            "Thermodynamics, Equilibrium and Kinetics",
+            "First, second and third laws review|Entropy, free energy and spontaneity|Thermodynamics of mixtures and chemical potential|Chemical and phase equilibrium|Phase rule and phase diagrams|Chemical kinetics: order and molecularity|Rate law|Arrhenius equation and activation energy|Elements of catalysis"
+          ],
+          [
+            "Electrochemistry and Corrosion",
+            "Electrode potential and electrochemical series|Nernst equation|Galvanic and concentration cells|Conductance and its measurement|Batteries: primary, secondary, lithium-ion|Fuel cells|Electrochemical mechanism of corrosion|Dry and wet corrosion|Factors affecting corrosion rate|Protection: coatings, cathodic protection, inhibitors"
+          ],
+          [
+            "Engineering Materials and Water",
+            "Metals and alloys in outline|Addition and condensation polymerisation|Thermoplastics, thermosets and elastomers|Conducting and biodegradable polymers|Degree of polymerisation|Composites and nanomaterials in outline|Water hardness and its determination|Boiler troubles|Softening: lime–soda, zeolite, ion-exchange|Municipal water treatment|Specifications for industrial water"
+          ],
+          [
+            "Instrumental Methods and Analysis",
+            "Electromagnetic spectrum and basis of spectroscopy|Beer–Lambert law|UV–visible and infrared spectroscopy|NMR spectroscopy in outline|Elementary chromatography|Accuracy, precision and measurement uncertainty"
+          ]
+        ]
+      ],
+      [
+        "Programming for Problem Solving",
+        "ES-CS201",
+        3,
+        "c",
+        "Programming in C",
+        [
+          [
+            "Problem Solving and Computational Thinking",
+            "Anatomy of a computer and stored program|Compiler, interpreter and translation process|Problem definition, decomposition and abstraction|Pattern recognition|Algorithm and its properties|Flowchart symbols and construction|Pseudocode and stepwise refinement|Testing an algorithm by hand tracing|Syntax, run-time and logical errors"
+          ],
+          [
+            "Fundamentals of C",
+            "Structure of a C program|Character set, identifiers and keywords|Data types, qualifiers and ranges|Constants and variables|Operators, precedence and associativity|Type conversion|Formatted and unformatted input/output|if, if–else, nested if and switch|while, do–while and for loops|break, continue and goto|Nested loops"
+          ],
+          [
+            "Functions and Program Structure",
+            "Function declaration, definition and call|Parameter passing by value and return values|Scope and lifetime|Storage classes: auto, register, static, extern|Recursion and its trace|Factorial, Fibonacci, GCD, Towers of Hanoi|Recursion vs iteration|Preprocessor, macros and header files|Modular design and separate compilation"
+          ],
+          [
+            "Arrays, Strings and Pointers",
+            "One- and two-dimensional arrays|Passing an array to a function|Matrix operations|Strings and the standard string library|Character handling|Pointers: address and dereference operators|Pointer arithmetic|Pointers and arrays|Pointer to a function and array of pointers|Call by reference|Dynamic memory: malloc, calloc, realloc, free|Common pointer errors"
+          ],
+          [
+            "Structures, Files and Algorithm Efficiency",
+            "Structures and unions|Array of structures and nested structures|Pointer to a structure|typedef and enumerated type|File handling: text and binary streams|File opening modes, reading and writing|Random access and error handling|Reading data from a CSV file|Linear and binary search|Bubble, selection and insertion sort|Order of growth and comparing algorithms"
+          ]
+        ]
+      ],
+      [
+        "Environmental Science",
+        "VAC-201",
+        3,
+        "c",
+        "",
+        [
+          [
+            "The Environment, Ecosystems and Biodiversity",
+            "Multidisciplinary nature of environmental studies|Natural resources and consequences of over-use|Structure and function of an ecosystem|Energy flow, food chain, ecological pyramid|Major ecosystems in brief|Biodiversity: genetic, species and ecosystem|Value of biodiversity and ecosystem services|Threats to biodiversity and conservation|India as a mega-diverse country"
+          ],
+          [
+            "Environmental Pollution and the Global Challenges",
+            "Air, water, soil, noise and thermal pollution|Solid, hazardous and electronic waste management|Triple planetary crisis|Global water resources|Microplastics and groundwater overextraction|Lifestyle, consumption and environmental impact|Ecological and carbon footprint"
+          ],
+          [
+            "India's Sustainability Policy and Legal Framework",
+            "Constitutional provisions on environment|Water, Air and Environment (Protection) Acts|Wildlife Protection and Forest Conservation Acts|India's climate policy and NDCs|UN Sustainable Development Goals|National Solar and Green Hydrogen Missions|Jal Jeevan Mission and Atal Bhujal Yojana|Smart Cities Mission and AMRUT"
+          ],
+          [
+            "Mission LiFE and Behavioural Change",
+            "Mission LiFE: context, genesis and launch|Pillars of demand, supply and policy|Circular economy of mindful consumption|Individual and collective behaviour|Theories of behavioural change|Designing a behavioural nudge|India's traditions of sustainability"
+          ],
+          [
+            "The Seven Themes of Mission LiFE, and Practice",
+            "Save energy and save water|Reduce single-use plastic|Sustainable food systems|Reduce waste and e-waste|Adopt healthy lifestyles|Communication for behavioural change|Meri LiFE portal and app|Community engagement and social responsibility|Field portfolio: audit, footprint, behavioural intervention"
+          ]
+        ]
+      ],
+      ["Physics Lab / Chemistry Lab", "BS-PH291 / BS-CH291", 1.5, "l", "", []],
+      ["Programming for Problem Solving Lab", "ES-CS291", 1.5, "l", "", []],
+      ["Engineering Graphics & Design / Workshop Practice", "ES-ME291 / ES-ME292", 1.5, "l", "", []],
+      ["Language Laboratory", "AEC-291", 1, "l", "", []],
+      ["Essentials for Professional Skills", "AEC-281", 1.5, "o", "", []],
+      ["Skill Enhancement Course: MOOCs / Skills", "SEC-282", 3, "o", "", []],
+      ["Indian Knowledge Systems / Indian Constitution", "MC-281 / MC-282", 0, "o", "", []]
+    ],
+    "3": [
+      [
+        "Analog and Digital Electronics",
+        "ESC 301",
+        0,
+        "c",
+        "",
+        [
+          [
+            "",
+            "Classes of amplifiers: Class A, B, AB, C|Amplifier power and efficiency|Recap of feedback and oscillation|Phase shift oscillator|Wein bridge oscillator|Astable and monostable multivibrators|Schmitt trigger circuits|555 timer"
+          ],
+          [
+            "",
+            "Binary number system and Boolean algebra recap|BCD, ASCII, EBCDIC and Gray codes|Code conversions|Signed binary with 1's and 2's complement|Binary arithmetic|Venn diagram|Representation in SOP and POS forms|Minimisation of logic expressions by algebraic method|Half and full adder and subtractor|Encoder and decoder|Comparator|Multiplexer and demultiplexer|Parity generator"
+          ],
+          [
+            "",
+            "Basic flip-flop and latch|SR, JK, D and T flip-flops|JK master-slave flip-flop|Registers: SISO, SIPO, PIPO, PISO|Ring counter|Johnson counter|Synchronous and asynchronous counters: basic concept|Design of Mod N counter"
+          ],
+          [
+            "",
+            "D/A conversion: R-2R ladder|A/D conversion: successive approximation|Logic families: TTL, ECL, MOS and CMOS"
+          ]
+        ]
+      ],
+      [
+        "Data Structure & Algorithms",
+        "PCC-CS301",
+        0,
+        "c",
+        "Data Structures",
+        [
+          [
+            "",
+            "Basic terminologies: elementary data organisations|Data structure operations: insertion, deletion, traversal|Analysis of an algorithm|Asymptotic notations|Time-space trade-off|Linear search and binary search|Complexity analysis of searching"
+          ],
+          [
+            "",
+            "ADT stack and its operations|Applications of stacks: expression conversion and evaluation|ADT queue|Simple queue and circular queue|Priority queue|Operations on queues and their analysis"
+          ],
+          [
+            "",
+            "Singly linked lists: representation in memory|Linked list traversal, searching, insertion, deletion|Linked representation of stack and queue|Header nodes|Doubly linked list operations|Circular linked lists operations and complexity|Basic tree terminologies|Binary tree and threaded binary tree|Binary search tree|AVL tree|Tree operations with complexity analysis|Applications of binary trees|B tree and B+ tree"
+          ],
+          [
+            "",
+            "Objectives and properties of sorting algorithms|Selection sort and bubble sort|Insertion sort|Quick sort and merge sort|Heap sort|Performance comparison of sorting methods|Hashing|Graph basic terminologies and representations|Graph search and traversal algorithms"
+          ]
+        ]
+      ],
+      [
+        "Computer Organisation",
+        "PCC-CS302",
+        0,
+        "c",
+        "Computer Organisation",
+        [
+          [
+            "",
+            "Basic organisation of stored program computer|Operation sequence for program execution|Role of operating systems and compiler/assembler|Fetch, decode and execute cycle|Operator, operand, registers and storage|Instruction format|Instruction sets and addressing modes|Commonly used number systems|Fixed and floating point number representation"
+          ],
+          [
+            "",
+            "Overflow and underflow|Ripple carry and carry look-ahead adders|Design of ALU|Fixed point multiplication: Booth's algorithm|Restoring and non-restoring division|Floating point: IEEE 754 standard"
+          ],
+          [
+            "",
+            "Memory unit design and CPU-memory interfacing|Memory organisation: static and dynamic memory|Memory hierarchy|Associative memory|Cache memory|Virtual memory|Data path design for read/write access"
+          ],
+          [
+            "",
+            "Hardwired and microprogrammed control unit design|Introduction to instruction pipelining|Introduction to RISC architectures|RISC vs CISC architectures|I/O operations: concept of handshaking|Polled I/O, interrupt and DMA"
+          ]
+        ]
+      ],
+      [
+        "Mathematics-III",
+        "BSC 301",
+        0,
+        "c",
+        "Mathematics",
+        [
+          [
+            "",
+            "Convergence of sequence and series|Tests for convergence|Power series|Taylor's series|Series for exponential, trigonometric and logarithmic functions"
+          ],
+          [
+            "",
+            "Limit, continuity and partial derivatives|Chain rule|Implicit function|Jacobian|Directional derivatives|Total derivative|Maxima, minima and saddle points|Gradient, curl and divergence"
+          ],
+          [
+            "",
+            "Double and triple integrals (Cartesian and polar)|Change of order in double integrals|Change of variables: Cartesian to polar|Theorems of Green, Gauss and Stokes"
+          ],
+          [
+            "",
+            "First order differential equations|Exact, linear and Bernoulli's equations|Equations solvable for p, y and x|Clairaut's form|General and singular solution|Second order linear ODEs with constant coefficients|D-operator method|Method of variation of parameters|Cauchy-Euler equation"
+          ],
+          [
+            "",
+            "Basic concept of graph|Walk, path and circuit|Euler and Hamiltonian graphs|Digraph|Incidence and adjacency matrix representation|Basic concept of tree and binary tree|Spanning tree|Kruskal's and Prim's minimal spanning tree algorithms"
+          ]
+        ]
+      ],
+      [
+        "Economics for Engineers (Humanities-II)",
+        "HSMC 301",
+        0,
+        "c",
+        "",
+        [
+          [
+            "",
+            "Economic decision making: overview, problems, role|Decision making process|Engineering costs: fixed, variable, marginal, average|Sunk and opportunity costs|Recurring and nonrecurring costs|Incremental costs|Cash costs vs book costs|Life-cycle costs|Types of estimate|Estimating models: per-unit and segmenting models|Cost indexes|Power-sizing model|Improvement and learning curve|Benefits"
+          ],
+          [
+            "",
+            "Cash flow diagrams, categories and computation|Time value of money|Debt repayment|Nominal and effective interest|Cash flow and rate of return calculations|Treatment of salvage value|Annual cash flow analysis|Analysis periods|Internal rate of return|Incremental analysis|Choosing the best analysis method|Future worth analysis|Benefit-cost ratio analysis|Sensitivity and breakeven analysis|Economic analysis in the public sector"
+          ],
+          [
+            "",
+            "Inflation and price change: definition, effects, causes|Price change with indexes|Composite vs commodity indexes|Price indexes in engineering economic analysis|Cash flows inflating at different rates|Present worth analysis: end-of-year convention|Viewpoint of economic analysis studies|Borrowed money viewpoint|Effect of inflation and deflation|Taxes and economic criteria|Applying present worth techniques|Multiple alternatives|Uncertainty in future events and estimates|Range of estimates|Probability and joint probability distributions|Expected value|Economic decision trees|Risk and risk vs return|Simulation|Real options"
+          ],
+          [
+            "",
+            "Depreciation: basic aspects|Deterioration and obsolescence|Depreciation and expenses|Types of property|Depreciation calculation fundamentals|Depreciation and capital allowance methods|Straight-line and declining balance depreciation|Tax regulations for depreciation|Replacement analysis decision map|Minimum cost life of a new asset|Marginal cost|Accounting: function|Balance sheet and income statement|Financial ratios and capital transactions|Cost accounting|Direct and indirect costs|Indirect cost allocation"
+          ]
+        ]
+      ],
+      ["Analog and Digital Electronics Lab", "ESC 391", 0, "l", "", []],
+      ["Data Structure & Algorithm Lab", "PCC-CS391", 0, "l", "", []],
+      ["Computer Organization Lab", "PCC-CS392", 0, "l", "", []],
+      ["IT Workshop", "PCC-CS393", 0, "l", "", []]
+    ],
+    "4": [
+      [
+        "Discrete Mathematics",
+        "PCC-CS401",
+        0,
+        "c",
+        "Discrete Maths",
+        [
+          [
+            "",
+            "Sets: operations and laws of sets|Cartesian products|Binary relation|Partial ordering relation|Equivalence relation|Image of a set|Sum and product of functions|Bijective functions|Inverse and composite function|Size of a set|Finite and infinite sets|Countable and uncountable sets|Cantor's diagonal argument and power set theorem|Schroeder-Bernstein theorem|Mathematical induction: well-ordering principle|Recursive definition|Division algorithm: prime numbers|Greatest common divisor: Euclidean algorithm|Fundamental theorem of arithmetic"
+          ],
+          ["", "Inclusion and exclusion|Pigeon-hole principle|Permutation and combination"],
+          [
+            "",
+            "Propositional logic: syntax and semantics|Validity and satisfiability|Basic connectives and truth tables|Logical equivalence: laws of logic|Logical implication|Rules of inference|Use of quantifiers|Proof techniques: terminology|Proof methods and strategies|Forward proof|Proof by contradiction|Proof by contraposition|Proof of necessity and sufficiency"
+          ],
+          [
+            "",
+            "Algebraic structures with one binary operation|Semigroups and monoids|Groups|Congruence relation and quotient structures|Free and cyclic monoids and groups|Permutation groups|Substructures|Normal subgroups|Algebraic structures with two binary operations|Rings|Integral domain and fields|Boolean algebra and Boolean ring|Identities of Boolean algebra|Duality|Representation of Boolean function|Disjunctive and conjunctive normal form"
+          ],
+          [
+            "",
+            "Graphs and their properties|Degree, connectivity, path and cycle|Sub graph|Isomorphism|Eulerian and Hamiltonian walks|Graph colouring|Colouring maps and planar graphs|Colouring vertices and edges|List colouring|Perfect graph|Rooted trees|Trees and sorting|Weighted trees and prefix codes|Bi-connected components and articulation points|Shortest distances"
+          ]
+        ]
+      ],
+      [
+        "Computer Architecture",
+        "PCC-CS402",
+        0,
+        "c",
+        "",
+        [
+          [
+            "",
+            "Review of basic computer architecture|Quantitative techniques in computer design|Measuring and reporting performance|Pipelining: basic concepts|Instruction and arithmetic pipeline|Data, control and structural hazards|Techniques for handling hazards|Exception handling|Pipeline optimisation techniques|Compiler techniques for improving performance"
+          ],
+          [
+            "",
+            "Hierarchical memory technology|Inclusion, coherence and locality properties|Cache memory organisations|Techniques for reducing cache misses|Virtual memory organisation|Mapping and management techniques|Memory replacement policies"
+          ],
+          [
+            "",
+            "Instruction-level parallelism: basic concepts|Techniques for increasing ILP|Superscalar processor architectures|Superpipelined processor architectures|VLIW processor architectures"
+          ],
+          [
+            "",
+            "Taxonomy of parallel architectures|Centralised shared-memory architecture: synchronisation|Memory consistency|Interconnection networks|Distributed shared-memory architecture|Cluster computers|Non von Neumann: data flow computers|Reduction computer architectures|Systolic architectures"
+          ]
+        ],
+        "",
+        1
+      ],
+      [
+        "Formal Language & Automata Theory",
+        "PCC-CS403",
+        0,
+        "c",
+        "Theory of Computation",
+        [
+          ["", "Alphabet, languages and grammars|Productions and derivation|Chomsky hierarchy of languages"],
+          [
+            "",
+            "Regular expressions and languages|DFA and equivalence with regular expressions|NFA and equivalence with DFA|Regular grammars and equivalence with finite automata|Properties of regular languages|Pumping lemma for regular languages|Minimisation of finite automata"
+          ],
+          [
+            "",
+            "Context-free grammars and languages|Chomsky and Greibach normal forms|Nondeterministic PDA and equivalence with CFG|Parse trees|Ambiguity in CFG|Pumping lemma for context-free languages|Deterministic pushdown automata|Closure properties of CFLs"
+          ],
+          ["", "Context-sensitive grammars and languages|Linear bounded automata and equivalence with CSG"],
+          [
+            "",
+            "Basic model of Turing machines|Recursively enumerable and recursive languages|Closure properties of TM languages|Variants of Turing machines|Nondeterministic TMs and equivalence with deterministic TMs|Unrestricted grammars and equivalence with TMs|TMs as enumerators"
+          ],
+          [
+            "",
+            "Church-Turing thesis|Universal Turing machine|Universal and diagonalisation languages|Reduction between languages and Rice's theorem|Undecidable problems about languages"
+          ]
+        ]
+      ],
+      [
+        "Design and Analysis of Algorithms",
+        "PCC-CS404",
+        0,
+        "c",
+        "Algorithms",
+        [
+          [
+            "",
+            "Characteristics of algorithm|Asymptotic analysis: best, average and worst case|Performance measurements of algorithm|Time and space trade-offs|Recurrence relations: substitution method|Recursion tree method and Master's theorem"
+          ],
+          [
+            "",
+            "Brute-force strategy|Greedy strategy|Dynamic programming|Branch-and-bound and backtracking|Illustrations of techniques for problem solving|Bin packing|Knapsack and TSP|Heuristics: characteristics and application domains"
+          ],
+          [
+            "",
+            "DFS and BFS traversal algorithms|Shortest path algorithms|Transitive closure|Minimum spanning tree|Topological sorting|Network flow algorithm"
+          ],
+          [
+            "",
+            "Computability of algorithms|Computability classes: P, NP, NP-complete, NP-hard|Cook's theorem|Standard NP-complete problems and reduction techniques"
+          ],
+          ["", "Approximation algorithms|Randomised algorithms|Problems beyond NP: PSPACE"]
+        ]
+      ],
+      [
+        "Biology",
+        "BSC 401",
+        0,
+        "c",
+        "Biology",
+        [
+          [
+            "",
+            "Biology as a scientific discipline|Science vs engineering: eye vs camera|Bird flying and aircraft comparison|Why we need to study biology|18th-century biological observations and discoveries|Brownian motion and origin of thermodynamics"
+          ],
+          [
+            "",
+            "Hierarchy of life forms|Classification criteria: morphological, biochemical, ecological|Classification by cellularity and ultrastructure|Classification by energy and carbon utilisation|Classification by ammonia excretion and habitat|Molecular taxonomy: three kingdoms of life|Model organisms for the study of biology"
+          ],
+          [
+            "",
+            "Mendel's laws|Segregation and independent assortment|Concept of allele|Gene mapping|Gene interaction and epistasis|Meiosis and mitosis in genetics|Recessiveness and dominance|Mapping phenotype to genes|Single gene disorders in humans|Complementation using human genetics"
+          ],
+          [
+            "",
+            "Monomeric units and polymeric structures|Sugars, starch and cellulose|Amino acids and proteins|Nucleotides and DNA/RNA|Two carbon units and lipids"
+          ],
+          [
+            "",
+            "Monitoring enzyme catalysed reactions|How enzymes catalyse reactions|Enzyme classification|Mechanism of enzyme action|Enzyme kinetics and kinetic parameters|RNA catalysis"
+          ],
+          [
+            "",
+            "Molecular basis of information transfer|DNA as genetic material|Hierarchy of DNA structure to nucleosomes|Concept of genetic code|Universality and degeneracy of genetic code|Gene via complementation and recombination"
+          ],
+          [
+            "",
+            "Protein structure and function|Primary, secondary, tertiary and quaternary structure|Proteins as enzymes, transporters, receptors, structural elements"
+          ],
+          [
+            "",
+            "Thermodynamics applied to biological systems|Exothermic/endothermic vs endergonic/exergonic reactions|Keq and standard free energy|Spontaneity|ATP as energy currency|Glycolysis and Krebs cycle|Photosynthesis: synthesis of glucose|Energy yielding and consuming reactions|Concept of energy charge"
+          ],
+          [
+            "",
+            "Concept of single celled organisms|Species and strains|Identification and classification of microorganisms|Microscopy|Ecological aspects of single celled organisms|Sterilisation and media compositions|Growth kinetics"
+          ]
+        ]
+      ],
+      [
+        "Environmental Sciences",
+        "MC-401",
+        0,
+        "o",
+        "",
+        [
+          [
+            "",
+            "Basic ideas of environment|Man, society and environment interrelationship|Mathematics of population growth|Resources: renewable, nonrenewable, potentially renewable|Excessive resource use and population growth|Sustainable development|Materials balance: steady state conservation system|Steady state with non-conservative pollutants|Natural hazards: flood, earthquake, landslide|Anthropogenic degradation: acid rain|Nature and scope of environmental science"
+          ],
+          [
+            "",
+            "Elements of ecology: open and closed systems|Species, population and community|Ecosystem components, types and function|Forest, grassland and desert ecosystems|Aquatic and mangrove ecosystems|Food chain and food web|Biogeochemical cycles: O, C, N, P, S|Biodiversity types and importance|Endemic species and biodiversity hot-spots|Threats to and conservation of biodiversity"
+          ],
+          [
+            "",
+            "Atmospheric composition and layers|Energy balance and heat transfer|Simple global temperature model|Greenhouse effect and its impacts|Global warming, consequences and control|Earth's heat budget|Lapse rate and atmospheric stability|Temperature inversion|Atmospheric dispersion and Gaussian plume model|Primary and secondary pollutants|Sources and effects of air pollutants|Photochemical smog and London smog|Ozone layer depletion by CFC|Air quality standards and control measures"
+          ],
+          [
+            "",
+            "Hydrological cycle and natural water|Water pollutants: origin and effects|River pollution: DO and BOD tests|COD, oil, grease and pH|Lake eutrophication|Ground water: aquifers and flow|Waste water standards|Water treatment system|Primary, secondary and tertiary waste water treatment|Toxic elements: lead, mercury, cadmium, arsenic"
+          ],
+          [
+            "",
+            "Internal structure of earth|Rock and soil|Types of solid waste|Recovery and disposal methods|Hazardous and biomedical waste management"
+          ],
+          [
+            "",
+            "Definition and effects of noise pollution|Noise classification|Noise frequency, pressure and intensity|Noise threshold limit and equivalent level|Noise pollution control"
+          ],
+          [
+            "",
+            "Environmental impact assessment|Environmental audit|Environmental laws and protection act of India|International environmental treaties and protocols"
+          ]
+        ]
+      ],
+      ["Computer Architecture Lab", "PCC-CS492", 0, "l", "", []],
+      ["Design & Analysis Algorithm Lab", "PCC-CS494", 0, "l", "", []]
+    ],
+    "5": [
+      [
+        "Software Engineering",
+        "ESC501",
+        3,
+        "c",
+        "Software Engineering",
+        [
+          [
+            "",
+            "Overview of system analysis and design|Business system concept|System development life cycle|Waterfall model and spiral model|Feasibility analysis and technical feasibility|Cost-benefit analysis|COCOMO model"
+          ],
+          [
+            "",
+            "Context diagram and DFD|Problem partitioning|Top-down and bottom-up design|Decision tree, decision table, structured English|Functional vs object-oriented approach"
+          ],
+          [
+            "",
+            "Structured programming and OO programming|Information hiding and reuse|System documentation|Levels of testing|Integration testing|Test case specification|Reliability assessment|Validation and verification|Metrics, monitoring and control"
+          ],
+          ["", "Project scheduling|Staffing|Software configuration management|Quality assurance|Project monitoring"],
+          [
+            "",
+            "Static and dynamic models|Why modelling|UML class diagram|Collaboration and sequence diagrams|State chart diagram|Activity diagram|Implementation diagram"
+          ]
+        ]
+      ],
+      [
+        "Compiler Design",
+        "PCC-CS501",
+        3,
+        "c",
+        "Compiler Design",
+        [
+          [
+            "Introduction to Compiling",
+            "Compilers and analysis of source program|Phases of the compiler|Cousins of the compiler"
+          ],
+          [
+            "Lexical Analysis",
+            "Role of the lexical analyser|Tokens, patterns and lexemes|Input buffering|Specification and recognition of tokens|Finite automata|Regular expression to NFA and DFA|Lexical analyser generator (Lex)"
+          ],
+          [
+            "Syntax Analysis",
+            "Role of a parser|Context free grammars and writing a grammar|Top down parsing|Nonrecursive predictive parsing (LL)|Bottom up parsing, handles, viable prefixes|Operator precedence parsing|LR parsers (SLR, LALR)|Parser generators (YACC)|Error recovery strategies for parsing"
+          ],
+          [
+            "Syntax Directed Translation",
+            "Syntax directed definitions|Construction of syntax trees|Bottom-up evaluation of S-attributed definitions|L-attributed definitions|Bottom-up evaluation of inherited attributes"
+          ],
+          [
+            "Type Checking",
+            "Type systems|Specification of a simple type checker|Equivalence of type expressions|Type conversions"
+          ],
+          [
+            "Run Time Environments",
+            "Activation trees and control stack|Scope of declaration and binding of names|Storage organisation and activation records|Storage allocation strategies|Parameter passing|Symbol tables|Dynamic storage allocation"
+          ],
+          [
+            "Intermediate Code Generation",
+            "Intermediate languages|Graphical representation|Three-address code|Quadruples, triples and indirect triples"
+          ],
+          [
+            "Code Optimisation",
+            "Basic blocks and flow graphs|DAG representation of basic blocks|Principal sources of optimisation|Loops in flow graphs|Peephole optimisation"
+          ],
+          [
+            "Code Generation",
+            "Issues in code generator design|A simple code generator|Register allocation and assignment"
+          ]
+        ]
+      ],
+      [
+        "Operating Systems",
+        "PCC-CS502",
+        3,
+        "c",
+        "Operating Systems",
+        [
+          [
+            "Introduction",
+            "OS generations and types|OS services and system calls|Layered, monolithic and microkernel structures|Virtual machines|UNIX and Windows case studies"
+          ],
+          [
+            "Processes, Threads and Scheduling",
+            "Process states and PCB|Context switching|Threads and multithreading|Scheduling criteria and algorithms|FCFS, SJF and round robin|Multiprocessor and real-time scheduling (RM, EDF)"
+          ],
+          [
+            "Inter-process Communication",
+            "Critical section and mutual exclusion|Peterson's solution|Producer-consumer problem|Semaphores, monitors and message passing|Classical IPC problems"
+          ],
+          [
+            "Deadlocks",
+            "Necessary conditions for deadlock|Deadlock prevention and avoidance|Banker's algorithm|Deadlock detection and recovery"
+          ],
+          [
+            "Memory Management",
+            "Logical and physical addresses|Contiguous allocation and fragmentation|Paging|Virtual memory and demand paging|Page replacement algorithms"
+          ],
+          [
+            "I/O, Disk and File Management",
+            "I/O devices and DMA|Interrupt handlers and device drivers|Disk scheduling|File access methods and types|Directory structures|Allocation and free-space management"
+          ]
+        ]
+      ],
+      [
+        "Object Oriented Programming",
+        "PCC-CS503",
+        3,
+        "c",
+        "Object-Oriented Programming",
+        [
+          [
+            "Abstract Data Types",
+            "ADT specification and implementation|Concrete state space and invariants|Abstraction function"
+          ],
+          ["Features of Object-Oriented Programming", "Encapsulation|Object identity|Polymorphism"],
+          ["Inheritance and Design Patterns", "Inheritance in OO design|Design patterns|Iterator pattern"],
+          [
+            "Model-View-Controller and Implementation",
+            "Model-view-controller pattern|Commands as methods and objects|Implementing OO language features|Memory management"
+          ],
+          [
+            "Generics, GUIs and Development Process",
+            "Generic types and collections|GUIs with Swing|Software development process"
+          ]
+        ]
+      ],
+      [
+        "Introduction to Industrial Management (Humanities III)",
+        "HSMC-501",
+        3,
+        "c",
+        "",
+        [
+          [
+            "Introduction to Systems and Organisations",
+            "System concepts and management functions|Organisation structure|Division of labour, span of control, delegation|Organisational culture and climate|Morale and job satisfaction|Factory act and labour laws"
+          ],
+          ["CPM and PERT", "CPM and PERT network diagrams|Critical path and floats|Crashing of networks"],
+          [
+            "Materials Management",
+            "Purchasing and storekeeping|Inventory control and EOQ|ABC analysis|Inventory models|Material requirements planning"
+          ],
+          [
+            "Production Planning and Control",
+            "Types of production|Functions of PPC|Gantt charts|Critical ratio scheduling|Bottlenecking"
+          ],
+          ["Value Analysis and Cost Control", "Value analysis and DARSIRI method|Waste reduction|Cost control"],
+          [
+            "Recent Trends in Industrial Management",
+            "ERP and MS Project|Logistics|Just in time|Supply chain management"
+          ]
+        ]
+      ],
+      [
+        "Theory of Computation",
+        "PEC-IT501A",
+        3,
+        "e",
+        "Theory of Computation",
+        [
+          [
+            "Finite State Machines and Finite Automata",
+            "Sequential circuits and state equivalence|DFA and NFA|NFA with epsilon transitions|Minimisation of finite state machines|Moore and Mealy machines"
+          ],
+          [
+            "Regular Languages and Grammars",
+            "Regular expressions|Arden's theorem|Pumping lemma for regular languages|Closure properties|Regular grammars"
+          ],
+          [
+            "Context-free Grammars and Pushdown Automata",
+            "Ambiguity in grammars|Chomsky and Greibach normal forms|Pumping lemma for CFL|Pushdown automata|Equivalence of CFL and PDA|DCFL and DPDA"
+          ],
+          [
+            "Turing Machines",
+            "Turing machine model|Computable functions|Church's hypothesis|Universal Turing machine|Halting problem"
+          ]
+        ]
+      ],
+      [
+        "Artificial Intelligence",
+        "PEC-IT501B",
+        3,
+        "e",
+        "Artificial Intelligence",
+        [
+          [
+            "Introduction, Agents and Problem Solving",
+            "AI problems and techniques|Intelligent agents|State space search|Production systems"
+          ],
+          [
+            "Search Techniques",
+            "Uninformed search strategies|Heuristic search and A*|Local search and hill climbing|Genetic algorithms|Constraint satisfaction problems|Minimax and alpha-beta pruning"
+          ],
+          ["Knowledge and Reasoning", "Knowledge representation issues|Approaches to knowledge representation"],
+          [
+            "Predicate Logic and Probabilistic Reasoning",
+            "Predicate logic and resolution|Natural deduction|Bayesian networks|Dempster-Shafer theory|Fuzzy logic"
+          ],
+          [
+            "NLP, Learning and Expert Systems",
+            "Syntactic and semantic processing|Forms of learning|Decision tree learning|Neural net and genetic learning|Expert system shells|Knowledge acquisition"
+          ]
+        ]
+      ],
+      [
+        "Advanced Computer Architecture",
+        "PEC-IT501C",
+        3,
+        "e",
+        "",
+        [
+          [
+            "Fundamentals and Parallel Architectures",
+            "Computer design fundamentals|Cost-performance analysis|SISD, MISD, SIMD and MIMD|PRAM models"
+          ],
+          [
+            "Dependencies, Networks and Memory",
+            "Data and resource dependencies|Program partitioning and scheduling|Control flow vs data flow|Network topologies|RISC vs CISC|Memory hierarchy and virtual memory"
+          ],
+          [
+            "Pipelining, Multiprocessors and Vector Processing",
+            "Instruction and arithmetic pipelining|Multistage interconnection networks|Cache coherence|Synchronisation|Vector processing"
+          ],
+          [
+            "Array Processors, Dataflow and Parallel Programming",
+            "Array processor structure|Dataflow graphs and Petri nets|VLSI computations|Parallel programming models and compilers"
+          ]
+        ]
+      ],
+      [
+        "Computer Graphics",
+        "PEC-IT501D",
+        3,
+        "e",
+        "Computer Graphics",
+        [
+          [
+            "Graphics Systems and Scan Conversion",
+            "Display devices|RGB colour model|DDA and Bresenham line algorithms|Circle and ellipse generation|Polygon fill algorithms"
+          ],
+          [
+            "2D and 3D Transformation and Viewing",
+            "Translation, rotation and scaling|Homogeneous coordinates|Viewing pipeline|Line and polygon clipping|Cohen-Sutherland, Sutherland-Hodgeman, Cyrus-Beck clipping|3D transformations and viewing|Bezier and B-spline curves|Z-buffer and hidden surface methods|Colour and shading models|Introduction to ray tracing"
+          ]
+        ]
+      ],
+      [
+        "Constitution of India",
+        "MC-CS501",
+        0,
+        "o",
+        "",
+        [
+          [
+            "Introduction to the Constitution",
+            "Meaning and sources of constitution|History of the Indian constitution|Citizenship and preamble|Fundamental rights and duties|Directive principles"
+          ],
+          [
+            "Union Government",
+            "Federalism and Centre-State relations|President|Prime Minister and Council of Ministers|Lok Sabha and Rajya Sabha"
+          ],
+          ["State Government", "Governor|Chief Minister and Council of Ministers|State Secretariat"],
+          [
+            "Local Administration",
+            "District administration|Municipalities|Panchayati Raj|Block and village level administration"
+          ],
+          [
+            "Election Commission",
+            "Role of Election Commission|Chief and other Election Commissioners|State Election Commission|Bodies for SC/ST/OBC and women"
+          ]
+        ]
+      ],
+      ["Software Engineering Lab", "ESC591", 2, "l", "", []],
+      ["Operating System Lab", "PCC-CS592", 2, "l", "", []],
+      ["Object Oriented Programming Lab", "PCC-CS593", 2, "l", "", []]
+    ],
+    "6": [
+      [
+        "Database Management Systems",
+        "PCC-CS601",
+        3,
+        "c",
+        "Databases",
+        [
+          [
+            "",
+            "Database system architecture|Data abstraction and data independence|DDL and DML|Entity-relationship model|Network, relational and object oriented models|Integrity constraints|Data manipulation operations"
+          ],
+          [
+            "",
+            "Relational algebra|Tuple and domain relational calculus|SQL3: DDL and DML constructs|Open source and commercial DBMS|Domain and data dependency|Armstrong's axioms|Normal forms|Dependency preservation and lossless design|Evaluation of relational algebra expressions|Query equivalence and join strategies|Query optimisation algorithms"
+          ],
+          ["", "Storage strategies: indices|B-trees|Hashing"],
+          [
+            "",
+            "Transaction processing and ACID property|Concurrency control|Serialisability of scheduling|Locking and timestamp based schedulers|Multiversion and optimistic concurrency control|Database recovery"
+          ],
+          [
+            "",
+            "Authentication|Authorisation and access control|DAC, MAC and RBAC models|Intrusion detection|SQL injection"
+          ],
+          [
+            "",
+            "Object oriented and object relational databases|Logical databases|Web databases|Distributed databases|Data warehousing and data mining"
+          ]
+        ]
+      ],
+      [
+        "Computer Networks",
+        "PCC-CS602",
+        3,
+        "c",
+        "Computer Networks",
+        [
+          [
+            "",
+            "Data communication components and data flow|Connection topologies|Protocols and standards|OSI model|Transmission media|Wired LAN and wireless LANs|Connecting LANs and virtual LAN|Multiplexing: frequency, time and wave division|Concepts of spread spectrum"
+          ],
+          [
+            "",
+            "Error detection and correction fundamentals|Block coding and Hamming distance|CRC|Stop and wait protocol|Go-back-N ARQ|Selective repeat ARQ|Sliding window and piggybacking|Random access protocols|Pure ALOHA and slotted ALOHA|CSMA/CD and CDMA/CA (as written)"
+          ],
+          [
+            "",
+            "Switching|Logical addressing: IPv4 and IPv6|Address mapping: ARP and RARP|BOOTP and DHCP|Delivery and forwarding|Unicast routing protocols"
+          ],
+          [
+            "",
+            "Process to process communication|User Datagram Protocol (UDP)|Transmission Control Protocol (TCP)|SCTP|Congestion control|Quality of service|Leaky bucket and token bucket algorithms"
+          ],
+          [
+            "",
+            "Domain Name System (DNS) and DDNS|TELNET|Email|File Transfer Protocol (FTP)|WWW and HTTP|SNMP|Bluetooth|Firewalls|Basic concepts of cryptography"
+          ]
+        ]
+      ],
+      [
+        "Advanced Algorithms",
+        "PEC-IT601A",
+        3,
+        "e",
+        "Advanced Algorithms",
+        [
+          [
+            "",
+            "Review of sorting algorithms|Topological sorting|Shortest path by BFS|Dijkstra's algorithm for weighted graphs|DFS and strongly connected components|Correctness proofs and time/space analysis|Example of amortised analysis"
+          ],
+          [
+            "",
+            "Matroids and the greedy paradigm|Maximum weight maximal independent set|Application of matroids to MST|Maximum matching algorithm|Augmenting paths characterisation|Edmond's blossom algorithm|Maxflow-mincut theorem|Ford-Fulkerson method|Edmond-Karp maximum-flow algorithm|Strassen's algorithm and divide and conquer|Inverse of a triangular matrix|Complexities of basic matrix operations|LUP decomposition"
+          ],
+          [
+            "",
+            "Floyd-Warshall algorithm|Dynamic programming paradigm and examples|Chinese remainder theorem|Base and modulo representation conversion|Modulo representation of polynomials|Interpolation problem|DFT in complex field and modulo ring|Fast Fourier transform algorithm|Schonhage-Strassen integer multiplication"
+          ],
+          [
+            "",
+            "Linear programming: feasibility region geometry|Simplex algorithm|NP-hardness and NP-completeness proofs|Approximation and randomised algorithms|Interior point method|Advanced number theoretic algorithms"
+          ],
+          ["", "Recent trends in problem solving paradigms"]
+        ]
+      ],
+      [
+        "Distributed Systems",
+        "PEC-IT601B",
+        3,
+        "e",
+        "",
+        [
+          [
+            "",
+            "Distributed data processing|What is a DDBS|Advantages and disadvantages of DDBS|Problem areas|Database and network concepts overview|Transparencies in a distributed DBMS|Distributed DBMS architecture|Global directory issues"
+          ],
+          [
+            "",
+            "Alternative design strategies|Distributed design issues|Fragmentation|Data allocation|View management|Data security|Semantic integrity control|Objectives of query processing|Characterisation of query processors|Layers of query processing|Query decomposition|Localisation of distributed data"
+          ],
+          [
+            "",
+            "Factors governing query optimisation|Centralised query optimisation|Ordering of fragment queries|Distributed query optimisation algorithms|Transaction concept and goals|Characteristics and taxonomy of transactions|Concurrency control in centralised databases|Distributed concurrency control algorithms|Deadlock management"
+          ],
+          ["", "Types of failures|Reliability techniques|Commit protocols|Recovery protocols"],
+          ["", "Parallel architectures|Parallel query processing"],
+          ["", "Mobile databases|Distributed object management|Multi-databases"]
+        ]
+      ],
+      [
+        "Signals & Systems",
+        "PEC-IT601C",
+        3,
+        "e",
+        "Signals and Systems",
+        [
+          [
+            "Introduction to Signals and Systems",
+            "Signals and systems in everyday life|Signal properties: periodicity, absolute integrability|Deterministic and stochastic signals|Unit step, unit impulse, sinusoid, complex exponential|Continuous and discrete time signals|Continuous and discrete amplitude signals|System properties: linearity, shift-invariance|Causality, stability and realisability"
+          ],
+          [
+            "Behaviour of Continuous and Discrete-time LTI Systems",
+            "Impulse response and step response|Convolution|Cascade interconnections|Causality and stability of LTI systems|Differential and difference equation representation|State-space representation and analysis|Multi-input multi-output representation|State transition matrix|Frequency response and impulse response"
+          ],
+          [
+            "Fourier, Laplace and z-Transforms",
+            "Fourier series of periodic signals|Waveform symmetries and Fourier coefficients|Fourier transform|Convolution and multiplication in frequency domain|Magnitude and phase response|Fourier domain duality|DTFT and DFT|Parseval's theorem|Laplace transform review|System functions, poles and zeros|Laplace domain analysis of differential equations|z-transform for discrete time systems|z-domain analysis"
+          ],
+          [
+            "The Sampling Theorem and its Implications",
+            "Spectra of sampled signals|Reconstruction: ideal interpolator|Zero-order and first-order hold|Aliasing and its effects|Continuous vs discrete time systems|Applications: modulation, filtering, feedback control"
+          ]
+        ]
+      ],
+      [
+        "Image Processing",
+        "PEC-IT601D",
+        3,
+        "e",
+        "",
+        [
+          [
+            "Introduction",
+            "Digital image representation|Fundamental steps in image processing|Image acquisition, storage, processing, display"
+          ],
+          [
+            "Digital Image Formation",
+            "A simple image model|Geometric model: translation, scaling, rotation|Perspective projection|Uniform and non-uniform sampling and quantisation"
+          ],
+          [
+            "Mathematical Preliminaries",
+            "Neighbours of pixels and connectivity|Relations, equivalence and transitive closure|Distance measures|Arithmetic and logic operations|Two-dimensional Fourier transform properties|Discrete Fourier transform|Discrete cosine and sine transform"
+          ],
+          [
+            "Image Enhancement",
+            "Spatial and frequency domain methods|Linear and nonlinear contrast stretching|Histogram processing|Smoothing: image averaging and mean filter|Low-pass filtering|Image sharpening and high-pass filtering|High-boost and derivative filtering|Homomorphic filtering"
+          ],
+          [
+            "Image Restoration",
+            "Degradation model and discrete formulation|Unconstrained and constrained algebraic restoration|Constrained least square restoration|Restoration by homomorphic filtering|Geometric spatial transformation|Gray level interpolation"
+          ],
+          [
+            "Image Segmentation",
+            "Point, line and edge detection|Edge linking and boundary detection|Hough transform|Thresholding: simple global and optimal|Region growing by pixel aggregation|Region splitting and merging"
+          ]
+        ]
+      ],
+      [
+        "Parallel and Distributed Algorithms",
+        "PEC-IT602A",
+        3,
+        "e",
+        "",
+        [
+          ["", "Basic techniques|Parallel computers for computation speed|Parallel and cluster computing"],
+          [
+            "",
+            "Message passing technique|Evaluating and debugging parallel programs|Partitioning and divide and conquer strategies"
+          ],
+          ["", "Pipelining techniques and computing platform|Pipeline program examples"],
+          [
+            "",
+            "Synchronous computations|Load balancing|Distributed termination|Programming with shared memory|Shared memory multiprocessor constructs|Data parallel programming languages|OpenMP"
+          ],
+          [
+            "",
+            "Distributed shared memory systems and programming|Distributed shared memory programming primitives|Sorting and numerical algorithms"
+          ]
+        ]
+      ],
+      [
+        "Data Warehousing and Data Mining",
+        "PEC-IT602B",
+        3,
+        "e",
+        "Data Mining",
+        [
+          [
+            "",
+            "Introduction to data warehousing|Mining frequent patterns|Association and correlations|Sequential pattern mining concepts and methods"
+          ],
+          [
+            "",
+            "Classification and prediction|Cluster analysis: types of data|Partitioning methods|Hierarchical methods|Transactional and temporal frequent patterns"
+          ],
+          [
+            "",
+            "Mining time series data|Periodicity analysis for time sequences|Trend analysis|Similarity search in time series"
+          ],
+          [
+            "",
+            "Mining data streams|Stream data processing methodologies and systems|Frequent pattern mining in stream data|Sequential pattern mining in data streams|Classification of dynamic data streams|Class imbalance problem|Graph mining|Social network analysis"
+          ],
+          [
+            "",
+            "Web mining|Mining web page layout structure|Mining web link structure|Mining multimedia data on the web|Web document classification and usage mining|Distributed data mining"
+          ],
+          ["", "Recent trends in distributed warehousing and mining"]
+        ]
+      ],
+      [
+        "Human Computer Interaction",
+        "PEC-IT602C",
+        3,
+        "e",
+        "Human Computer Interaction",
+        [
+          [
+            "",
+            "Human I/O channels, memory, reasoning|Computer devices, memory, processing, networks|Interaction models and frameworks|Ergonomics, interaction styles and paradigms"
+          ],
+          [
+            "",
+            "Interactive design basics and process|Scenarios, navigation and screen design|Iteration and prototyping|HCI in the software life cycle|Usability engineering|Design rationale|Design rules: principles, standards, guidelines|Evaluation techniques|Universal design"
+          ],
+          [
+            "",
+            "Cognitive models|Socio-organisational issues and stakeholder requirements|Communication and collaboration models|Hypertext, multimedia and WWW"
+          ],
+          [
+            "",
+            "Mobile ecosystem: platforms and frameworks|Types of mobile applications|Mobile information architecture|Mobile 2.0|Elements of mobile design and tools"
+          ],
+          [
+            "",
+            "Designing web interfaces: drag and drop|Direct selection and contextual tools|Overlays, inlays and virtual pages|Process flow and case studies"
+          ],
+          ["", "Speech recognition and translation|Multimodal systems"]
+        ]
+      ],
+      [
+        "Pattern Recognition",
+        "PEC-IT602D",
+        3,
+        "e",
+        "",
+        [
+          ["Basics of Pattern Recognition", "Basics of pattern recognition"],
+          [
+            "Bayesian Decision Theory",
+            "Classifiers and discriminant functions|Decision surfaces|Normal density and discriminant functions|Discrete features"
+          ],
+          [
+            "Parameter Estimation Methods",
+            "Maximum-likelihood estimation|Gaussian mixture models|Expectation-maximisation method|Bayesian estimation"
+          ],
+          ["Hidden Markov Models", "Discrete hidden Markov models|Continuous density hidden Markov models"],
+          ["Dimension Reduction Methods", "Fisher discriminant analysis|Principal component analysis"],
+          ["Non-parametric Density Estimation", "Parzen-window method|K-nearest neighbour method"],
+          ["Linear Discriminant Function Classifiers", "Perceptron|Support vector machines"],
+          ["Non-metric Methods", "Non-numeric or nominal data|Decision trees"],
+          [
+            "Unsupervised Learning and Clustering",
+            "Criterion functions for clustering|K-means clustering|Hierarchical and other clustering methods"
+          ]
+        ]
+      ],
+      [
+        "Numerical Methods",
+        "OEC-IT601A",
+        3,
+        "e",
+        "Numerical Methods",
+        [
+          [
+            "Approximation in Numerical Computation",
+            "Truncation and rounding errors|Fixed and floating-point arithmetic|Propagation of errors"
+          ],
+          [
+            "Interpolation",
+            "Newton forward/backward interpolation|Lagrange's interpolation|Newton's divided difference interpolation"
+          ],
+          ["Numerical Integration", "Trapezoidal rule|Simpson's 1/3 rule|Error terms of integration rules"],
+          [
+            "Linear Equation Systems",
+            "Gauss elimination method|Matrix inversion|LU factorisation method|Gauss-Seidel iterative method"
+          ],
+          ["Algebraic Equations", "Bisection method|Regula-falsi method|Newton-Raphson method"],
+          [
+            "Ordinary Differential Equations",
+            "Euler's method|Runge-Kutta methods|Predictor-corrector methods|Finite difference method"
+          ]
+        ]
+      ],
+      [
+        "Human Resource Development and Organizational Behavior",
+        "OEC-IT601B",
+        3,
+        "e",
+        "",
+        [
+          [
+            "",
+            "Organisational behaviour: definition and importance|Historical background and fundamental concepts|Challenges and opportunities for OB|Personality determinants and traits|Development of personality|Types of attitudes and job satisfaction"
+          ],
+          [
+            "",
+            "Perception: nature and influencing factors|Perceptual selectivity and decision making|Maslow's hierarchy of needs|McGregor's Theory X and Y|Herzberg's motivation-hygiene theory|Alderfer's ERG theory|McClelland's theory of needs|Vroom's expectancy theory"
+          ],
+          [
+            "",
+            "Characteristics and types of groups|Stages of group development|Group decision making|Communication process and direction|Barriers to effective communication|Leadership theories and styles"
+          ],
+          [
+            "",
+            "Organisational politics and political behaviour|Traditional vs modern view of conflict|Functional and dysfunctional conflict|Conflict process|Negotiation: bargaining strategies and process|Organisational structures and human behaviour|Organisational climate and culture"
+          ]
+        ]
+      ],
+      [
+        "Research Methodology",
+        "PROJ-CS601",
+        3,
+        "c",
+        "",
+        [
+          [
+            "Research Formulation and Design",
+            "Research methods vs methodology|Types of research|Applied and basic research process|Criteria of good research|Defining and formulating the research problem|Literature review: primary and secondary sources|Patents, research databases and web search|Critical literature review and gap identification|Development of working hypothesis"
+          ],
+          [
+            "Data Collection and Analysis",
+            "Method validation|Observation and collection of data|Sampling methods|Data processing and analysis tools|Statistical packages for t-test and ANOVA|Hypothesis testing"
+          ],
+          [
+            "Research Ethics, IPR and Scholarly Publishing",
+            "Ethical issues and ethical committees|IPR and patent law|Commercialisation, copyright and royalty|TRIPS|IMRAD concept and research paper design|Citation, acknowledgement and plagiarism|Reproducibility and accountability"
+          ],
+          [
+            "Interpretation and Report Writing",
+            "Meaning and technique of interpretation|Precautions in interpretation|Steps in writing a project report|Layout and types of reports|Oral presentation|Mechanics and precautions of report writing"
+          ]
+        ]
+      ],
+      ["Database Management System Lab", "PCC-CS691", 2, "l", "", []],
+      ["Computer Networks Lab", "PCC-CS692", 2, "l", "", []]
+    ],
+    "7": [
+      [
+        "Quantum Computing",
+        "PEC-CS701A",
+        3,
+        "e",
+        "Quantum Computing",
+        [
+          [
+            "Qubit & Quantum States",
+            "Qubit|Vector spaces and linear combinations|Basis and dimension|Inner products and Gram-Schmidt|Bra-ket notation|Cauchy-Schwarz and triangle inequalities"
+          ],
+          [
+            "Matrices & Operators",
+            "Observables and Pauli operators|Outer products and matrix representations|Hermitian, unitary and normal operators|Eigenvalues and eigenvectors|Spectral decomposition|Trace, projection and positive operators"
+          ],
+          [
+            "Commutator Algebra",
+            "Commutators|Heisenberg uncertainty principle|Polar decomposition and singular values|Postulates of quantum mechanics"
+          ],
+          [
+            "Tensor Products",
+            "Composite states|Tensor products of vectors, operators, matrices|Density operators for pure and mixed states|Bloch vector"
+          ],
+          [
+            "Quantum Measurement Theory",
+            "Distinguishing quantum states|Projective measurements|Measurements on composite systems|Generalised measurements|Positive operator-valued measures"
+          ],
+          [
+            "Recent Trends in Quantum Computing",
+            "Recent research trends|Genetic programming applications in quantum computing"
+          ]
+        ]
+      ],
+      [
+        "Cloud Computing",
+        "PEC-CS701B",
+        3,
+        "e",
+        "Cloud Computing",
+        [
+          [
+            "Definition of Cloud Computing and its Basics",
+            "Cloud types and NIST model|Cloud cube model|Deployment models|PaaS, SaaS and IaaS|Characteristics and benefits of cloud|IDaaS and CaaS"
+          ],
+          [
+            "Use of Platforms in Cloud Computing",
+            "Abstraction and virtualisation|Types of virtualisation|Mobility patterns and load balancing|Hypervisors and VMware vSphere|Machine imaging and OVF|PaaS and Force.com"
+          ],
+          [
+            "Cloud Infrastructure",
+            "Cloud management and monitoring|Cloud lifecycle management|Cloud security concerns|Data security and encryption|Identity management"
+          ],
+          [
+            "Concepts of Services and Applications",
+            "SOA and enterprise service bus|Service catalogues|Cloud applications and APIs|Cloud bursting|Cloud storage|Webmail services"
+          ]
+        ]
+      ],
+      [
+        "Digital Signal Processing",
+        "PEC-CS701C",
+        3,
+        "e",
+        "",
+        [
+          [
+            "Discrete-time Signals and Systems",
+            "Sequences and orthogonal basis representation|Difference equations|Sampling and reconstruction|Aliasing and the sampling theorem"
+          ],
+          [
+            "Z-transform",
+            "Region of convergence|Analysis of linear shift-invariant systems|Properties of causal signals|Stability in z-domain|Inverse z-transform"
+          ],
+          [
+            "Discrete Fourier Transform",
+            "Frequency domain analysis|Properties of DFT|Convolution using DFT|Fast Fourier transform|Parseval's identity|Implementation of discrete systems"
+          ],
+          [
+            "Design of Digital Filters",
+            "FIR design: window and Parks-McClellan|IIR design: Butterworth, Chebyshev, elliptic|Types of digital filters|Finite register length effects|Spectral estimation|Multi-rate processing"
+          ],
+          [
+            "Applications of Digital Signal Processing",
+            "Correlation and power spectra|Stationary processes|ARMA optimal filtering|Linear mean-square estimation|Wiener filter"
+          ]
+        ]
+      ],
+      [
+        "Multi-agent Intelligent Systems",
+        "PEC-CS701D",
+        3,
+        "e",
+        "",
+        [
+          [
+            "Introduction",
+            "Agents versus objects|Agents and expert systems|Agents and distributed systems|Application areas of agents"
+          ],
+          [
+            "Intelligent Agents",
+            "Reasoning agents|Reactive agents and subsumption architecture|Hybrid and layered agents|Java-based agent frameworks"
+          ],
+          [
+            "Multi-Agent Systems",
+            "Cooperative and non-cooperative interactions|Prisoner's dilemma|Auctions, voting and negotiation|Cooperative distributed problem solving|Coordination|Speech acts, KQML/KIF and FIPA"
+          ],
+          ["Advanced Topics", "One selected research issue"]
+        ]
+      ],
+      [
+        "Machine Learning",
+        "PEC-CS701E",
+        3,
+        "e",
+        "Machine Learning",
+        [
+          [
+            "Supervised Learning (Regression/Classification)",
+            "Distance-based methods|Decision trees and Naive Bayes|Linear and logistic regression|SVMs and kernel methods|Multi-class classification and ranking"
+          ],
+          [
+            "Unsupervised Learning",
+            "K-means and kernel k-means|PCA and kernel PCA|Matrix factorisation and completion|Generative models"
+          ],
+          [
+            "Model Evaluation and Ensembles",
+            "Model selection|Statistical learning theory|Boosting, bagging and random forests"
+          ],
+          [
+            "Sparse Modelling and Deep Learning",
+            "Sparse modelling and estimation|Sequence and time-series modelling|Deep learning and feature representation learning"
+          ],
+          [
+            "Scalable Machine Learning",
+            "Online and distributed learning|Semi-supervised and active learning|Reinforcement learning|Inference in graphical models|Bayesian learning"
+          ],
+          ["Recent Trends in Machine Learning", "Recent learning and classification techniques"]
+        ]
+      ],
+      [
+        "Neural Networks and Deep Learning",
+        "PEC-CS702A",
+        3,
+        "e",
+        "Deep Learning",
+        [
+          ["Introduction", "Learning paradigms|Deep learning perspectives and issues|Fundamental learning techniques"],
+          ["Feed Forward Neural Network", "Artificial neural network|Activation functions|Multi-layer neural networks"],
+          [
+            "Training Neural Network",
+            "Risk minimisation and loss functions|Backpropagation|Regularisation|Model selection and optimisation"
+          ],
+          [
+            "Conditional Random Fields",
+            "Linear chain CRFs and partition function|Markov networks|Belief propagation|Hidden Markov models|Entropy"
+          ],
+          [
+            "Deep Learning",
+            "Deep feed-forward networks|Dropout|Convolutional neural networks|Recurrent neural networks|Deep belief networks"
+          ],
+          ["Deep Learning Research", "Object recognition|Sparse coding|Computer vision|Natural language processing"]
+        ]
+      ],
+      [
+        "Soft Computing",
+        "PEC-CS702B",
+        3,
+        "e",
+        "",
+        [
+          ["Introduction", "Soft computing overview|Fuzzy logic systems, neural networks, genetic algorithms"],
+          [
+            "Fuzzy Sets and Fuzzy Logic Systems",
+            "Classical and fuzzy sets|Membership functions|Defuzzification and lambda cuts|Approximate reasoning|Mamdani and Sugeno fuzzy models|Applications of fuzzy logic"
+          ],
+          [
+            "Neural Network",
+            "Biological and artificial neurons|Learning methods|Perceptron, Adaline and Madaline|Backpropagation network|Kohonen and Hopfield networks|Neuro-fuzzy modelling|Pattern classification"
+          ],
+          [
+            "Genetic Algorithms",
+            "Simple genetic algorithm|Crossover and mutation|Multi-objective genetic algorithms|GA-based clustering|GA in image processing"
+          ],
+          [
+            "Other Soft Computing Techniques",
+            "Simulated annealing|Tabu search|Ant colony optimisation|Particle swarm optimisation"
+          ]
+        ]
+      ],
+      [
+        "Adhoc –Sensor Network",
+        "PEC-CS702C",
+        3,
+        "e",
+        "Sensors and IoT",
+        [
+          [
+            "Introduction and Overview",
+            "Wireless networks and MANETs|Ad hoc routing protocols|Sensor networks and applications"
+          ],
+          [
+            "Architectures",
+            "Single-node architecture|Energy consumption of sensor nodes|Operating systems for sensor nodes|Single-hop and multi-hop networks|Gateway concepts"
+          ],
+          [
+            "Communication Protocols",
+            "MAC protocols|S-MAC and wakeup concepts|Address and name management|Routing protocols: flooding and gossiping|SPIN, LEACH and directed diffusion"
+          ],
+          [
+            "Infrastructure Establishment",
+            "Topology control|Clustering|Time synchronisation|Localisation and positioning|Sensor tasking and control"
+          ],
+          [
+            "Sensor Network Platforms and Tools",
+            "Sensor node hardware and Berkeley motes|TinyOS and nesC|NS2 and TOSSIM simulators"
+          ]
+        ]
+      ],
+      [
+        "Information Theory and Coding",
+        "PEC-CS702D",
+        3,
+        "e",
+        "",
+        [
+          [
+            "Source Coding",
+            "Uncertainty and information|Entropy and mutual information|Source coding theorem|Huffman codes"
+          ],
+          ["Channel Capacity and Coding", "Channel models|Channel capacity|Information capacity theorem|Shannon limit"],
+          [
+            "Linear and Block Codes for Error Correction",
+            "Matrix description of linear block codes|Parity check matrix|Decoding of linear block codes|Perfect and Hamming codes"
+          ],
+          ["Cyclic Codes", "Polynomials and cyclic codes|Generating cyclic codes|Golay codes"],
+          ["BCH Codes", "Primitive elements|Minimal polynomials|Generator polynomials"],
+          [
+            "Convolutional Codes",
+            "Tree and trellis codes|Generating function|Decoding of convolutional codes|Performance bounds|Turbo codes"
+          ]
+        ]
+      ],
+      [
+        "Cyber Security",
+        "PEC-CS702E",
+        3,
+        "e",
+        "Cyber Security",
+        [
+          [
+            "Introduction",
+            "Cyber security challenges|Cyberspace and threats|Cyberwarfare|CIA triad|Critical infrastructure|Organisational implications"
+          ],
+          [
+            "Hackers and Cyber Crimes",
+            "Types of hackers|Cyber-attacks and vulnerabilities|Malware and privilege escalation|Worms, trojans, viruses and backdoors"
+          ],
+          [
+            "Ethical Hacking and Social Engineering",
+            "Ethical hacking|Threat modelling|Security architecture|Penetration testing|Social engineering and insider threats"
+          ],
+          [
+            "Cyber Forensics and Auditing",
+            "Forensics investigation process|Network evidence|Forensic reports|Security auditing|ISO 27001:2013"
+          ],
+          [
+            "Cyber Ethics and Laws",
+            "Cyber laws|E-commerce and e-governance|IT Act 2000 offences|Intellectual property in cyberspace|IPSec"
+          ]
+        ]
+      ],
+      [
+        "Operation Research",
+        "OEC-CS701A",
+        3,
+        "e",
+        "Operations Research",
+        [
+          [
+            "Linear Programming",
+            "LP formulation|Graphical and simplex methods|Big-M method|Duality|Transportation and assignment problems"
+          ],
+          [
+            "Network Analysis",
+            "Floyd's shortest path algorithm|Ford-Fulkerson maximal flow|PERT-CPM|EOQ and inventory control"
+          ],
+          ["Game Theory", "Two-person zero-sum games|Saddle point, minimax and maximin|Graphical method|Dominance"],
+          ["Queuing Theory", "Basic definitions of queuing|Poisson queues|M/M/1 queuing models"]
+        ]
+      ],
+      [
+        "Multimedia Systems",
+        "OEC-CS701B",
+        3,
+        "e",
+        "",
+        [
+          ["Introduction", "Multimedia components|Multimedia applications"],
+          [
+            "Text and Audio, Image and Video",
+            "Text and character encoding|Digital sound and audio formats|MIDI|Image formats|Video standards and capture"
+          ],
+          [
+            "Synchronisation, Storage Models and Access Techniques",
+            "Temporal relationships|Quality of service|Storage media|Multimedia devices"
+          ],
+          [
+            "Image and Video Database, Document Architecture",
+            "Image retrieval and indexing structures|Video indexing|Hypertext and SGML/HTML"
+          ],
+          ["Multimedia Applications", "Interactive television|Video-on-demand|Video conferencing|Digital libraries"]
+        ]
+      ],
+      [
+        "Introduction to Philosophical Thoughts",
+        "OEC-CS701C",
+        3,
+        "e",
+        "",
+        [
+          ["Nature of Indian Philosophy", "Plurality and common concerns|Vedic and Upanisadic concepts"],
+          ["Carvaka School", "Carvaka epistemology and metaphysics|Carvaka ethics and liberation"],
+          ["Jainism", "Core concepts of Jainism|Anekantavada and syadvada|Pramanas in Jainism|Bondage and liberation"],
+          ["Buddhism", "Buddhist theory of pramanas|Dependent origination|Four noble truths|Schools of Buddhism"],
+          ["Nyaya", "Nyaya theory of pramanas|The self and liberation|Proofs for God"]
+        ]
+      ],
+      [
+        "Project Management and Entrepreneurship",
+        "HSMC 701",
+        3,
+        "c",
+        "",
+        [
+          [
+            "Entrepreneurship",
+            "Innovation and idea management|Market analysis|Motivation theories|Government incentives and funding|Sustaining competitiveness|Preparing project reports"
+          ],
+          [
+            "Project Management",
+            "Project life cycle|Feasibility studies|Project planning|Scheduling and costing|CPM and PERT|Project monitoring and control|MS-Project case studies"
+          ]
+        ]
+      ],
+      ["Project-II", "PROJ-CS781", 0, "o", "", []]
+    ]
+  }
+}

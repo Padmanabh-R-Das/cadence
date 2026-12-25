@@ -11,7 +11,7 @@ function offline(): Plugin {
     enforce: 'post',
     generateBundle(_, bundle) {
       const own = Object.keys(bundle).filter((f) => !f.endsWith('.map')),
-        core = own.filter((f) => !/cloud/.test(f)),
+        core = own.filter((f) => !/cloud|college-/.test(f)), // the list of one college is loaded only by its students
         accounts = own.filter((f) => /cloud/.test(f));
       const files = [
         './',
@@ -51,7 +51,7 @@ function policy(): Plugin {
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
     "img-src 'self' data: https://*.googleusercontent.com https://avatars.githubusercontent.com",
-    "connect-src 'self' https://*.googleapis.com https://padmanabh-r-das.github.io",
+    "connect-src 'self' https://*.googleapis.com https://padmanabh-r-das.github.io https://api.github.com https://raw.githubusercontent.com https://codeforces.com",
     'frame-src https://*.firebaseapp.com',
     "manifest-src 'self'",
     "worker-src 'self'",
@@ -101,6 +101,7 @@ export default defineConfig({
   build: {
     target: 'es2022',
     assetsInlineLimit: 0,
+    cssCodeSplit: false, // one file, so that the order of the rules never depends on which section came first
     chunkSizeWarningLimit: 900,
     rollupOptions: {
       output: { chunkFileNames: 'assets/[name]-[hash].js', assetFileNames: 'assets/[name]-[hash][extname]' },
@@ -109,7 +110,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     setupFiles: ['tests/setup.ts'],
-    include: ['tests/*.test.ts'],
+    include: ['tests/**/*.test.ts'],
     exclude: ['tests/rules.test.ts'],
   },
 } as never);

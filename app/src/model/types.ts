@@ -57,22 +57,38 @@ export interface Subject extends Item {
   /** how hard it feels: 1 easy, 2 fine, 3 hard */
   hard: number;
   o: number;
-  /** 1 = paused */
+  /** 1 = paused, and why, in the student's own words */
   off?: number | null;
+  /** where its topics came from: "official" (the college's own paper) or "general". Nothing when the student wrote them. */
+  lst?: string | null;
+  /** what the student studies it from: "name" or "name|https://…" */
+  src?: string | null;
+  why?: string | null;
+  /** "side": a course beside the degree, such as an online one */
+  kd?: string | null;
+  /** for a course at the student's own pace: sessions a week, and the day it should be finished by */
+  pw?: number | null;
+  need?: string | null;
+  /** the course code */
+  code?: string | null;
 }
 
 export interface Topic extends Item {
   /** subject id */
   s: string;
   n: string;
+  /** the unit it belongs to, and the lines of the official syllabus inside it */
+  un?: string | null;
+  in?: string[] | null;
   /** sessions it needs, and sessions already spent */
   m: number;
   x?: number | null;
   o: number;
   /** the day it was finished */
   d?: string | null;
-  /** fixed to this day by the student */
+  /** fixed to this day by the student, and to this time */
   pd?: string | null;
+  pt?: string | null;
   /** recalls done so far, and the day the next one is due */
   r?: number | null;
   rn?: string | null;
@@ -99,6 +115,8 @@ export interface Task extends Item {
   steps?: string[] | null;
   note?: string | null;
   url?: string | null;
+  /** "Ready": the due date it had when the student said so. If the date moves, the word no longer counts. */
+  rd?: string | null;
 }
 
 /** Something with a date that study is planned around. k is exam, contest or event. */
@@ -113,6 +131,12 @@ export interface Dated extends Item {
   rv?: number | null;
   /** how many topics it covers, counted from the first. Empty means all of them. */
   cov?: number | null;
+  /** how many of the first topics it leaves out, for a second internal that starts where the first one ended */
+  cf?: number | null;
+  /** "Ready": the date it had when the student said so. If the exam moves, the word no longer counts. */
+  rd?: string | null;
+  /** the last day, when it is a stretch of exams whose papers aren't known yet */
+  to?: string | null;
   /** "skip" when the student decided not to go */
   st?: string | null;
 }
@@ -132,6 +156,12 @@ export interface Day extends Item {
   mo?: number | null;
   /** what was planned when the day began, as "key|title" */
   pl?: string[] | null;
+  /** when each of those was planned, as "key|start|end" in minutes */
+  pa?: string[] | null;
+  /** how many sessions the day was meant to hold then */
+  pn?: number | null;
+  /** tasks whose date had passed when this day began, so that each is said once and never again */
+  la?: string[] | null;
   off?: number | null;
   /** a light day: one short session is enough */
   lite?: number | null;
@@ -152,6 +182,8 @@ export interface Did extends Item {
   n: string;
   s?: string | null;
   m: number;
+  /** how long it was meant to take: from the two Cadence learns how long things really take this student */
+  pm?: number | null;
   a: string;
   t: string;
 }

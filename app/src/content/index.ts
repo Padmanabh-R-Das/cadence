@@ -1,5 +1,6 @@
 import a2zRaw from './a2z.json';
 import branchesRaw from './branches.json';
+import { findName, otherNames } from './names';
 import syllabusRaw from './syllabus.json';
 
 export interface Branch {
@@ -15,15 +16,59 @@ export const branch = (id: string) => BRANCHES.find((b) => b.id === id);
 
 const SYLLABUS = syllabusRaw as unknown as Record<string, { short: string; topics: [string, number][] }>;
 const NAMES = Object.keys(SYLLABUS);
-export const topicsOf = (name: string): [string, number][] =>
-  SYLLABUS[name]?.topics ||
-  SYLLABUS[
-    NAMES.find(
-      (n) =>
-        n.toLowerCase() === name.trim().toLowerCase() || SYLLABUS[n].short.toLowerCase() === name.trim().toLowerCase(),
-    ) || ''
-  ]?.topics ||
-  [];
+const SHORTS = Object.fromEntries(NAMES.map((n) => [n, SYLLABUS[n].short]));
+
+export interface TopicList {
+  /** the ready list that was found, or null */
+  from: string | null;
+  topics: [string, number][];
+  /** false when colleges teach different things under this name */
+  sure: boolean;
+  /** lists to offer when the name can mean more than one thing */
+  maybe: string[];
+  /** one line for the student, or empty when there is nothing to say */
+  say: string;
+}
+const either = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} or ${l[l.length - 1]}` : l[0]);
+/** The ready topics for a subject, however its name is written. It never offers a list that may be wrong without saying so. */
+export function listFor(name: string): TopicList {
+  const n = name.trim(),
+    f = findName(n, SHORTS),
+    none: TopicList = { from: null, topics: [], sure: false, maybe: f.maybe, say: '' };
+  if (!n) return none;
+  if (f.name)
+    return {
+      from: f.name,
+      topics: SYLLABUS[f.name].topics,
+      sure: f.sure,
+      maybe: [],
+      say: f.sure ? '' : `Colleges differ on ${n}. This is a common list, so check it against yours.`,
+    };
+  if (f.lab)
+    return { ...none, say: 'A lab has its own list of experiments. Paste it here and each one becomes a topic.' };
+  if (f.maybe.length > 1)
+    return { ...none, say: `${n} can mean ${either(f.maybe)}. Choose one, or paste your own topics.` };
+  return { ...none, say: `There is no ready list for ${n}. Paste its syllabus and Cadence reads the topics from it.` };
+}
+export const topicsOf = (name: string): [string, number][] => listFor(name).topics;
+/** Subjects to offer while a name is being typed: "dsa" finds Data Structures. */
+export function searchSubjects(q: string): string[] {
+  const t = q.trim().toLowerCase();
+  if (t.length < 2) return [];
+  const f = findName(q, SHORTS);
+  return [
+    ...new Set([
+      ...(f.name ? [f.name] : f.maybe),
+      ...NAMES.filter((n) => n.toLowerCase().startsWith(t)),
+      ...NAMES.filter((n) => n.toLowerCase().includes(t)),
+    ]),
+  ];
+}
+/** Everything a student may call this subject in a sentence, in small letters. */
+export function callsOf(name: string): string[] {
+  const f = findName(name, SHORTS);
+  return f.name ? [f.name, SHORTS[f.name], ...otherNames(f.name)].map((x) => x.toLowerCase()) : [];
+}
 export const shortOf = (name: string) =>
   SYLLABUS[name]?.short ||
   name

@@ -8,6 +8,8 @@ import { revisionDays, type Plan } from './planner';
 import type { Change, Flat, World } from './types';
 
 export interface Read {
+  /** work it reported as done that matched no task, by name */
+  lost: string[];
   ok: { say: string; changes: Change[] }[];
   bad: string[];
   note: string;
@@ -26,7 +28,7 @@ const link = (x: unknown) => {
 };
 
 export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"name or empty","due":"YYYY-MM-DD","on":"YYYY-MM-DD to fix it to a day","at":"HH:MM","repeat":["mon","wed"],"note":"one line","url":"https://..."}
-{"do":"done_task","id":"task id from the plan"}
+{"do":"done_task","id":"task id from the plan","title":"its name"}
 {"do":"move_task","id":"...","on":"YYYY-MM-DD"}
 {"do":"remove_task","id":"..."}
 {"do":"add_exam","title":"...","subject":"...","date":"YYYY-MM-DD","from":"HH:MM","to":"HH:MM","covers_up_to":"last topic it covers, or empty"}
@@ -85,7 +87,8 @@ export function readOps(list: unknown[], by = 'ai'): Read {
   const w = world.value,
     t0 = today.value,
     ok: Read['ok'] = [],
-    bad: string[] = [];
+    bad: string[] = [],
+    lost: string[] = [];
   let note = '';
   // what this same answer has already added, so that a later line can build on it
   const made: { id: string; n: string; sh: string }[] = [],
@@ -149,6 +152,7 @@ export function readOps(list: unknown[], by = 'ai'): Read {
     } else if (what === 'done_task') {
       if (!task) {
         no('no such task');
+        if (title) lost.push(title);
         continue;
       }
       ok.push({ say: `Tick off "${task.n}"`, changes: [{ b: 'tasks', id: task.id, f: { d: t0 } }] });
@@ -352,7 +356,7 @@ export function readOps(list: unknown[], by = 'ai'): Read {
       }
     } else no("Cadence doesn't know this change");
   }
-  return { ok, bad, note };
+  return { ok, bad, lost, note };
 }
 
 /** The plan in a form an AI can read. No account details, no email. */

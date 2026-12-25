@@ -1,248 +1,289 @@
+// Practice: five rings on the sky, and an open book under them with today's problems, the path, the notebook and the code check.
 import { signal } from '@preact/signals';
-import { useEffect } from 'preact/hooks';
-import { CONTESTS } from '../config';
-import { PROBLEMS, STEPS } from '../content';
-import { examChange, setMe } from '../data/actions';
-import { problems } from '../data/plan';
-import { change, today, world } from '../data/store';
-import { clock, iso, near } from '../model/dates';
-import { Btn, closeSheet, Icon, openSheet, Switch } from './kit';
-import { complete } from './today';
+import { Fragment, type ComponentChildren } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import { loadTracks } from '../data/parts';
+import { mark, todays, views } from '../data/practice';
+import { today, world } from '../data/store';
+import { long, shortDate } from '../model/dates';
+import { TRACK_ORDER } from '../content/tracks';
+import { weekLine, type How, type TrackView } from '../model/parts/practice';
+import { pageView } from '../model/parts/tune';
+import { Arc, Ring } from './dials';
+import { CodeCheck } from './codecheck';
+import { Contests } from './contests';
+import { Btn, buzz, glide } from './kit';
+import { Out, returns, Sec } from './practice-bits';
+import { Notebook, Weak } from './practice-notebook';
+import { ComesBack, link, Off, Today } from './practice-today';
+import {
+  chosen,
+  current,
+  nameOf,
+  Needle,
+  openBefore,
+  shortStep,
+  step,
+  StepPage,
+  TINT,
+  Track,
+  wideNow,
+} from './practice-track';
+import { view } from './size';
+import { TuneLink } from './tune';
+import './practice.css';
 
-interface Contest {
-  p: string;
-  id: string;
-  name: string;
-  start: string;
-  dur: number;
-  url: string;
-  rated: boolean;
-}
-const contests = signal<Contest[] | null>(null),
-  failed = signal(false);
-const SITE: Record<string, string> = {
-  cf: 'Codeforces',
-  lc: 'LeetCode',
-  cc: 'CodeChef',
-  ac: 'AtCoder',
-  hr: 'HackerRank',
-};
-const load = async () => {
-  try {
-    const r = await fetch(CONTESTS, { cache: 'no-cache' });
-    contests.value = ((await r.json()) as { contests: Contest[] }).contests.map((c) => ({
-      ...c,
-      name: c.name.replace(/\s*[（(]AtCoder[^）)]*[）)]/, ''),
-    }));
-  } catch {
-    failed.value = true;
-  }
-};
-
-/** Solving any problem is today's coding practice, whichever one the plan had. */
-const record = (key: string, n: string, url: string, again = false) =>
-  complete({
-    key: `${again ? 'again' : 'code'}:${key}`,
-    type: 'session',
-    kind: again ? 'again' : 'code',
-    a: 0,
-    b: 45,
-    n: again ? `Solve again: ${n}` : n,
-    ref: [key],
-    url: url || null,
-  });
+const missing = signal(false);
+const bring = () =>
+  loadTracks().then(
+    () => (missing.value = false),
+    () => (missing.value = true),
+  );
 
 export function Practice() {
-  const w = world.value,
-    on = w.me.practice !== 'off',
-    next = problems.value.slice(0, 4),
-    t = today.value;
-  const again = [...w.probs.values()].filter((p) => p.nx).sort((a, b) => a.nx!.localeCompare(b.nx!)),
-    due = again.filter((p) => p.nx! <= t);
+  const wide = view.value.w >= 1100;
+  useEffect(() => void bring(), []);
   useEffect(() => {
-    if (!contests.value) void load();
-  }, []);
-  const soon = (contests.value || []).filter(
-      (c) => Date.parse(c.start) > Date.now() && Date.parse(c.start) < Date.now() + 14 * 864e5 && c.p !== 'hr',
-    ),
-    booked = new Set(w.dated.filter((e) => e.k === 'contest').map((e) => e.url));
+    wideNow.value = wide;
+    if (!wide) step.value = 0;
+  }, [wide]);
+  const at = step.value && wide ? step.value : 0,
+    v = current(),
+    ids = pageView(world.value, 'practice').parts.map((x) => x.id),
+    right = at ? (
+      <StepPage key={v.id + at} id={v.id} i={at} />
+    ) : (
+      ids.filter((x) => RIGHT[x]).map((x) => <Fragment key={x}>{RIGHT[x]()}</Fragment>)
+    );
   return (
-    <>
-      <div class="card row apart keep" style={{ paddingBlock: '14px' }}>
-        <span class="grow">
-          <b>Coding practice</b>
-          <br />
-          <small class="soft">
-            Up to one problem a day, in the order of Striver's A2Z sheet. Solved ones come back later, so that they
-            stick.
-            {on && typeof w.me.nocode === 'string' && w.me.nocode > t ? ` Paused until ${near(w.me.nocode, t)}.` : ''}
-          </small>
-        </span>
-        <Switch
-          label="Coding practice"
-          on={on}
-          onFlip={() =>
-            setMe(
-              { practice: on ? 'off' : 'a2z', nocode: null },
-              on ? 'Coding practice is off' : 'Coding practice is on',
-            )
-          }
-        />
-      </div>
-      {on && (
-        <div class="cols">
-          <section>
-            <div class="head" style={{ marginTop: '26px' }}>
-              <h2>Next problems</h2>
-            </div>
-            <div class="card">
-              <ul class="list">
-                {next.map((p) => (
-                  <li key={p.key} class="row keep">
-                    <span class="grow">
-                      <b>{p.n}</b>
-                      <br />
-                      <small class="soft">
-                        {STEPS[p.step - 1]}
-                        {p.d ? `, ${{ e: 'easy', m: 'medium', h: 'hard' }[p.d]}` : ''}
-                      </small>
-                    </span>
-                    <a class="btn tight" href={p.url} target="_blank" rel="noopener" aria-label={`Open ${p.n}`}>
-                      Open
-                    </a>
-                    <Btn tight label={`Solved: ${p.n}`} onClick={() => record(p.key, p.n, p.url)}>
-                      Solved
-                    </Btn>
-                  </li>
-                ))}
-                {!next.length && <li class="empty">You have solved the whole sheet.</li>}
-              </ul>
-              <div class="after" style={{ margin: '0 -11px 6px' }}>
-                <Btn kind="bare" tight onClick={() => openSheet('Choose a step', () => <Steps />)}>
-                  Choose another step
-                </Btn>
+    <div class="pr">
+      <Head v={v} />
+      {missing.value && (
+        <p class="notice">
+          <span>The other four lists need a connection once. Striver A2Z works without it.</span>
+          <Btn kind="bare" tight onClick={() => void bring()}>
+            Try again
+          </Btn>
+        </p>
+      )}
+      {wide ? (
+        <div class="pr-book">
+          <div class="page l">
+            <Track />
+            <Today />
+            {ids.includes('back') && <ComesBack />}
+          </div>
+          <div class="page r">{right}</div>
+          <div class="pr-fold" aria-hidden="true" />
+        </div>
+      ) : (
+        <div class="pr-pages">
+          <div class="page">
+            <Today />
+          </div>
+          <div class="page">
+            <Track />
+          </div>
+          {ids
+            .filter((x) => x === 'back' || RIGHT[x])
+            .map((x) => (
+              <div class="page" key={x}>
+                {x === 'back' ? <ComesBack /> : RIGHT[x]()}
               </div>
-            </div>
-          </section>
-          <section>
-            <div class="head" style={{ marginTop: '26px' }}>
-              <h2>Solve again</h2>
-            </div>
-            <div class="card">
-              <ul class="list">
-                {(due.length ? due : again.slice(0, 3)).slice(0, 6).map((p) => (
-                  <li key={p.id} class="row keep">
-                    <span class="grow">
-                      <b>{String(p.n2 || p.id)}</b>
-                      <br />
-                      <small class="soft">
-                        {p.nx! <= t ? 'Due now' : `Comes back ${near(p.nx!, t)}`}
-                        {p.st === 'help' ? ', needed help last time' : ''}
-                      </small>
-                    </span>
-                    {p.url && (
-                      <a
-                        class="btn tight"
-                        href={String(p.url)}
-                        target="_blank"
-                        rel="noopener"
-                        aria-label={`Open ${p.n2 || p.id}`}
-                      >
-                        Open
-                      </a>
-                    )}
-                    {p.nx! <= t && (
-                      <Btn
-                        tight
-                        label={`Solved again: ${p.n2 || p.id}`}
-                        onClick={() => record(p.id, String(p.n2 || p.id), String(p.url || ''), true)}
-                      >
-                        Solved
-                      </Btn>
-                    )}
-                  </li>
-                ))}
-                {!again.length && <li class="empty">Problems you solve come back here after a week.</li>}
-              </ul>
-            </div>
-          </section>
+            ))}
         </div>
       )}
-      <div class="head">
-        <h2>Coding contests</h2>
-      </div>
-      <div class="card">
-        <ul class="list">
-          {soon.slice(0, 12).map((c) => {
-            const s = new Date(c.start),
-              d = iso(s),
-              has = booked.has(c.url),
-              hm = `${String(s.getHours()).padStart(2, '0')}:${String(s.getMinutes()).padStart(2, '0')}`,
-              e = new Date(s.getTime() + c.dur * 6e4),
-              to = `${String(e.getHours()).padStart(2, '0')}:${String(e.getMinutes()).padStart(2, '0')}`;
-            return (
-              <li key={c.id} class="row keep">
-                <span class="grow">
-                  <b>{c.name}</b>
-                  <br />
-                  <small class="soft">
-                    {SITE[c.p]}, {near(d, t)} at {clock(s.getHours() * 60 + s.getMinutes())}
-                  </small>
-                </span>
-                <a class="icon" href={c.url} target="_blank" rel="noopener" aria-label={`Open ${c.name}`}>
-                  <Icon n="out" size={20} />
-                </a>
-                {has ? (
-                  <span class="soft">In your plan</span>
-                ) : (
-                  <Btn
-                    tight
-                    label={`Add ${c.name} to my plan`}
-                    onClick={() => change([examChange(c.name, null, d, hm, to, 'contest', c.url)], `Added ${c.name}`)}
-                  >
-                    Add
-                  </Btn>
-                )}
-              </li>
-            );
-          })}
-          {contests.value && !soon.length && <li class="empty">No contests in the next two weeks.</li>}
-          {failed.value && <li class="empty">The contest list needs a connection.</li>}
-        </ul>
-      </div>
-    </>
+      <TuneLink p="practice" />
+    </div>
   );
 }
-function Steps() {
-  const w = world.value,
-    at = Number(w.me.pstep || 1);
+const Code = () => (
+  <Sec id="code" n="Code check" what="It reads your public GitHub repository and asks how each problem in it went.">
+    <CodeCheck />
+  </Sec>
+);
+const Rounds = () => (
+  <Sec
+    id="contests"
+    n="Contests ahead"
+    what="The next two weeks, in your own time. The number is the days left, green is in your plan."
+  >
+    <Contests />
+  </Sec>
+);
+const RIGHT: Record<string, () => ComponentChildren> = {
+  mistakes: () => <Notebook />,
+  code: () => <Code />,
+  weak: () => <Weak />,
+  contests: () => <Rounds />,
+};
+
+// ── the rings ────────────────────────────────────────────────────────────
+const NAMES: Record<string, string> = { cf: 'Codeforces', lc: 'LeetCode', cses: 'CSES', usaco: 'USACO Bronze' };
+function Head({ v }: { v: TrackView }) {
+  const l = views.value,
+    w = world.value,
+    line = weekLine(w, today.value),
+    aims = l.some((x) => x.on && x.target),
+    begun = l.some((x) => x.alone + x.help + x.no > 0);
   return (
-    <div>
-      <p class="soft">Problems start from the step you choose. The ones before it come after.</p>
-      <ul class="list">
-        {STEPS.map((n, i) => {
-          const l = PROBLEMS.filter((p) => p.step === i + 1),
-            got = l.filter((p) => w.probs.has(p.key)).length;
-          return (
-            <li key={n}>
-              <button
-                type="button"
-                class="entry"
-                onClick={() => {
-                  closeSheet();
-                  setMe({ pstep: i + 1 }, `Starting from ${n}`);
-                }}
-              >
-                <span class="grow">
-                  <b>{n}</b>
-                  <small class="soft">{got === l.length ? 'All solved' : got ? 'Started' : 'Not started'}</small>
-                </span>
-                {at === i + 1 && <Icon n="tick" size={20} />}
-              </button>
-            </li>
+    <div class="pr-head">
+      <div class="pr-hello">
+        <h1>Practice</h1>
+        <p>
+          {aims
+            ? 'The small mark on a ring is where it should be by today.'
+            : 'Five lists of problems. A ring fills with what you solve alone.'}
+        </p>
+        <Next />
+      </div>
+      <div class="rings">
+        {TRACK_ORDER.map((id, i) => {
+          const x = l.find((y) => y.id === id);
+          return x ? (
+            <Dial key={id} v={x} i={i} open={x.id === v.id} />
+          ) : (
+            <div class="ring-btn off" key={id} style={{ '--i': i }}>
+              <span class="ring-face" />
+              <b>{NAMES[id]}</b>
+              <small>{missing.value ? 'Needs a connection' : 'Coming'}</small>
+            </div>
           );
         })}
-      </ul>
+      </div>
+      {(line || !begun) && (
+        <p class="week-line">
+          {line || (
+            <>
+              Solved some before?{' '}
+              <button type="button" class="sky-link" onClick={() => openBefore()}>
+                Say how far you are
+              </button>
+            </>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+function Dial({ v, i, open }: { v: TrackView; i: number; open: boolean }) {
+  const of = v.target ? v.target.to : v.of,
+    a = Math.min(1, v.alone / Math.max(1, of)) * 360,
+    h = Math.min(360 - a, (v.help / Math.max(1, of)) * 360),
+    name = nameOf(v),
+    under = v.target
+      ? `of ${v.target.to} by ${shortDate(v.target.by).split('\u00a0').slice(1).join('\u00a0')}`
+      : `of ${v.of} alone`,
+    at = !v.on ? 'Off' : v.step ? shortStep(v.step.n) : 'All tried';
+  return (
+    <button
+      type="button"
+      class={`ring-btn ${v.on ? '' : 'off'} ${open ? 'open' : ''}`}
+      style={{ '--i': i }}
+      aria-pressed={open}
+      aria-label={`${name}: ${v.alone} ${under}. ${v.on ? (v.step ? `Now at ${v.step.n}` : 'All tried') : 'Switched off'}${v.behind ? `. ${v.behind} behind its line` : ''}`}
+      onClick={() => {
+        chosen.value = v.id;
+        step.value = 0;
+        requestAnimationFrame(() => {
+          const el = document.getElementById('pr-track'),
+            r = el?.getBoundingClientRect();
+          if (r && (r.top > innerHeight - 160 || r.top < 0))
+            el!.scrollIntoView({
+              block: 'start',
+              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            });
+        });
+      }}
+    >
+      <span class="ring-face">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <Ring r={41} w={8.5} />
+          {v.alone > 0 && <Arc a={0} b={Math.max(3, a)} r={41} w={8.5} c={TINT[v.id]} round />}
+          {h > 0 && (
+            <g opacity=".42">
+              <Arc a={a + (a ? 5 : 0)} b={a + 5 + h} r={41} w={8.5} c={TINT[v.id]} />
+            </g>
+          )}
+          {v.on && v.due != null && v.target && <Needle f={v.due / v.target.to} r0={33.5} r1={48.5} w={1.9} />}
+        </svg>
+        <span class="ring-in">
+          <b>{v.alone}</b>
+          <small>{under}</small>
+        </span>
+      </span>
+      <b>{name}</b>
+      <small>{at}</small>
+    </button>
+  );
+}
+
+/** The one next thing, in sight on every screen size: open it, then say how it went in the same place. */
+const wentTo = signal('');
+function Next() {
+  const p = todays.value,
+    x = p.items[0],
+    [, again] = useState(0);
+  if (!p.on) return <div class="pr-next">{<Off />}</div>;
+  if (!x)
+    return (
+      <div class="pr-next">
+        <small>{p.done.length ? 'Done for today' : 'Nothing is due'}</small>
+        {p.more && !p.waiting && (
+          <>
+            <b>{p.more.n}</b>
+            <div class="row keep">
+              <Out x={link(p.more)} n="Open one more" />
+            </div>
+          </>
+        )}
+      </div>
+    );
+  const asked = wentTo.value === x.key;
+  return (
+    <div class="pr-next">
+      <small>{asked ? 'How did it go?' : `First today, ${long(x.m)}`}</small>
+      <b>{x.n}</b>
+      {asked ? (
+        <div class="row keep">
+          {(
+            [
+              ['alone', 'Alone'],
+              ['help', 'With help'],
+              ['no', 'Not yet'],
+            ] as [How, string][]
+          ).map(([h, n]) => (
+            <Btn
+              tight
+              key={h}
+              label={`${x.n}: ${n}. ${returns(x.key, h)}`}
+              onClick={() => {
+                buzz();
+                wentTo.value = '';
+                glide(() => mark(x, h));
+              }}
+            >
+              {n}
+            </Btn>
+          ))}
+        </div>
+      ) : (
+        <div class="row keep">
+          <Out
+            x={link(x)}
+            main
+            tight={false}
+            onOpen={() => {
+              // the question comes when the student is back, not while the page is leaving
+              setTimeout(() => {
+                wentTo.value = x.key;
+                again((n) => n + 1);
+              }, 400);
+            }}
+          />
+          <Btn onClick={() => (wentTo.value = x.key)}>How it went</Btn>
+        </div>
+      )}
     </div>
   );
 }

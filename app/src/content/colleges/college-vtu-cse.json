@@ -1,0 +1,777 @@
+{
+  "src": [
+    ["VTU UG Scheme & Syllabus page (2025 scheme listings)", "https://vtu.ac.in/b-e-scheme-syllabus/", "2026-12-25"],
+    [
+      "B.E. Scheme of Teaching and Examinations 2025, Physics cycle (CSE stream), V10",
+      "https://vtu.ac.in/pdf/UG2024/phycyc.pdf",
+      "2026-12-25"
+    ],
+    [
+      "B.E. Scheme of Teaching and Examinations 2025, Chemistry cycle (CSE stream)",
+      "https://vtu.ac.in/pdf/UG2024/chemcyc.pdf",
+      "2026-12-25"
+    ],
+    [
+      "B.E. in Computer Science and Engineering, Scheme of Teaching and Examinations 2025 (III-VIII sem)",
+      "https://vtu.ac.in/pdf/2025syll3to8/34csesch.pdf",
+      "2026-12-25"
+    ],
+    [
+      "2025 scheme III semester syllabus, CSE and allied (common)",
+      "https://vtu.ac.in/pdf/2025syll3to8/34cscommsyll.pdf",
+      "2026-12-25"
+    ],
+    [
+      "2025 scheme IV semester syllabus, Computer Science and Engineering",
+      "https://vtu.ac.in/pdf/2025syll3to8/4csesyll.pdf",
+      "2026-12-25"
+    ],
+    ["1BMATS101 Calculus and Linear Algebra syllabus", "https://vtu.ac.in/pdf/UG2024/1BMATS101.pdf", "2026-12-25"],
+    ["1BMATS201 Numerical Methods syllabus", "https://vtu.ac.in/pdf/UG2024/1BMATS201.pdf", "2026-12-25"],
+    [
+      "1BPHYS102/202 Quantum Physics and Applications syllabus",
+      "https://vtu.ac.in/pdf/UG2024/1BPHYS102.pdf",
+      "2026-12-25"
+    ],
+    [
+      "1BCHES102/202 Applied Chemistry for Smart Systems syllabus",
+      "https://vtu.ac.in/pdf/UG2024/1BCHES102.pdf",
+      "2026-12-25"
+    ],
+    [
+      "1BCEDS103/203 Computer Aided Engineering Drawing for CS stream syllabus",
+      "https://vtu.ac.in/pdf/UG2024/1BCEDS103.pdf",
+      "2026-12-25"
+    ],
+    [
+      "1BAIA103/203 Introduction to AI and Applications syllabus",
+      "https://vtu.ac.in/pdf/UG2024/1BAIA103.pdf",
+      "2026-12-25"
+    ],
+    ["1BPLC105B/205B Python Programming syllabus", "https://vtu.ac.in/pdf/UG2024/1BPLC105B.pdf", "2026-12-25"],
+    ["1BEIT105/205 Programming in C syllabus", "https://vtu.ac.in/pdf/UG2024/1BEIT105.pdf", "2026-12-25"],
+    [
+      "1BESC104A/204A Building Science and Mechanics syllabus",
+      "https://vtu.ac.in/pdf/UG2024/1BESC104A.pdf",
+      "2026-12-25"
+    ],
+    [
+      "1BESC104B/204B Introduction to Electrical Engineering syllabus",
+      "https://vtu.ac.in/pdf/UG2024/1BESC104B.pdf",
+      "2026-12-25"
+    ],
+    [
+      "1BESC104C/204C Introduction to Electronics and Communication Engineering syllabus",
+      "https://vtu.ac.in/pdf/UG2024/1BESC104C.pdf",
+      "2026-12-25"
+    ],
+    [
+      "1BESC104D/204D Introduction to Mechanical Engineering syllabus",
+      "https://vtu.ac.in/pdf/UG2024/1BESC104D.pdf",
+      "2026-12-25"
+    ]
+  ],
+  "sems": {
+    "1": [
+      [
+        "Calculus and Linear Algebra: CSE Stream",
+        "1BMATS101",
+        4,
+        "c",
+        "Mathematics",
+        [
+          [
+            "Calculus",
+            "Partial differentiation and total derivative|Differentiation of composite functions|Jacobian|Taylor's and Maclaurin's series for two variables|Maxima and minima for functions of two variables"
+          ],
+          [
+            "Vector Calculus",
+            "Scalar and vector fields|Gradient, directional derivatives, divergence and curl|Physical interpretation of gradient, divergence, curl|Solenoidal vector fields|Irrotational vector fields and scalar potential|Introduction to polar coordinates and polar curves|Curvilinear coordinates: scale factors, base vectors|Cylindrical polar coordinates|Spherical polar coordinates|Transformation between cartesian and curvilinear systems|Orthogonality of curvilinear coordinates"
+          ],
+          [
+            "System of Linear Equations, Eigenvalues and Eigenvectors",
+            "Elementary row transformation of a matrix|Echelon form and rank of a matrix|Consistency and solution of linear systems|Gauss elimination method|Gauss Jordan method|Applications: traffic flow|Eigenvalues and Eigenvectors|Diagonalization of the matrix, modal matrix"
+          ],
+          [
+            "Vector Space",
+            "Vector spaces: definition and examples|Subspace: definition and examples|Linear combinations and linear span|Linearly independent and dependent sets|Basis and dimension|Row space and column space of a matrix|Coordinate vector|Inner products and orthogonality"
+          ],
+          [
+            "Linear Transformation",
+            "Linear transformations: definition and examples|Algebra of linear transformations|Matrix of a linear transformation|Singular and non-singular linear transformations|Invertible linear transformations|Rank and nullity of linear transformations|Rank-Nullity theorem"
+          ]
+        ]
+      ],
+      [
+        "Quantum Physics and Applications (CSE stream)",
+        "1BPHYS102",
+        4,
+        "c",
+        "Physics",
+        [
+          [
+            "Quantum Mechanics",
+            "de Broglie Hypothesis|Heisenberg's Uncertainty Principle and its application|Broadening of Spectral Lines|Principle of Complementarity|Wave Function|Time independent Schrödinger wave equation (derivation)|Physical significance of wave function, Born interpretation|Expectation value and its physical significance|Eigen functions and Eigen values|Particle in one dimensional infinite potential well|Role of higher dimensions (qualitative)|Waveforms and Probabilities|Particle inside a finite potential well|Quantum tunneling"
+          ],
+          [
+            "Electrical Properties of Metals and Semiconductors",
+            "Failures of classical free electron theory|Mechanisms of electron scattering in solids|Matthiessen's rule|Assumptions of Quantum Free Electron Theory|Density of States|Fermi Dirac statistics and Fermi Energy|Variation of Fermi factor with temperature, energy|Carrier concentration in a conductor|Expression for electrical conductivity|Success of quantum free electron theory|Electron concentration in an intrinsic semiconductor|Electron and hole concentration in extrinsic semiconductor|Fermi level for intrinsic semiconductor (derivation)|Fermi level for extrinsic semiconductor|Hall effect"
+          ],
+          [
+            "Superconductivity",
+            "Zero resistance state and persistent current|Meissner effect|Critical temperature|Critical current (Silsbee Effect)|Critical current for cylindrical wire (derivation)|Critical field|Formation of Cooper pairs, mediation of phonons|Two-fluid model|BCS Theory and phase coherent state|Limitations of BCS theory|Systems with low and high electron-phonon coupling|Type-I and Type-II superconductors|Formation of Vortices|Explanation for upper critical field|Cooper pair tunneling (Andreev reflection)|Josephson junction|Flux quantization|DC and AC SQUID (qualitative)"
+          ],
+          [
+            "Photonics",
+            "Interaction of radiation with matter|Einstein's A and B coefficients|Expression for energy density (derivation)|Prerequisites for lasing action|Types of LASER|Semiconductor diode LASER|Attenuators for single photon sources|Optical modulators: Pockels effect, Kerr effect|Photodetectors|Single Photon Avalanche Diode|Superconducting Nanowire Single Photon Detector|Optical fiber and numerical aperture (derivation)|V-number and number of modes|Losses in optical fiber|Mach-Zehnder interferometer"
+          ],
+          [
+            "Quantum Computing",
+            "Moore's law: limitation of VLSI|Classical vs Quantum Computation|Bit, qubit and its properties|Bloch Sphere|Dirac notation|Types of qubit (brief)|Superconducting qubits|Harmonic oscillator (qualitative)|Need for anharmonicity|Charge qubit|Operators and operations (matrix form)|Quantum gates: Pauli gates|Phase gates (S, T)|Hadamard gate|Two qubit gates: CNOT gate|Entanglement and Bell States|Predicting outputs of single and two-qubit gates"
+          ]
+        ]
+      ],
+      [
+        "Computer-Aided Engineering Drawing for CSE stream",
+        "1BCEDS103",
+        3,
+        "c",
+        "",
+        [
+          [
+            "Introduction; Orthographic Projections of Points, Lines and Planes",
+            "Significance of Engineering drawing|BIS Conventions of Engineering Drawing|Free hand sketching of engineering drawing|Scales in engineering drawing|Introduction to Computer Aided Drafting software|Co-ordinate system and reference planes HP, VP, RPP, LPP|Selection of drawing sheet size and scale|Commands: lines, coordinate points, axes|Commands: polylines, square, rectangle, polygons, splines|Commands: circles, ellipse, text, move, copy, offset|Commands: mirror, rotate, trim, extend, break|Commands: chamfer, fillet, curves|Introduction to orthographic projections|Projections of points in 1st and 3rd quadrants|Projections of lines in first quadrant|Projections of triangular, square, rectangular planes|Projections of pentagonal, hexagonal, circular lamina|Change of position method for planes"
+          ],
+          [
+            "Orthographic Projection of Solids",
+            "Orthographic projection of right regular solids|Solids resting on HP only|Solids inclined to both the planes|Prisms, pyramids, cylinders and cones"
+          ],
+          [
+            "Section of Solids; Development of Lateral Surfaces of Solids",
+            "Introduction to sections of solids|Section planes and sectional views|Apparent shapes and true shapes|Sections of right regular solids on HP (concepts only)|Development of lateral surfaces of right regular prisms|Development of pyramids, cylinders, cones|Development of frustums and truncations|Applications: development of funnels and trays"
+          ],
+          [
+            "Isometric Views",
+            "Introduction to isometric views|Isometric projections and isometric scale|Isometric view of hexahedron (cube)|Isometric view of right regular prisms, pyramids|Isometric view of cylinders, cones and spheres|Isometric view of two combined simple solids|Isometric view of step block|Converting simple isometric drawings to orthographic views|Conversion problems on engineering components"
+          ],
+          [
+            "Computer Network Drawing (For CIE Only)",
+            "2D network drawing, wired and wireless|Network topology: wired and wireless|3D modeling of Raspberry Pi and Arduino boards|3D modeling of router and switches|3D modeling of IoT devices|Converting to 3D printing format (STL)|Concept of industrial drawing"
+          ]
+        ]
+      ],
+      [
+        "Building Sciences and Mechanics (Engineering Science Course-I option)",
+        "1BESC104A",
+        3,
+        "e",
+        "",
+        [
+          [
+            "Introduction to building science",
+            "Importance and scope of Civil Engineering fields|Surveying, Structural Engineering, Geotechnical Engineering|Water Resources and Transportation Engineering|Environmental Engineering, Construction Planning, Project Management|Basic Materials of Construction|Types and Uses of Bricks, Stones|Cement, Structural Steel, Wood and Concrete|Structural Elements of a Building|Foundation, Plinth, Lintel, Chejja|Masonry wall, Column, Beam, Slab|Flooring and Staircase"
+          ],
+          [
+            "Sustainable Built Environment",
+            "Emerging materials|Autoclaved Aerated Concrete (AAC) blocks: types, uses|Bamboo, Recycled plastics|Material selection criteria, Durability, Sustainability|Smart City concept|Green Building|Green building materials and rating systems|IGBC, LEED, GRIHA rating systems|GRIHA: purpose and key highlights|GRIHA point system with differential weightage"
+          ],
+          [
+            "Force Systems",
+            "Concept of idealization|System of forces|Principle of transmissibility of a force|Resolution and composition of forces|Law of Parallelogram of forces|Concurrent and non-concurrent coplanar force systems|Moment of forces|Couple|Varignon's theorem"
+          ],
+          [
+            "Equilibrium and Support Reactions",
+            "Free body diagram|Equations of equilibrium|Lami's Theorem|Equilibrium of coplanar concurrent, non-concurrent forces|Types of loadings, beams and supports|Statically determinate and indeterminate structures|Support reactions of statically determinate beams"
+          ],
+          [
+            "Centroid of Plane areas",
+            "Introduction to centroid|Centroid of rectangle, triangle, circle|Centroid of semicircle and quadrant|Method of integration|Centroid of composite areas|Simple built up sections"
+          ]
+        ]
+      ],
+      [
+        "Introduction to Electrical Engineering (Engineering Science Course-I option)",
+        "1BESC104B",
+        3,
+        "e",
+        "",
+        [
+          [
+            "",
+            "Conventional and nonconventional energy sources|Single-line diagram of power supply system|Power station, transmission and distribution systems|Definition of power grid|Ohm's law and Kirchhoff's laws|Series, parallel and series-parallel circuits|Power and energy|Problems on DC circuits"
+          ],
+          [
+            "",
+            "Generation of single-phase system|Equation of AC voltage and current|Average value, RMS value, form factor, peak factor|Relation between form factor and peak factor|Voltage and current relationships in R, L, C|Power, reactive power, apparent power|Power factor of AC circuits|Analysis of R-L, R-C, R-L-C series circuits|Analysis of single-phase parallel circuits|Generation of three-phase systems|Star and delta (mesh) connections|Relation between phase and line values|Balanced and unbalanced source and load|Three-phase power, reactive power, power factor|Problems with balanced three-phase loads"
+          ],
+          [
+            "",
+            "Principle of operation of DC generator|Constructional details of DC generator|Induced emf expression|Types of DC generators|Induced emf and terminal voltage relation|Principle of operation of DC motor|Back emf and its significance|Torque equation of DC motors|Types of DC motors and characteristics|Speed control of DC shunt motor|Applications of DC motors"
+          ],
+          [
+            "",
+            "Transformers: introduction and necessity|Principle of transformer operation|Construction of single phase transformers|EMF equation of transformer|Losses and their variation with load|Efficiency at different loads|Rotating magnetic field|Principle of three-phase induction motor|Squirrel cage motor construction|Wound rotor motor construction|Slip and its significance|Applications of induction motors"
+          ],
+          [
+            "",
+            "Two-way and three-way control of loads|Unit of electrical energy|Power rating of household appliances|Two-part electricity tariff|Working principle of fuse|Working principle of miniature circuit breaker|Merits and demerits of fuse and MCB|Electric shock and safety precautions|Earthing and types of earthing|Plate earthing and pipe earthing"
+          ]
+        ]
+      ],
+      [
+        "Introduction to Electronics & Communication Engineering (Engineering Science Course-I option)",
+        "1BESC104C",
+        3,
+        "e",
+        "Basic Electronics",
+        [
+          [
+            "",
+            "Power supplies block diagram|Rectifiers, reservoir and smoothing circuits|Improved ripple filters|Full wave rectifiers|Bi-phase rectifier circuits|Bridge rectifier circuits|Voltage regulators, output resistance, voltage regulation|Voltage multipliers (voltage doubler only)|Switched mode power supplies|Types of amplifiers, gain, input/output resistance|Frequency response, bandwidth|Phase shift, negative feedback"
+          ],
+          [
+            "",
+            "Positive feedback, condition for oscillations|Ladder network oscillator|Wien bridge oscillator|Single-stage astable oscillator|Crystal controlled oscillators|Operational amplifier parameters|Operational amplifier characteristics|Operational amplifier configurations|Operational amplifier circuits"
+          ],
+          [
+            "",
+            "Analog communication schemes: introduction|Modern communication system scheme|Information source and input transducer|Transmitter, channel or medium, noise|Receiver, concept of modulation|Radio wave propagation: ground, space, sky|Types of communication systems|Amplitude modulation, angle modulation|Advantages of digital over analog communication|Multiplexing, digital modulation schemes|ASK, FSK, PSK with waveforms"
+          ],
+          [
+            "",
+            "Embedded systems definition|Embedded vs general computing systems|Classification of embedded systems|Major application areas of embedded systems|Purpose of an embedded system|Core of embedded system: microprocessors|GPP vs ASIP|Microcontrollers; microprocessor vs microcontroller|DSP, RISC vs CISC|Memory: ROM, sensors, actuators|LED, 7-segment LED display"
+          ],
+          [
+            "",
+            "Binary numbers, number base conversion|Binary, decimal, octal, hexadecimal conversions|Complements: 1's and 2's|Basic theorems and properties of Boolean algebra|Boolean functions, canonical and standard forms|Digital logic gates|Combinational logic: introduction|Combinational logic design procedure|Adders: half adder, full adder"
+          ]
+        ]
+      ],
+      [
+        "Introduction to Mechanical Engineering (Engineering Science Course-I option)",
+        "1BESC104D",
+        3,
+        "e",
+        "",
+        [
+          [
+            "",
+            "Streams in mechanical engineering and significance|Role of mechanical engineers in real problems|Careers in mechanical engineering|Energy conversion: Pelton turbine working principle|Centrifugal pump basic working principle|Vehicle systems: steering system parts|Brake system parts identification|Gear system parts identification|Working principle of power steering|Flying machines: classification|Basic parts involved in drone making|Working principle of drones|Refrigeration and air conditioning principles"
+          ],
+          [
+            "",
+            "Engines: introduction|Petrol engine|Diesel engines|Working of four stroke engines|Engine applications|Insight into future mobility|Electric and hybrid vehicles|Components of electric and hybrid vehicles|Advantages and disadvantages of EVs, hybrids|Classification of gears|Simple and compound gear trains|Automatic and CVT transmission concepts"
+          ],
+          [
+            "",
+            "Engineering materials: introduction and classification|Ferrous and non-ferrous metals: types|Properties and applications of metals|Composite materials: introduction|Constituents of a composite|Classification of composite materials|Types of matrix and reinforcement materials|Advantages, disadvantages, applications of composites|Smart materials: introduction|Piezoelectric materials|MR fluids|Shape memory alloys|Advantages, disadvantages, applications of smart materials"
+          ],
+          [
+            "",
+            "Manufacturing overview|Classification of manufacturing processes|Process selection criterion|Principles of welding, soldering, brazing|Introduction to machine tools|Lathe operations: turning, facing, knurling|Drilling operations: drilling, reaming, tapping|Milling operations: end milling, face milling|Introduction to CNC|CNC components|Advantages and applications of CNC|Basic principles of 3D printing"
+          ],
+          [
+            "",
+            "Advances in mechanical engineering|Definition of automation|Types of automation|Basic elements of automation|Definition of mechatronics|Elements of mechatronics systems|Examples of mechatronics systems|Potentiometer: working principle and applications|Capacitive sensor: working principle and applications|Optical encoders: working principle and applications|Need for integration of technologies|Advanced Driver Assistance System (ADAS)"
+          ]
+        ]
+      ],
+      [
+        "Programming in C (Programme Specific Course option)",
+        "1BEIT105",
+        3,
+        "e",
+        "Programming in C",
+        [
+          [
+            "",
+            "Computer languages|Creating and Running Programs|System Development|A Brief History of C|C Is a Middle-Level Language|C Is a Structured Language|C Is a Programmer's Language|Compilers Vs. Interpreters|The Form of a C Program|The Library and Linking|Separate Compilation|Compiling a C Program|C's Memory Map|The Basic Data Types|Modifying the Basic Types|Identifier Names|Variables|The Four C Scopes|Type Qualifiers|Storage Class Specifiers|Variable Initializations|Constants|Operators|Expressions"
+          ],
+          [
+            "",
+            "Reading and Writing Characters|Reading and Writing Strings|Formatted Console I/O|printf()|scanf()|True and False in C|Selection Statements|Iteration Statements|Jump Statements|Expression Statements|Block Statements"
+          ],
+          [
+            "",
+            "Single-Dimension Arrays|Generating a Pointer to an Array|Passing Single-Dimension Arrays to Functions|Strings|Two-Dimensional Arrays|Multidimensional Arrays|Array Initialization|Variable-Length Arrays|What Are Pointers?|Pointer Variables|The Pointer Operators|Pointer Expressions|Pointers and Arrays|Multiple Indirection|Initializing Pointers"
+          ],
+          [
+            "",
+            "The General Form of a Function|Understanding the Scope of a Function|Function Arguments|argc and argv: Arguments to main()|The return Statement|What Does main() Return?|Recursion|Function Prototypes|Variable Length Parameter Declarations|The inline Keyword|Pointers to Functions|C's Dynamic Allocation Functions"
+          ],
+          [
+            "",
+            "Structures|Arrays of Structures|Passing Structures to Functions|Structure Pointers|Arrays and Structures within Structures|Unions|Bit-Fields|Enumerations|Using sizeof to Ensure Portability|typedef"
+          ]
+        ]
+      ],
+      ["C Programming Lab (Programme Specific Course Lab option)", "1BPOPL107", 1, "l", "", []],
+      ["Soft Skills (non-credit mandatory)", "1BSKS106", 0, "o", "", []],
+      ["Innovation and Design Thinking Lab", "1BIDTL158", 1, "o", "", []],
+      ["Samskrutika Kannada / Balake Kannada (1BKBK109)", "1BKSK109", 1, "o", "", []]
+    ],
+    "2": [
+      [
+        "Numerical Methods: CSE Stream",
+        "1BMATS201",
+        4,
+        "c",
+        "Numerical Methods",
+        [
+          [
+            "Introduction to Numerical Methods",
+            "Round off and truncation error|Absolute, relative and percentage error|Solving algebraic and transcendental equations|Bisection method|Regula-Falsi method|Secant method|Newton-Raphson method"
+          ],
+          [
+            "Numerical solutions for system of linear equations",
+            "Vector norms|Matrix norms L1, L2 and L-infinity|Ill conditioned linear system|Condition number|Gauss Seidel method|LU-decomposition method|Eigenvalues and Eigen vectors|Rayleigh power method|Jacobi's method"
+          ],
+          [
+            "Interpolation",
+            "Finite differences|Newton Gregory forward difference formula|Newton Gregory backward difference formula|Newton's divided difference formula|Lagrange interpolation formula|Piecewise interpolation: linear and quadratic"
+          ],
+          [
+            "Differential Equations of First and Higher Order",
+            "Linear differential equations|Bernoulli's differential equations|Exact differential equations|Reducible to exact with integrating factors|Homogeneous higher order ODEs, constant coefficients|Non-homogeneous higher order ODEs, constant coefficients|Inverse differential operators|Inverse operators for e^ax, sin(ax+b), cos(ax+b), x^n"
+          ],
+          [
+            "Numerical Integration and Numerical Solution of Differential Equations",
+            "Trapezoidal rule|Simpson's 1/3rd rule|Simpson's 3/8th rule|Weddle's rule|Taylor's series method|Modified Euler's method|Runge-Kutta method of fourth order|Milne's predictor-corrector method"
+          ]
+        ]
+      ],
+      [
+        "Applied Chemistry for Smart Systems (CSE)",
+        "1BCHES202",
+        4,
+        "c",
+        "",
+        [
+          [
+            "Functional Materials for Memory and Display Systems",
+            "Memory devices introduction|Organic semiconductors used in memory devices|p-type semiconductor pentacene|n-type semiconductor perfluoropentacene|Organic vs inorganic memory devices|Pentacene semiconductor chip: construction and working|Resistive RAM (ReRAM) materials introduction|Sol-gel synthesis of TiO2-RAM nanomaterial|Properties and applications of TiO2-RAM|Display systems introduction|Liquid crystals: classification, properties, applications|LEDs: construction, working, applications|OLEDs: construction, working, applications|AMOLEDs: construction, working, applications|QLEDs: construction, working, applications"
+          ],
+          [
+            "Quantum Materials and Polymers",
+            "Quantum dots introduction|Size dependent properties|Quantum confinement effect|Surface-to-volume ratio and band gap|Wet chemical synthesis of Cd-Se quantum dots|Applications of Cd-Se quantum dots|QDSSCs: construction, working, applications|Polymer introduction|Number average and weight average molecular weight|Numerical problems on molecular weight|Structure-properties relationship of polymers|Crystallinity, strength, elasticity, chemical resistivity|Synthesis and properties of nylon-6,6|Nylon-6,6 in 3D printing applications|Synthesis and properties of CPVC|Synthesis and properties of PMMA|Uses of PMMA in device applications|Conducting polymers introduction|Synthesis and conduction mechanism of polyaniline|Engineering applications of conducting polymers"
+          ],
+          [
+            "Sustainable Energy Systems",
+            "Energy systems introduction|Basic overview of Nernst equation|Concentration cell: construction and working|Numerical problems on concentration cell|Classification of batteries|Li-Ion battery: construction, working, applications|Next-generation energy devices introduction|Sodium ion battery: construction and working|Sodium ion battery for EV applications|Ultra-small asymmetric supercapacitor|Supercapacitors in IoT and wearable devices|Sustainable energy devices introduction|Fuel cells vs batteries|Solid oxide fuel cells (SOFCs)|Photovoltaic cell: construction, working, limitations|Green hydrogen by photocatalytic water splitting (TiO2)|Advantages of photocatalytic green hydrogen production"
+          ],
+          [
+            "Sensors and Corrosion Science",
+            "Sensors introduction|Transducers, actuators and sensors|Conductometric sensor: principle and construction|Conductometric estimation of acid mixture|Colorimetric sensor: principle and instrumentation|Colorimetric estimation of copper in PCB|Electrochemical gas sensors: principle, construction|Electrochemical detection of NOx and SOx|Biosensor: principle and construction|Biosensor for glucose detection in biofluids|Corrosion introduction|Electrochemical theory of corrosion|Differential metal and differential aeration corrosion|Waterline and pitting corrosion|Corrosion control: galvanization and anodization|Vapour corrosion inhibitors for circuit boards|Corrosion penetration rate|Numerical problems on corrosion penetration rate"
+          ],
+          [
+            "Green Materials and E-Waste Management",
+            "Green chemistry introduction|Green solvents for server heat management|Synthesis and properties of glycerol trioleate ester|Glycerol trioleate in IT infrastructure|Green synthesis of ZnO nanoparticles|ZnO nanoparticles in RFID and IoNT systems|Biomaterials introduction|Synthesis and properties of polylactic acid (PLA)|Synthesis and properties of polyethylene glycol (PEG)|PLA and PEG in touch screen applications|Synthesis and properties of alginate hydrogel|Alginate hydrogel in brain-computer interfaces|E-waste introduction|Sources and composition of e-waste|Effects of e-waste on environment, health|Artificial intelligence in e-waste management|Extraction of gold from e-waste by bioleaching"
+          ]
+        ]
+      ],
+      [
+        "Introduction to AI and Applications",
+        "1BAIA203",
+        3,
+        "c",
+        "",
+        [
+          [
+            "",
+            "Introduction to Artificial Intelligence|How Does AI Work?|Advantages and Disadvantages of Artificial Intelligence|History of Artificial Intelligence|Types of Artificial Intelligence|Weak AI and Strong AI|Reactive Machines and Limited Memory|Theory of Mind and Self-Awareness|Is AI the same as Augmented Intelligence?|Augmented Intelligence and Cognitive Computing|Machine Learning and Deep Learning|Defining Intelligence and Components of Intelligence|Differences Between Human and Machine Intelligence|Agent and Environment|Search and Uninformed Search Algorithms|Informed Search Algorithms: Pure Heuristic Search|Best-First Search Algorithm (Greedy Search)|Knowledge Representation Introduction|Knowledge Representation and Knowledge-Based Agent|Types of Knowledge"
+          ],
+          [
+            "",
+            "Introduction to Prompt Engineering|The Evolution of Prompt Engineering|Types of Prompts|How Does Prompt Engineering Work?|Prompt engineering's function in communication|The Advantages of Prompt Engineering|The Future of LLM Communication|Introduction to Prompt Engineering Techniques|Instructions Prompt Technique|Zero, One, and Few Shot Prompting|Self-Consistency Prompt|Prompts for Creative Thinking: Introduction|Unlocking Imagination and Innovation|Prompts for Effective Writing: Introduction|Igniting the Writing Process with Prompts"
+          ],
+          [
+            "",
+            "Machine Learning: Techniques in AI|Machine Learning Model|Regression Analysis in Machine Learning|Classification Techniques|Clustering Techniques|Naïve Bayes Classification|Neural Network|Support Vector Machine (SVM)"
+          ],
+          [
+            "",
+            "Trends in AI: AI and Ethical Concerns|AI as a Service (AIaaS)|Recent trends in AI|Expert System|Internet of Things|Artificial Intelligence of Things (AIoT)"
+          ],
+          [
+            "",
+            "Robotics: an Application of AI|Drones Using AI|No Code AI and Low Code AI|Industrial Applications of AI|Application of AI in Healthcare|Application of AI in Finance|Application of AI in Retail|Application of AI in Agriculture|Application of AI in Education|Application of AI in Transportation|AI in Experimentation and Multi-disciplinary research"
+          ]
+        ]
+      ],
+      ["Engineering Science Course-II (one of 1BESC204A-D, different from ESC-I)", "1BESC204x", 3, "e", "", []],
+      [
+        "Python Programming (For CSE and allied programmes)",
+        "1BPLC205B",
+        4,
+        "c",
+        "Python",
+        [
+          [
+            "",
+            "The Python programming language|What is a program|What is debugging|Syntax, runtime and semantic errors|Experimental debugging|Values and data types|Variables, variable names and keywords|Statements and evaluating expressions|Operators and operands|Type converter functions|Order of operations|Operations on strings|Input and composition|The modulus operator|Assignment and updating variables|The for loop|The while statement|The Collatz 3n + 1 sequence|Tables and two-dimensional tables|The break statement|The continue statement|Paired data|Nested loops for nested data|Functions with arguments and return values"
+          ],
+          [
+            "",
+            "Working with strings as single things|Working with the parts of a string|Length, traversal and the for loop|Slices and string comparison|Strings are immutable|The in and not in operators|A find function|Looping and counting|Optional parameters and built-in find method|The split method|Cleaning up your strings|The string format method|Tuples are used for grouping data|Tuple assignment|Tuples as return values|Composability of data structures|List values and accessing elements|List length, membership and operations|List slices, mutability and deletion|Objects and references, aliasing, cloning lists|Lists and for loops|List parameters and list methods|Pure functions and modifiers|Functions that produce lists|Strings and lists|List and range|Nested lists and matrices"
+          ],
+          [
+            "",
+            "Dictionary operations and dictionary methods|Aliasing and copying dictionaries|Numpy: about, shape, slicing, masking|Broadcasting and dtype in Numpy|About files, writing our first file|Reading a file line-at-a-time|Turning a file into a list of lines|Reading the whole file at once|Working with binary files|Directories and fetching something from the Web"
+          ],
+          [
+            "",
+            "Random numbers and the time module|The math module|Creating your own modules|Namespaces, scope and lookup rules|Attributes and the dot operator|Three import statement variants|Mutable versus immutable and aliasing|Classes and objects: the basics|Attributes of a class|Adding methods to our class|Instances as arguments and parameters|Converting an instance to a string|Instances as return values"
+          ],
+          [
+            "",
+            "Objects are mutable|Sameness and copying|Pure functions and modifiers|Generalization in inheritance|Operator overloading and polymorphism|Catching exceptions and raising your own"
+          ]
+        ]
+      ],
+      ["Communication Skills", "1BENG206", 1, "o", "", []],
+      ["Indian Constitution & Engineering Ethics (non-credit mandatory)", "1BICO207", 0, "o", "", []],
+      ["Interdisciplinary Project-Based Learning", "1BPRJ258", 1, "o", "", []]
+    ],
+    "3": [
+      [
+        "Probability, Distributions and Statistics",
+        "1BMATCS301",
+        4,
+        "c",
+        "Probability and Statistics",
+        [
+          [
+            "Modular Arithmetic",
+            "Introduction of modular arithmetic|Applications in Computer Science and Engineering|Introduction to Congruences|Linear Congruences|The Remainder theorem|Solving Polynomials|Linear Diophantine Equation|System of Linear Congruences|Euler's Theorem|Wilson Theorem|Fermat's little theorem|Applications of Congruences: RSA algorithm"
+          ],
+          [
+            "Statistics",
+            "Principles of least squares|Curve fitting by method of least squares|Linear form y = a + bx|Quadratic form y = a + bx + cx^2|Power form y = ax^b|Correlation|Coefficient of correlation|Lines of regression|Angle between regression lines|Rank correlation"
+          ],
+          [
+            "Probability Distributions",
+            "Review of basic probability theory|Random variables, discrete and continuous|Probability mass and density functions|Mathematical expectation: mean and variance|Binomial distribution|Poisson distribution|Normal distribution|Mean and standard deviation of Binomial, Poisson"
+          ],
+          [
+            "Joint probability distribution",
+            "Joint distribution of two discrete random variables|Expectation, covariance and correlation|Introduction to Stochastic Process|Probability Vectors|Stochastic matrices|Regular stochastic matrices|Markov chains|Higher transition probabilities|Stationary distribution of regular Markov chains"
+          ],
+          [
+            "Statistical Inference",
+            "Sampling distribution and standard error|Levels of significance|Testing of hypothesis|Test of significances|Confidence limits|Simple sampling of attributes|Sampling variables|Central limit theorem|Confidence limits for unknown mean|Test of significance for large samples|Comparison of large samples (mean, proportion)|Test of significance for two small-sample means|Student's t-distribution|Chi-square distribution as goodness of fit test"
+          ]
+        ]
+      ],
+      [
+        "Object Oriented Programming with Java",
+        "1BCS302",
+        4,
+        "c",
+        "Java",
+        [
+          [
+            "",
+            "Object-oriented programming: two paradigms|Abstraction|The three OOP principles|Using blocks of code|Lexical issues: whitespace, identifiers, literals|Comments, separators, Java keywords|Primitive types: integers, floating-point, characters, booleans|Variables, type conversion and casting|Automatic type promotion in expressions|Arrays|Arithmetic and relational operators|Boolean logical operators and assignment operator|The ? operator, operator precedence, parentheses|Selection statements: if, traditional switch|Iteration statements: while, do-while, for|For-each loop and local variable type inference|Nested loops|Jump statements: break, continue, return"
+          ],
+          [
+            "",
+            "Class fundamentals|Declaring objects|Assigning object reference variables|Introducing methods|Constructors|The this keyword|Garbage collection|Overloading methods|Using objects as parameters|Argument passing|Returning objects|Recursion|Introducing access control|Understanding static|Introducing final|Introducing nested and inner classes"
+          ],
+          [
+            "",
+            "Inheritance basics|Using super|Creating a multilevel hierarchy|When constructors are executed|Method overriding|Dynamic method dispatch|Using abstract classes|Using final with inheritance|Local variable type inference and inheritance|The Object class|Packages and member access|Importing packages|Interfaces|Default interface methods|Static methods in an interface|Private interface methods"
+          ],
+          [
+            "",
+            "Exception-handling fundamentals|Exception types|Uncaught exceptions|Using try and catch|Multiple catch clauses|Nested try statements|throw, throws, finally|Java's built-in exceptions|Creating your own exception subclasses|Chained exceptions|The Java thread model|The main thread|Creating a thread|Creating multiple threads|Using isAlive() and join()|Thread priorities|Obtaining a thread's state"
+          ],
+          [
+            "",
+            "Enumeration fundamentals|The values() and valueOf() methods|Type wrappers: Character and Boolean|Numeric type wrappers|Autoboxing and methods|Autoboxing/unboxing in expressions|Autoboxing/unboxing Boolean and Character values|A simple generics example|A generic class with two type parameters|The general form of a generic class"
+          ]
+        ]
+      ],
+      [
+        "Digital Design and Computer Organization",
+        "1BCS303",
+        4,
+        "c",
+        "",
+        [
+          [
+            "Boolean Algebra and Logic Gates; Gate-Level Minimization",
+            "Basic theorems and properties of Boolean algebra|Boolean functions|Digital logic gates|Integrated circuits|Gate-level minimization introduction|The map method|Four-variable K-map|Product of sums simplification|Don't-care conditions|NAND and NOR implementation"
+          ],
+          [
+            "Combinational Logic; Synchronous Sequential Logic",
+            "Combinational circuits introduction|Analysis of combinational circuits|Design procedure|Binary adder-subtractor|Decoders|Encoders|Multiplexers|Synchronous sequential logic introduction|Sequential circuits|Storage elements: latches and flip-flops"
+          ],
+          [
+            "Basic Structure of Computers; Machine Instructions and Programs",
+            "Functional units and basic operational concepts|Bus structure|Performance: processor clock|Basic performance equation|Clock rate|Instruction set: CISC and RISC|Performance measurement|Memory location and addresses|Memory operations|Instruction and instruction sequencing|Addressing modes"
+          ],
+          [
+            "Input/Output Organization; The Memory System",
+            "Accessing I/O devices|Interrupt hardware|Enabling and disabling interrupts|Handling multiple devices|Direct memory access|Buses|Basic concepts of memory system|Semiconductor RAM memories|Read only memory|Speed, size and cost of memory systems|Cache memories: mapping functions"
+          ],
+          [
+            "Basic Processing Unit; Pipelining",
+            "Fundamental concepts of processing unit|Execution of a complete instruction|Multiple bus organization|Hardwired control|Pipelining: basic concepts|Role of cache memory|Pipeline performance"
+          ]
+        ]
+      ],
+      [
+        "Operating Systems",
+        "1BCS304",
+        3,
+        "c",
+        "Operating Systems",
+        [
+          [
+            "",
+            "What operating systems do|Computer system organization|Computer system architecture|Operating system structure|Operating system operations|Process management|Memory management|Storage management|User-operating system interface|System calls and types of system calls|System programs|Operating system design and implementation"
+          ],
+          [
+            "",
+            "Process concept|Process scheduling|Operations on processes|Inter-process communication|Multithreaded programming overview|Multithreading models|Thread libraries|Threading issues|Scheduling basic concepts|Scheduling criteria|Scheduling algorithms|Thread scheduling|Multiple-processor scheduling"
+          ],
+          [
+            "",
+            "Process synchronization background|The critical section problem|Peterson's solution|Synchronization hardware|Semaphores|Classical problems of synchronization|Deadlock system model|Deadlock characterization|Methods for handling deadlocks|Deadlock prevention|Deadlock avoidance|Deadlock detection and recovery"
+          ],
+          [
+            "",
+            "Memory management strategies background|Swapping|Contiguous memory allocation|Paging|Structure of page table|Segmentation|Virtual memory management background|Demand paging|Copy-on-write|Page replacement|Allocation of frames|Thrashing"
+          ],
+          [
+            "",
+            "File concept|Access methods|Directory and disk structure|File system mounting|File sharing|File system structure|File system implementation|Directory implementation|Allocation methods|Free space management|Mass storage structures|Disk attachment|Disk scheduling|Disk management"
+          ]
+        ]
+      ],
+      [
+        "Data Structures and Applications",
+        "1BCS305",
+        3,
+        "c",
+        "Data Structures",
+        [
+          [
+            "Introduction",
+            "Data structures classifications|Primitive and non-primitive classifications|Pointers and dynamic memory allocation|Arrays and dynamically allocated arrays|Structures and unions|Polynomials|Sparse matrix representation|Transposing a matrix"
+          ],
+          [
+            "Stacks; Queues",
+            "Stacks: definition and operations|Array representation of stacks|Stacks using dynamic arrays|Stack applications: Polish notation|Infix to postfix conversion|Evaluation of postfix expression|Queues: definition and array representation|Queue operations"
+          ],
+          [
+            "Circular Queues; Linked Lists",
+            "Circular queues|Circular queues using dynamic arrays|Multiple stacks and queues|Singly linked lists and chains|Representing chains in C|Linked stacks and queues|Additional list operations|Sparse matrix representation using linked lists|Doubly linked list"
+          ],
+          [
+            "Trees; Binary Search Trees",
+            "Trees: terminology|Binary trees and properties|Array and linked representation of binary trees|Binary tree traversals: preorder, inorder, postorder|Threaded binary trees|Binary search trees: definition and searching|Insertion and deletion in binary search trees|Counting binary trees"
+          ],
+          [
+            "Graphs; Hashing; Priority Queues",
+            "The graph abstract data type|Elementary graph operations|Hashing introduction|Static hashing|Dynamic hashing|Single and double ended priority queues|Leftist trees"
+          ]
+        ]
+      ],
+      ["Data Structures Laboratory", "1BCSL306", 1, "l", "", []],
+      ["Project Management (with Git)", "1BCSL307A", 1, "e", "", []],
+      ["Exploratory Data Analysis", "1BAIL307A", 1, "e", "", []],
+      ["Community Project (Project-Based Learning) / Societal Project", "1BCP308", 1, "o", "", []],
+      [
+        "National Service Scheme (NSS) / Physical Education / Yoga / Music (non-credit mandatory)",
+        "1BNSS309",
+        0,
+        "o",
+        "",
+        []
+      ]
+    ],
+    "4": [
+      [
+        "Discrete Mathematics and Graph Theory",
+        "1BCS401",
+        4,
+        "c",
+        "Discrete Maths",
+        [
+          [
+            "Fundamentals of Logic",
+            "Basic connectives and Truth Tables|Logical Equivalence: The Laws of Logic|Logical Implications: Rules of Inference|The Use of Quantifiers|Quantifiers, Definitions and the Proofs of Theorems"
+          ],
+          [
+            "Relations and Functions",
+            "Cartesian Products and Relations|Functions: Plain and One-to-One|Onto Functions: definition and examples|The Pigeonhole Principle|Function Composition and Inverse Functions|Properties of Relations|Partial Orders and Hasse Diagrams|Equivalence Relations and Partitions"
+          ],
+          [
+            "Fundamental Principles of Counting",
+            "The Rules of Sum and Product|Permutations|Combinations: The Binomial Theorem|Combinations with Repetitions|The Principle of Inclusion and Exclusion|Rook Polynomials|Arrangements with Forbidden Positions"
+          ],
+          [
+            "Introduction to Graph Theory",
+            "Definitions, Applications of Graphs|Incidence and Degree|Isolated Vertex, Pendant Vertex and Null Graph|Isomorphism, Sub Graphs|Walks, Paths and Circuits|Connected Graphs|Disconnected Graphs and Components|Euler Graphs|Operations on Graphs"
+          ],
+          [
+            "Graph Theory Continued",
+            "More on Euler Graphs|Hamiltonian Paths and Circuits|Cut sets|Planar Graphs|Kuratowski's Two Graphs|Chromatic Number|Chromatic Partitioning|Coverings|Four Colour Problem"
+          ]
+        ]
+      ],
+      [
+        "Database Management Systems",
+        "1BCS402",
+        4,
+        "c",
+        "Databases",
+        [
+          [
+            "Introduction to Databases",
+            "Introduction, An Example|Characteristics of Database approach|Advantages of using DBMS approach|When not to use a DBMS|Database System Concepts and Architecture|Data models, Schemas and instances|Three schema architecture|SQL Data Definition and Data Types|Specifying Constraints in SQL|Basic retrieval queries in SQL|Insert, Delete and Update statements in SQL|Additional features of SQL|More complex SQL Retrieval Queries|Constraints as Assertions and Actions as Triggers|Views (Virtual Tables) in SQL|Schema Change Statements in SQL"
+          ],
+          [
+            "Data Modelling using the Entity-Relationship (ER) model",
+            "High-level conceptual data models for database design|A sample Database Application|Entity types, Entity Sets, Attributes and Keys|Relationship types, sets, roles and structural constraints|Weak Entity types|Refining the ER Design for the Company Database|ER Diagrams, Naming Conventions and Design Issues|Relationship Types of Degree Higher than two|Relational Algebra: Unary Relational Operations|SELECT and PROJECT|Relational Algebra Operations from Set Theory|Binary Relational Operations: JOIN and DIVISION|Additional relational Operations"
+          ],
+          [
+            "Database Design Theory and Normalization",
+            "Informal Design Guidelines for Relation Schemas|Functional Dependencies|Normal Forms Based on Primary Keys|General Definitions of Second and Third Normal Forms|Boyce-Codd Normal Form|Multi-valued Dependency and Fourth Normal Form|Join Dependencies and Fifth Normal Form"
+          ],
+          [
+            "Transaction Processing, Concurrency Control",
+            "Introduction to Transaction Processing|Transaction and System Concepts|Desirable Properties of Transactions|Characterizing Schedules Based on Recoverability|Characterizing Schedules Based on Serializability|Transaction Support in SQL|Two-Phase Locking Techniques for Concurrency Control|Recovery concepts|NO-UNDO/REDO Recovery based on Deferred Update|Recovery Techniques based on Immediate Update|Shadow Paging|ARIES Recovery Algorithm"
+          ],
+          [
+            "NoSQL Databases",
+            "Introduction to NoSQL Systems|The CAP theorem|Document-based NoSQL Systems and MongoDB|NoSQL Key-Value stores|Column-based or wide column NoSQL systems|NoSQL Graph databases and Neo4j|Introduction to vector databases|Why Do You Need Vector Databases?|SQL Versus Vector Databases|NoSQL Versus Vector Databases|Hybrid approaches: structured and vector data"
+          ]
+        ]
+      ],
+      [
+        "Computer Networks",
+        "1BCS403",
+        4,
+        "c",
+        "Computer Networks",
+        [
+          [
+            "Introduction",
+            "Data Communications, Networks, Network Types|Protocol Layering, TCP/IP Protocol suite|The OSI model|Introduction to Physical Layer: Signals|Signal impairment|Digital Transmission|Analog Transmission|Multiplexing|Transmission Media|Switching"
+          ],
+          [
+            "Data Link Layer",
+            "Nodes and Links, two types of links|Two sub layers of data link layer|Data Link Control: Framing, Error Control|Two DLC Protocols|Media Access: Random and Controlled Access|Link layer addressing|ARP|Flow control|Error detection and Correction"
+          ],
+          [
+            "Network Layer",
+            "Network layer Services|IPv4 Address, IPv4 Datagram|IPv6 Addressing and Datagram|Introduction to Routing Algorithms|Routing Table and Forwarding Process|Unicast Routing Protocols: DVR, LSR, PVR|Unicast Routing protocols: RIP|Multicast Routing: MOSPF"
+          ],
+          [
+            "Introduction to Transport Layer",
+            "Introduction, Transport-Layer services|Transport-Layer Protocols: Introduction|User Datagram Protocol|TCP: services, features, segments|TCP connections, flow control|Error control, Congestion control"
+          ],
+          [
+            "Introduction to Application Layer",
+            "Introduction, Client-Server Paradigm|Standard applications: World Wide Web and HTTP|FTP, Electronic Mail|Domain Name System (DNS)|TELNET, Secure Shell (SSH)"
+          ]
+        ]
+      ],
+      [
+        "Design and Analysis of Algorithms",
+        "1BCS404",
+        4,
+        "c",
+        "Algorithms",
+        [
+          [
+            "Introduction; Fundamentals of the Analysis of Algorithm Efficiency",
+            "What is an Algorithm?|Fundamentals of Algorithmic Problem Solving|Analysis Framework|Asymptotic Notations and Basic Efficiency Classes|Mathematical Analysis of Non-recursive Algorithms|Mathematical Analysis of Recursive Algorithms"
+          ],
+          [
+            "Brute Force Approaches; Decrease-and-Conquer; Divide and Conquer",
+            "Selection Sort and Bubble Sort|Sequential Search and Brute Force String Matching|Exhaustive Search: Travelling Salesman problem|Exhaustive Search: Knapsack Problem|Insertion Sort, Topological Sorting|Merge Sort, Quick Sort, Binary Tree Traversals"
+          ],
+          [
+            "Divide and Conquer [contd..]; Transform-and-Conquer; Space-Time Tradeoffs",
+            "Multiplication of Large Integers|Strassen's Matrix Multiplication|Balanced Search Trees, Heaps and Heapsort|Sorting by Counting: Comparison counting sort|Input Enhancement in String Matching: Horspool's Algorithm"
+          ],
+          [
+            "Dynamic Programming; The Greedy Method",
+            "Coin-row and Coin-collecting problems|The Knapsack Problem and Memory Functions|Warshall's and Floyd's Algorithms|Prim's Algorithm, Kruskal's Algorithm|Dijkstra's Algorithm, Huffman Trees and Codes"
+          ],
+          [
+            "Limitations of Algorithmic Power; Coping with Limitations of Algorithmic Power",
+            "Decision Trees|P, NP, and NP-Complete Problems|Backtracking: n-Queens, Subset-sum problem|Branch-and-Bound: Assignment, Knapsack problem|Approximation algorithms for NP-Hard Knapsack problem"
+          ]
+        ]
+      ],
+      ["Algorithms Laboratory", "1BCSL405", 1, "l", "", []],
+      ["React (Ability Enhancement Course lab)", "1BCSL406A", 1, "e", "Web Development", []],
+      ["UI/UX (Ability Enhancement Course lab)", "1BCGL406B", 1, "e", "", []],
+      ["Biology for Computer Engineers", "1BCS407", 2, "c", "", []],
+      ["Environmental Science Project", "1BEP408", 1, "o", "", []],
+      [
+        "National Service Scheme (NSS) / Physical Education / Yoga / Music (non-credit mandatory)",
+        "1BNSK409",
+        0,
+        "o",
+        "",
+        []
+      ]
+    ],
+    "5": [
+      ["Software Engineering and Project Management", "1BCS501", 3, "c", "Software Engineering", []],
+      ["Machine Learning", "1BCS502", 4, "c", "Machine Learning", []],
+      ["Theory of Computation", "1BCS503", 4, "c", "Theory of Computation", []],
+      ["Computer Vision", "1BCS504", 3, "c", "Computer Vision", []],
+      ["Soft Computing (Professional Elective I)", "1BCR505B", 3, "e", "", []],
+      ["Natural Language Processing (Professional Elective I)", "1BCS505C", 3, "e", "Natural Language Processing", []],
+      ["Distributed Computing (Professional Elective I)", "1BCS505B", 3, "e", "", []],
+      ["Unix System Programming (Professional Elective I)", "1BCE505D", 3, "e", "", []],
+      ["Research Methodology and IPR (Online)", "1BRM506", 2, "o", "", []],
+      ["Web Technology Laboratory", "1BCSL507", 1, "l", "Web Basics", []],
+      ["Hackathon-Based Project", "1BCS508", 2, "o", "", []]
+    ],
+    "6": [
+      ["Advanced Java Programming", "1BCS601", 4, "c", "", []],
+      ["Cryptography and Network Security", "1BCS602", 3, "c", "", []],
+      ["High Performance Computing", "1BCS603", 3, "c", "", []],
+      ["Internet of Things", "1BCS604", 3, "c", "Sensors and IoT", []],
+      ["Artificial Intelligence (Professional Elective II)", "1BCB605A", 3, "e", "Artificial Intelligence", []],
+      ["Robotic Process Automation with UiPath (Professional Elective II)", "1BCG605B", 3, "e", "", []],
+      ["Compiler Design (Professional Elective II)", "1BCE605C", 3, "e", "Compiler Design", []],
+      ["Modern Computer Architecture (Professional Elective II)", "1BCS605D", 3, "e", "", []],
+      ["IoT Laboratory", "1BCSL606", 1, "l", "", []],
+      ["Full Stack Development (Ability Enhancement lab)", "1BCSL607A", 1, "e", "", []],
+      ["Generative AI (Ability Enhancement lab)", "1BAIL607B", 1, "e", "", []],
+      ["DevOps (Ability Enhancement lab)", "1BCSL607C", 1, "e", "DevOps", []],
+      ["Capstone Project - Phase I", "1BCS608", 3, "o", "", []],
+      ["Universal Human Values (VTU online, non-credit mandatory)", "1Bxx609", 0, "o", "", []]
+    ],
+    "7": [
+      ["Big Data Analytics", "1BCS701", 4, "c", "Big Data", []],
+      ["Deep Learning (Professional Elective III)", "1BCS702A", 3, "e", "Deep Learning", []],
+      ["Ethical Hacking (Professional Elective III)", "1BCR702B", 3, "e", "Ethical Hacking", []],
+      ["Edge AI & Federated Learning (Professional Elective III)", "1BAD702C", 3, "e", "", []],
+      ["Operations Research (Professional Elective III)", "1BCS702B", 3, "e", "Operations Research", []],
+      ["Agentic Artificial Intelligence (Professional Elective IV)", "1BCS703A", 3, "e", "", []],
+      ["Quantum Computing (Professional Elective IV)", "1BCN703A", 3, "e", "Quantum Computing", []],
+      ["Prompt Engineering (Professional Elective IV)", "1BCS703C", 3, "e", "", []],
+      ["Cloud Computing (Professional Elective IV)", "1BCN703D", 3, "e", "Cloud Computing", []],
+      ["Introduction to Data Structures (Open Elective I, for other branches)", "1BCS704A", 3, "e", "", []],
+      ["Introduction to Algorithms (Open Elective I, for other branches)", "1BCS704B", 3, "e", "", []],
+      ["Introduction to Database Systems (Open Elective I, for other branches)", "1BCS704C", 3, "e", "", []],
+      ["Foreign Language (NPTEL/SWAYAM/online VTU) (Open Elective I)", "1BXX704D", 3, "e", "", []],
+      ["Capstone Project - Phase II", "1BCS705", 7, "o", "", []],
+      ["Indian Knowledge System (VTU online, non-credit mandatory)", "1BIKS706", 0, "o", "", []]
+    ],
+    "8": [
+      ["Professional Elective V (NPTEL/VTU Online Course)", "1Bxx801x", 3, "e", "", []],
+      ["Open Elective II (NPTEL/VTU Online Course)", "1Bxx802x", 3, "e", "", []],
+      ["Internship (15 weeks or 90 working days)", "1Bxx803x", 9, "o", "", []]
+    ]
+  }
+}

@@ -3,10 +3,11 @@ import { render } from 'preact';
 import './styles.css';
 import { emulator } from './config';
 import { bridge, canSignIn, cloud, loadCloud, rememberSignedIn, user, wasSignedIn } from './data/account';
+import { fromAI } from './data/changes';
 import { askToKeep } from './data/local';
 import { takeOld } from './data/old';
 import { keepTime, plan } from './data/plan';
-import { change, GUEST, hasPlan, lastUser, open, ready, today, uid, world } from './data/store';
+import { buckets, change, GUEST, hasPlan, lastUser, open, ready, today, uid, world } from './data/store';
 import { gap } from './model/dates';
 import { extract, readOps, snapshot } from './model/ops';
 import { App } from './ui/app';
@@ -63,10 +64,15 @@ function agent() {
     if (!c || !k) return;
     c.watchInbox((ops) => {
       const r = readOps(extract(ops) || []);
-      if (r.ok.length)
-        change(
-          r.ok.flatMap((x) => x.changes),
-          r.ok.length === 1 ? `Your AI: ${r.ok[0].say}` : 'Changed by your AI',
+      if (r.ok.length + r.lost.length)
+        fromAI(
+          r.ok,
+          r.ok.length === 1
+            ? `Your AI: ${r.ok[0].say}`
+            : r.ok.length
+              ? 'Changed by your AI'
+              : 'Your AI reported finished work',
+          r.lost,
         );
     });
   });
@@ -114,4 +120,5 @@ function counting() {
   });
 }
 void main();
-if (emulator) Object.assign(globalThis, { __cad: { loadCloud, world, plan, uid, change } });
+if (emulator || import.meta.env.DEV)
+  Object.assign(globalThis, { __cad: { loadCloud, world, plan, uid, change, buckets } });

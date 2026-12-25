@@ -33,6 +33,29 @@ const shapes: Record<string, JSX.Element> = {
   plus: <path {...P} d="M12 5v14M5 12h14" />,
   share: <path {...P} d="M12 15V4m0 0L8 8m4-4l4 4M5 13v6h14v-6" />,
   tick: <path {...P} d="M5 12.500l4.5 4.500L19 7.5" />,
+  up: <path {...P} d="M6 14.500L12 8.500l6 6" />,
+  down: <path {...P} d="M6 9.500L12 15.500l6-6" />,
+  float: (
+    <>
+      <path {...P} d="M20 11V6H4v12h6" />
+      <rect {...P} x="13" y="13" width="8" height="6" rx="1.500" />
+    </>
+  ),
+  grow: <path {...P} d="M9 4H4v5M15 20h5v-5M4 4l6 6M20 20l-6-6" />,
+  sun: (
+    <>
+      <circle {...P} cx="12" cy="12" r="4" />
+      <path
+        {...P}
+        d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400"
+      />
+    </>
+  ),
+  moon: <path {...P} d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z" />,
+  sound: <path {...P} d="M4 10v4h3.500L12 18V6L7.500 10zM15.500 9.500a3.500 3.500 0 0 1 0 5M18 7a7 7 0 0 1 0 10" />,
+  mute: <path {...P} d="M4 10v4h3.500L12 18V6L7.500 10zM16 10l5 5M21 10l-5 5" />,
+  roadmap: <path {...P} d="M4 19c4 0 3-7 8-7s4-7 8-7M4 19h.01M20 5h.01" />,
+  log: <path {...P} d="M5 20v-9M12 20V5M19 20v-7" />,
   out: <path {...P} d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9" />,
 };
 export const Icon = ({ n, size = 24 }: { n: string; size?: number }) => (

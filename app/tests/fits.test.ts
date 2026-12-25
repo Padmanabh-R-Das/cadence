@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { PROBLEMS, subjectsFor, topicsOf } from '../src/content';
 import { addDays } from '../src/model/dates';
 import { makePlan, revisionDays } from '../src/model/planner';
-import { mk } from './planner.test';
+import { mk } from './small';
 it('an ordinary semester', async () => {
   const T = '2027-01-18',
     out: string[] = [];

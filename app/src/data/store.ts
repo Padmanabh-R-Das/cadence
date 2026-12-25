@@ -47,6 +47,9 @@ export const whenChanged = (f: (() => void) | null) => {
   onChange = f;
 };
 
+/** Told about every change made on this device, also in its other tabs. What arrives from elsewhere isn't told. */
+export const heard = new Set<(changes: Change[], at: number) => void>();
+
 export const newId = (p = '') =>
   p + Array.from(crypto.getRandomValues(new Uint8Array(9)), (n) => 'abcdefghijkmnpqrstuvwxyz23456789'[n % 32]).join('');
 
@@ -80,7 +83,10 @@ wire?.addEventListener('message', (e) => {
     location.reload();
     return;
   }
-  if (m.uid === uid.value && m.changes) buckets.value = apply(buckets.value, m.changes, m.at);
+  if (m.uid === uid.value && m.changes) {
+    buckets.value = apply(buckets.value, m.changes, m.at);
+    for (const f of heard) f(m.changes, m.at);
+  }
 });
 /** Tells other tabs that the account changed. */
 export const announce = () => wire?.postMessage({ who: true, uid: uid.value, at: Date.now() });
@@ -108,6 +114,7 @@ export function change(changes: Change[], label = '', say = !!label): string {
     back = inverse(before, changes);
   buckets.value = apply(before, changes, at);
   for (const c of changes) dirty.add(c.b);
+  for (const f of heard) f(changes, at);
   if (uid.value !== GUEST)
     for (const c of changes)
       pending.push({
@@ -251,7 +258,7 @@ export const DEFAULT_ME: Me = {
   practice: 'a2z',
   theme: 'system',
   made: '',
-  focus: 3,
+  focus: 4,
 };
 
 function toWorld(b: Buckets): World {

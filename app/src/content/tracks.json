@@ -1,0 +1,3092 @@
+{
+ "cses": {
+  "n": "CSES Problem Set",
+  "what": "Standard algorithms in C++ or Python, one clean idea per problem.",
+  "url": "https://cses.fi/problemset/",
+  "of": 118,
+  "steps": [
+   {
+    "n": "Introductory Problems",
+    "why": "Small warm-up problems that teach you to read a statement, handle limits and get a first Accepted.",
+    "list": [
+     [
+      "cses-1068",
+      "Weird Algorithm",
+      "https://cses.fi/problemset/task/1068",
+      ""
+     ],
+     [
+      "cses-1083",
+      "Missing Number",
+      "https://cses.fi/problemset/task/1083",
+      ""
+     ],
+     [
+      "cses-1069",
+      "Repetitions",
+      "https://cses.fi/problemset/task/1069",
+      ""
+     ],
+     [
+      "cses-1094",
+      "Increasing Array",
+      "https://cses.fi/problemset/task/1094",
+      ""
+     ],
+     [
+      "cses-1070",
+      "Permutations",
+      "https://cses.fi/problemset/task/1070",
+      ""
+     ],
+     [
+      "cses-1071",
+      "Number Spiral",
+      "https://cses.fi/problemset/task/1071",
+      ""
+     ],
+     [
+      "cses-1072",
+      "Two Knights",
+      "https://cses.fi/problemset/task/1072",
+      ""
+     ],
+     [
+      "cses-1092",
+      "Two Sets",
+      "https://cses.fi/problemset/task/1092",
+      ""
+     ],
+     [
+      "cses-1617",
+      "Bit Strings",
+      "https://cses.fi/problemset/task/1617",
+      ""
+     ],
+     [
+      "cses-1618",
+      "Trailing Zeros",
+      "https://cses.fi/problemset/task/1618",
+      ""
+     ],
+     [
+      "cses-1754",
+      "Coin Piles",
+      "https://cses.fi/problemset/task/1754",
+      ""
+     ],
+     [
+      "cses-1755",
+      "Palindrome Reorder",
+      "https://cses.fi/problemset/task/1755",
+      ""
+     ],
+     [
+      "cses-2205",
+      "Gray Code",
+      "https://cses.fi/problemset/task/2205",
+      ""
+     ],
+     [
+      "cses-2165",
+      "Tower of Hanoi",
+      "https://cses.fi/problemset/task/2165",
+      ""
+     ],
+     [
+      "cses-1622",
+      "Creating Strings",
+      "https://cses.fi/problemset/task/1622",
+      ""
+     ],
+     [
+      "cses-1623",
+      "Apple Division",
+      "https://cses.fi/problemset/task/1623",
+      ""
+     ],
+     [
+      "cses-1624",
+      "Chessboard and Queens",
+      "https://cses.fi/problemset/task/1624",
+      ""
+     ],
+     [
+      "cses-3399",
+      "Raab Game I",
+      "https://cses.fi/problemset/task/3399",
+      ""
+     ],
+     [
+      "cses-3419",
+      "Mex Grid Construction",
+      "https://cses.fi/problemset/task/3419",
+      ""
+     ],
+     [
+      "cses-3217",
+      "Knight Moves Grid",
+      "https://cses.fi/problemset/task/3217",
+      ""
+     ],
+     [
+      "cses-3311",
+      "Grid Coloring I",
+      "https://cses.fi/problemset/task/3311",
+      ""
+     ],
+     [
+      "cses-2431",
+      "Digit Queries",
+      "https://cses.fi/problemset/task/2431",
+      ""
+     ],
+     [
+      "cses-1743",
+      "String Reorder",
+      "https://cses.fi/problemset/task/1743",
+      ""
+     ],
+     [
+      "cses-1625",
+      "Grid Path Description",
+      "https://cses.fi/problemset/task/1625",
+      ""
+     ]
+    ]
+   },
+   {
+    "n": "Sorting and Searching",
+    "why": "Sorting, two pointers, sets and greedy choices are the tools most contest and interview problems are built from.",
+    "list": [
+     [
+      "cses-1621",
+      "Distinct Numbers",
+      "https://cses.fi/problemset/task/1621",
+      ""
+     ],
+     [
+      "cses-1084",
+      "Apartments",
+      "https://cses.fi/problemset/task/1084",
+      ""
+     ],
+     [
+      "cses-1090",
+      "Ferris Wheel",
+      "https://cses.fi/problemset/task/1090",
+      ""
+     ],
+     [
+      "cses-1091",
+      "Concert Tickets",
+      "https://cses.fi/problemset/task/1091",
+      ""
+     ],
+     [
+      "cses-1619",
+      "Restaurant Customers",
+      "https://cses.fi/problemset/task/1619",
+      ""
+     ],
+     [
+      "cses-1629",
+      "Movie Festival",
+      "https://cses.fi/problemset/task/1629",
+      ""
+     ],
+     [
+      "cses-1640",
+      "Sum of Two Values",
+      "https://cses.fi/problemset/task/1640",
+      ""
+     ],
+     [
+      "cses-1643",
+      "Maximum Subarray Sum",
+      "https://cses.fi/problemset/task/1643",
+      ""
+     ],
+     [
+      "cses-1074",
+      "Stick Lengths",
+      "https://cses.fi/problemset/task/1074",
+      ""
+     ],
+     [
+      "cses-2183",
+      "Missing Coin Sum",
+      "https://cses.fi/problemset/task/2183",
+      ""
+     ],
+     [
+      "cses-2216",
+      "Collecting Numbers",
+      "https://cses.fi/problemset/task/2216",
+      ""
+     ],
+     [
+      "cses-2217",
+      "Collecting Numbers II",
+      "https://cses.fi/problemset/task/2217",
+      ""
+     ],
+     [
+      "cses-1141",
+      "Playlist",
+      "https://cses.fi/problemset/task/1141",
+      ""
+     ],
+     [
+      "cses-1073",
+      "Towers",
+      "https://cses.fi/problemset/task/1073",
+      ""
+     ],
+     [
+      "cses-1163",
+      "Traffic Lights",
+      "https://cses.fi/problemset/task/1163",
+      ""
+     ],
+     [
+      "cses-3420",
+      "Distinct Values Subarrays",
+      "https://cses.fi/problemset/task/3420",
+      ""
+     ],
+     [
+      "cses-3421",
+      "Distinct Values Subsequences",
+      "https://cses.fi/problemset/task/3421",
+      ""
+     ],
+     [
+      "cses-2162",
+      "Josephus Problem I",
+      "https://cses.fi/problemset/task/2162",
+      ""
+     ],
+     [
+      "cses-2163",
+      "Josephus Problem II",
+      "https://cses.fi/problemset/task/2163",
+      ""
+     ],
+     [
+      "cses-2168",
+      "Nested Ranges Check",
+      "https://cses.fi/problemset/task/2168",
+      ""
+     ],
+     [
+      "cses-2169",
+      "Nested Ranges Count",
+      "https://cses.fi/problemset/task/2169",
+      ""
+     ],
+     [
+      "cses-1164",
+      "Room Allocation",
+      "https://cses.fi/problemset/task/1164",
+      ""
+     ],
+     [
+      "cses-1620",
+      "Factory Machines",
+      "https://cses.fi/problemset/task/1620",
+      ""
+     ],
+     [
+      "cses-1630",
+      "Tasks and Deadlines",
+      "https://cses.fi/problemset/task/1630",
+      ""
+     ],
+     [
+      "cses-1631",
+      "Reading Books",
+      "https://cses.fi/problemset/task/1631",
+      ""
+     ],
+     [
+      "cses-1641",
+      "Sum of Three Values",
+      "https://cses.fi/problemset/task/1641",
+      ""
+     ],
+     [
+      "cses-1642",
+      "Sum of Four Values",
+      "https://cses.fi/problemset/task/1642",
+      ""
+     ],
+     [
+      "cses-1645",
+      "Nearest Smaller Values",
+      "https://cses.fi/problemset/task/1645",
+      ""
+     ],
+     [
+      "cses-1660",
+      "Subarray Sums I",
+      "https://cses.fi/problemset/task/1660",
+      ""
+     ],
+     [
+      "cses-1661",
+      "Subarray Sums II",
+      "https://cses.fi/problemset/task/1661",
+      ""
+     ],
+     [
+      "cses-1662",
+      "Subarray Divisibility",
+      "https://cses.fi/problemset/task/1662",
+      ""
+     ],
+     [
+      "cses-2428",
+      "Distinct Values Subarrays II",
+      "https://cses.fi/problemset/task/2428",
+      ""
+     ],
+     [
+      "cses-1085",
+      "Array Division",
+      "https://cses.fi/problemset/task/1085",
+      ""
+     ],
+     [
+      "cses-1632",
+      "Movie Festival II",
+      "https://cses.fi/problemset/task/1632",
+      ""
+     ],
+     [
+      "cses-1644",
+      "Maximum Subarray Sum II",
+      "https://cses.fi/problemset/task/1644",
+      ""
+     ]
+    ]
+   },
+   {
+    "n": "Dynamic Programming",
+    "why": "Practise defining a state and a transition until dynamic programming stops feeling like guesswork.",
+    "list": [
+     [
+      "cses-1633",
+      "Dice Combinations",
+      "https://cses.fi/problemset/task/1633",
+      ""
+     ],
+     [
+      "cses-1634",
+      "Minimizing Coins",
+      "https://cses.fi/problemset/task/1634",
+      ""
+     ],
+     [
+      "cses-1635",
+      "Coin Combinations I",
+      "https://cses.fi/problemset/task/1635",
+      ""
+     ],
+     [
+      "cses-1636",
+      "Coin Combinations II",
+      "https://cses.fi/problemset/task/1636",
+      ""
+     ],
+     [
+      "cses-1637",
+      "Removing Digits",
+      "https://cses.fi/problemset/task/1637",
+      ""
+     ],
+     [
+      "cses-1638",
+      "Grid Paths I",
+      "https://cses.fi/problemset/task/1638",
+      ""
+     ],
+     [
+      "cses-1158",
+      "Book Shop",
+      "https://cses.fi/problemset/task/1158",
+      ""
+     ],
+     [
+      "cses-1746",
+      "Array Description",
+      "https://cses.fi/problemset/task/1746",
+      ""
+     ],
+     [
+      "cses-2413",
+      "Counting Towers",
+      "https://cses.fi/problemset/task/2413",
+      ""
+     ],
+     [
+      "cses-1639",
+      "Edit Distance",
+      "https://cses.fi/problemset/task/1639",
+      ""
+     ],
+     [
+      "cses-3403",
+      "Longest Common Subsequence",
+      "https://cses.fi/problemset/task/3403",
+      ""
+     ],
+     [
+      "cses-1744",
+      "Rectangle Cutting",
+      "https://cses.fi/problemset/task/1744",
+      ""
+     ],
+     [
+      "cses-3359",
+      "Minimal Grid Path",
+      "https://cses.fi/problemset/task/3359",
+      ""
+     ],
+     [
+      "cses-1745",
+      "Money Sums",
+      "https://cses.fi/problemset/task/1745",
+      ""
+     ],
+     [
+      "cses-1097",
+      "Removal Game",
+      "https://cses.fi/problemset/task/1097",
+      ""
+     ],
+     [
+      "cses-1093",
+      "Two Sets II",
+      "https://cses.fi/problemset/task/1093",
+      ""
+     ],
+     [
+      "cses-3314",
+      "Mountain Range",
+      "https://cses.fi/problemset/task/3314",
+      ""
+     ],
+     [
+      "cses-1145",
+      "Increasing Subsequence",
+      "https://cses.fi/problemset/task/1145",
+      ""
+     ],
+     [
+      "cses-1140",
+      "Projects",
+      "https://cses.fi/problemset/task/1140",
+      ""
+     ],
+     [
+      "cses-1653",
+      "Elevator Rides",
+      "https://cses.fi/problemset/task/1653",
+      ""
+     ],
+     [
+      "cses-2181",
+      "Counting Tilings",
+      "https://cses.fi/problemset/task/2181",
+      ""
+     ],
+     [
+      "cses-2220",
+      "Counting Numbers",
+      "https://cses.fi/problemset/task/2220",
+      ""
+     ],
+     [
+      "cses-1748",
+      "Increasing Subsequence II",
+      "https://cses.fi/problemset/task/1748",
+      ""
+     ]
+    ]
+   },
+   {
+    "n": "Graph Algorithms",
+    "why": "Learn traversal, shortest paths, spanning trees, components and flows on problems that each isolate one idea.",
+    "list": [
+     [
+      "cses-1192",
+      "Counting Rooms",
+      "https://cses.fi/problemset/task/1192",
+      ""
+     ],
+     [
+      "cses-1193",
+      "Labyrinth",
+      "https://cses.fi/problemset/task/1193",
+      ""
+     ],
+     [
+      "cses-1666",
+      "Building Roads",
+      "https://cses.fi/problemset/task/1666",
+      ""
+     ],
+     [
+      "cses-1667",
+      "Message Route",
+      "https://cses.fi/problemset/task/1667",
+      ""
+     ],
+     [
+      "cses-1668",
+      "Building Teams",
+      "https://cses.fi/problemset/task/1668",
+      ""
+     ],
+     [
+      "cses-1669",
+      "Round Trip",
+      "https://cses.fi/problemset/task/1669",
+      ""
+     ],
+     [
+      "cses-1194",
+      "Monsters",
+      "https://cses.fi/problemset/task/1194",
+      ""
+     ],
+     [
+      "cses-1671",
+      "Shortest Routes I",
+      "https://cses.fi/problemset/task/1671",
+      ""
+     ],
+     [
+      "cses-1672",
+      "Shortest Routes II",
+      "https://cses.fi/problemset/task/1672",
+      ""
+     ],
+     [
+      "cses-1673",
+      "High Score",
+      "https://cses.fi/problemset/task/1673",
+      ""
+     ],
+     [
+      "cses-1195",
+      "Flight Discount",
+      "https://cses.fi/problemset/task/1195",
+      ""
+     ],
+     [
+      "cses-1197",
+      "Cycle Finding",
+      "https://cses.fi/problemset/task/1197",
+      ""
+     ],
+     [
+      "cses-1196",
+      "Flight Routes",
+      "https://cses.fi/problemset/task/1196",
+      ""
+     ],
+     [
+      "cses-1678",
+      "Round Trip II",
+      "https://cses.fi/problemset/task/1678",
+      ""
+     ],
+     [
+      "cses-1679",
+      "Course Schedule",
+      "https://cses.fi/problemset/task/1679",
+      ""
+     ],
+     [
+      "cses-1680",
+      "Longest Flight Route",
+      "https://cses.fi/problemset/task/1680",
+      ""
+     ],
+     [
+      "cses-1681",
+      "Game Routes",
+      "https://cses.fi/problemset/task/1681",
+      ""
+     ],
+     [
+      "cses-1202",
+      "Investigation",
+      "https://cses.fi/problemset/task/1202",
+      ""
+     ],
+     [
+      "cses-1750",
+      "Planets Queries I",
+      "https://cses.fi/problemset/task/1750",
+      ""
+     ],
+     [
+      "cses-1160",
+      "Planets Queries II",
+      "https://cses.fi/problemset/task/1160",
+      ""
+     ],
+     [
+      "cses-1751",
+      "Planets Cycles",
+      "https://cses.fi/problemset/task/1751",
+      ""
+     ],
+     [
+      "cses-1675",
+      "Road Reparation",
+      "https://cses.fi/problemset/task/1675",
+      ""
+     ],
+     [
+      "cses-1676",
+      "Road Construction",
+      "https://cses.fi/problemset/task/1676",
+      ""
+     ],
+     [
+      "cses-1682",
+      "Flight Routes Check",
+      "https://cses.fi/problemset/task/1682",
+      ""
+     ],
+     [
+      "cses-1683",
+      "Planets and Kingdoms",
+      "https://cses.fi/problemset/task/1683",
+      ""
+     ],
+     [
+      "cses-1684",
+      "Giant Pizza",
+      "https://cses.fi/problemset/task/1684",
+      ""
+     ],
+     [
+      "cses-1686",
+      "Coin Collector",
+      "https://cses.fi/problemset/task/1686",
+      ""
+     ],
+     [
+      "cses-1691",
+      "Mail Delivery",
+      "https://cses.fi/problemset/task/1691",
+      ""
+     ],
+     [
+      "cses-1692",
+      "De Bruijn Sequence",
+      "https://cses.fi/problemset/task/1692",
+      ""
+     ],
+     [
+      "cses-1693",
+      "Teleporters Path",
+      "https://cses.fi/problemset/task/1693",
+      ""
+     ],
+     [
+      "cses-1690",
+      "Hamiltonian Flights",
+      "https://cses.fi/problemset/task/1690",
+      ""
+     ],
+     [
+      "cses-1689",
+      "Knight's Tour",
+      "https://cses.fi/problemset/task/1689",
+      ""
+     ],
+     [
+      "cses-1694",
+      "Download Speed",
+      "https://cses.fi/problemset/task/1694",
+      ""
+     ],
+     [
+      "cses-1695",
+      "Police Chase",
+      "https://cses.fi/problemset/task/1695",
+      ""
+     ],
+     [
+      "cses-1696",
+      "School Dance",
+      "https://cses.fi/problemset/task/1696",
+      ""
+     ],
+     [
+      "cses-1711",
+      "Distinct Routes",
+      "https://cses.fi/problemset/task/1711",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ "usaco": {
+  "n": "USACO Bronze",
+  "what": "Turning a story problem into simulation, search, sorting and greedy code.",
+  "url": "https://usaco.guide/bronze",
+  "of": 112,
+  "steps": [
+   {
+    "n": "Time Complexity",
+    "why": "Judge from the input limits whether an idea will run in time before you code it.",
+    "list": []
+   },
+   {
+    "n": "Introduction to Data Structures",
+    "why": "Arrays and dynamic arrays are what every later module stores its data in.",
+    "list": []
+   },
+   {
+    "n": "Simulation",
+    "why": "Turning a described process into correct code is the base skill for every contest.",
+    "list": [
+     [
+      "usaco-891",
+      "Shell Game",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=891",
+      "Easy"
+     ],
+     [
+      "usaco-855",
+      "Mixing Milk",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=855",
+      "Easy"
+     ],
+     [
+      "usaco-665",
+      "The Cow-Signal",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=665",
+      "Easy"
+     ],
+     [
+      "usaco-568",
+      "Speeding Ticket",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=568",
+      "Easy"
+     ],
+     [
+      "usaco-735",
+      "The Lost Cow",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=735",
+      "Easy"
+     ],
+     [
+      "usaco-760",
+      "The Bovine Shuffle",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=760",
+      "Easy"
+     ],
+     [
+      "usaco-856",
+      "The Bucket List",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=856",
+      "Easy"
+     ],
+     [
+      "usaco-917",
+      "Measuring Traffic",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=917",
+      "Medium"
+     ],
+     [
+      "usaco-616",
+      "Circular Barn",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=616",
+      "Medium"
+     ],
+     [
+      "usaco-664",
+      "Block Game",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=664",
+      "Medium"
+     ],
+     [
+      "usaco-831",
+      "Team Tic Tac Toe",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=831",
+      "Medium"
+     ],
+     [
+      "usaco-593",
+      "Mowing the Field",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=593",
+      "Medium"
+     ],
+     [
+      "usaco-1491",
+      "Reflection",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1491",
+      "Medium"
+     ],
+     [
+      "usaco-526",
+      "Censoring",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=526",
+      "Hard"
+     ],
+     [
+      "usaco-761",
+      "Milk Measurement",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=761",
+      "Hard"
+     ],
+     [
+      "usaco-1061",
+      "Stuck in a Rut",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1061",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Basic Complete Search",
+    "why": "Trying every possibility is often fast enough and is hard to get wrong.",
+    "list": [
+     [
+      "usaco-cfgym-102951A",
+      "Maximum Distance",
+      "https://codeforces.com/gym/102951/problem/A",
+      "Easy"
+     ],
+     [
+      "usaco-615",
+      "Milk Pails",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=615",
+      "Easy"
+     ],
+     [
+      "usaco-639",
+      "Diamond Collector",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=639",
+      "Easy"
+     ],
+     [
+      "usaco-1060",
+      "Daisy Chains",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1060",
+      "Easy"
+     ],
+     [
+      "usaco-1228",
+      "Counting Liars",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1228",
+      "Medium"
+     ],
+     [
+      "usaco-963",
+      "Cow Gymnastics",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=963",
+      "Medium"
+     ],
+     [
+      "usaco-736",
+      "Bovine Genomics",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=736",
+      "Medium"
+     ],
+     [
+      "usaco-1011",
+      "Triangles",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1011",
+      "Medium"
+     ],
+     [
+      "usaco-784",
+      "Lifeguards",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=784",
+      "Medium"
+     ],
+     [
+      "usaco-712",
+      "Why Did the Cow Cross the Road II",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=712",
+      "Medium"
+     ],
+     [
+      "usaco-893",
+      "Guess the Animal",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=893",
+      "Hard"
+     ],
+     [
+      "usaco-739",
+      "Bovine Genomics",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=739",
+      "Hard"
+     ],
+     [
+      "usaco-617",
+      "Load Balancing",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=617",
+      "Hard"
+     ],
+     [
+      "usaco-1203",
+      "Sleeping in Class",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1203",
+      "Hard"
+     ],
+     [
+      "usaco-1469",
+      "Cow Checkups",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1469",
+      "Hard"
+     ],
+     [
+      "usaco-569",
+      "Contaminated Milk",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=569",
+      "Hard"
+     ],
+     [
+      "usaco-1037",
+      "Cowntact Tracing",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1037",
+      "Hard"
+     ],
+     [
+      "usaco-640",
+      "Bull in a China Shop",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=640",
+      "Hard"
+     ],
+     [
+      "usaco-619",
+      "Load Balancing",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=619",
+      "Hard"
+     ],
+     [
+      "usaco-1324",
+      "Moo Language",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1324",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Complete Search with Recursion",
+    "why": "Recursion lets you generate all subsets and permutations when nested loops cannot.",
+    "list": [
+     [
+      "usaco-cses-1623",
+      "Apple Division",
+      "https://cses.fi/problemset/task/1623",
+      "Easy"
+     ],
+     [
+      "usaco-cses-1622",
+      "Creating Strings I",
+      "https://cses.fi/problemset/task/1622",
+      "Easy"
+     ],
+     [
+      "usaco-cses-1624",
+      "Chessboard & Queens",
+      "https://cses.fi/problemset/task/1624",
+      "Medium"
+     ],
+     [
+      "usaco-1276",
+      "Air Cownditioning II",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1276",
+      "Medium"
+     ],
+     [
+      "usaco-965",
+      "Livestock Lineup",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=965",
+      "Medium"
+     ],
+     [
+      "usaco-857",
+      "Back and Forth",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=857",
+      "Medium"
+     ],
+     [
+      "usaco-ccc-twenty-four",
+      "Twenty-four",
+      "https://dmoj.ca/problem/ccc08s4",
+      "Medium"
+     ],
+     [
+      "usaco-cses-3175",
+      "Beautiful Permutation II",
+      "https://cses.fi/problemset/task/3175",
+      "Medium"
+     ],
+     [
+      "usaco-cf-581D",
+      "Three Logos",
+      "https://codeforces.com/problemset/problem/581/D",
+      "Hard"
+     ],
+     [
+      "usaco-1493",
+      "Printing Sequences",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1493",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Introduction to Sorting",
+    "why": "Putting data in order makes many searches and comparisons simple.",
+    "list": [
+     [
+      "usaco-hr-bubble-sort",
+      "Bubble Sort",
+      "https://www.hackerrank.com/challenges/ctci-bubble-sort/problem",
+      "Easy"
+     ],
+     [
+      "usaco-cses-1621",
+      "Distinct Numbers",
+      "https://cses.fi/problemset/task/1621",
+      "Easy"
+     ],
+     [
+      "usaco-cf-1808B",
+      "Playing in a Casino",
+      "https://codeforces.com/contest/1808/problem/B",
+      "Easy"
+     ],
+     [
+      "usaco-cf-863B",
+      "Kayaking",
+      "https://codeforces.com/contest/863/problem/B",
+      "Medium"
+     ],
+     [
+      "usaco-713",
+      "Why Did the Cow Cross the Road III",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=713",
+      "Medium"
+     ],
+     [
+      "usaco-1251",
+      "Cow College",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1251",
+      "Medium"
+     ],
+     [
+      "usaco-592",
+      "Angry Cows",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=592",
+      "Hard"
+     ],
+     [
+      "usaco-cfgym-104520H",
+      "Permutator",
+      "https://codeforces.com/gym/104520/problem/H",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Introduction to Sets & Maps",
+    "why": "Sets and maps answer 'have I seen this?' and 'how many?' quickly.",
+    "list": [
+     [
+      "usaco-ys-associative-array",
+      "Associative Array",
+      "https://judge.yosupo.jp/problem/associative_array",
+      "Easy"
+     ],
+     [
+      "usaco-cses-1640",
+      "Sum of Two Values",
+      "https://cses.fi/problemset/task/1640",
+      "Easy"
+     ],
+     [
+      "usaco-964",
+      "Where Am I?",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=964",
+      "Easy"
+     ],
+     [
+      "usaco-1107",
+      "Year of the Cow",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1107",
+      "Medium"
+     ],
+     [
+      "usaco-687",
+      "Don't Be Last!",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=687",
+      "Medium"
+     ],
+     [
+      "usaco-1468",
+      "It's Mooin' Time II",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1468",
+      "Medium"
+     ],
+     [
+      "usaco-667",
+      "Cities and States",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=667",
+      "Medium"
+     ],
+     [
+      "usaco-cf-831C",
+      "Jury Marks",
+      "https://codeforces.com/contest/831/problem/C",
+      "Medium"
+     ],
+     [
+      "usaco-1445",
+      "It's Mooin' Time",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1445",
+      "Hard"
+     ],
+     [
+      "usaco-ac-made-up",
+      "Made Up",
+      "https://atcoder.jp/contests/abc202/tasks/abc202_c?lang=en",
+      "Hard"
+     ],
+     [
+      "usaco-cf-1209G1",
+      "Into Blocks",
+      "https://codeforces.com/contest/1209/problem/G1",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Casework",
+    "why": "Splitting a problem into cases trains you to cover every possibility without gaps.",
+    "list": [
+     [
+      "usaco-915",
+      "Sleepy Cow Herding",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=915",
+      "Medium"
+     ],
+     [
+      "usaco-567",
+      "Fence Painting",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=567",
+      "Medium"
+     ],
+     [
+      "usaco-1035",
+      "Social Distancing I",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1035",
+      "Medium"
+     ],
+     [
+      "usaco-1515",
+      "Hoof Paper Scissors Minus One",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1515",
+      "Medium"
+     ],
+     [
+      "usaco-1275",
+      "Leaders",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1275",
+      "Hard"
+     ],
+     [
+      "usaco-1088",
+      "Spaced Out",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1088",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Introduction to Greedy Algorithms",
+    "why": "Learn when taking the best next step really gives the best answer.",
+    "list": [
+     [
+      "usaco-1012",
+      "Mad Scientist",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1012",
+      "Easy"
+     ],
+     [
+      "usaco-1301",
+      "Watching Mooloo",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1301",
+      "Easy"
+     ],
+     [
+      "usaco-689",
+      "Cow Tipping",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=689",
+      "Medium"
+     ],
+     [
+      "usaco-1084",
+      "Even More Odd Photos",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1084",
+      "Medium"
+     ],
+     [
+      "usaco-785",
+      "Out of Place",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=785",
+      "Medium"
+     ],
+     [
+      "usaco-1467",
+      "Astral Superposition",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1467",
+      "Medium"
+     ],
+     [
+      "usaco-1565",
+      "Purchasing Milk",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1565",
+      "Medium"
+     ],
+     [
+      "usaco-832",
+      "Milking Order",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=832",
+      "Hard"
+     ],
+     [
+      "usaco-1227",
+      "Photoshoot",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1227",
+      "Hard"
+     ],
+     [
+      "usaco-1323",
+      "FEB",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1323",
+      "Hard"
+     ],
+     [
+      "usaco-989",
+      "Race",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=989",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Introduction to Graphs",
+    "why": "Modelling relations as nodes and edges opens up a large family of problems.",
+    "list": [
+     [
+      "usaco-916",
+      "The Great Revegetation",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=916",
+      "Hard"
+     ],
+     [
+      "usaco-940",
+      "Milk Factory",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=940",
+      "Hard"
+     ],
+     [
+      "usaco-808",
+      "Hoofball",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=808",
+      "Hard"
+     ],
+     [
+      "usaco-1013",
+      "Swapity Swap",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1013",
+      "Hard"
+     ],
+     [
+      "usaco-941",
+      "Cow Evolution",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=941",
+      "Hard"
+     ],
+     [
+      "usaco-833",
+      "Family Tree",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=833",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Rectangle Geometry",
+    "why": "Overlap and area of rectangles appear often in Bronze and reward careful coordinates.",
+    "list": [
+     [
+      "usaco-759",
+      "Blocked Billboard",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=759",
+      "Medium"
+     ],
+     [
+      "usaco-663",
+      "Square Pasture",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=663",
+      "Easy"
+     ],
+     [
+      "usaco-783",
+      "Blocked Billboard II",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=783",
+      "Hard"
+     ],
+     [
+      "usaco-737",
+      "Modern Art",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=737",
+      "Hard"
+     ],
+     [
+      "usaco-cf-1216C",
+      "White Sheet",
+      "https://codeforces.com/contest/1216/problem/C",
+      "Hard"
+     ],
+     [
+      "usaco-cf-1555B",
+      "Two Tables",
+      "https://codeforces.com/problemset/problem/1555/B",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Ad Hoc Problems",
+    "why": "Problems with no standard method teach you to find the key observation yourself.",
+    "list": [
+     [
+      "usaco-1204",
+      "Photoshoot 2",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1204",
+      "Medium"
+     ],
+     [
+      "usaco-1539",
+      "Chip Exchange",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1539",
+      "Medium"
+     ],
+     [
+      "usaco-1541",
+      "Photoshoot",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1541",
+      "Medium"
+     ],
+     [
+      "usaco-892",
+      "Sleepy Cow Sorting",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=892",
+      "Hard"
+     ],
+     [
+      "usaco-809",
+      "Taming the Herd",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=809",
+      "Hard"
+     ],
+     [
+      "usaco-1540",
+      "COW Splits",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=1540",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Additional Practice for USACO Bronze",
+    "why": "Mixed problems check that you can pick the right technique without being told.",
+    "list": [
+     [
+      "usaco-cf-1593A",
+      "Election",
+      "https://codeforces.com/problemset/problem/1593/A",
+      "Easy"
+     ],
+     [
+      "usaco-cf-1560B",
+      "Who's Opposite?",
+      "https://codeforces.com/problemset/problem/1560/B",
+      "Easy"
+     ],
+     [
+      "usaco-cses-1631",
+      "Reading Books",
+      "https://cses.fi/problemset/task/1631/",
+      "Easy"
+     ],
+     [
+      "usaco-cf-1914C",
+      "Quests",
+      "https://codeforces.com/problemset/problem/1914/C",
+      "Easy"
+     ],
+     [
+      "usaco-cf-1566B",
+      "MIN-MEX Cut",
+      "https://codeforces.com/problemset/problem/1566/B",
+      "Easy"
+     ],
+     [
+      "usaco-642",
+      "Field Reduction",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=642",
+      "Medium"
+     ],
+     [
+      "usaco-cf-1624D",
+      "Palindromes Coloring",
+      "https://codeforces.com/problemset/problem/1624/D",
+      "Medium"
+     ],
+     [
+      "usaco-cf-1772D",
+      "Absolute Sorting",
+      "https://codeforces.com/contest/1772/problem/D",
+      "Medium"
+     ],
+     [
+      "usaco-509",
+      "It's All About the Base",
+      "https://usaco.org/index.php?page=viewproblem2&cpid=509",
+      "Medium"
+     ],
+     [
+      "usaco-cf-1873G",
+      "ABBC or BACB",
+      "https://codeforces.com/problemset/problem/1873/G",
+      "Medium"
+     ],
+     [
+      "usaco-kattis-gmo",
+      "GMO",
+      "https://open.kattis.com/problems/gmo",
+      "Medium"
+     ],
+     [
+      "usaco-cses-2431",
+      "Digit Queries",
+      "https://cses.fi/problemset/task/2431/",
+      "Medium"
+     ]
+    ]
+   }
+  ]
+ },
+ "cf": {
+  "n": "Codeforces ladder",
+  "what": "Solving unseen problems by rating, from 800 to 1400.",
+  "url": "https://codeforces.com/problemset",
+  "of": 91,
+  "steps": [
+   {
+    "n": "Rated 800",
+    "why": "Get used to reading statements and submitting clean loops and conditions.",
+    "list": [
+     [
+      "cf-4A",
+      "Watermelon",
+      "https://codeforces.com/problemset/problem/4/A",
+      800
+     ],
+     [
+      "cf-71A",
+      "Way Too Long Words",
+      "https://codeforces.com/problemset/problem/71/A",
+      800
+     ],
+     [
+      "cf-231A",
+      "Team",
+      "https://codeforces.com/problemset/problem/231/A",
+      800
+     ],
+     [
+      "cf-282A",
+      "Bit++",
+      "https://codeforces.com/problemset/problem/282/A",
+      800
+     ],
+     [
+      "cf-158A",
+      "Next Round",
+      "https://codeforces.com/problemset/problem/158/A",
+      800
+     ],
+     [
+      "cf-50A",
+      "Domino piling",
+      "https://codeforces.com/problemset/problem/50/A",
+      800
+     ],
+     [
+      "cf-263A",
+      "Beautiful Matrix",
+      "https://codeforces.com/problemset/problem/263/A",
+      800
+     ],
+     [
+      "cf-112A",
+      "Petya and Strings",
+      "https://codeforces.com/problemset/problem/112/A",
+      800
+     ],
+     [
+      "cf-339A",
+      "Helpful Maths",
+      "https://codeforces.com/problemset/problem/339/A",
+      800
+     ],
+     [
+      "cf-617A",
+      "Elephant",
+      "https://codeforces.com/problemset/problem/617/A",
+      800
+     ],
+     [
+      "cf-266A",
+      "Stones on the Table",
+      "https://codeforces.com/problemset/problem/266/A",
+      800
+     ],
+     [
+      "cf-546A",
+      "Soldier and Bananas",
+      "https://codeforces.com/problemset/problem/546/A",
+      800
+     ],
+     [
+      "cf-977A",
+      "Wrong Subtraction",
+      "https://codeforces.com/problemset/problem/977/A",
+      800
+     ]
+    ]
+   },
+   {
+    "n": "Rated 900",
+    "why": "Short observations and string handling start to matter.",
+    "list": [
+     [
+      "cf-96A",
+      "Football",
+      "https://codeforces.com/problemset/problem/96/A",
+      900
+     ],
+     [
+      "cf-160A",
+      "Twins",
+      "https://codeforces.com/problemset/problem/160/A",
+      900
+     ],
+     [
+      "cf-318A",
+      "Even Odds",
+      "https://codeforces.com/problemset/problem/318/A",
+      900
+     ],
+     [
+      "cf-405A",
+      "Gravity Flip",
+      "https://codeforces.com/problemset/problem/405/A",
+      900
+     ],
+     [
+      "cf-580A",
+      "Kefa and First Steps",
+      "https://codeforces.com/problemset/problem/580/A",
+      900
+     ],
+     [
+      "cf-208A",
+      "Dubstep",
+      "https://codeforces.com/problemset/problem/208/A",
+      900
+     ],
+     [
+      "cf-337A",
+      "Puzzles",
+      "https://codeforces.com/problemset/problem/337/A",
+      900
+     ],
+     [
+      "cf-1475A",
+      "Odd Divisor",
+      "https://codeforces.com/problemset/problem/1475/A",
+      900
+     ],
+     [
+      "cf-1374B",
+      "Multiply by 2, divide by 6",
+      "https://codeforces.com/problemset/problem/1374/B",
+      900
+     ],
+     [
+      "cf-451A",
+      "Game With Sticks",
+      "https://codeforces.com/problemset/problem/451/A",
+      900
+     ],
+     [
+      "cf-34B",
+      "Sale",
+      "https://codeforces.com/problemset/problem/34/B",
+      900
+     ],
+     [
+      "cf-1807D",
+      "Odd Queries",
+      "https://codeforces.com/problemset/problem/1807/D",
+      900
+     ],
+     [
+      "cf-977B",
+      "Two-gram",
+      "https://codeforces.com/problemset/problem/977/B",
+      900
+     ]
+    ]
+   },
+   {
+    "n": "Rated 1000",
+    "why": "Each problem now needs a small idea before the code.",
+    "list": [
+     [
+      "cf-1A",
+      "Theatre Square",
+      "https://codeforces.com/problemset/problem/1/A",
+      1000
+     ],
+     [
+      "cf-118A",
+      "String Task",
+      "https://codeforces.com/problemset/problem/118/A",
+      1000
+     ],
+     [
+      "cf-58A",
+      "Chat room",
+      "https://codeforces.com/problemset/problem/58/A",
+      1000
+     ],
+     [
+      "cf-122A",
+      "Lucky Division",
+      "https://codeforces.com/problemset/problem/122/A",
+      1000
+     ],
+     [
+      "cf-230A",
+      "Dragons",
+      "https://codeforces.com/problemset/problem/230/A",
+      1000
+     ],
+     [
+      "cf-339B",
+      "Xenia and Ringroad",
+      "https://codeforces.com/problemset/problem/339/B",
+      1000
+     ],
+     [
+      "cf-579A",
+      "Raising Bacteria",
+      "https://codeforces.com/problemset/problem/579/A",
+      1000
+     ],
+     [
+      "cf-1374C",
+      "Move Brackets",
+      "https://codeforces.com/problemset/problem/1374/C",
+      1000
+     ],
+     [
+      "cf-500A",
+      "New Year Transportation",
+      "https://codeforces.com/problemset/problem/500/A",
+      1000
+     ],
+     [
+      "cf-1791D",
+      "Distinct Split",
+      "https://codeforces.com/problemset/problem/1791/D",
+      1000
+     ],
+     [
+      "cf-1690D",
+      "Black and White Stripe",
+      "https://codeforces.com/problemset/problem/1690/D",
+      1000
+     ],
+     [
+      "cf-476A",
+      "Dreamoon and Stairs",
+      "https://codeforces.com/problemset/problem/476/A",
+      1000
+     ],
+     [
+      "cf-1476A",
+      "K-divisible Sum",
+      "https://codeforces.com/problemset/problem/1476/A",
+      1000
+     ]
+    ]
+   },
+   {
+    "n": "Rated 1100",
+    "why": "Sorting, prefix sums and binary search begin to pay off.",
+    "list": [
+     [
+      "cf-158B",
+      "Taxi",
+      "https://codeforces.com/problemset/problem/158/B",
+      1100
+     ],
+     [
+      "cf-706B",
+      "Interesting drink",
+      "https://codeforces.com/problemset/problem/706/B",
+      1100
+     ],
+     [
+      "cf-363B",
+      "Fence",
+      "https://codeforces.com/problemset/problem/363/B",
+      1100
+     ],
+     [
+      "cf-313B",
+      "Ilya and Queries",
+      "https://codeforces.com/problemset/problem/313/B",
+      1100
+     ],
+     [
+      "cf-456A",
+      "Laptops",
+      "https://codeforces.com/problemset/problem/456/A",
+      1100
+     ],
+     [
+      "cf-368B",
+      "Sereja and Suffixes",
+      "https://codeforces.com/problemset/problem/368/B",
+      1100
+     ],
+     [
+      "cf-1873E",
+      "Building an Aquarium",
+      "https://codeforces.com/problemset/problem/1873/E",
+      1100
+     ],
+     [
+      "cf-1327A",
+      "Sum of Odd Integers",
+      "https://codeforces.com/problemset/problem/1327/A",
+      1100
+     ],
+     [
+      "cf-1669F",
+      "Eating Candies",
+      "https://codeforces.com/problemset/problem/1669/F",
+      1100
+     ],
+     [
+      "cf-519B",
+      "A and B and Compilation Errors",
+      "https://codeforces.com/problemset/problem/519/B",
+      1100
+     ],
+     [
+      "cf-1490C",
+      "Sum of Cubes",
+      "https://codeforces.com/problemset/problem/1490/C",
+      1100
+     ],
+     [
+      "cf-1742D",
+      "Coprime",
+      "https://codeforces.com/problemset/problem/1742/D",
+      1100
+     ],
+     [
+      "cf-1676E",
+      "Eating Queries",
+      "https://codeforces.com/problemset/problem/1676/E",
+      1100
+     ]
+    ]
+   },
+   {
+    "n": "Rated 1200",
+    "why": "Counting, greedy and two-pointer reasoning become the main work.",
+    "list": [
+     [
+      "cf-492B",
+      "Vanya and Lanterns",
+      "https://codeforces.com/problemset/problem/492/B",
+      1200
+     ],
+     [
+      "cf-466A",
+      "Cheap Travel",
+      "https://codeforces.com/problemset/problem/466/A",
+      1200
+     ],
+     [
+      "cf-1352C",
+      "K-th Not Divisible by n",
+      "https://codeforces.com/problemset/problem/1352/C",
+      1200
+     ],
+     [
+      "cf-1520D",
+      "Same Differences",
+      "https://codeforces.com/problemset/problem/1520/D",
+      1200
+     ],
+     [
+      "cf-474B",
+      "Worms",
+      "https://codeforces.com/problemset/problem/474/B",
+      1200
+     ],
+     [
+      "cf-433B",
+      "Kuriyama Mirai's Stones",
+      "https://codeforces.com/problemset/problem/433/B",
+      1200
+     ],
+     [
+      "cf-489B",
+      "BerSU Ball",
+      "https://codeforces.com/problemset/problem/489/B",
+      1200
+     ],
+     [
+      "cf-327A",
+      "Flipping Game",
+      "https://codeforces.com/problemset/problem/327/A",
+      1200
+     ],
+     [
+      "cf-977C",
+      "Less or Equal",
+      "https://codeforces.com/problemset/problem/977/C",
+      1200
+     ],
+     [
+      "cf-1343C",
+      "Alternating Subsequence",
+      "https://codeforces.com/problemset/problem/1343/C",
+      1200
+     ],
+     [
+      "cf-1541B",
+      "Pleasant Pairs",
+      "https://codeforces.com/problemset/problem/1541/B",
+      1200
+     ],
+     [
+      "cf-1420B",
+      "Rock and Lever",
+      "https://codeforces.com/problemset/problem/1420/B",
+      1200
+     ],
+     [
+      "cf-1692E",
+      "Binary Deque",
+      "https://codeforces.com/problemset/problem/1692/E",
+      1200
+     ]
+    ]
+   },
+   {
+    "n": "Rated 1300",
+    "why": "Number theory, binary search and simple DP appear together, so choosing the method is part of the problem.",
+    "list": [
+     [
+      "cf-4C",
+      "Registration System",
+      "https://codeforces.com/problemset/problem/4/C",
+      1300
+     ],
+     [
+      "cf-25A",
+      "IQ test",
+      "https://codeforces.com/problemset/problem/25/A",
+      1300
+     ],
+     [
+      "cf-230B",
+      "T-primes",
+      "https://codeforces.com/problemset/problem/230/B",
+      1300
+     ],
+     [
+      "cf-189A",
+      "Cut Ribbon",
+      "https://codeforces.com/problemset/problem/189/A",
+      1300
+     ],
+     [
+      "cf-451B",
+      "Sort the Array",
+      "https://codeforces.com/problemset/problem/451/B",
+      1300
+     ],
+     [
+      "cf-1294C",
+      "Product of Three Numbers",
+      "https://codeforces.com/problemset/problem/1294/C",
+      1300
+     ],
+     [
+      "cf-459B",
+      "Pashmak and Flowers",
+      "https://codeforces.com/problemset/problem/459/B",
+      1300
+     ],
+     [
+      "cf-1360D",
+      "Buying Shovels",
+      "https://codeforces.com/problemset/problem/1360/D",
+      1300
+     ],
+     [
+      "cf-600B",
+      "Queries about less or equal elements",
+      "https://codeforces.com/problemset/problem/600/B",
+      1300
+     ],
+     [
+      "cf-1915E",
+      "Romantic Glasses",
+      "https://codeforces.com/problemset/problem/1915/E",
+      1300
+     ],
+     [
+      "cf-1538C",
+      "Number of Pairs",
+      "https://codeforces.com/problemset/problem/1538/C",
+      1300
+     ],
+     [
+      "cf-1285B",
+      "Just Eat It!",
+      "https://codeforces.com/problemset/problem/1285/B",
+      1300
+     ],
+     [
+      "cf-545D",
+      "Queue",
+      "https://codeforces.com/problemset/problem/545/D",
+      1300
+     ]
+    ]
+   },
+   {
+    "n": "Rated 1400",
+    "why": "Longer chains of reasoning, DP and careful proofs prepare you to move past the beginner level.",
+    "list": [
+     [
+      "cf-279B",
+      "Books",
+      "https://codeforces.com/problemset/problem/279/B",
+      1400
+     ],
+     [
+      "cf-520B",
+      "Two Buttons",
+      "https://codeforces.com/problemset/problem/520/B",
+      1400
+     ],
+     [
+      "cf-489C",
+      "Given Length and Sum of Digits...",
+      "https://codeforces.com/problemset/problem/489/C",
+      1400
+     ],
+     [
+      "cf-698A",
+      "Vacations",
+      "https://codeforces.com/problemset/problem/698/A",
+      1400
+     ],
+     [
+      "cf-1201C",
+      "Maximum Median",
+      "https://codeforces.com/problemset/problem/1201/C",
+      1400
+     ],
+     [
+      "cf-1195C",
+      "Basketball Exercise",
+      "https://codeforces.com/problemset/problem/1195/C",
+      1400
+     ],
+     [
+      "cf-1526B",
+      "I Hate 1111",
+      "https://codeforces.com/problemset/problem/1526/B",
+      1400
+     ],
+     [
+      "cf-1324D",
+      "Pair of Topics",
+      "https://codeforces.com/problemset/problem/1324/D",
+      1400
+     ],
+     [
+      "cf-479C",
+      "Exams",
+      "https://codeforces.com/problemset/problem/479/C",
+      1400
+     ],
+     [
+      "cf-1374D",
+      "Zero Remainder Array",
+      "https://codeforces.com/problemset/problem/1374/D",
+      1400
+     ],
+     [
+      "cf-816B",
+      "Karen and Coffee",
+      "https://codeforces.com/problemset/problem/816/B",
+      1400
+     ],
+     [
+      "cf-26B",
+      "Regular Bracket Sequence",
+      "https://codeforces.com/problemset/problem/26/B",
+      1400
+     ],
+     [
+      "cf-295A",
+      "Greg and Array",
+      "https://codeforces.com/problemset/problem/295/A",
+      1400
+     ]
+    ]
+   }
+  ]
+ },
+ "lc": {
+  "n": "LeetCode",
+  "what": "The interview patterns, topic by topic (the NeetCode 150 selection).",
+  "url": "https://leetcode.com/problemset/",
+  "of": 150,
+  "steps": [
+   {
+    "n": "Arrays & Hashing",
+    "why": "Hash maps and array tricks are the first thing almost every interview tests.",
+    "list": [
+     [
+      "lc-contains-duplicate",
+      "Contains Duplicate",
+      "https://leetcode.com/problems/contains-duplicate/",
+      "Easy"
+     ],
+     [
+      "lc-valid-anagram",
+      "Valid Anagram",
+      "https://leetcode.com/problems/valid-anagram/",
+      "Easy"
+     ],
+     [
+      "lc-two-sum",
+      "Two Sum",
+      "https://leetcode.com/problems/two-sum/",
+      "Easy"
+     ],
+     [
+      "lc-group-anagrams",
+      "Group Anagrams",
+      "https://leetcode.com/problems/group-anagrams/",
+      "Medium"
+     ],
+     [
+      "lc-top-k-frequent-elements",
+      "Top K Frequent Elements",
+      "https://leetcode.com/problems/top-k-frequent-elements/",
+      "Medium"
+     ],
+     [
+      "lc-product-of-array-except-self",
+      "Product of Array Except Self",
+      "https://leetcode.com/problems/product-of-array-except-self/",
+      "Medium"
+     ],
+     [
+      "lc-valid-sudoku",
+      "Valid Sudoku",
+      "https://leetcode.com/problems/valid-sudoku/",
+      "Medium"
+     ],
+     [
+      "lc-encode-and-decode-strings",
+      "Encode and Decode Strings",
+      "https://leetcode.com/problems/encode-and-decode-strings/",
+      "Medium"
+     ],
+     [
+      "lc-longest-consecutive-sequence",
+      "Longest Consecutive Sequence",
+      "https://leetcode.com/problems/longest-consecutive-sequence/",
+      "Medium"
+     ]
+    ]
+   },
+   {
+    "n": "Two Pointers",
+    "why": "Two indices moving with purpose replace many nested loops.",
+    "list": [
+     [
+      "lc-valid-palindrome",
+      "Valid Palindrome",
+      "https://leetcode.com/problems/valid-palindrome/",
+      "Easy"
+     ],
+     [
+      "lc-two-sum-ii-input-array-is-sorted",
+      "Two Sum II - Input Array Is Sorted",
+      "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+      "Medium"
+     ],
+     [
+      "lc-3sum",
+      "3Sum",
+      "https://leetcode.com/problems/3sum/",
+      "Medium"
+     ],
+     [
+      "lc-container-with-most-water",
+      "Container With Most Water",
+      "https://leetcode.com/problems/container-with-most-water/",
+      "Medium"
+     ],
+     [
+      "lc-trapping-rain-water",
+      "Trapping Rain Water",
+      "https://leetcode.com/problems/trapping-rain-water/",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Sliding Window",
+    "why": "Keep a running window to answer substring and subarray questions in one pass.",
+    "list": [
+     [
+      "lc-best-time-to-buy-and-sell-stock",
+      "Best Time to Buy and Sell Stock",
+      "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+      "Easy"
+     ],
+     [
+      "lc-longest-substring-without-repeating-characters",
+      "Longest Substring Without Repeating Characters",
+      "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+      "Medium"
+     ],
+     [
+      "lc-longest-repeating-character-replacement",
+      "Longest Repeating Character Replacement",
+      "https://leetcode.com/problems/longest-repeating-character-replacement/",
+      "Medium"
+     ],
+     [
+      "lc-permutation-in-string",
+      "Permutation in String",
+      "https://leetcode.com/problems/permutation-in-string/",
+      "Medium"
+     ],
+     [
+      "lc-minimum-window-substring",
+      "Minimum Window Substring",
+      "https://leetcode.com/problems/minimum-window-substring/",
+      "Hard"
+     ],
+     [
+      "lc-sliding-window-maximum",
+      "Sliding Window Maximum",
+      "https://leetcode.com/problems/sliding-window-maximum/",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Stack",
+    "why": "Stacks handle matching, nesting and next-greater questions.",
+    "list": [
+     [
+      "lc-valid-parentheses",
+      "Valid Parentheses",
+      "https://leetcode.com/problems/valid-parentheses/",
+      "Easy"
+     ],
+     [
+      "lc-min-stack",
+      "Min Stack",
+      "https://leetcode.com/problems/min-stack/",
+      "Medium"
+     ],
+     [
+      "lc-evaluate-reverse-polish-notation",
+      "Evaluate Reverse Polish Notation",
+      "https://leetcode.com/problems/evaluate-reverse-polish-notation/",
+      "Medium"
+     ],
+     [
+      "lc-generate-parentheses",
+      "Generate Parentheses",
+      "https://leetcode.com/problems/generate-parentheses/",
+      "Medium"
+     ],
+     [
+      "lc-daily-temperatures",
+      "Daily Temperatures",
+      "https://leetcode.com/problems/daily-temperatures/",
+      "Medium"
+     ],
+     [
+      "lc-car-fleet",
+      "Car Fleet",
+      "https://leetcode.com/problems/car-fleet/",
+      "Medium"
+     ],
+     [
+      "lc-largest-rectangle-in-histogram",
+      "Largest Rectangle in Histogram",
+      "https://leetcode.com/problems/largest-rectangle-in-histogram/",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Binary Search",
+    "why": "Halving the search space works on answers as well as on sorted arrays.",
+    "list": [
+     [
+      "lc-binary-search",
+      "Binary Search",
+      "https://leetcode.com/problems/binary-search/",
+      "Easy"
+     ],
+     [
+      "lc-search-a-2d-matrix",
+      "Search a 2D Matrix",
+      "https://leetcode.com/problems/search-a-2d-matrix/",
+      "Medium"
+     ],
+     [
+      "lc-koko-eating-bananas",
+      "Koko Eating Bananas",
+      "https://leetcode.com/problems/koko-eating-bananas/",
+      "Medium"
+     ],
+     [
+      "lc-find-minimum-in-rotated-sorted-array",
+      "Find Minimum in Rotated Sorted Array",
+      "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
+      "Medium"
+     ],
+     [
+      "lc-search-in-rotated-sorted-array",
+      "Search in Rotated Sorted Array",
+      "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+      "Medium"
+     ],
+     [
+      "lc-time-based-key-value-store",
+      "Time Based Key-Value Store",
+      "https://leetcode.com/problems/time-based-key-value-store/",
+      "Medium"
+     ],
+     [
+      "lc-median-of-two-sorted-arrays",
+      "Median of Two Sorted Arrays",
+      "https://leetcode.com/problems/median-of-two-sorted-arrays/",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Linked List",
+    "why": "Pointer changes done carefully show whether you can manage references without losing nodes.",
+    "list": [
+     [
+      "lc-reverse-linked-list",
+      "Reverse Linked List",
+      "https://leetcode.com/problems/reverse-linked-list/",
+      "Easy"
+     ],
+     [
+      "lc-merge-two-sorted-lists",
+      "Merge Two Sorted Lists",
+      "https://leetcode.com/problems/merge-two-sorted-lists/",
+      "Easy"
+     ],
+     [
+      "lc-reorder-list",
+      "Reorder List",
+      "https://leetcode.com/problems/reorder-list/",
+      "Medium"
+     ],
+     [
+      "lc-remove-nth-node-from-end-of-list",
+      "Remove Nth Node From End of List",
+      "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
+      "Medium"
+     ],
+     [
+      "lc-copy-list-with-random-pointer",
+      "Copy List with Random Pointer",
+      "https://leetcode.com/problems/copy-list-with-random-pointer/",
+      "Medium"
+     ],
+     [
+      "lc-add-two-numbers",
+      "Add Two Numbers",
+      "https://leetcode.com/problems/add-two-numbers/",
+      "Medium"
+     ],
+     [
+      "lc-linked-list-cycle",
+      "Linked List Cycle",
+      "https://leetcode.com/problems/linked-list-cycle/",
+      "Easy"
+     ],
+     [
+      "lc-find-the-duplicate-number",
+      "Find the Duplicate Number",
+      "https://leetcode.com/problems/find-the-duplicate-number/",
+      "Medium"
+     ],
+     [
+      "lc-lru-cache",
+      "LRU Cache",
+      "https://leetcode.com/problems/lru-cache/",
+      "Medium"
+     ],
+     [
+      "lc-merge-k-sorted-lists",
+      "Merge k Sorted Lists",
+      "https://leetcode.com/problems/merge-k-sorted-lists/",
+      "Hard"
+     ],
+     [
+      "lc-reverse-nodes-in-k-group",
+      "Reverse Nodes in k-Group",
+      "https://leetcode.com/problems/reverse-nodes-in-k-group/",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Trees",
+    "why": "Recursion over trees and tries is a very common interview topic.",
+    "list": [
+     [
+      "lc-invert-binary-tree",
+      "Invert Binary Tree",
+      "https://leetcode.com/problems/invert-binary-tree/",
+      "Easy"
+     ],
+     [
+      "lc-maximum-depth-of-binary-tree",
+      "Maximum Depth of Binary Tree",
+      "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+      "Easy"
+     ],
+     [
+      "lc-diameter-of-binary-tree",
+      "Diameter of Binary Tree",
+      "https://leetcode.com/problems/diameter-of-binary-tree/",
+      "Easy"
+     ],
+     [
+      "lc-balanced-binary-tree",
+      "Balanced Binary Tree",
+      "https://leetcode.com/problems/balanced-binary-tree/",
+      "Easy"
+     ],
+     [
+      "lc-same-tree",
+      "Same Tree",
+      "https://leetcode.com/problems/same-tree/",
+      "Easy"
+     ],
+     [
+      "lc-subtree-of-another-tree",
+      "Subtree of Another Tree",
+      "https://leetcode.com/problems/subtree-of-another-tree/",
+      "Easy"
+     ],
+     [
+      "lc-lowest-common-ancestor-of-a-binary-search-tree",
+      "Lowest Common Ancestor of a Binary Search Tree",
+      "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/",
+      "Medium"
+     ],
+     [
+      "lc-binary-tree-level-order-traversal",
+      "Binary Tree Level Order Traversal",
+      "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+      "Medium"
+     ],
+     [
+      "lc-binary-tree-right-side-view",
+      "Binary Tree Right Side View",
+      "https://leetcode.com/problems/binary-tree-right-side-view/",
+      "Medium"
+     ],
+     [
+      "lc-count-good-nodes-in-binary-tree",
+      "Count Good Nodes in Binary Tree",
+      "https://leetcode.com/problems/count-good-nodes-in-binary-tree/",
+      "Medium"
+     ],
+     [
+      "lc-validate-binary-search-tree",
+      "Validate Binary Search Tree",
+      "https://leetcode.com/problems/validate-binary-search-tree/",
+      "Medium"
+     ],
+     [
+      "lc-kth-smallest-element-in-a-bst",
+      "Kth Smallest Element in a BST",
+      "https://leetcode.com/problems/kth-smallest-element-in-a-bst/",
+      "Medium"
+     ],
+     [
+      "lc-construct-binary-tree-from-preorder-and-inorder-traversal",
+      "Construct Binary Tree from Preorder and Inorder Traversal",
+      "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/",
+      "Medium"
+     ],
+     [
+      "lc-binary-tree-maximum-path-sum",
+      "Binary Tree Maximum Path Sum",
+      "https://leetcode.com/problems/binary-tree-maximum-path-sum/",
+      "Hard"
+     ],
+     [
+      "lc-serialize-and-deserialize-binary-tree",
+      "Serialize and Deserialize Binary Tree",
+      "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/",
+      "Hard"
+     ],
+     [
+      "lc-implement-trie-prefix-tree",
+      "Implement Trie (Prefix Tree)",
+      "https://leetcode.com/problems/implement-trie-prefix-tree/",
+      "Medium"
+     ],
+     [
+      "lc-design-add-and-search-words-data-structure",
+      "Design Add and Search Words Data Structure",
+      "https://leetcode.com/problems/design-add-and-search-words-data-structure/",
+      "Medium"
+     ],
+     [
+      "lc-word-search-ii",
+      "Word Search II",
+      "https://leetcode.com/problems/word-search-ii/",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Heap / Priority Queue",
+    "why": "A heap gives you the smallest or largest item quickly as data keeps changing.",
+    "list": [
+     [
+      "lc-kth-largest-element-in-a-stream",
+      "Kth Largest Element in a Stream",
+      "https://leetcode.com/problems/kth-largest-element-in-a-stream/",
+      "Easy"
+     ],
+     [
+      "lc-last-stone-weight",
+      "Last Stone Weight",
+      "https://leetcode.com/problems/last-stone-weight/",
+      "Easy"
+     ],
+     [
+      "lc-k-closest-points-to-origin",
+      "K Closest Points to Origin",
+      "https://leetcode.com/problems/k-closest-points-to-origin/",
+      "Medium"
+     ],
+     [
+      "lc-kth-largest-element-in-an-array",
+      "Kth Largest Element in an Array",
+      "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+      "Medium"
+     ],
+     [
+      "lc-task-scheduler",
+      "Task Scheduler",
+      "https://leetcode.com/problems/task-scheduler/",
+      "Medium"
+     ],
+     [
+      "lc-design-twitter",
+      "Design Twitter",
+      "https://leetcode.com/problems/design-twitter/",
+      "Medium"
+     ],
+     [
+      "lc-find-median-from-data-stream",
+      "Find Median from Data Stream",
+      "https://leetcode.com/problems/find-median-from-data-stream/",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Backtracking",
+    "why": "Build choices step by step and undo them to explore every valid answer.",
+    "list": [
+     [
+      "lc-subsets",
+      "Subsets",
+      "https://leetcode.com/problems/subsets/",
+      "Medium"
+     ],
+     [
+      "lc-combination-sum",
+      "Combination Sum",
+      "https://leetcode.com/problems/combination-sum/",
+      "Medium"
+     ],
+     [
+      "lc-permutations",
+      "Permutations",
+      "https://leetcode.com/problems/permutations/",
+      "Medium"
+     ],
+     [
+      "lc-subsets-ii",
+      "Subsets II",
+      "https://leetcode.com/problems/subsets-ii/",
+      "Medium"
+     ],
+     [
+      "lc-combination-sum-ii",
+      "Combination Sum II",
+      "https://leetcode.com/problems/combination-sum-ii/",
+      "Medium"
+     ],
+     [
+      "lc-word-search",
+      "Word Search",
+      "https://leetcode.com/problems/word-search/",
+      "Medium"
+     ],
+     [
+      "lc-palindrome-partitioning",
+      "Palindrome Partitioning",
+      "https://leetcode.com/problems/palindrome-partitioning/",
+      "Medium"
+     ],
+     [
+      "lc-letter-combinations-of-a-phone-number",
+      "Letter Combinations of a Phone Number",
+      "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
+      "Medium"
+     ],
+     [
+      "lc-n-queens",
+      "N-Queens",
+      "https://leetcode.com/problems/n-queens/",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Graphs",
+    "why": "Traversal, topological order, union-find and shortest paths cover most graph questions.",
+    "list": [
+     [
+      "lc-number-of-islands",
+      "Number of Islands",
+      "https://leetcode.com/problems/number-of-islands/",
+      "Medium"
+     ],
+     [
+      "lc-clone-graph",
+      "Clone Graph",
+      "https://leetcode.com/problems/clone-graph/",
+      "Medium"
+     ],
+     [
+      "lc-max-area-of-island",
+      "Max Area of Island",
+      "https://leetcode.com/problems/max-area-of-island/",
+      "Medium"
+     ],
+     [
+      "lc-pacific-atlantic-water-flow",
+      "Pacific Atlantic Water Flow",
+      "https://leetcode.com/problems/pacific-atlantic-water-flow/",
+      "Medium"
+     ],
+     [
+      "lc-surrounded-regions",
+      "Surrounded Regions",
+      "https://leetcode.com/problems/surrounded-regions/",
+      "Medium"
+     ],
+     [
+      "lc-rotting-oranges",
+      "Rotting Oranges",
+      "https://leetcode.com/problems/rotting-oranges/",
+      "Medium"
+     ],
+     [
+      "lc-walls-and-gates",
+      "Walls and Gates",
+      "https://leetcode.com/problems/walls-and-gates/",
+      "Medium"
+     ],
+     [
+      "lc-course-schedule",
+      "Course Schedule",
+      "https://leetcode.com/problems/course-schedule/",
+      "Medium"
+     ],
+     [
+      "lc-course-schedule-ii",
+      "Course Schedule II",
+      "https://leetcode.com/problems/course-schedule-ii/",
+      "Medium"
+     ],
+     [
+      "lc-redundant-connection",
+      "Redundant Connection",
+      "https://leetcode.com/problems/redundant-connection/",
+      "Medium"
+     ],
+     [
+      "lc-number-of-connected-components-in-an-undirected-graph",
+      "Number of Connected Components in an Undirected Graph",
+      "https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/",
+      "Medium"
+     ],
+     [
+      "lc-graph-valid-tree",
+      "Graph Valid Tree",
+      "https://leetcode.com/problems/graph-valid-tree/",
+      "Medium"
+     ],
+     [
+      "lc-word-ladder",
+      "Word Ladder",
+      "https://leetcode.com/problems/word-ladder/",
+      "Hard"
+     ],
+     [
+      "lc-reconstruct-itinerary",
+      "Reconstruct Itinerary",
+      "https://leetcode.com/problems/reconstruct-itinerary/",
+      "Hard"
+     ],
+     [
+      "lc-min-cost-to-connect-all-points",
+      "Min Cost to Connect All Points",
+      "https://leetcode.com/problems/min-cost-to-connect-all-points/",
+      "Medium"
+     ],
+     [
+      "lc-network-delay-time",
+      "Network Delay Time",
+      "https://leetcode.com/problems/network-delay-time/",
+      "Medium"
+     ],
+     [
+      "lc-swim-in-rising-water",
+      "Swim in Rising Water",
+      "https://leetcode.com/problems/swim-in-rising-water/",
+      "Hard"
+     ],
+     [
+      "lc-alien-dictionary",
+      "Alien Dictionary",
+      "https://leetcode.com/problems/alien-dictionary/",
+      "Hard"
+     ],
+     [
+      "lc-cheapest-flights-within-k-stops",
+      "Cheapest Flights Within K Stops",
+      "https://leetcode.com/problems/cheapest-flights-within-k-stops/",
+      "Medium"
+     ]
+    ]
+   },
+   {
+    "n": "1-D Dynamic Programming",
+    "why": "Reusing answers to smaller problems is easiest to learn with one changing index.",
+    "list": [
+     [
+      "lc-climbing-stairs",
+      "Climbing Stairs",
+      "https://leetcode.com/problems/climbing-stairs/",
+      "Easy"
+     ],
+     [
+      "lc-min-cost-climbing-stairs",
+      "Min Cost Climbing Stairs",
+      "https://leetcode.com/problems/min-cost-climbing-stairs/",
+      "Easy"
+     ],
+     [
+      "lc-house-robber",
+      "House Robber",
+      "https://leetcode.com/problems/house-robber/",
+      "Medium"
+     ],
+     [
+      "lc-house-robber-ii",
+      "House Robber II",
+      "https://leetcode.com/problems/house-robber-ii/",
+      "Medium"
+     ],
+     [
+      "lc-longest-palindromic-substring",
+      "Longest Palindromic Substring",
+      "https://leetcode.com/problems/longest-palindromic-substring/",
+      "Medium"
+     ],
+     [
+      "lc-palindromic-substrings",
+      "Palindromic Substrings",
+      "https://leetcode.com/problems/palindromic-substrings/",
+      "Medium"
+     ],
+     [
+      "lc-decode-ways",
+      "Decode Ways",
+      "https://leetcode.com/problems/decode-ways/",
+      "Medium"
+     ],
+     [
+      "lc-coin-change",
+      "Coin Change",
+      "https://leetcode.com/problems/coin-change/",
+      "Medium"
+     ],
+     [
+      "lc-maximum-product-subarray",
+      "Maximum Product Subarray",
+      "https://leetcode.com/problems/maximum-product-subarray/",
+      "Medium"
+     ],
+     [
+      "lc-word-break",
+      "Word Break",
+      "https://leetcode.com/problems/word-break/",
+      "Medium"
+     ],
+     [
+      "lc-longest-increasing-subsequence",
+      "Longest Increasing Subsequence",
+      "https://leetcode.com/problems/longest-increasing-subsequence/",
+      "Medium"
+     ],
+     [
+      "lc-partition-equal-subset-sum",
+      "Partition Equal Subset Sum",
+      "https://leetcode.com/problems/partition-equal-subset-sum/",
+      "Medium"
+     ]
+    ]
+   },
+   {
+    "n": "2-D Dynamic Programming",
+    "why": "Two changing indices cover grids, two strings and knapsack-style choices.",
+    "list": [
+     [
+      "lc-unique-paths",
+      "Unique Paths",
+      "https://leetcode.com/problems/unique-paths/",
+      "Medium"
+     ],
+     [
+      "lc-longest-common-subsequence",
+      "Longest Common Subsequence",
+      "https://leetcode.com/problems/longest-common-subsequence/",
+      "Medium"
+     ],
+     [
+      "lc-best-time-to-buy-and-sell-stock-with-cooldown",
+      "Best Time to Buy and Sell Stock with Cooldown",
+      "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/",
+      "Medium"
+     ],
+     [
+      "lc-coin-change-ii",
+      "Coin Change II",
+      "https://leetcode.com/problems/coin-change-ii/",
+      "Medium"
+     ],
+     [
+      "lc-target-sum",
+      "Target Sum",
+      "https://leetcode.com/problems/target-sum/",
+      "Medium"
+     ],
+     [
+      "lc-interleaving-string",
+      "Interleaving String",
+      "https://leetcode.com/problems/interleaving-string/",
+      "Medium"
+     ],
+     [
+      "lc-longest-increasing-path-in-a-matrix",
+      "Longest Increasing Path in a Matrix",
+      "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/",
+      "Hard"
+     ],
+     [
+      "lc-distinct-subsequences",
+      "Distinct Subsequences",
+      "https://leetcode.com/problems/distinct-subsequences/",
+      "Hard"
+     ],
+     [
+      "lc-edit-distance",
+      "Edit Distance",
+      "https://leetcode.com/problems/edit-distance/",
+      "Medium"
+     ],
+     [
+      "lc-burst-balloons",
+      "Burst Balloons",
+      "https://leetcode.com/problems/burst-balloons/",
+      "Hard"
+     ],
+     [
+      "lc-regular-expression-matching",
+      "Regular Expression Matching",
+      "https://leetcode.com/problems/regular-expression-matching/",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Greedy",
+    "why": "Practise spotting when a local choice is safe.",
+    "list": [
+     [
+      "lc-maximum-subarray",
+      "Maximum Subarray",
+      "https://leetcode.com/problems/maximum-subarray/",
+      "Medium"
+     ],
+     [
+      "lc-jump-game",
+      "Jump Game",
+      "https://leetcode.com/problems/jump-game/",
+      "Medium"
+     ],
+     [
+      "lc-jump-game-ii",
+      "Jump Game II",
+      "https://leetcode.com/problems/jump-game-ii/",
+      "Medium"
+     ],
+     [
+      "lc-gas-station",
+      "Gas Station",
+      "https://leetcode.com/problems/gas-station/",
+      "Medium"
+     ],
+     [
+      "lc-hand-of-straights",
+      "Hand of Straights",
+      "https://leetcode.com/problems/hand-of-straights/",
+      "Medium"
+     ],
+     [
+      "lc-merge-triplets-to-form-target-triplet",
+      "Merge Triplets to Form Target Triplet",
+      "https://leetcode.com/problems/merge-triplets-to-form-target-triplet/",
+      "Medium"
+     ],
+     [
+      "lc-partition-labels",
+      "Partition Labels",
+      "https://leetcode.com/problems/partition-labels/",
+      "Medium"
+     ],
+     [
+      "lc-valid-parenthesis-string",
+      "Valid Parenthesis String",
+      "https://leetcode.com/problems/valid-parenthesis-string/",
+      "Medium"
+     ]
+    ]
+   },
+   {
+    "n": "Intervals",
+    "why": "Sorting by start or end solves most scheduling and overlap questions.",
+    "list": [
+     [
+      "lc-insert-interval",
+      "Insert Interval",
+      "https://leetcode.com/problems/insert-interval/",
+      "Medium"
+     ],
+     [
+      "lc-merge-intervals",
+      "Merge Intervals",
+      "https://leetcode.com/problems/merge-intervals/",
+      "Medium"
+     ],
+     [
+      "lc-non-overlapping-intervals",
+      "Non-overlapping Intervals",
+      "https://leetcode.com/problems/non-overlapping-intervals/",
+      "Medium"
+     ],
+     [
+      "lc-meeting-rooms",
+      "Meeting Rooms",
+      "https://leetcode.com/problems/meeting-rooms/",
+      "Easy"
+     ],
+     [
+      "lc-meeting-rooms-ii",
+      "Meeting Rooms II",
+      "https://leetcode.com/problems/meeting-rooms-ii/",
+      "Medium"
+     ],
+     [
+      "lc-minimum-interval-to-include-each-query",
+      "Minimum Interval to Include Each Query",
+      "https://leetcode.com/problems/minimum-interval-to-include-each-query/",
+      "Hard"
+     ]
+    ]
+   },
+   {
+    "n": "Maths & Bits",
+    "why": "Matrix handling, number properties and bit operations fill the common gaps.",
+    "list": [
+     [
+      "lc-rotate-image",
+      "Rotate Image",
+      "https://leetcode.com/problems/rotate-image/",
+      "Medium"
+     ],
+     [
+      "lc-spiral-matrix",
+      "Spiral Matrix",
+      "https://leetcode.com/problems/spiral-matrix/",
+      "Medium"
+     ],
+     [
+      "lc-set-matrix-zeroes",
+      "Set Matrix Zeroes",
+      "https://leetcode.com/problems/set-matrix-zeroes/",
+      "Medium"
+     ],
+     [
+      "lc-happy-number",
+      "Happy Number",
+      "https://leetcode.com/problems/happy-number/",
+      "Easy"
+     ],
+     [
+      "lc-plus-one",
+      "Plus One",
+      "https://leetcode.com/problems/plus-one/",
+      "Easy"
+     ],
+     [
+      "lc-powx-n",
+      "Pow(x, n)",
+      "https://leetcode.com/problems/powx-n/",
+      "Medium"
+     ],
+     [
+      "lc-multiply-strings",
+      "Multiply Strings",
+      "https://leetcode.com/problems/multiply-strings/",
+      "Medium"
+     ],
+     [
+      "lc-detect-squares",
+      "Detect Squares",
+      "https://leetcode.com/problems/detect-squares/",
+      "Medium"
+     ],
+     [
+      "lc-single-number",
+      "Single Number",
+      "https://leetcode.com/problems/single-number/",
+      "Easy"
+     ],
+     [
+      "lc-number-of-1-bits",
+      "Number of 1 Bits",
+      "https://leetcode.com/problems/number-of-1-bits/",
+      "Easy"
+     ],
+     [
+      "lc-counting-bits",
+      "Counting Bits",
+      "https://leetcode.com/problems/counting-bits/",
+      "Easy"
+     ],
+     [
+      "lc-reverse-bits",
+      "Reverse Bits",
+      "https://leetcode.com/problems/reverse-bits/",
+      "Easy"
+     ],
+     [
+      "lc-missing-number",
+      "Missing Number",
+      "https://leetcode.com/problems/missing-number/",
+      "Easy"
+     ],
+     [
+      "lc-sum-of-two-integers",
+      "Sum of Two Integers",
+      "https://leetcode.com/problems/sum-of-two-integers/",
+      "Medium"
+     ],
+     [
+      "lc-reverse-integer",
+      "Reverse Integer",
+      "https://leetcode.com/problems/reverse-integer/",
+      "Medium"
+     ]
+    ]
+   }
+  ]
+ }
+}

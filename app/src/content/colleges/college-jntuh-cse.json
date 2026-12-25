@@ -1,0 +1,593 @@
+{
+  "src": [
+    [
+      "B.Tech. in Computer Science and Engineering Course Structure & Syllabus (R25 Regulations) - course structure",
+      "https://jntuh.ac.in/uploads/academics/R25B.TECH.CSECourseStructure.pdf",
+      "2026-12-25"
+    ],
+    [
+      "R25 B.Tech CSE Syllabus, I Year I Sem to II Year I Sem",
+      "https://jntuh.ac.in/uploads/bulletins/R25B.Tech.CSEIIIYearSyllabus.pdf",
+      "2026-12-25"
+    ],
+    [
+      "R25 B.Tech Academic Regulations (marks scheme)",
+      "https://jntuh.ac.in/uploads/bulletins/R25B.Tech.AcademicRegulations.pdf",
+      "2026-12-25"
+    ]
+  ],
+  "sems": {
+    "1": [
+      [
+        "Matrices and Calculus",
+        "MA101BS",
+        4,
+        "c",
+        "Calculus",
+        [
+          [
+            "Matrices",
+            "Rank by Echelon form and Normal form|Inverse of non-singular matrices by Gauss-Jordan method|Solving homogeneous and non-homogeneous linear systems|Gauss Seidel Iteration Method"
+          ],
+          [
+            "Eigen values and Eigen vectors",
+            "Linear and orthogonal transformations|Eigen values, Eigen vectors and their properties|Diagonalization of a matrix|Cayley-Hamilton Theorem|Finding inverse and power of a matrix by Cayley-Hamilton Theorem|Quadratic forms and their nature|Reduction of quadratic form to canonical form"
+          ],
+          [
+            "Single Variable Calculus",
+            "Limit and continuity of functions and its properties|Rolle's mean value theorem|Lagrange's Mean Value Theorem with geometrical interpretation and applications|Cauchy's Mean Value Theorem|Taylor's Series|Curve tracing in cartesian coordinates"
+          ],
+          [
+            "Multivariable Calculus (Partial Differentiation and applications)",
+            "Definitions of limit and continuity|Partial differentiation: Euler's theorem|Total derivative and Jacobian|Functional dependence and independence|Maxima and minima using Lagrange multipliers"
+          ],
+          [
+            "Multivariable Calculus (Integration)",
+            "Evaluation of double integrals in Cartesian and polar coordinates|Change of order of integration (Cartesian form)|Change of variables for double integrals|Evaluation of triple integrals|Change of variables for triple integrals|Cartesian to spherical and cylindrical polar coordinates|Areas by double integrals|Volumes by triple integrals"
+          ]
+        ]
+      ],
+      [
+        "Engineering Chemistry",
+        "CH102BS",
+        3,
+        "c",
+        "",
+        [
+          [
+            "Water and its treatment",
+            "Hardness, types, degree of hardness and units|Estimation of hardness by complexometric method|Numerical problems on water hardness|Potable water and its specifications (WHO)|Steps in treatment of potable water|Disinfection by chlorination and breakpoint chlorination|Defluoridation: Nalgonda technique|Boiler troubles: scales, sludges, caustic embrittlement|Internal treatment of boiler feed water|Calgon, phosphate and colloidal conditioning|External treatment: softening by ion-exchange processes|Desalination of brackish water by reverse osmosis"
+          ],
+          [
+            "Electrochemistry and Corrosion",
+            "Electrode potential and standard electrode potential|Nernst equation (no derivation)|Electrochemical cells: galvanic cell, cell representation|EMF of cell and numerical problems|Types of electrodes and reference electrodes|Primary reference electrode: Standard Hydrogen Electrode (SHE)|Secondary reference electrode: Calomel electrode|Construction, working, pH determination using SHE and calomel electrode|Corrosion: definition, causes and effects|Theories of corrosion: chemical and electrochemical|Types of corrosion: galvanic, water-line, pitting|Factors affecting rate of corrosion|Corrosion control: cathodic protection methods|Sacrificial anode and impressed current methods"
+          ],
+          [
+            "Energy sources",
+            "Classification of batteries: primary, secondary, reserve|Zn-air and lithium ion batteries|Fuel cells and differences from batteries|Direct Methanol Fuel Cell (DMFC) construction and applications|Characteristics of a good fuel|Calorific value: HCV, LCV, Dulong's formula|Numerical problems on calorific value|Fossil fuels: classification and petroleum refining|Cracking: types and moving bed catalytic cracking|LPG and CNG composition and uses|Synthetic fuels: Fischer-Tropsch process|Applications of Hythane and green hydrogen"
+          ],
+          [
+            "Polymers",
+            "Polymers: definition and classification by origin and tacticity|Types of polymerization: addition and condensation|Addition polymerization: free radical mechanism|Plastics, elastomers and fibers: definitions and applications|Thermoplastics versus thermosetting plastics|Fiber reinforced plastics (FRP)|Conducting polymers: definition and classification|Mechanism of conduction in trans-polyacetylene|Applications of conducting polymers|Biodegradable polymers: polylactic acid applications"
+          ],
+          [
+            "Advanced Functional Materials",
+            "Smart materials: introduction and classification|Shape memory alloys: Nitinol|Piezoelectric materials: quartz and engineering applications|Biosensors: definition and amperometric glucose monitor|UV-Visible spectroscopy: pollutant analysis in dye industry|IR spectroscopy in night vision security|Pollution under control: CO sensor (passive infrared detection)|Raman spectroscopy applications|Tumour detection in medical applications"
+          ]
+        ]
+      ],
+      [
+        "English for Skill Enhancement",
+        "EN103HS",
+        3,
+        "c",
+        "",
+        [
+          [
+            "",
+            "Concept of word formation|Use of prefixes and suffixes|Words often misspelt|Synonyms and antonyms|Common errors: parts of speech, articles, prepositions|Degrees of comparison|Reading and its importance|Sub skills of reading|Skimming and scanning|Sentence structures and types|Use of phrases and clauses in sentences|Importance of proper punctuation|Techniques for writing precisely|Nature and style of formal writing"
+          ],
+          [
+            "",
+            "Homophones, homonyms and homographs|Common errors: noun-pronoun agreement|Common errors: subject-verb agreement|Reading strategies|Guessing meaning from context|Identifying main ideas|Exercises for practice|Paragraph writing: types, structures, features|Creating coherence with linkers and connectives|Organizing principles in a paragraph|Defining and describing people, objects, places and events|Classifying and providing examples or evidence|Essay writing: writing introduction and conclusion"
+          ],
+          [
+            "",
+            "Words often confused|Words from foreign languages and their use in English|Common errors: misplaced modifiers and tenses|Identifying topic sentence and supporting ideas|Exercises for practice|Format of a formal letter|Formal letters: complaint, requisition, job application with CV/resume|Letter versus email writing and etiquette"
+          ],
+          [
+            "",
+            "Standard abbreviations in English|Inferring meanings of words through context|Phrasal verbs and idioms|Redundancies and clichés in written communication|Converting passive to active voice and vice versa|Prompt engineering techniques|Comprehending and generating appropriate prompts|Exercises for practice|Writing practices: note making and précis writing"
+          ],
+          [
+            "",
+            "Technical vocabulary and usage|One word substitutes|Collocations and their usage|Direct and indirect speech|Common errors in English|SQ3R method: survey, question, read, recite, review|Inferring the meaning and evaluating a text|Exercises for practice|Technical reports: introduction and characteristics|Categories, formats and types of reports|Structure of reports: manuscript format|Writing a technical report"
+          ]
+        ]
+      ],
+      [
+        "Electronic Devices and Circuits",
+        "EC104ES",
+        3,
+        "c",
+        "Basic Electronics",
+        [
+          [
+            "Diode Characteristics and Applications",
+            "PN junction diode I-V characteristics|Diode resistance and capacitance|Diode models: ideal, simplified, piecewise linear|Half-wave and full-wave (center-tap, bridge) rectifiers|Capacitor filter for rectifiers|Clippers and clampers|Zener diode I-V characteristics|Zener diode voltage regulation"
+          ],
+          [
+            "Bipolar Junction Transistor (BJT)",
+            "Structure and working principle of BJT|Current components and transistor action|Configurations: CB, CE, CC|Input and output characteristics|Determination of h-parameters from characteristics"
+          ],
+          [
+            "BJT Biasing",
+            "Need for biasing and stabilization|Load line and operating point|Biasing techniques: fixed bias|Collector-to-base bias|Voltage divider bias|Stability factors and thermal runaway"
+          ],
+          [
+            "Transistor Amplifiers",
+            "Transistor as small-signal amplifier|h-parameter equivalent circuit|CE, CB, CC amplifier analysis using h-parameters|Approximate CE model with/without emitter bypass capacitor"
+          ],
+          [
+            "Special Purpose Diodes; Field Effect Transistors and Advanced Devices",
+            "SCR, tunnel, varactor, photo diode operation|Solar cell, LED, Schottky diode operation|JFET structure, operation, and characteristics|MOSFET enhancement and depletion modes|MOSFET structure, operation, and characteristics|FinFETs: 3D structure and scaling advantages|CNTFETs: structure, ballistic transport, fabrication|Comparison: CMOS vs. FinFET vs. CNTFET"
+          ]
+        ]
+      ],
+      [
+        "Programming for Problem Solving",
+        "CS105ES",
+        3,
+        "c",
+        "Programming in C",
+        [
+          [
+            "Overview of C",
+            "C language elements|Variable declarations and data types|Executable statements in C|General form of a C program|Arithmetic expressions in programs|Formatting numbers in program output|Control structures and conditions|if statement with compound statements|Decision steps in algorithms|Repetition in programs|Counting loops and the while statement|Computing a sum or product in a loop|for statement in loops|Conditional loops and loop design|Nested loop statements|The do-while statement"
+          ],
+          [
+            "Top-Down Design with Functions",
+            "Building programs from existing information|Library functions in programs|Top-down design and structure charts|Functions without arguments|Functions with input arguments|Pointers and the indirection operator|Functions with output parameters|Multiple calls with input/output parameters|Scope of names|Formal output parameters as actual arguments"
+          ],
+          [
+            "Arrays",
+            "Declaring arrays and array subscripts|Using for loops for sequential access|Using array elements as function arguments|Array arguments in functions|Searching and sorting an array|Parallel arrays and enumerated types|Multidimensional arrays in C|String basics and library functions|String assignment and substrings|Longer strings: concatenation and whole-line input|String comparison functions|Arrays of pointers"
+          ],
+          [
+            "Recursion",
+            "The nature of recursion|Tracing a recursive function|Recursive mathematical functions|Recursive functions with array and string parameters|User-defined structure types|Structure type data as input and output parameters|Functions with structured result values|Union types in C"
+          ],
+          [
+            "Text and Binary File Pointers",
+            "Input/output files: review and further study|Binary files in C|Searching a database|Basic searching in an array of elements|Linear and binary search techniques|Basic sorting algorithms for arrays|Bubble, insertion and selection sort algorithms"
+          ]
+        ]
+      ],
+      ["Engineering Chemistry Lab", "CH106BS", 1, "l", "", []],
+      ["Programming for Problem Solving Lab", "CS107ES", 1, "l", "", []],
+      ["English Language and Communication Skills Lab", "EN108HS", 1, "l", "", []],
+      ["Engineering Workshop", "ME109ES", 1, "l", "", []],
+      ["Induction Program", "", 0, "o", "", []]
+    ],
+    "2": [
+      [
+        "Ordinary Differential Equations and Vector Calculus",
+        "MA201BS",
+        3,
+        "c",
+        "Differential Equations",
+        [
+          [
+            "First Order Ordinary Differential Equations",
+            "Exact differential equations|Equations reducible to exact differential equations|Linear and Bernoulli's equations|Orthogonal Trajectories (only in Cartesian Coordinates)|Applications: Newton's law of cooling|Law of natural growth and decay"
+          ],
+          [
+            "Ordinary Differential Equations of Higher Order",
+            "Higher order linear differential equations with constant coefficients|Non-homogeneous terms of type e^ax|Non-homogeneous terms of type sin ax, cos ax|Non-homogeneous terms: polynomials in x|Non-homogeneous terms of type e^ax V(x)|Non-homogeneous terms of type x V(x)|Method of variation of parameters"
+          ],
+          [
+            "Laplace Transforms",
+            "Laplace transform of standard functions|First shifting theorem|Laplace transforms of functions multiplied by t|Laplace transforms of functions divided by t|Laplace transforms of derivatives of functions|Laplace transforms of integrals of functions|Evaluation of integrals by Laplace transforms|Laplace transform of periodic functions|Inverse Laplace transform by different methods|Convolution theorem|Applications: solving initial value problems by Laplace transform"
+          ],
+          [
+            "Vector Differentiation",
+            "Vector point functions and scalar point functions|Gradient|Divergence and Curl|Directional derivatives|Vector identities|Scalar potential functions|Solenoidal and irrotational vectors"
+          ],
+          [
+            "Vector Integration",
+            "Line integrals|Surface integrals|Volume integrals|Green's theorem|Gauss's theorem|Stokes' theorem|Applications of Green, Gauss and Stokes theorems"
+          ]
+        ]
+      ],
+      [
+        "Advanced Engineering Physics",
+        "PH202BS",
+        3,
+        "c",
+        "Physics",
+        [
+          [
+            "Crystallography & Materials Characterization",
+            "Unit cell, space lattice, basis, lattice parameters|Crystal structures and Bravais lattices|Packing factor: SC, BCC, FCC|Miller indices and inter-planar distance|Point, line, surface and volume defects in crystals|Concept of nanomaterials: surface to volume ratio|X-ray diffraction: Bragg's law and powder method|Average crystallite size using Debye Scherrer's formula|Scanning electron microscopy (SEM): block diagram|SEM working principle"
+          ],
+          [
+            "Quantum Mechanics",
+            "Introduction to quantum mechanics|de-Broglie hypothesis|Heisenberg uncertainty principle|Physical significance of wave function|Postulates of quantum mechanics|Operators in quantum mechanics|Eigen values and eigen functions|Expectation value of observables|Schrödinger's time independent wave equation|Particle in a 1D box|Bloch's theorem (qualitative)|Kronig-Penney model (qualitative): E-k diagram|Effective mass of electron|Formation of energy bands|Origin of bandgap|Classification of solids|Concept of discrete energy levels|Quantum confinement in nanomaterials"
+          ],
+          [
+            "Quantum Computing",
+            "Introduction to quantum computing|Linear algebra for quantum computation|Dirac's Bra and Ket notation and properties|Hilbert space and Bloch's sphere|Concept of quantum computer|Classical bits|Qubits and multiple qubit systems|Quantum computing system for information processing|Evolution of quantum systems|Quantum measurements|Entanglement|Quantum gates|Challenges and advantages over classical computation|Deutsch-Jozsa algorithm|Shor algorithm|Grover algorithm"
+          ],
+          [
+            "Magnetic and Dielectric Materials",
+            "Introduction to magnetic materials|Origin of magnetic moment|Classification of magnetic materials|Hysteresis|Weiss domain theory of ferromagnetism|Soft and hard magnetic materials|Synthesis of ferrimagnetic materials by sol-gel method|Magnetic hyperthermia for cancer treatment|Magnets for EV|Giant Magneto Resistance (GMR) device|Introduction to dielectric materials|Types of polarization: electronic, ionic, orientation|Ferroelectric, piezoelectric, pyroelectric materials|Ferroelectric Random-Access Memory (Fe-RAM)|Load cell and fire sensor"
+          ],
+          [
+            "Laser and Fibre Optics",
+            "Introduction to laser|Characteristics of laser|Einstein coefficients and their relations|Metastable state|Population inversion|Pumping mechanism for population inversion|Lasing action mechanism|Ruby laser system|He-Ne laser system|CO2 laser system|Semiconductor diode laser|Bar code scanner application|LIDAR for autonomous vehicle|Introduction to fibre optics|Total internal reflection|Construction of optical fibre|Acceptance angle and numerical aperture|Classification of optical fibres|Losses in optical fibre|Optical fibre for communication system|Sensor for structural health monitoring"
+          ]
+        ]
+      ],
+      [
+        "Engineering Drawing and Computer Aided Drafting",
+        "ME203ES",
+        3,
+        "c",
+        "",
+        [
+          [
+            "Introduction to Engineering Graphics (Conventional)",
+            "Principles of engineering graphics and significance|Geometrical constructions|Plain and diagonal scales|Conic sections including rectangular hyperbola|General method for conic sections|Cycloid, epicycloid and hypocycloid"
+          ],
+          [
+            "Orthographic Projections (Conventional and Computer Aided)",
+            "Principles of orthographic projections|Conventions in orthographic projections|Projections of points and lines|Projections of plane regular geometric figures|Auxiliary planes|Computer aided orthographic projections of points, lines and planes|Introduction to computer aided drafting|Views, commands and conics"
+          ],
+          [
+            "Projections of Regular Solids (Conventional and Computer Aided)",
+            "Auxiliary views|Sections of right regular solids|Prism, cylinder, pyramid and cone|Computer aided projections of solids|Computer aided sectional views"
+          ],
+          [
+            "Development of Surfaces (Conventional)",
+            "Development of prism|Development of cylinder|Development of pyramid|Development of cone"
+          ],
+          [
+            "Isometric Projections (Conventional and Computer Aided)",
+            "Principles of isometric projection|Isometric scale|Isometric views and conventions|Isometric views of lines and plane figures|Isometric views of simple and compound solids|Isometric projection of objects with non-isometric lines|Isometric projection of spherical parts|Conversion of isometric views to orthographic views|Conversion of orthographic projections to isometric views"
+          ]
+        ]
+      ],
+      [
+        "Basic Electrical Engineering",
+        "EE204ES",
+        3,
+        "c",
+        "",
+        [
+          [
+            "D.C. Circuits",
+            "Electrical circuit elements (R, L and C)|Voltage and current sources|KVL and KCL|Analysis of simple circuits with DC excitation|Superposition theorem|Thevenin and Norton theorems|Time-domain analysis of first-order RL and RC circuits"
+          ],
+          [
+            "A.C. Circuits",
+            "Representation of sinusoidal waveforms|Peak and rms values|Phasor representation|Real, reactive and apparent power|Power factor|Single-phase AC circuits with R, L, C combinations|Series and parallel RLC combinations|Resonance in series R-L-C circuit|Three-phase balanced circuits|Voltage and current relations in star and delta connections"
+          ],
+          [
+            "Transformers",
+            "Ideal and practical transformer|Equivalent circuit of transformer|Losses in transformers|Regulation and efficiency|Auto-transformer|Three-phase transformer connections"
+          ],
+          [
+            "Electrical Machines",
+            "Construction and working principle of DC machine|Performance characteristics of DC shunt machine|Generation of rotating magnetic field|Construction and working of three-phase induction motor|Significance of torque-slip characteristics|Construction and working of single-phase induction motor|Construction and working of synchronous generator"
+          ],
+          [
+            "Electrical Installations",
+            "LT switchgear: Switch Fuse Unit (SFU)|LT switchgear: MCB|LT switchgear: ELCB|LT switchgear: MCCB|Types of wires and cables|Earthing|Types of batteries|Important characteristics for batteries|Elementary calculations for energy consumption|Power factor improvement calculations|Battery backup calculations"
+          ]
+        ]
+      ],
+      [
+        "Data Structures",
+        "CS205ES",
+        3,
+        "c",
+        "Data Structures",
+        [
+          [
+            "Introduction to Data Structures",
+            "Basic terminology of data structures|Classification of data structures|Operations on data structures|Abstract data types|Selecting a data structure|Linear list: introduction|Singly linked list|Circular linked lists|Doubly linked list|Stacks: operations|Stack algorithm and Stack ADT|Stack applications|Queues: operations|Queue algorithm and Queue ADT|Queue applications"
+          ],
+          [
+            "Trees",
+            "Introduction to trees|Types of trees|Creating a binary tree from a general tree|Traversing a binary tree|Binary search trees (BST)|BST operations: searching, insertion and deletion|BST ADT and BST applications|Threaded binary trees|AVL trees|Red-Black trees|Splay trees"
+          ],
+          [
+            "Multi way Search Trees; Heaps; Searching",
+            "Introduction to multi way search trees|B trees and B Trees ADT|2-3 trees|B* trees|B+ trees|Binary heaps|Binomial heaps|Fibonacci heaps|Comparison of various heaps|Applications of heaps|Introduction to searching|Interpolation search|Jump search"
+          ],
+          [
+            "Graphs; Sorting",
+            "Introduction to graphs|Directed graphs|Bi-connected components|Representation of graphs|Graph traversal algorithms|Graph ADT|Applications of graphs|Radix sort|Heap sort|Shell sort|Tree sort"
+          ],
+          [
+            "Hashing and Collision; Files and their Organization",
+            "Introduction to hashing|Hash tables|Hash functions|Division method|Multiplication method|Mid-square method|Folding method|Collision resolution by open addressing|Collision resolution by chaining|Introduction to files and their organization|Data hierarchy|File attributes|Text and binary files|Basic file operations|File organization|Indexing"
+          ]
+        ]
+      ],
+      ["Advanced Engineering Physics Lab", "PH206BS", 1, "l", "", []],
+      ["Data Structures Lab", "CS207ES", 1, "l", "", []],
+      ["Python Programming Lab", "CS208ES", 1, "l", "", []],
+      ["Basic Electrical Engineering Lab", "EE209ES", 1, "l", "", []],
+      ["IT Workshop", "CS210ES", 1, "l", "", []]
+    ],
+    "3": [
+      [
+        "Discrete Mathematics",
+        "CS301PC",
+        3,
+        "c",
+        "Discrete Maths",
+        [
+          [
+            "Mathematical logic",
+            "Introduction to mathematical logic|Statements and notation|Connectives|Normal forms|Theory of inference for the statement calculus|The predicate calculus|Inference theory of the predicate calculus"
+          ],
+          [
+            "Set theory",
+            "Introduction to set theory|Basic concepts of set theory|Representation of discrete structures|Relations and ordering|Functions"
+          ],
+          [
+            "Algebraic Structures",
+            "Introduction to algebraic structures|Algebraic systems|Semi groups and monoids|Lattices as partially ordered sets|Boolean algebra"
+          ],
+          [
+            "Elementary Combinatorics",
+            "Basics of counting|Combinations and permutations|Enumeration of combinations and permutations|Enumerating combinations and permutations with repetitions|Enumerating permutations with constrained repetitions|Binomial coefficient|The binomial and multinomial theorems|The principle of exclusion"
+          ],
+          [
+            "Graph Theory",
+            "Basic concepts of graphs|Isomorphism and subgraphs|Trees and their properties|Spanning trees|Directed trees|Binary trees|Planar graphs|Euler's formula|Multi-graphs and Euler circuits|Hamiltonian graphs|Chromatic numbers|The four-color problem"
+          ]
+        ]
+      ],
+      [
+        "Computer Organization and Architecture",
+        "CS302PC",
+        3,
+        "c",
+        "Computer Organisation",
+        [
+          [
+            "Boolean Algebra and Logic Gates",
+            "Binary codes in computers|Binary storage and registers|Binary logic operations|Digital logic gates|Data representation: data types|Complements of numbers|Fixed point representation|Floating point representation|Introduction to digital computers|Block diagram of digital computer|Definition of computer organization|Computer design and computer architecture"
+          ],
+          [
+            "Combinational Logic; Sequential Logic",
+            "Combinational circuits|Analysis procedure for combinational circuits|Design procedure for combinational circuits|Binary adder-subtractor|Decimal adder|Binary multiplier|Magnitude comparator|Decoders and encoders|Multiplexers|HDL for combinational circuits|Sequential circuits and latches|Flip-flops|Analysis of clocked sequential circuits|State reduction and assignment|Design procedure for sequential circuits|Registers and shift registers|Ripple counters|Synchronous counters|Other counters"
+          ],
+          [
+            "Register Transfer Language and Micro operations; Basic Computer Organization and Design",
+            "Register transfer language|Register transfer and bus transfers|Memory transfers in register transfer|Arithmetic micro operations|Logic micro operations|Shift micro operations|Arithmetic logic shift unit|Instruction codes|Computer registers and instructions|Timing and control|Instruction cycle|Memory reference instructions|Input-output and interrupt"
+          ],
+          [
+            "Microprogrammed Control; Central Processing Unit; Computer Arithmetic",
+            "Control memory|Address sequencing|Micro program example|Design of control unit|General register organization|Instruction formats|Addressing modes|Data transfer and manipulation|Program control|Addition and subtraction algorithms|Multiplication algorithms|Division algorithms|Floating-point arithmetic operations|Decimal arithmetic unit|Decimal arithmetic operations"
+          ],
+          [
+            "Input-Output Organization; Memory Organization",
+            "Input-output interface|Asynchronous data transfer|Modes of transfer|Priority interrupt|Direct memory access|Memory hierarchy|Main memory|Auxiliary memory|Associative memory|Cache memory"
+          ]
+        ]
+      ],
+      [
+        "Object Oriented Programming through Java",
+        "CS303PC",
+        3,
+        "c",
+        "Java",
+        [
+          [
+            "Object oriented thinking and Java Basics",
+            "Need for OOP paradigm|Summary of OOP concepts|Coping with complexity|Abstraction mechanisms in OOP|History of Java|Java buzzwords overview|Data types and variables|Scope and lifetime of variables|Arrays in Java|Operators and expressions|Control statements in Java|Type conversion and casting|Simple Java program|Classes, objects, constructors and methods|Access control mechanisms|The this keyword|Garbage collection in Java|Overloading methods and constructors|Parameter passing techniques|Recursion in methods|Nested and inner classes|Exploring String class"
+          ],
+          [
+            "Inheritance, Packages and Interfaces",
+            "Hierarchical abstractions|Base class, subclass, and subtype|Substitutability|Forms of inheritance: specialization, specification, construction|Forms of inheritance: extension, limitation, combination|Benefits and costs of inheritance|Member access rules|Super keyword uses|Using final keyword with inheritance|Polymorphism through method overriding|Abstract classes in Java|The Object class|Defining, creating and accessing a package|Understanding the CLASSPATH|Importing packages in Java|Differences between classes and interfaces|Defining an interface|Implementing an interface|Applying interfaces in programs|Variables in interfaces|Extending interfaces in Java"
+          ],
+          [
+            "Exception handling and Multithreading",
+            "Concepts of exception handling|Benefits of exception handling|Termination or resumptive models|Exception hierarchy|Usage of try, catch, throw, throws, finally|Built-in exceptions|Creating own exception subclasses|Differences between multithreading and multitasking|Thread life cycle|Creating threads in Java|Thread priorities in Java|Synchronizing threads in Java|Inter thread communication|Thread groups in Java|Daemon threads in Java"
+          ],
+          [
+            "Exploring String class, Object class, java.util, java.io; Event Handling",
+            "Exploring String class|Exploring Object class|Exploring java.util package|Exploring java.io package|Events and event sources|Event classes and listeners|Delegation event model|Handling mouse and keyboard events|Adapter classes for events|Graphics in Java programs|Layout manager types|Border, grid, flow, card and grid bag layouts"
+          ],
+          [
+            "Swing",
+            "Introduction to Swing|Limitations of AWT|MVC architecture in Swing|Components and containers|Exploring Swing: JFrame and JComponent|JLabel, ImageIcon, JTextField, JButton|JCheckBox, JRadioButton, JList, JComboBox|Tabbed panes and scroll panes|Trees and tables|Menu basics in Swing|Menu related classes|JMenuBar, JMenu, JMenuItem, JSeparator|JCheckBoxMenuItem and JRadioButtonMenuItem|Creating a popup menu"
+          ]
+        ]
+      ],
+      [
+        "Software Engineering",
+        "CS304PC",
+        3,
+        "c",
+        "Software Engineering",
+        [
+          [
+            "",
+            "The evolving role of software|Changing nature of software|Software myths|Software engineering as layered technology|Process framework|Capability maturity model integration (CMMI)|The waterfall model|Spiral model|Incremental process models|Concurrent models|Component based development|Agile development"
+          ],
+          [
+            "",
+            "Functional and non-functional requirements|User requirements|System requirements|Interface specification|The software requirements document|Feasibility studies|Requirements elicitation and analysis|Requirements validation|Requirements management"
+          ],
+          [
+            "",
+            "Design process and design quality|Design concepts|The design model|Software architecture|Data design|Architectural styles and patterns|Architectural design|Conceptual model of UML|Basic structural modeling|Use case diagrams|Class diagrams|Sequence diagrams|Collaboration diagrams|Activity diagrams|Component diagrams"
+          ],
+          [
+            "",
+            "Strategic approach to software testing|Test strategies for conventional software|Black-box and white-box testing|Validation testing|System testing|The art of debugging|Software measurement|Metrics for software quality"
+          ],
+          [
+            "",
+            "Reactive vs proactive risk strategies|Software risks|Risk identification|Risk projection|Risk refinement|RMMM|Quality concepts|Software quality assurance|Software reviews|Formal technical reviews|Statistical software quality assurance|Software reliability|The ISO 9000 quality standards"
+          ]
+        ]
+      ],
+      [
+        "Database Management Systems",
+        "CS305PC",
+        3,
+        "c",
+        "Databases",
+        [
+          [
+            "",
+            "Historical perspective of database systems|File systems versus a DBMS|The data model|Levels of abstraction in a DBMS|Data independence|Structure of a DBMS|Database design and ER diagrams|Entities, attributes, and entity sets|Relationships and relationship sets|Additional features of the ER model|Conceptual design with the ER model"
+          ],
+          [
+            "",
+            "Integrity constraints over relations|Enforcing integrity constraints|Querying relational data|Logical database design|Introduction to views|Destroying and altering tables and views|Relational algebra|Tuple relational calculus|Domain relational calculus"
+          ],
+          [
+            "",
+            "Form of basic SQL query|UNION, INTERSECT, and EXCEPT|Nested queries|Aggregation operators|NULL values|Complex integrity constraints in SQL|Triggers and active databases|Problems caused by redundancy|Decompositions|Problems related to decomposition|Reasoning about functional dependencies|First, second, third normal forms|BCNF|Lossless join decomposition|Multivalued dependencies|Fourth normal form|Fifth normal form"
+          ],
+          [
+            "",
+            "Transaction concept and transaction state|Implementation of atomicity and durability|Concurrent executions|Serializability and recoverability|Implementation of isolation|Testing for serializability|Lock based protocols|Timestamp based protocols|Validation-based protocols|Multiple granularity|Recovery and atomicity|Log-based recovery|Recovery with concurrent transactions"
+          ],
+          [
+            "",
+            "Data on external storage|File organization and indexing|Cluster indexes|Primary and secondary indexes|Index data structures|Hash based indexing|Tree based indexing|Comparison of file organizations|Intuitions for tree indexes|Indexed Sequential Access Methods (ISAM)|B+ Trees as a dynamic index structure"
+          ]
+        ]
+      ],
+      [
+        "Innovation and Entrepreneurship",
+        "MS306HS",
+        2,
+        "c",
+        "",
+        [
+          [
+            "Fundamentals of Innovation and Entrepreneurship",
+            "Innovation: introduction and need for innovation|Features and types of innovations|Innovations in manufacturing and service sectors|Fostering a culture of innovation|Planning for innovation|Entrepreneurship: introduction and types|Entrepreneurial and intrapreneurial mindset attributes|Entrepreneurial and intrapreneurial leadership|Role of entrepreneurs in economic development|Woman entrepreneurship|Importance of on-campus startups|Building entrepreneurial mindset, attributes and networks"
+          ],
+          [
+            "Problem and Customer Identification",
+            "Identification of gap and problem|Analyzing the problem from an industry perspective|Real-world problems|Market and customer segmentation|Validation of customer problem fit|Iterating problem-customer fit|Competition and industry trends mapping|Assessing initial opportunity|Porter's Five Force Model|Idea generation and ideation techniques|Brainstorming, brain writing, round robin, SCAMPER|Design thinking principles|Mapping of solution to problem"
+          ],
+          [
+            "Opportunity assessment and Prototype development",
+            "Identify and map global competitors|Review industry trends|Market sizing: TAM, SAM, and SOM|Assessing scope and potential scale of opportunity|Prototyping and minimum viable product (MVP)|Developing a prototype: testing and validation"
+          ],
+          [
+            "Business & Financial Models",
+            "Introduction to business model and types|Lean canvas approach: 9-block lean canvas model|Building lean canvas for your startup|Business plan components: sales, people, financial plans|Types of costs in financial planning|Preparing financial plan for profitability|Basics of unit economics|Economies of scale|Analyzing financial performance|Go-to-market (GTM) approach and channel selection|Creating digital presence|Building customer acquisition strategy"
+          ],
+          [
+            "Startups and IPR",
+            "Startup requirements and founding team members|Building mentors and pitch preparation|Start-up registration process|Funding opportunities and schemes|Institutional support to entrepreneurs|Startup lifecycle and documentation|Legal aspects in startup|Venture pitching readiness|National Innovation Startup Policy (NISP) features|Patents, designs, patentability|Procedure for grants of patents|Indian scenario of patenting|International cooperation on intellectual property|Scope of patent rights|Copyright, trademark, and GI|Licensing and transfer of technology"
+          ]
+        ]
+      ],
+      ["Object Oriented Programming through Java Lab", "CS307PC", 1, "l", "", []],
+      ["Software Engineering Lab", "CS308PC", 1, "l", "", []],
+      ["Database Management Systems Lab", "CS309PC", 1, "l", "", []],
+      ["Skill Development Course - 1 (Node JS / React JS / Django)", "", 1, "l", "", []],
+      ["Environmental Science", "", 1, "o", "", []]
+    ],
+    "4": [
+      ["Computer Oriented Statistical Methods", "", 3, "c", "", []],
+      ["Operating Systems", "", 3, "c", "Operating Systems", []],
+      ["Algorithm Design and Analysis", "", 3, "c", "Algorithms", []],
+      ["Computer Networks", "", 3, "c", "Computer Networks", []],
+      ["Machine Learning", "", 3, "c", "Machine Learning", []],
+      ["Computational Mathematics Lab", "", 1, "l", "", []],
+      ["Operating Systems Lab", "", 1, "l", "", []],
+      ["Computer Networks Lab", "", 1, "l", "", []],
+      ["Machine Learning Lab", "", 1, "l", "", []],
+      ["Skill Development Course - 2 (Data Visualization - R / Python / Power BI)", "", 1, "l", "", []]
+    ],
+    "5": [
+      ["Automata Theory and Compiler Design", "", 3, "c", "", []],
+      ["Artificial Intelligence", "", 3, "c", "Artificial Intelligence", []],
+      ["DevOps", "", 3, "c", "DevOps", []],
+      ["Computer Graphics", "", 3, "e", "Computer Graphics", [], "Professional Elective I"],
+      ["Introduction to Data Science", "", 3, "e", "", [], "Professional Elective I"],
+      ["Software Testing Methodologies", "", 3, "e", "Software Testing", [], "Professional Elective I"],
+      ["Data Mining", "", 3, "e", "Data Mining", [], "Professional Elective I"],
+      ["Web Programming", "", 3, "e", "Web Development", [], "Professional Elective I"],
+      ["Distributed Systems", "", 3, "e", "Distributed Systems", [], "Professional Elective I"],
+      ["Operating Systems Fundamentals", "", 2, "e", "", [], "Open Elective I"],
+      ["Structured Query Language", "", 2, "e", "", [], "Open Elective I"],
+      ["Compiler Design Lab", "", 1, "l", "", []],
+      ["Artificial Intelligence with Python Lab", "", 1, "l", "", []],
+      ["DevOps Lab", "", 1, "l", "", []],
+      ["Field-Based Project/Internship", "", 2, "o", "", []],
+      ["Skill Development Course - 3 (UI Design - Flutter / Android Studio)", "", 1, "l", "", []],
+      ["Indian Knowledge System", "", 1, "o", "", []]
+    ],
+    "6": [
+      ["Cryptography and Network Security", "", 3, "c", "Network Security", []],
+      ["Deep Learning", "", 3, "c", "Deep Learning", []],
+      ["Business Economics and Financial Analysis", "", 3, "c", "", []],
+      ["Image Processing", "", 3, "e", "", [], "Professional Elective II"],
+      ["Blockchain Technology", "", 3, "e", "Blockchain", [], "Professional Elective II"],
+      ["Software Project Management", "", 3, "e", "", [], "Professional Elective II"],
+      ["Mining Massive Datasets", "", 3, "e", "", [], "Professional Elective II"],
+      ["Full Stack Development", "", 3, "e", "Web Development", [], "Professional Elective II"],
+      ["Generative AI", "", 3, "e", "", [], "Professional Elective II"],
+      ["Introduction to Computer Networks", "", 2, "e", "", [], "Open Elective II"],
+      ["Fundamentals in Software Engineering", "", 2, "e", "", [], "Open Elective II"],
+      ["Cryptography and Network Security Lab", "", 1, "l", "", []],
+      ["Deep Learning Lab", "", 1, "l", "", []],
+      ["Advanced Data Structures using Python Lab", "", 1, "l", "", []],
+      ["Advanced English Communication Skills Laboratory", "", 1, "l", "", []],
+      ["Skill Development Course - 4 (Prompt Engineering)", "", 1, "l", "", []],
+      ["Gender Sensitization Lab / Human Values and Professional Ethics", "", 1, "o", "", []]
+    ],
+    "7": [
+      ["Natural Language Processing", "", 3, "c", "Natural Language Processing", []],
+      ["Cyber Security", "", 3, "c", "Cyber Security", []],
+      ["Fundamentals of Management", "", 3, "c", "", []],
+      ["Computer Vision", "", 3, "e", "Computer Vision", [], "Professional Elective III"],
+      ["Scripting Languages", "", 3, "e", "", [], "Professional Elective III"],
+      ["Vulnerability and Penetration Testing", "", 3, "e", "", [], "Professional Elective III"],
+      ["Data Stream Mining", "", 3, "e", "", [], "Professional Elective III"],
+      ["Cloud Computing", "", 3, "e", "Cloud Computing", [], "Professional Elective III"],
+      ["Information Retrieval Systems", "", 3, "e", "", [], "Professional Elective III"],
+      ["Augmented Reality & Virtual Reality", "", 3, "e", "Virtual Reality", [], "Professional Elective IV"],
+      ["Agile Methodology", "", 3, "e", "", [], "Professional Elective IV"],
+      ["Big Data Technologies", "", 3, "e", "Big Data", [], "Professional Elective IV"],
+      ["Quantum Computing", "", 3, "e", "Quantum Computing", [], "Professional Elective IV"],
+      ["Robotic Process Automation", "", 3, "e", "", [], "Professional Elective IV"],
+      ["Cyber Forensics", "", 3, "e", "Digital Forensics", [], "Professional Elective IV"],
+      ["Algorithms Design", "", 2, "e", "", [], "Open Elective III"],
+      ["Fundamentals of Cyber Security", "", 2, "e", "", [], "Open Elective III"],
+      ["Natural Language Processing Lab", "", 1, "l", "", []],
+      ["Cyber Security Lab", "", 1, "l", "", []],
+      ["Industry Oriented Mini Project/ Summer Internship", "", 2, "o", "", []]
+    ],
+    "8": [
+      ["Social Media Mining", "", 3, "e", "", [], "Professional Elective V"],
+      ["Nature Inspired Computing", "", 3, "e", "", [], "Professional Elective V"],
+      ["Internet of Things", "", 3, "e", "Sensors and IoT", [], "Professional Elective V"],
+      ["Game Theory", "", 3, "e", "", [], "Professional Elective V"],
+      ["Mobile Application Development", "", 3, "e", "Mobile Development", [], "Professional Elective V"],
+      ["Human Computer Interaction", "", 3, "e", "Human Computer Interaction", [], "Professional Elective V"],
+      ["High Performance Computing", "", 3, "e", "", [], "Professional Elective VI"],
+      ["Edge Computing", "", 3, "e", "Edge Computing", [], "Professional Elective VI"],
+      ["Graph Theory", "", 3, "e", "", [], "Professional Elective VI"],
+      ["Adhoc and Sensor Networks", "", 3, "e", "", [], "Professional Elective VI"],
+      ["Sustainable Engineering", "", 3, "e", "", [], "Professional Elective VI"],
+      ["Distributed Databases", "", 3, "e", "", [], "Professional Elective VI"],
+      ["Project Work", "", 14, "o", "", []]
+    ]
+  }
+}

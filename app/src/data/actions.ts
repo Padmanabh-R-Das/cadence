@@ -1,9 +1,12 @@
 // Everything a student can do, as plain functions. Each one turns an intention into a list of changes.
 
 import { shortOf } from '../content';
+import type { TopicRow } from '../content/colleges';
 import { addDays, clock, gap, hhmm, mins, minuteOf, near, shortDate, up5 } from '../model/dates';
 import type { Parsed } from '../model/parse';
-import { putOff, recallGap, revisionDays, spentOn, type Plan, type Row } from '../model/planner';
+import { lateSince } from '../model/day';
+import { putOff, readyChange, recallGap, revisionDays, spentOn, type Plan, type Row } from '../model/planner';
+import { answer } from '../model/parts/practice';
 import type { Change, Dated, Flat, Task } from '../model/types';
 import { change, logOf, newId, tick, today, world } from './store';
 
@@ -27,7 +30,16 @@ export function beginDay(plan: Plan) {
     day = world.value.days.get(d);
   if (day?.pl) return;
   const rows = plan.days[0].rows.filter((r) => r.type === 'session' && !r.done);
-  change([dayChange(d, { an: day?.an ?? anchor(), pl: rows.map((r) => `${r.key}|${r.n}`.slice(0, 160)) })]);
+  const late = lateSince(world.value, d).map((t) => t.id);
+  change([
+    dayChange(d, {
+      an: day?.an ?? anchor(),
+      pl: rows.map((r) => `${r.key}|${r.n}`.slice(0, 160)),
+      pa: rows.map((r) => `${r.key}|${Math.round(r.a)}|${Math.round(r.b)}`),
+      pn: plan.days[0].places,
+      ...(late.length ? { la: late } : {}),
+    }),
+  ]);
 }
 export const reanchor = () => change([dayChange(today.value, { an: anchor() })]);
 
@@ -79,7 +91,17 @@ export function finish(r: Row, o: Outcome = {}) {
   out.push({
     b: logOf(d),
     id: `${d}:${r.key}`,
-    f: { k: 'did', d, key: r.key, n: r.n, s: r.s || null, m: spent, a: hhmm(nowMin()), t: r.kind || 'task' },
+    f: {
+      k: 'did',
+      d,
+      key: r.key,
+      n: r.n,
+      s: r.s || null,
+      m: spent,
+      pm: before + (r.running ? day?.rm || r.b - r.a : r.b - r.a),
+      a: hhmm(nowMin()),
+      t: r.kind || 'task',
+    },
   });
   if (r.kind === 'learn') {
     const t = w.tops.find((x) => x.id === r.ref![0]);
@@ -92,6 +114,7 @@ export function finish(r: Row, o: Outcome = {}) {
         f: {
           x: o.notDone && x >= (t.m || 1) ? t.x || 0 : x,
           pd: null,
+          pt: null,
           ...(whole ? { d, r: 0, rn: addDays(d, recallGap(0, toExam(t.s))) } : {}),
         },
       });
@@ -116,7 +139,7 @@ export function finish(r: Row, o: Outcome = {}) {
     if (t && !t.rep?.length) {
       const x = (t.x || 0) + before + (r.b - r.a),
         whole = x >= t.m - 4 && !o.notDone;
-      out.push({ b: 'tasks', id: t.id, f: whole ? { d, x } : { x: Math.min(x, t.m - 10), pd: null } });
+      out.push({ b: 'tasks', id: t.id, f: whole ? { d, x } : { x: Math.min(x, t.m - 10), pd: null, pt: null } });
     }
   }
   if (r.kind === 'code' || r.kind === 'again')
@@ -125,18 +148,9 @@ export function finish(r: Row, o: Outcome = {}) {
   change(out, 'Done: ' + r.n);
 }
 
-/** Solved alone comes back after 7 and 30 days, solved with help after 2, 7 and 21. */
-export function solved(key: string, n2: string, url: string | null, help: boolean): Change {
-  const p = world.value.probs.get(key),
-    d = today.value,
-    stage = p && p.st === (help ? 'help' : 'solo') ? ((p.sg as number) || 0) + 1 : p ? 0 : 0;
-  const g = (help ? [2, 7, 21] : [7, 30])[stage];
-  return {
-    b: 'practice',
-    id: key,
-    f: { k: 'p', st: help ? 'help' : 'solo', d, n: (p?.n || 0) + 1, sg: stage, nx: g ? addDays(d, g) : null, n2, url },
-  };
-}
+/** One rule for every place where a problem is answered: see answer() in src/model/parts/practice.ts. */
+export const solved = (key: string, n: string, url: string | null, help: boolean, not = false): Change =>
+  answer(world.value, { key, n, url: url || '' }, not ? 'no' : help ? 'help' : 'alone', today.value).changes[0];
 
 export function cantToday(r: Row) {
   const d = today.value,
@@ -151,11 +165,11 @@ export function cantToday(r: Row) {
   if (day?.ri === r.key) out.push(dayChange(d, { ri: null, ra: null, rm: null, an: anchor() }));
   change(out, 'Not today: ' + r.n);
 }
-/** Puts a topic or a task on one day. */
-export function moveTo(r: Row, d: string) {
+/** Puts a topic or a task on one day, and at one time if the student wants that. */
+export function moveTo(r: Row, d: string, at: string | null = null) {
   const id = r.ref![0],
     isTask = r.kind === 'task',
-    out: Change[] = [{ b: isTask ? 'tasks' : 'study', id, f: { pd: d, ...(isTask ? { pt: null } : {}) } }];
+    out: Change[] = [{ b: isTask ? 'tasks' : 'study', id, f: { pd: d, pt: at } }];
   if (d > today.value)
     out.push({
       b: logOf(today.value),
@@ -208,8 +222,12 @@ export const freeColour = (used: number[]) => {
 };
 export function subjectChanges(
   n: string,
-  topics: [string, number][],
+  /** name and sessions, and from an official syllabus also the unit and the lines inside */
+  topics: TopicRow[],
   o: {
+    /** where the topics come from: "official", "general" or nothing when the student wrote them */
+    from?: string | null;
+    code?: string;
     exam?: string;
     examName?: string;
     cov?: number | null;
@@ -224,11 +242,33 @@ export function subjectChanges(
       {
         b: 'study',
         id,
-        f: { k: 'sub', n: n.trim().slice(0, 60), sh: shortOf(n), c: o.colour, cr: o.cr || 3, hard: 2, o: o.order },
+        f: {
+          k: 'sub',
+          n: n.trim().slice(0, 60),
+          sh: shortOf(n),
+          c: o.colour,
+          cr: o.cr || 3,
+          hard: 2,
+          o: o.order,
+          ...(o.from ? { lst: o.from } : {}), // `src` is what the student studies from
+          ...(o.code ? { code: o.code } : {}),
+        },
       },
     ];
-  topics.forEach(([t, m], i) =>
-    out.push({ b: 'study', id: newId('t'), f: { k: 'top', s: id, n: t.slice(0, 90), m, o: i } }),
+  topics.forEach(([t, m, unit, inside], i) =>
+    out.push({
+      b: 'study',
+      id: newId('t'),
+      f: {
+        k: 'top',
+        s: id,
+        n: t.slice(0, 90),
+        m,
+        o: i,
+        ...(unit ? { un: unit } : {}),
+        ...(inside ? { in: inside } : {}),
+      },
+    }),
   );
   if (o.exam) out.push(examChange(o.examName || `${n} exam`, id, o.exam));
   return out;
@@ -361,10 +401,19 @@ export const saveDated = (e: Dated, f: Record<string, Flat>, label = 'Saved') =>
 export const setMe = (f: Record<string, Flat>, label = '') =>
   change([{ b: 'setup', id: 'me', f: { k: 'me', ...f } }], label);
 
+/** "Ready": the lock before this exam or this deadline is lifted, or put back. */
+export const setReady = (x: Dated | Task, on: boolean) =>
+  change([readyChange(x, on)], on ? `Ready for ${x.n}. The other work is back` : `Not ready yet: ${x.n}`);
+
 /** Saves what the quick-add line understood. */
 export function addParsed(p: Parsed) {
   const d = p.d || today.value;
   if (p.kind === 'off') return dayOff(d, true, p.to);
+  if (p.kind === 'break')
+    return change(
+      [{ b: 'events', id: newId('e'), f: { k: 'break', n: p.n, d, b: p.to || d } }],
+      `No classes ${near(d, today.value)}`,
+    );
   if (p.kind === 'busy') {
     if (p.rep)
       return change(
@@ -386,7 +435,11 @@ export function addParsed(p: Parsed) {
       );
     return busyOnce(d, p.a || '09:00', p.b || '10:00', p.n);
   }
-  if (p.kind === 'exam') return change([examChange(p.n, p.s, d, p.a, p.b)], `Added ${p.n}, ${near(d, today.value)}`);
+  if (p.kind === 'exam') {
+    const x = examChange(p.n, p.s, d, p.a, p.b);
+    if (p.to && p.to > d) x.f.to = p.to; // "mid sems 4 to 9 jan": a stretch of exams, whose papers come later
+    return change([x], `Added ${p.n}, ${near(d, today.value)}`);
+  }
   if (p.kind === 'event')
     return change(
       Array.from({ length: Math.min(13, Math.max(0, gap(d, p.to || d))) + 1 }, (_, i) =>
@@ -400,12 +453,14 @@ export function addParsed(p: Parsed) {
         n: p.n,
         s: p.s,
         m: p.m || 45,
-        due: p.rep ? null : p.d,
-        dt: p.rep ? null : p.a,
+        // "call home at 8" is done on that day, "submit the record by Friday" is due on it
+        due: p.rep || p.pin ? null : p.d,
+        dt: p.rep || p.pin ? null : p.a,
+        pd: p.pin ? p.d : null,
         rep: p.rep,
-        pt: p.rep ? p.a : null,
+        pt: p.rep || p.pin ? p.a : null,
       }),
     ],
-    p.d ? `Added ${p.n}, due ${near(d, today.value)}` : `Added ${p.n}`,
+    p.d ? `Added ${p.n}, ${p.pin ? '' : 'due '}${near(d, today.value)}` : `Added ${p.n}`,
   );
 }

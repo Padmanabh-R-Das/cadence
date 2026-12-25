@@ -1,0 +1,70 @@
+{
+  "src": [
+    [
+      "IIIT Dharwad B.Tech curricula (DSAI, CSE, ECE), file dated 16 May 2023",
+      "https://assets.iiitdwd.ac.in/docs/Curricula_16May23.pdf",
+      "2026-12-25"
+    ],
+    [
+      "IIIT Dharwad Major Programs page (links the curriculum and the major-program regulation)",
+      "https://www.iiitdwd.ac.in/academics/major-programs",
+      "2026-12-25"
+    ]
+  ],
+  "sems": {
+    "1": [
+      ["Calculus", "MA101", 4, "c", "Calculus", []],
+      ["Engineering 101", "EG101", 4, "c", "", []],
+      ["Problem Solving Through Programming", "CS105", 5, "c", "Programming", []],
+      ["Economics", "HS204", 4, "c", "Economics", []],
+      ["Language and Communication", "HS103", 3, "c", "", []]
+    ],
+    "2": [
+      ["Mathematics for Computer Science", "MA103", 4, "c", "", []],
+      ["Data Structure", "CS102", 5, "c", "Data Structures", []],
+      ["Microprocessors & Microcontrollers", "CS106", 4, "c", "Microprocessors", []],
+      ["Physics For IT", "PH105", 4, "c", "Physics", []],
+      ["Professional Communication", "HS102", 4, "c", "", []]
+    ],
+    "3": [
+      ["Probability", "MA201", 4, "c", "Probability", []],
+      ["Discrete Mathematics", "CS201", 4, "c", "Discrete Maths", []],
+      ["Object Oriented Programming", "CS207", 4, "c", "Object-Oriented Programming", []],
+      ["Computer Architecture", "CS208", 4, "c", "Computer Organisation", []],
+      ["Design & Analysis of Algorithms", "CS202", 5, "c", "Algorithms", []],
+      ["Psychology/Sociology/LifeSkills Basket", "", 3, "e", "", []]
+    ],
+    "4": [
+      ["Linear Algebra", "MA202", 4, "c", "Linear Algebra", []],
+      ["Theory of Computing", "CS206", 4, "c", "Theory of Computation", []],
+      ["Operating Systems", "CS204", 4, "c", "Operating Systems", []],
+      ["Software Engineering", "CS301", 4, "c", "Software Engineering", []],
+      ["Database Management Systems", "CS310", 5, "c", "Databases", []],
+      ["Ethics", "HS205", 3, "c", "", []]
+    ],
+    "5": [
+      ["Statistics for Computer Science", "CS309", 4, "c", "Statistics", []],
+      ["Computer Networks", "CS303", 5, "c", "Computer Networks", []],
+      ["Artificial Intelligence", "CS304", 4, "c", "Artificial Intelligence", []],
+      ["CS Theory Basket Elective", "", 4, "e", "", []],
+      ["Elective 1", "", 4, "e", "", []]
+    ],
+    "6": [
+      ["Machine Learning", "CS307", 4, "c", "Machine Learning", []],
+      ["Elective 2", "", 4, "e", "", []],
+      ["Elective 3", "", 4, "e", "", []],
+      ["Elective 4", "", 4, "e", "", []],
+      ["Elective 5", "", 4, "e", "", []],
+      ["Mini Project I", "CS399", 2, "o", "", []]
+    ],
+    "7": [
+      ["Elective 6", "", 4, "e", "", []],
+      ["Elective 7", "", 4, "e", "", []],
+      ["Elective 8", "", 4, "e", "", []],
+      ["Elective 9", "", 4, "e", "", []],
+      ["Mini Project II", "CS498", 2, "o", "", []],
+      ["Environmental Studies", "HS101", 2, "o", "", []]
+    ],
+    "8": [["Major Project", "CS499", 8, "o", "", []]]
+  }
+}

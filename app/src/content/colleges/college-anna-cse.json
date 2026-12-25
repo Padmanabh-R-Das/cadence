@@ -1,0 +1,903 @@
+{
+  "src": [
+    [
+      "Anna University, Chennai – UG Curriculum (Non-Autonomous Affiliated Institutions), B.E. Computer Science and Engineering, Regulations 2025 (Revised 1, 2026)",
+      "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/BE%20CSE.pdf",
+      "2026-12-25"
+    ],
+    [
+      "Anna University – B.Tech. Artificial Intelligence and Data Science, Regulations 2025 (Revised 1, 2026) (used for AD25201 only)",
+      "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "2026-12-25"
+    ],
+    [
+      "Anna University – B.Tech. Information Technology, Regulations 2025 (Revised 1, 2026) (used for CS25C13 units 1-2 only)",
+      "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20IT%20.pdf",
+      "2026-12-25"
+    ]
+  ],
+  "sems": {
+    "1": [
+      [
+        "Applied Calculus",
+        "MA25C01",
+        4,
+        "c",
+        "Calculus",
+        [
+          [
+            "Differential Calculus",
+            "Functions|graph of functions|New functions from old functions|Limit of a function|Continuity|Limits at infinity|Derivative as a function|Maxima and Minima of functions of single variable|Mean value theorem|Effect of derivatives on the shape of a graph"
+          ],
+          [
+            "Functions of Several Variables",
+            "Partial derivatives, Chain rule, Total derivative|Maxima and minima of functions of two variables|Method of Lagrange’s Multipliers|Application problems in engineering"
+          ],
+          [
+            "Integral Calculus",
+            "Fundamental theorem of Calculus|Indefinite integrals and the Net Change Theorem|Improper integrals, Arc Length|Area of Region|Area of surface of revolution"
+          ],
+          [
+            "Multiple Integrals",
+            "Iterated integrals and Fubini’s theorem|Evaluation of double integrals|change of order of integration|change of variables between Cartesian and polar co-ordinates|evaluation of triple integrals|change of variables between Cartesian and cylindrical and spherical co-ordinates"
+          ]
+        ]
+      ],
+      [
+        "English Essentials – I",
+        "EN25C01",
+        2,
+        "c",
+        "",
+        [
+          [
+            "Speaking Skills",
+            "Self-Introduction (Tenses, Adjectives)|Expressing opinions (Subject-Verb Agreement)|Participating in Conversations (Speech Acts)|agreeing & disagreeing|synonyms and antonyms"
+          ],
+          [
+            "Listening Skills",
+            "Listening to Simple Conversations (Understanding tone and intent)|Short Speeches / Stories|Extracting information, Pronunciation|Listening to Various Accents"
+          ],
+          [
+            "Reading Skills",
+            "Reading Strategies (Skimming, scanning, predicting)|intensive reading of short and long passages|Sentence Patterns|Prefixes and suffixes|idioms and phrases"
+          ],
+          [
+            "Writing Skills",
+            "Word Substitution, Sentence Formation|Hints Development (Guided Writing)|Writing Different Types of Paragraphs|Letter Writing / Emails (Informal)"
+          ]
+        ]
+      ],
+      [
+        "தமிழர்மரபு / Heritage of Tamils",
+        "UC25H01",
+        1,
+        "o",
+        "",
+        [
+          [
+            "Language and Literature",
+            "Language Families in India|Dravidian Languages|Tamil as a Classical Language|Classical Literature in Tamil|Secular Nature of Sangam Literature|Distributive Justice in Sangam Literature|Management Principles in Thirukural|Tamil Epics and Impact of Buddhism & Jainism in Tamil Land|Bakthi Literature Azhwars and Nayanmars|Forms of minor Poetry|Development of Modern literature in Tamil|Contribution of Bharathiyar and Bharathidhasan"
+          ],
+          [
+            "Heritage",
+            "Rock art Paintings to Modern Art|Sculpture: Hero stone to modern sculpture|Bronze icons|Tribes and their handicrafts|Art of temple car making|Massive Terracotta sculptures|Village deities|Thiruvalluvar Statue at Kanyakumari|Making of musical instruments|Mridhangam, Parai, Veenai|Yazh and Nadhaswaram|Role of Temples in Social and Economic Life of Tamils"
+          ],
+          [
+            "Folk and Martial Arts",
+            "Therukoothu, Karagattam, Villu Pattu, Kaniyan Koothu, Oyillattam|Leather puppetry, Silambattam, Valari, Tiger dance|Sports and Games of Tamils"
+          ],
+          [
+            "Thinai Concept of Tamils",
+            "Flora and Fauna of Tamils|Aham and Puram Concept from Tholkappiyam and Sangam Literature|Aram Concept of Tamils|Education and Literacy during Sangam Age|Ancient Cities and Ports of Sangam Age|Export and Import during Sangam Age|Overseas Conquest of Cholas"
+          ],
+          [
+            "Contribution of Tamils to Indian National Movement and Indian Culture",
+            "Contribution of Tamils to Indian Freedom Struggle|The Cultural Influence of Tamils over the other parts of India|Self-Respect Movement|Role of Siddha Medicine in Indigenous Systems of Medicine|Inscriptions & Manuscripts|Print History of Tamil Books"
+          ]
+        ]
+      ],
+      [
+        "Applied Physics – I",
+        "PH25C01",
+        3,
+        "c",
+        "Physics",
+        [
+          [
+            "Properties of Matter",
+            "Elasticity, Cantilever|Young’s modulus (non-uniform bending)|Girders: Bridges and buildings|Viscosity: Stokes method|Surface tension: drop weight method|Thermal expansion, Thermal stress, Bimetallic strips|Expansion joints"
+          ],
+          [
+            "Oscillations",
+            "Simple Harmonic motion|Torsional pendulum|Couple per unit twist|Damped and Forced Oscillation"
+          ],
+          [
+            "Waves",
+            "Waves on a stretched string|Energy and Power|standing waves|Ultrasonics: piezo-electric method|Acoustic grating|Electromagnetic waves: Maxwell equation|Production of EM waves by dipole antenna|Propagation of EM waves in free space|wave equation|Cell phone reception"
+          ],
+          [
+            "Quantum Mechanics",
+            "Black body radiation|Photoelectric effect|de Broglie hypothesis|Schrodinger Wave equation|Particle in a box (infinite potential well - three-dimensional box)|Barrier penetration and quantum tunnelling"
+          ],
+          [
+            "Applied Optics",
+            "Interference: Air wedge|Michelson’s Interferometer|Fiber optics: Structure of a fiber|Fiber Optic Communication System|Fiber Sensors (Virtual demo)|Displacement, pressure sensor and Temperature sensor|Einstein Co-efficient, Nd:YAG laser|CO2 laser (construction, functioning and applications)|dye laser"
+          ]
+        ]
+      ],
+      [
+        "Applied Chemistry – I",
+        "CY25C01",
+        3,
+        "c",
+        "",
+        [
+          [
+            "Water Technology",
+            "Water quality parameters and standards|Industrial feed water|Remediation|Municipal water treatment|Desalination"
+          ],
+          [
+            "Nano-chemistry",
+            "Classification, Size-dependent properties|Preparation of nanomaterials|Top-down and Bottom-Up approaches|Applications (Flipped classroom)"
+          ],
+          [
+            "Electrochemistry",
+            "Electrochemical cell, Electrode potential, Redox reaction|Conductivity of electrolytes|Factors"
+          ],
+          [
+            "Corrosion & Control",
+            "Chemical and electrochemical corrosions|galvanic series|factors influencing corrosion|Electrochemical protection|Organic and Inorganic coating"
+          ],
+          [
+            "Batteries",
+            "Conventional, Contemporary and Emerging battery storage technologies|Primary & Secondary Batteries|Battery Pack, Battery Materials, Performance Parameters, Testing|Safety aspects"
+          ]
+        ]
+      ],
+      [
+        "Computer Programming: C",
+        "CS25C01",
+        3,
+        "c",
+        "Programming in C",
+        [
+          [
+            "Introduction to C",
+            "Problem Solving|Problem Analysis Chart|Developing an Algorithm|Flowchart and Pseudocode|program structure|Compilation & Execution process|Interactive and Script mode|Comments, Indentation, Error messages|Primitive data types|Constants, Variables, Reserved words, Arithmetic, Relational, Logical|Bitwise, Assignment, Conditional operators, Input/Output Functions|Built-in Functions"
+          ],
+          [
+            "Control Structures",
+            "if, if-else, nested if, switch-case, while, do-while|for, nested loops, Jump statements"
+          ],
+          [
+            "Functions",
+            "Function Declaration|Definition and Calling|Function Parameters and Return Types|Call by Value and Call by Reference|Recursive Functions|Scope and Lifetime of Variables|Header files and Modular Programming"
+          ],
+          [
+            "Strings & Pointers",
+            "One-dimensional and Multi-dimensional Arrays|Array operations and traversals|String Handling: String declaration|input/output|string library functions|Pointer arithmetic|Pointers and Arrays|Pointers to function|Dynamic memory allocation"
+          ],
+          [
+            "Structures & Unions",
+            "Defining and using structures|Array of structures|Pointers to structures|Unions and their uses|Enumerations"
+          ],
+          [
+            "File Operations",
+            "Open, read, write, close file operations|Binary vs Text files|File pointers|Error handling in file operations"
+          ],
+          [
+            "Standard Libraries & Header Files",
+            "Using standard libraries like stdio.h, stdlib.h, string.h, math.h|Creating and using user-defined header files and libraries"
+          ]
+        ]
+      ],
+      [
+        "Essentials of Computing",
+        "CS25C03",
+        3,
+        "c",
+        "Computer Fundamentals",
+        [
+          [
+            "Computers",
+            "Computer|Characteristics of Computers|History of Computers|Classification of Computers|Applications of Computers|Basic Organization of a Computer|Data Representation|Using spread sheets for basic operations on data and visualize the data"
+          ],
+          [
+            "Computational Thinking",
+            "What is Computational Thinking|Decomposition, Abstraction|Real World Information to Computable Data|Number Systems|Conversions among Number systems|what is Logic|Boolean Logic|Applications of Propositional Logic"
+          ],
+          [
+            "Problem Solving Basics",
+            "Problem Definition, Logical Reasoning, Decomposition, Software Design|Concept of an Algorithm|Algorithm Representation, Algorithm Discovery, Iterative Structures|Recursive Structures|Efficiency and Correctness|Implementation of Algorithms|Fundamental Algorithms: Exchanging the values of two variables|Counting|Summation of a set of numbers|Factorial computation|Generation of Fibonacci Sequence|Reversing the digits of an Integer|Base Conversion"
+          ],
+          [
+            "Programming Languages",
+            "Program Development Life Cycle|Program Design Tools|Algorithms, Flowcharts, Pseudocodes|Role of Algorithms|Programming Languages, Programming Paradigms|Traditional Programming Concepts|Procedural Units, Language Implementation, Declarative Programming"
+          ],
+          [
+            "Scratch Programming",
+            "What is Scratch|Scratch Programming Environment|Paint Editor, Scratch Blocks|Arithmetic Operators and Functions|Use Motion Commands|Pen Commands and Easy Draw|Looks Palette, Sound Palette|Power of Repeat|Data Types, Variables|Getting Input from Users|Making Decisions, Comparison Operators, Decision Structures|Logical Operators, Repetition, Loop Blocks, Stop Commands|Counters, Nested Loops, Recursion, String Processing|String Manipulation, Lists, Dynamic Lists, Numerical Lists|Searching and Sorting Lists"
+          ],
+          [
+            "App Development",
+            "Building Apps using problem-solving techniques on any app development platform|Modeling|incremental and iterative|reuse, modularization, algorithmic thinking|abstracting and modularizing|decomposition|testing and debugging"
+          ]
+        ]
+      ],
+      ["Makerspace: Group A – Mechanical Engineering", "ME25C16", 1, "l", "", []],
+      ["Makerspace: Group B – EEE & ECE", "EE25C11", 1, "l", "", []],
+      [
+        "Life Skills for Engineers – I",
+        "UC25A01",
+        1,
+        "o",
+        "",
+        [
+          [
+            "Personal and Emotional Development",
+            "Self-Awareness & Personality|Emotional Intelligence & Empathy|Positive thinking, Right attitude|Stress & Anger Management|Goal-Setting & Time Management|Growth Mindset & Resilience"
+          ],
+          [
+            "Management Skills",
+            "Financial Literacy: Budgeting & Saving|Nutrition, Health, and Hygiene|Digital Literacy & Online Safety|Civic Responsibility & Ethics"
+          ]
+        ]
+      ],
+      [
+        "Physical Education – I",
+        "UC25A02",
+        1,
+        "o",
+        "",
+        [
+          [
+            "Introduction to physical education",
+            "Exercise for Good Posture|Conditioning and Calisthenics for Before start|Jogging, Bending, Twisting, Standing|Sitting and Relaxation|Training on First Aid Practices"
+          ],
+          [
+            "Participation of athletic events",
+            "Rules and regulations of important athletic events|Sprint, Jumps|Throws and Hurdles"
+          ],
+          [
+            "Skill development in any one of the following outdoor games",
+            "Basket Ball, Volley Ball, Ball Badminton, Football|Hockey, Kho-Kho, Kabaddi, Cricket, Hand ball, Tennis"
+          ],
+          ["Skill development in any one of the following indoor games", "Shuttle Badminton, Chess, Table Tennis"]
+        ]
+      ]
+    ],
+    "2": [
+      [
+        "Linear Algebra",
+        "MA25C02",
+        4,
+        "c",
+        "Linear Algebra",
+        [
+          [
+            "Vector Spaces",
+            "Introduction to Vector Spaces|Examples, Subspaces, Linear Combinations, Span, Generating Sets|Linear Dependence and Independence|Basis and Dimension|Dimension of Subspaces"
+          ],
+          [
+            "Linear Transformations and Diagonalization",
+            "Null space, Range|Dimension Theorem (statement only)|Matrix representation of a linear transformation|Eigenvalues & Eigenvectors|Diagonalizability"
+          ],
+          [
+            "Inner Product Spaces",
+            "Inner product, Norms, Cauchy-Schwarz inequality, Gram-Schmidt orthogonalization|Simple problems (up to R3)"
+          ],
+          [
+            "Matrix Decomposition",
+            "Orthogonal transformation of a symmetric matrix to diagonal form|Positive definite matrices|QR decomposition|Singular Value Decomposition (SVD)|Least squares solutions|simple problems (up to 3 × 3 matrices)"
+          ]
+        ]
+      ],
+      [
+        "Basic Electrical and Electronics Engineering",
+        "EE25C01",
+        3,
+        "c",
+        "",
+        [
+          [
+            "DC Fundamentals",
+            "Current and Voltage sources|Resistance|Inductance and Capacitance|Ohm’s law, Kirchhoff’s law|Series parallel combination of R, L and C components|Voltage Divider and Current Divider Rules"
+          ],
+          [
+            "AC Fundamentals",
+            "Faraday’s Laws of Electro-magnetic Induction|Definition of Self and Mutual Inductances|Generation of sinusoidal voltage|Instantaneous & RMS values of sinusoidal signals|Introduction to 3-phase systems|Electrical Safety|Fuses and Earthing"
+          ],
+          [
+            "Electric Machines",
+            "DC Machines, Transformers|Star and delta Connections|Three phase Induction motors|Synchronous Generators|Single Phase Induction Motors|Stepper Motor|Universal Motor and BLDC motor"
+          ],
+          [
+            "Semiconductor Devices",
+            "PN junction diodes|Zener Diode, Voltage regulator|BJT & FET Transistors|Timers, Operational Amplifiers"
+          ],
+          [
+            "Digital Electronics",
+            "Boolean algebra|Basic and Universal Gates|adders, multiplexers|demultiplexers and flip-flops"
+          ],
+          ["Microcontrollers", "Introduction, Architecture, Potential Applications"]
+        ]
+      ],
+      [
+        "Digital Principles and Computer Organization",
+        "CS25C06",
+        4,
+        "c",
+        "Computer Organisation",
+        [
+          [
+            "Digital Logic",
+            "Digital Systems, Integer Arithmetic|Addition and Subtraction of Signed Numbers|Boolean Algebra|Theorems and Postulates|Functions, Truth Table|Canonical and Standard Forms|Simplification using K-Maps|Digital Logic Gates|Universal gates|Implementation of Logic Gates|Integrated Circuits"
+          ],
+          [
+            "Computer System",
+            "Basic structure of a computer|Classes of Computer|Functional units|Interconnection of components|Von Neumann architecture and Harvard architecture|Instruction execution cycle|Performance metrics, MIPS, MFLOPS, CPI, throughput"
+          ],
+          [
+            "Arithmetic and Logic Unit",
+            "Adders, Binary Adder|Binary Parallel Adder|Subtractor, Multiplexers, Decoders|Design of Fast Adder|Multiplication of Signed and Unsigned Numbers|Fast Multiplication, Integer Division|Floating Point Numbers and Operations|Booth’s algorithm for signed multiplication|Flip-Flops, Registers, Counters"
+          ],
+          [
+            "Processing and Pipelining",
+            "Instruction Set Architecture|RISC vs CISC|Addressing modes|Hardwired control and Micro programmed control unit|Concepts of Pipelining|Pipeline stages and Timing diagram|Hazards|Structural, Data and Control Hazards|Instruction-level parallelism, SIMD, MIMD, Superscalar processors|Vector and Array Processor"
+          ],
+          [
+            "Memory",
+            "Memory hierarchy, Registers, Cache, Main Memory, RAM|ROM, PROM, EPROM, EEPROM, Secondary storage, HDD|SSD, Cache Organization|Cache replacement policies|NUMA, DMA, ECC"
+          ],
+          [
+            "I/O Systems",
+            "I/O Techniques, Programmed, Interrupt-Driven, DMA|I/O Devices and Interface Standards|PCI, USB, SATA|Interrupt Types and Priority Handling|Buses and Bus Arbitration|Peripheral Communication"
+          ]
+        ]
+      ],
+      [
+        "தமிழர்களும் தொழில்நுட்பமும் / Tamils and Technology",
+        "UC25H02",
+        1,
+        "o",
+        "",
+        [
+          [
+            "Weaving and Ceramic Technology",
+            "Weaving Industry during Sangam Age|Ceramic technology|Black and Red Ware Potteries (BRW)|Graffiti on Potteries"
+          ],
+          [
+            "Design and Construction Technology",
+            "Designing and Structural construction House & Designs in household materials during Sangam Age|Building materials and Hero stones of Sangam age|Details of Stage Constructions in Silappathikaram|Sculptures and Temples of Mamallapuram|Great Temples of Cholas and other worship places|Temples of Nayaka Period|Type study (Madurai Meenakshi Temple)|Thirumalai Nayakar Mahal|Chetti Nadu Houses|Indo-Saracenic architecture at Madras during British Period"
+          ],
+          [
+            "Manufacturing Technology",
+            "Art of Ship Building|Metallurgical studies, Iron industry, Iron smelting, steel|Copper and gold|Coins as source of history|Minting of Coins|Beads making-industries Stonebeads|Glass beads, Terracotta beads|Shell beads/ bone beats|Archeological evidences|Gem stone types described in Silappathikaram"
+          ],
+          [
+            "Agriculture and Irrigation Technology",
+            "Dam, Tank, ponds, Sluice|Significance of Kumizhi Thoompu of Chola Period|Animal Husbandry|Wells designed for cattle use|Agriculture and Agro Processing|Knowledge of Sea|Fisheries, Pearl, Conche diving|Ancient Knowledge of Ocean|Knowledge Specific Society"
+          ],
+          [
+            "Scientific Tamil & Tamil Computing",
+            "Development of Scientific Tamil|Tamil computing|Digitalization of Tamil Books|Development of Tamil Software|Tamil Virtual Academy|Tamil Digital Library|Online Tamil Dictionaries|Sorkuvai Project"
+          ]
+        ]
+      ],
+      [
+        "Applied Physics (CSIE) – II",
+        "PH25C03",
+        3,
+        "c",
+        "Physics",
+        [
+          [
+            "Magnetic Materials",
+            "Parameters, Ferromagnetic materials, Ferrites|Soft and Hard magnetic materials|GMR sensors|magnetic disk memories|Principle of magnetic recording|Magnetic data storage"
+          ],
+          [
+            "Logic Gates",
+            "Conversion of Binary to decimal|decimal to binary|binary coded decimal code|logic gates (OR, AND, NOT, NAND and NOR)|Exclusive OR gate|simplification based on basic Boolean theorems|sum of products, product of sums expression|simplification by Karnaugh Map method|don’t care conditions"
+          ],
+          [
+            "Nano-Devices",
+            "Introduction|electron density in bulk material|size dependence of Fermi energy|quantum confinement|quantum structures: quantum wells, wires and dots|band gap of nanomaterials|Tunneling, Coulomb blockade|single electron transistor|resonant-tunneling diode|Carbon nanotubes: Properties and applications"
+          ],
+          [
+            "Quantum Computing",
+            "Quantum system for information processing|quantum states, classical bits|quantum bits or qubits|Bloch sphere, CNOT gate|Single and multiple qubits|quantum gates (Pauli X, Y and Z, Hadamard, Phase, T, CNOT)|advantage of quantum computing over classical computing"
+          ]
+        ]
+      ],
+      [
+        "Object Oriented Programming",
+        "CS25C07",
+        5,
+        "c",
+        "Object-Oriented Programming",
+        [
+          [
+            "Principles of Object-Oriented Programming",
+            "Characteristics of object-oriented languages|C++ Program structure|Procedure Oriented Programming vs Object Oriented Programming|C++ constructs and syntax|tokens, variables, data-types, type conversion, operators, Expressions|Namespace|flow Control and decision making statements"
+          ],
+          [
+            "Classes and Objects",
+            "Abstraction mechanism, Classes, Objects, member data|member functions|Constructors and types|destructors, inline function, friend function|array of objects|objects as function arguments|memory allocation for objects|static members static data and static function"
+          ],
+          [
+            "Inheritance and Compile Time Polymorphism",
+            "Derived Classes, Single inheritance, Multilevel Inheritance|Multiple Inheritance, Hierarchical inheritance, Hybrid inheritance|Compile time Polymorphism|Overloading Functions, Overloading Operators|Overloading Unary Operators|Overloading Binary Operators|Operator Overloading with Friend Functions"
+          ],
+          [
+            "Pointers and Runtime Polymorphism",
+            "Pointers with arithmetic operations|this pointer|Pointers to Derived classes and Base classes|Compile time versus Runtime Polymorphism|Virtual functions, Late Binding, Abstract classes|Pure virtual functions and Virtual Destructors|Virtual base class"
+          ],
+          [
+            "Templates and Exception Handling",
+            "Class Templates, Function Templates|Overloading of Template Functions|String, iterators, hashes, IO streams, Exception Handling"
+          ],
+          [
+            "I/O Systems and File I/O",
+            "C++ Streams|Formatted and Unformatted I/O|File stream classes|File modes, File operations|Sequential Read / Write operations|Binary and ASCII Files|Error handling in file I/O with member function"
+          ]
+        ]
+      ],
+      [
+        "English Essentials – II",
+        "EN25C02",
+        2,
+        "c",
+        "",
+        [
+          [
+            "Oral Communication",
+            "Types (Verbal and Nonverbal)|Interpersonal and group communication|Telephonic conversation"
+          ],
+          ["Business Correspondence", "Email Communication|Formal Letters (Types)|Business Meeting"],
+          ["Academic Writing", "Paraphrasing, Summarizing, Essay Writing|Instructions and Recommendations"],
+          [
+            "Team Work",
+            "Leadership Skills (Team building, Team Leader, Team player)|Negotiation and Problem solving skills"
+          ]
+        ]
+      ],
+      [
+        "Re-Engineering for Innovation",
+        "ME25C05",
+        2,
+        "o",
+        "",
+        [
+          [
+            "Bootcamp 1",
+            "Introduction to Product Development|Reverse Engineering|Overview of the product lifecycle|Hands-on disassembly of simple products|Practice of basic measurements and sketching|Introduction to CAD modeling of disassembled parts|Virtual assembly of parts"
+          ],
+          [
+            "Bootcamp 2",
+            "Embedded System Programming (Open-source platforms)|Practice of interfacing sensors|reading data|automation in home, healthcare and agriculture"
+          ],
+          [
+            "Reverse Engineering",
+            "Sketch and prototype alternative designs|Group brainstorming sessions|Manufacture prototype parts using 3D printing and / or workshop tools|Assemble prototype product"
+          ]
+        ]
+      ],
+      [
+        "Life Skills for Engineers – II",
+        "UC25A03",
+        1,
+        "o",
+        "",
+        [
+          [
+            "Critical Thinking",
+            "Creativity, Critical Thinking, Collaboration, Problem Solving|Decision Making, Imagination, Intuition, Experience|Sources of Creativity|Lateral Thinking|Myths of creativity|Critical thinking Vs Creative thinking|Convergent & Divergent Thinking|Critical reading & Multiple Intelligence"
+          ],
+          [
+            "Problem Solving",
+            "Techniques|Six Thinking Hats|Mind Mapping, Forced Connections, Analytical Thinking|Numeric, symbolic, and graphic reasoning|Scientific temperament and Logical thinking"
+          ],
+          [
+            "Leadership",
+            "Leadership Styles & Self-Assessment|Communication & Active Listening|Decision-Making & Responsibility|Teamwork & Delegation|Empathy|Integrity & Conflict Management|Vision, Motivation & Goal-Setting"
+          ]
+        ]
+      ],
+      [
+        "Physical Education – II",
+        "UC25A04",
+        1,
+        "o",
+        "",
+        [
+          [
+            "Basic gymnastics exercises",
+            "Warming up, Suitable exercise|Lead up games|Safety education, Movement education, Balanced Walk, execution|floor exercise, tumbling/acrobatics, grip, release, swinging|parallel bar exercise|horizontal bar exercise|flic-flac-walk and pyramids"
+          ],
+          [
+            "Upskilling in any one of the athletics",
+            "Broad Jump, High Jump, Triple Jump|Relay Sprints, Javelin Throw, Discuss Throw|Shot Put|Short and Long-distance Running"
+          ]
+        ]
+      ],
+      ["Foreign Language (Deutsch / Japanese / Korean)", "", 1, "o", "", []]
+    ],
+    "3": [
+      [
+        "Discrete Mathematics",
+        "MA25C14",
+        4,
+        "c",
+        "Discrete Maths",
+        [
+          [
+            "Set Theory, Relations and Functions",
+            "Set theory|inductive definition of sets and proof by induction|Peano postulates, Relations|equivalence relations and partitions|Functions|Type of functions: Injective, surjective and bijective functions|Composition of functions|Inverse functions, Permutation functions, Recurrence relations|Solving linear recurrence relations"
+          ],
+          [
+            "Logic",
+            "Propositions, Logical operators, Normal forms|Rules of inference|Consistency and inconsistency|Propositional logic, Proofs, Predicates, Quantifiers|Universe of discourse|Logical equivalences and implications for quantified statements|Rules of specification and generalization|Validity of arguments"
+          ],
+          [
+            "Boolean Algebra and Lattice Theory",
+            "Partial ordering, Posets|Lattices as Posets|Properties of lattices|Lattices as algebraic systems|Sub lattices|Direct product and homomorphism|Some special lattices|Boolean algebra|Sub Boolean Algebra|Boolean Homomorphism"
+          ],
+          [
+            "Graph Theory",
+            "Graphs|Types of graphs|Matrix representation of graphs|Graph isomorphism, Walk, Path, Cycles, Eulerian graphs|Hamiltonian graphs, Planar graphs, Euler formula|Shortest path algorithm: Dijkstra’s algorithm"
+          ]
+        ]
+      ],
+      [
+        "Operating Systems",
+        "CS25C11",
+        4,
+        "c",
+        "Operating Systems",
+        [
+          [
+            "Basics Of Operating Systems",
+            "History and Evolution of Operating Systems|Types of Operating Systems|Operating Systems structures|Functions of Operating Systems|challenges of Operating Systems|Unix & Linux Operating Systems"
+          ],
+          [
+            "System Calls and Process Management",
+            "System Calls|Process Concepts and Lifecycle|Process Control Block (PCB)|Context Switching, Threading Models|Process vs Thread|Process Creation and Termination|Case study"
+          ],
+          [
+            "CPU Scheduling",
+            "Scheduling Criteria and Objectives|Scheduling Algorithms|Preemptive and non-preemptive scheduling"
+          ],
+          [
+            "Synchronization and Deadlocks",
+            "Concurrency Issues and Critical Section Problem|Synchronization Tools: Mutex, Semaphores|Deadlock: Necessary Conditions|Prevention, Avoidance|Detection, and Recovery"
+          ],
+          [
+            "Memory Management",
+            "Memory Allocation: Contiguous, Paging, Segmentation|Virtual Memory, Demand Paging|Page Replacement Algorithms (FIFO, LRU, Optimal)"
+          ],
+          [
+            "File Systems and I/O Management",
+            "File System Concepts|Directory and File Access Control|I/O Management|Disk Scheduling Buffering, Caching|Case study"
+          ]
+        ]
+      ],
+      [
+        "Object oriented software Engineering",
+        "CS25C10",
+        3,
+        "c",
+        "Software Engineering",
+        [
+          [
+            "Software Process and Agile Development",
+            "Software Engineering, Software Process|Perspective and Specialized Process Models|Agile process|Extreme Programming (XP) Process"
+          ],
+          [
+            "Requirements Analysis and Specification",
+            "Software Requirement Specification (SRS)|Formal system specification|Finite State Machines|Petri nets|Object modeling using UML|Use case model|Class diagrams, Interaction diagrams, Activity diagrams|State chart diagrams|Functional modeling: Data Flow Diagram (DFD)|CASE Tools"
+          ],
+          [
+            "Software Design",
+            "Software design- objectives and metrics|modularity|types of coupling and cohesion|Design strategies|Bottom up design and top down design|hybrid design|functional oriented design|object oriented design"
+          ],
+          [
+            "Design Pattern",
+            "Model-View-Controller (MVC), Publish-Subscribe, Adapter, Command, Strategy, Observer|Proxy, Facade|Architectural styles: Layered, Client-Server, Tiered, Pipe and Filter|User Interface Design|Case Study"
+          ],
+          [
+            "Software Testing and Maintenance",
+            "Testing techniques: Unit testing|Black box testing|White box testing|Integration and System testing|Regression testing|Debugging and Program analysis|Symbolic execution and Model Checking|Case Study"
+          ],
+          [
+            "Project Management",
+            "Software Project Management and Software Configuration Management|Project Scheduling|DevOps: Cloud as a platform|Operations, Deployment Pipeline, Overall Architecture|Building and Testing|Deployment, Tools, Case Study"
+          ]
+        ]
+      ],
+      [
+        "Data Structures",
+        "CS25C08",
+        5,
+        "c",
+        "Data Structures",
+        [
+          [
+            "Linear Data Structures",
+            "Abstract Data Types|Internal Representation of Primitive Data Structures|One Dimensional and Multi-Dimensional Arrays|linear lists|Singly, doubly, Circular linked lists|Applications"
+          ],
+          [
+            "Stacks and Queues",
+            "Stack: Representations, Operations, Implementations, Applications, Queue: Representations|Operations, Implementations, Types, Applications"
+          ],
+          [
+            "Trees",
+            "Representations, Types|Binary Search Trees (BSTs)|AVL Tree, Operations: Search, Traversals, Rotations|Balanced BSTs, Splay trees, B-trees, Binary Heaps"
+          ],
+          [
+            "Sorting, Searching & Hashing Techniques",
+            "Linear and Binary Search|Bubble Sort, Insertion Sort, Merge Sort|Bucket Sort, Quick Sort, Heap sort|Hashing techniques, Dictionaries, Hash function, Collision|Separate chaining, open addressing"
+          ],
+          [
+            "Graphs",
+            "Representation, Types, Operations, Prim's algorithm, Kruskal algorithms|Dijikstra's algorithm|Connected and Biconnected Components"
+          ]
+        ]
+      ],
+      [
+        "Java Programming",
+        "CS25C09",
+        5,
+        "c",
+        "Java",
+        [
+          [
+            "Foundations of OOP and Java",
+            "Principles of OOP|Java Development Kit(JDK)|Data Types|Variables and Arrays|Operators, Control Statements|Classes & Objects|Constructors, Method Overriding, Access specifiers, Static Members|Inheritance"
+          ],
+          [
+            "Java Conceptual Foundations and Capabilities",
+            "Packages and Interfaces|Exception Handling, Multithreaded Programming|Enumerations, Autoboxing, and Annotations|Generics, Lambda Expressions"
+          ],
+          [
+            "Java Core Libraries",
+            "String Handling, java.lang, Utility Classes, java.io|Event Handling|Working with AWT Controls|Layout Managers"
+          ],
+          ["I/O and GUI Programming in Java", "Reading and Writing Console I/O|Files, Swing, Menus"],
+          [
+            "Database Connectivity Using Java",
+            "JDBC|Types of JDBC Drivers|JDBC Packages|JDBC API and Driver|Associating the JDBC/ODBC bridge with the Database|Database Connections and Operations"
+          ],
+          [
+            "Java Collection Frame Work",
+            "Collection framework, Regex, java.util package|arrays and collections|Map interfaces, iterators, generics"
+          ]
+        ]
+      ],
+      [
+        "English Communication Skills Laboratory – I",
+        "EN25C03",
+        1,
+        "l",
+        "",
+        [
+          [
+            "A. Elements of Effective Speaking and Listening",
+            "Sharing life experience/ turning point in their life|Situational Conversation|Welcoming a Guest Speaker at a Seminar|Pictography to represent data using images or symbols|B2-C1 Listening exercises: lectures, interviews, discussions"
+          ],
+          [
+            "B. Mastering Presentations",
+            "Presentation Skills, Non-verbal communication|3-minute technical pitches with logical flow|Technical Presentations with PPT"
+          ],
+          [
+            "C. Group Discussion Strategies",
+            "Introduction to Group Discussions|Key skills for effective participation|Phases in a GD|Conversational Phrases in GD|Abstract and Factual topics"
+          ],
+          [
+            "D. Resume & LinkedIn Optimization",
+            "Building LinkedIn Profile|Drafting headlines and summaries|Social Media Optimisation|Preparing Video Resume"
+          ],
+          ["E. Podcast-Based Language Learning", "Listening to podcast|Recording Tips|Publication of the Podcast"],
+          ["F. Mock Interviews and Communication Strategies", "Job interview, Mock interviews"]
+        ]
+      ],
+      ["Skill Development Course – I", "", 2, "o", "", []]
+    ],
+    "4": [
+      [
+        "Probability and Statistics",
+        "MA25C13",
+        4,
+        "c",
+        "Probability and Statistics",
+        [
+          [
+            "Descriptive Statistics",
+            "Collection of Data|Classification, Tabulation, Graphical Representation|Simple Bar Chart|Pie Chart|Measures of Central Tendency|Arithmetic Mean|Median and Mode|Measures of Variation|Quartile Deviation|Standard Deviation and Coefficient of Variation|Five Number Summary|Box Plot Technique"
+          ],
+          [
+            "Probability and Random Variables",
+            "Axioms of probability|Conditional probability, Total probability, Bayes’ theorem|Random variable, Distribution function|Probability mass function|Probability density function|Moments, Standard Distributions|Binomial, Poisson and Normal Distributions|Uniform Distribution, Exponential Distribution"
+          ],
+          [
+            "Two-Dimensional Random Variables",
+            "Joint distributions|Marginal and conditional distributions|Expected values of functions of two variables|Correlation and regression|Central limit theorem (Statement and Simple Problems)"
+          ],
+          [
+            "Testing of Hypothesis",
+            "Large sample tests for single mean|difference of means|Small samples tests based on t and F distributions|paired t- test and variance ratio test|Chi-square test for independence of attributes|goodness of fit"
+          ],
+          [
+            "Design of Experiments",
+            "Analysis of Variance (ANOVA)|Completely Randomized Design (CRD)|Randomized Block Design (RBD)|Latin Square Design (LSD)"
+          ]
+        ]
+      ],
+      [
+        "Algorithms",
+        "CS25C12",
+        3,
+        "c",
+        "Algorithms",
+        [
+          [
+            "Foundations of Algorithm Analysis",
+            "Performance analysis, space complexity, time complexity|asymptotic notation|big (O) notation|omega notation, theta notation|little (o) notation|probabilistic analysis"
+          ],
+          [
+            "Divide & Conquer Methods",
+            "Merge sort|Long Integer Multiplication|Strassen’s matrix multiplication|Master method|Job Sequencing Problem with Deadlines"
+          ],
+          [
+            "Greedy Methods and Dynamic Programming",
+            "Activity Selection Problem|Huffman Codes, Knapsack fractional|Dynamic Programming Method|Knapsack 0 – 1|Matrix Chain Multiplication|Optimal Binary Search Tree|Longest Common Subsequence"
+          ],
+          [
+            "String Matching and Convex Hull Algorithms",
+            "Multithreaded algorithms, Polynomial Multiplication|Fast Fourier Transform|Extended Euclid Algorithm|Naïve’s algorithm|Rabin Karp algorithm|Graham’s Scan and Jarvi’s March method"
+          ],
+          [
+            "Solvability And Tractability",
+            "The classes P and NP|NP Hard and NP Complete Problems|subset-sum Problem|N Queen Problem|Graph Coloring|Hamiltonian Cycle Problem|Assignment Problem|Travelling Salesman and Knapsack Problem"
+          ],
+          [
+            "Network Flow Algorithms",
+            "Flow Networks, Maximum Flows|Push relabel Algorithm|Relabel-to-front algorithm|Minimum Cost flows|Cycle Cancelling Algorithm"
+          ]
+        ]
+      ],
+      [
+        "Theory of Computation",
+        "CS25C14",
+        4,
+        "c",
+        "Theory of Computation",
+        [
+          [
+            "Finite Automata",
+            "Deterministic Finite Automata (DFA)|Nondeterministic Finite Automata (NFA)|Finite Automata with Epsilon Transitions (ε-NFA)|Transition table, Transition function|Extended Transition Function|Equivalence of Deterministic and Nondeterministic Finite Automata|Eliminating ε Transitions|Testing equivalence and Minimization of DFA|Table filling algorithm"
+          ],
+          [
+            "Regular Expressions and Languages",
+            "Operators and precedence|Building regular expressions|Converting DFAs to Regular Expressions|Converting Regular Expressions to Automata|Applications, Regular Languages, Pumping Lemma, Closure properties"
+          ],
+          [
+            "Turing Machines",
+            "Notation, Instantaneous descriptions, Transition diagram|Language of TM|Basics on Types of TMs|Design of simple TMs|Integer functions"
+          ]
+        ],
+        "",
+        1
+      ],
+      ["Standards in Computer Science", "CS25C15", 1, "c", "", []],
+      [
+        "Python for Data Science",
+        "AD25201",
+        4,
+        "c",
+        "Python",
+        [
+          [
+            "Basics of Python",
+            "What is Python|Python Interpreter|Python language basics: Language Semantics|Data Types, Variables, Basic Functions, Operators|Flow Control Statements|Data Structures and Sequences: List|Tuple, Set, Dictionaries"
+          ],
+          [
+            "Functions and Files",
+            "Defining a Function|Passing Arguments, Return Values|Passing a List|Creating and Using a Class|Strings: Working with Strings|String Methods|Files: Reading from a File|Writing to a File|Exceptions|Python Libraries: Importing libraries"
+          ],
+          [
+            "Foundations of Data Science",
+            "Introduction to Data Science|Applications of Data Science|Data Science Process: Overview|Defining Research Goals|Retrieving Data|Data Preparation: Data Wrangling|Handling Missing Data|Data Transformation|Outlier/Noise and Anomalies|Exploratory Data Analysis|Build the Model|Present Findings, Data Mining, Data Warehousing"
+          ],
+          [
+            "Descriptive Analytics",
+            "Facets of Data|Types of Variables|Statistical Description of Data|Describing Data with Tables and Graphs|Describing Data with Averages|Describing Variability|Normal Distributions and Standard (z) Scores|Correlation, Scatter plots|correlation coefficient for quantitative data|computational formula for correlation coefficient|Regression, Regression line|least squares regression line"
+          ],
+          [
+            "Numpy and Pandas Libraries",
+            "Creating Arrays, attributes|Numpy Arrays objects|Basic operations (Array Join- split- search- sort)|Indexing|Slicing and Iterating|Copying Arrays|Arrays shape Manipulation|Identity Array, eye function|Exploring Data using Series|Exploring Data using Data Frames|Index objects, reindex, Drop Entry, Selecting Entries|Data Alignment|Rank and Sort|Summary Statistics, Index Hierarchy"
+          ],
+          [
+            "Data Visualization",
+            "Introduction to Matplotlib|Plots, making subplots, Controlling axes, Ticks|Labels and legends|Annotations and drawing on subplots|Saving plots to files|Seaborn library|Making sense of data through advanced visualization|Controlling the properties of Chart|Scatter plot, Line plot, Bar plot, Histogram|Box plot, Pair plot|Styling your plot|3D plot of surface"
+          ]
+        ]
+      ],
+      [
+        "Database Management Systems",
+        "CS25C13",
+        5,
+        "c",
+        "Databases",
+        [
+          [
+            "DBMS and Data Modeling",
+            "Purpose, architecture and types of DBMS|Data models: traditional, hierarchical, network, relational, object-oriented|DBMS architecture|Database users and languages (DDL, DML, DCL)|basic SQL queries"
+          ],
+          [
+            "Data Modeling and Relational Design",
+            "Entity Types, Entity Sets, Attributes|Keys: Candidate, Primary, Foreign|Relationship Types & Roles|Constraints: Participation, Degree|Weak Entities & Keys"
+          ]
+        ],
+        "",
+        1
+      ],
+      ["Skill Development Course – II", "", 2, "o", "", []],
+      ["English Communication Skills Laboratory – II", "EN25C04", 1, "l", "", []]
+    ],
+    "5": [
+      ["Computer Networks", "", 4, "c", "Computer Networks", []],
+      ["Compiler Design", "", 3, "c", "Compiler Design", []],
+      ["Cryptography and Cyber Security", "", 4, "c", "", []],
+      ["Artificial Intelligence and Machine Learning", "", 4, "c", "", []],
+      ["Full stack Development", "", 4, "c", "Web Development", []],
+      ["Skill Development Course – III", "", 2, "o", "", []],
+      ["Industry Oriented Course – I", "", 1, "o", "", []],
+      ["Computational Intelligent Techniques", "", 3, "e", "", []],
+      ["Intelligent Transportation Systems", "", 3, "e", "", []],
+      ["Generative AI and Prompt Engineering", "", 3, "e", "", []],
+      ["Responsible and Equitable AI", "", 3, "e", "", []],
+      ["Reactive Machines and Self-aware AI", "", 3, "e", "", []],
+      ["Big Data Analytics", "", 3, "e", "Big Data", []],
+      ["Recommender Systems", "", 3, "e", "", []],
+      ["Image and Video Analytics", "", 3, "e", "", []],
+      ["Text and Speech Analytics", "", 3, "e", "", []],
+      ["Bioinformatics", "", 3, "e", "Bioinformatics", []],
+      ["Design Thinking and Innovation", "", 3, "e", "", []],
+      ["UI and UX Design and Humancentered Design", "", 3, "e", "", []],
+      ["Java Spring Boot", "", 3, "e", "", []],
+      ["DevOps", "", 3, "e", "DevOps", []],
+      ["Vibe Coding", "", 3, "e", "", []],
+      ["Information Security", "", 3, "e", "Information Security", []],
+      ["Privacy in Communication Networks", "", 3, "e", "", []],
+      ["Mobile Forensics", "", 3, "e", "", []],
+      ["Web and IoT Security", "", 3, "e", "", []],
+      ["Cryptocurrency and Blockchain Technologies", "", 3, "e", "Blockchain", []],
+      ["Cloud Computing", "", 3, "e", "Cloud Computing", []],
+      ["Augmented Reality/ Virtual Reality", "", 3, "e", "Virtual Reality", []],
+      ["Edge and Fog Computing", "", 3, "e", "Edge Computing", []],
+      ["Granular Computing", "", 3, "e", "", []],
+      ["Quantum Computing", "", 3, "e", "Quantum Computing", []],
+      ["Dynamic Paradigm for IoT", "", 3, "e", "", []],
+      ["Smart IoT Architecture", "", 3, "e", "", []],
+      ["Wearable Computing", "", 3, "e", "", []],
+      ["IoT in 5G Networks", "", 3, "e", "", []],
+      ["IoT and Smart Cities", "", 3, "e", "", []]
+    ],
+    "6": [
+      ["Large Language Models", "", 3, "c", "", []],
+      ["Deep Learning", "", 4, "c", "Deep Learning", []],
+      ["Mobile App Development Laboratory", "", 2, "l", "Mobile Development", []],
+      ["Open Elective", "", 3, "e", "", []],
+      ["Industry Oriented Course – II", "", 1, "o", "", []],
+      ["Self-Learning Course", "", 1, "o", "", []]
+    ],
+    "7": [
+      ["Climate Change and Sustainability", "", 2, "o", "", []],
+      ["Engineering Entrepreneurship Development", "", 3, "o", "", []],
+      ["Ethical Hacking and Penetration Testing", "", 3, "c", "Ethical Hacking", []],
+      ["Summer Internship", "", 1, "o", "", []]
+    ],
+    "8": [["Project Work / Internship cum Project Work", "", 8, "o", "", []]]
+  }
+}

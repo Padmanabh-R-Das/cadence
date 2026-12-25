@@ -4,7 +4,9 @@ import { setMe } from '../../data/actions';
 import { history, undo, world } from '../../data/store';
 import { clock, iso, shortDate } from '../../model/dates';
 import { face, openSignIn } from '../account';
-import { Btn, Chips, Icon, openSheet } from '../kit';
+import { Btn, Chips, closeSheet, Icon, openSheet, Switch } from '../kit';
+import { replayTours } from '../tour';
+import { flipSound, soundOn } from '../sound';
 import { Times } from './times';
 import { openAI } from './ai';
 import { openRemind } from './remind';
@@ -68,9 +70,9 @@ function Menu() {
         <Item t="Phone reminders" s="Put exams and study times in your calendar" onClick={openRemind} />
         <Item t="History" s="See what changed, and take it back" onClick={() => openSheet('History', () => <Hist />)} />
         <Item
-          t="Look"
-          s={{ system: 'Follows your device', light: 'Light', paper: 'Paper', dark: 'Dark' }[w.me.theme] || ''}
-          onClick={() => openSheet('Look', () => <Look />)}
+          t="Look and sound"
+          s={`${{ light: 'Light', paper: 'Light', dark: 'Dark' }[w.me.theme] || 'Follows your device'}, sound ${soundOn.value ? 'on' : 'off'}`}
+          onClick={() => openSheet('Look and sound', () => <Look />)}
         />
         {!installed() && (
           <Item
@@ -80,6 +82,15 @@ function Menu() {
           />
         )}
         <Item t="Your data" s="Backup, account, delete" onClick={() => openSheet('Your data', () => <Data />)} />
+        <Item
+          t="Show me around"
+          s="The short first look, once more"
+          onClick={() => {
+            closeSheet(true);
+            location.hash = '#today';
+            setTimeout(replayTours, 350);
+          }}
+        />
         <Item t="How Cadence plans" onClick={() => openSheet('How Cadence plans', () => <How />)} />
       </ul>
     </div>
@@ -117,41 +128,59 @@ const Look = () => (
       options={[
         ['system', 'Same as my device'],
         ['light', 'Light'],
-        ['paper', 'Paper'],
         ['dark', 'Dark'],
       ]}
-      value={world.value.me.theme}
+      value={world.value.me.theme === 'paper' ? 'light' : world.value.me.theme}
       onPick={(theme) => setMe({ theme })}
     />
-    <p class="soft">Paper is warm, for long hours and evenings.</p>
+    <p class="soft">The small switch above every page changes between light and dark too.</p>
+    <div class="row apart keep">
+      <span class="grow">
+        <b>Sound of the dial</b>
+        <br />
+        <small class="soft">A soft tick while the wheel turns, two notes when the time is over.</small>
+      </span>
+      <Switch label="Sound of the dial" on={soundOn.value} onFlip={flipSound} />
+    </div>
   </div>
 );
+const RULES: [string, string][] = [
+  ['What you fixed stays', 'An hour, a day or a weekday that you chose yourself goes before every rule.'],
+  [
+    'It never plans more than you chose',
+    'Your hours are the limit. A day with too little free time gets less, and says so.',
+  ],
+  [
+    'The exam that needs it most goes first',
+    'Cadence compares the topics left with the days left, and mixes the subjects so that no day is all one thing.',
+  ],
+  [
+    'Topics come back',
+    'Two days after you learn one, you say it back with your notes closed. Then after 5, 14 and 30 days, or sooner when it was hard.',
+  ],
+  [
+    'Only what you showed closes a task',
+    'Three answers, an explanation, code, marks. A tick is your word: it counts too, and Cadence asks again a little sooner.',
+  ],
+  [
+    'The last days belong to one exam',
+    'New topics stop and everything else waits, until the exam is over or you say Ready.',
+  ],
+  ['A missed day costs nothing', 'The work is placed again. If something no longer fits, Cadence tells you early.'],
+  ['One small thing keeps the day', 'That is the floor. Exam days and days off are never held against you.'],
+];
 const How = () => (
   <div class="stack">
     <p>
       Cadence fills your free time by a few fixed rules. No AI is involved, so the same facts always give the same plan.
+      Why today looks as it does stands in the book, under How Today decides.
     </p>
     <ul class="stack tight">
-      <li class="say">
-        <b>It plans less than you have.</b> About 60% of your free time, because work takes longer than we expect.
-      </li>
-      <li class="say">
-        <b>The tightest exam goes first.</b> It compares the work left with the days left, and mixes subjects so that no
-        day is all one thing.
-      </li>
-      <li class="say">
-        <b>Topics come back.</b> Two days after you learn one, you recall it with your notes closed, then after longer
-        and longer gaps.
-      </li>
-      <li class="say">
-        <b>Before an exam, new topics stop.</b> The last days are for mixed questions and one timed paper.
-      </li>
-      <li class="say">
-        <b>A missed day costs nothing.</b> The work is placed again. If something no longer fits, Cadence says so.
-      </li>
-      <li class="say">
-        <b>One done session makes the day count.</b>
-      </li>
+      {RULES.map(([t, d]) => (
+        <li class="say" key={t}>
+          <b>{t}.</b> {d}
+        </li>
+      ))}
     </ul>
   </div>
 );

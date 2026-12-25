@@ -1,0 +1,70 @@
+{
+  "src": [
+    [
+      "IIIT Dharwad B.Tech curricula (DSAI, CSE, ECE), file dated 16 May 2023",
+      "https://assets.iiitdwd.ac.in/docs/Curricula_16May23.pdf",
+      "2026-12-25"
+    ],
+    [
+      "IIIT Dharwad Major Programs page (links the curriculum and the major-program regulation)",
+      "https://www.iiitdwd.ac.in/academics/major-programs",
+      "2026-12-25"
+    ]
+  ],
+  "sems": {
+    "1": [
+      ["Mathematics for Data Science", "DS101", 4, "c", "", []],
+      ["Finance and Accounting", "DS102", 4, "c", "", []],
+      ["Problem Solving through programming", "CS105", 5, "c", "Programming", []],
+      ["Data Science and AI Applications", "DS104", 4, "c", "", []],
+      ["Language and Communication", "HS103", 3, "c", "", []]
+    ],
+    "2": [
+      ["Probability and Statistics", "DS105", 4, "c", "Probability and Statistics", []],
+      ["Data Structure", "CS102", 5, "c", "Data Structures", []],
+      ["Engineering101", "EG101", 4, "c", "", []],
+      ["Economics", "HS204", 4, "c", "Economics", []],
+      ["Professional Communication", "HS102", 4, "c", "", []]
+    ],
+    "3": [
+      ["Data and Business Analytics", "DS201", 4, "c", "Business Analytics", []],
+      ["Discrete Mathematics", "CS201", 4, "c", "Discrete Maths", []],
+      ["Object Oriented Programming", "CS207", 4, "c", "Object-Oriented Programming", []],
+      ["Psychology/Sociology/LifeSkills Basket", "", 3, "e", "", []],
+      ["Design & Analysis of Algorithms", "CS202", 5, "c", "Algorithms", []],
+      ["Ethics", "HS205", 3, "c", "", []]
+    ],
+    "4": [
+      ["Linear Algebra", "MA202", 4, "c", "Linear Algebra", []],
+      ["Introduction to Systems Thinking", "EC209", 4, "c", "", []],
+      ["Operating Systems and Cloud Computing", "DS203", 4, "c", "", []],
+      ["Software Engineering and Services", "DS204", 4, "c", "", []],
+      ["Database Management Systems", "CS310", 5, "c", "Databases", []],
+      ["Global Business Perspectives", "DS205", 3, "c", "", []]
+    ],
+    "5": [
+      ["Graphs and Social Networks", "DS301", 4, "c", "", []],
+      ["Computer Communication Networks", "DS302", 5, "c", "Computer Networks", []],
+      ["Algorithms and Artificial Intelligence", "DS303", 4, "c", "", []],
+      ["Machine Learning", "CS307", 4, "c", "Machine Learning", []],
+      ["Visualization and App Development", "DS304", 4, "c", "", []]
+    ],
+    "6": [
+      ["Legal Aspects of IT", "DS305", 4, "c", "", []],
+      ["Financial Data Analytics", "DS306", 4, "c", "", []],
+      ["Innovation and Entrepreneurship", "DS307", 4, "c", "", []],
+      ["Data Security and Privacy", "DS308", 4, "c", "Information Security", []],
+      ["Elective 1", "", 4, "e", "", []],
+      ["Mini Project I", "DS399", 2, "o", "", []]
+    ],
+    "7": [
+      ["Healthcare Data Analytics", "DS401", 4, "c", "", []],
+      ["Elective 2", "", 4, "e", "", []],
+      ["Elective 3", "", 4, "e", "", []],
+      ["Elective 4", "", 4, "e", "", []],
+      ["Mini Project II", "DS498", 2, "o", "", []],
+      ["Environmental Studies", "HS101", 2, "o", "", []]
+    ],
+    "8": [["Major Project", "DS499", 8, "o", "", []]]
+  }
+}

@@ -1,0 +1,862 @@
+/* The Roadmap: the road on the sky, and its book. Everything else comes from the shared styles. */
+.app.roadmap main {
+  max-width: none;
+}
+.road-page {
+  position: relative;
+}
+.road-link {
+  color: var(--act);
+  font-weight: 620;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  border-radius: 6px;
+}
+.amber {
+  color: var(--act) !important;
+  font-weight: 600;
+}
+
+/* ── on the sky ── */
+.road-title {
+  position: relative;
+  z-index: 2;
+  color: var(--on);
+  width: fit-content;
+  max-width: 440px;
+}
+.road-title h1 {
+  font-size: 33px;
+}
+.road-title p {
+  margin-top: 5px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--on-soft);
+}
+.road-title b {
+  color: var(--on);
+}
+.road-title .road-link {
+  color: inherit;
+}
+.road {
+  position: relative;
+  height: 250px;
+}
+.road > svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.road-way {
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 12;
+}
+.road-year {
+  fill: var(--sky);
+  stroke: var(--card);
+  stroke-width: 4;
+}
+.road-end {
+  fill: var(--teal);
+  stroke: var(--card);
+  stroke-width: 4;
+}
+.road-goal {
+  fill: var(--card);
+  stroke: var(--sun);
+  stroke-width: 4;
+}
+.road-dot {
+  stroke: var(--card);
+  stroke-width: 1.6;
+}
+.road-dot.mile {
+  fill: var(--act);
+}
+.road-dot.event {
+  fill: var(--plum);
+}
+.road-lead {
+  stroke: var(--on);
+  stroke-width: 1.5;
+  opacity: 0.4;
+}
+.road-tap {
+  cursor: pointer;
+}
+.road-word {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  color: var(--on);
+  border-radius: 10px;
+  white-space: nowrap;
+  padding: 0;
+  transition: background 0.14s;
+}
+.road-word b {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 680;
+}
+.road-word span {
+  font-size: 14.5px;
+  line-height: 18px;
+  color: var(--on-soft);
+}
+.road-title p > span {
+  display: block;
+}
+.road-key {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  line-height: 20px;
+  color: var(--on-soft);
+}
+.road-key span::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 7px;
+  background: var(--act);
+  box-shadow: 0 0 0 1.5px var(--card);
+}
+.road-key .event::before {
+  background: var(--plum);
+}
+.road-key .goal::before {
+  width: 8px;
+  height: 8px;
+  background: var(--card);
+  box-shadow: 0 0 0 3px var(--sun);
+  margin: 0 9px 1px 3px;
+}
+
+/* ── the book ── */
+.road-body {
+  container-type: inline-size;
+}
+.road-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+.road-head h2 {
+  font-size: 22px;
+}
+.road-head small {
+  color: var(--soft);
+  font-size: 15px;
+}
+.road-head .mini-btn {
+  margin: -7px -8px;
+}
+.road-head.two-nd {
+  margin-top: 24px;
+}
+.road-gap {
+  margin-top: 30px;
+}
+.road-page .hint {
+  margin: 9px 0 6px;
+  font-size: 15.5px;
+}
+.road-page .none {
+  padding: 12px 0;
+}
+.road-aside > .road-part:first-child {
+  margin-top: 10px;
+}
+.road-goals {
+  margin: 4px -10px 0;
+}
+.road-goals > li > button {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border-radius: 14px;
+  transition: background 0.14s;
+}
+.road-goals > .none {
+  padding-inline: 10px;
+}
+.top-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  line-height: 1.28;
+}
+.top-line b {
+  font-size: 16.5px;
+  font-weight: 640;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.top-line > span {
+  flex: none;
+  color: var(--soft);
+  font-size: 15px;
+}
+.road-goals small {
+  display: block;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.32;
+}
+.road-bar {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  margin: 8px 0 7px;
+}
+.road-bar i {
+  flex: 1 1 0;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--hole);
+  overflow: hidden;
+}
+.road-bar i:first-child {
+  border-radius: 6px 3px 3px 6px;
+}
+.road-bar i:nth-last-child(1 of i) {
+  border-radius: 3px 6px 6px 3px;
+}
+.road-bar i:only-of-type {
+  border-radius: 6px;
+}
+.road-bar u {
+  display: block;
+  height: 100%;
+}
+.road-bar s {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  border-radius: 2px;
+  margin-left: -1.5px;
+  background: var(--text);
+  box-shadow: 0 0 0 1.5px var(--card);
+}
+.road-phases,
+.road-aims {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-top: 6px;
+}
+.road-aims .entry-part > span,
+.road-phases .entry-part > span {
+  min-width: 0;
+}
+.road-or {
+  margin-top: 18px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15.5px;
+  font-weight: 640;
+  color: var(--act);
+}
+.road-kinds {
+  display: grid;
+  gap: 16px 28px;
+  margin-top: 12px;
+}
+.kind {
+  display: flex;
+  gap: 13px;
+}
+.kind > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.kind b {
+  font-size: 16.5px;
+  font-weight: 640;
+}
+.kind p {
+  font-size: 15.5px;
+  line-height: 1.36;
+  color: var(--soft);
+}
+.kind .road-link {
+  margin-top: 2px;
+  padding: 5px 0;
+  min-height: 32px;
+  font-size: 15.5px;
+}
+.road-foot {
+  margin-top: 16px;
+  gap: 8px;
+}
+.road-act {
+  margin: 14px 0 6px;
+  gap: 10px;
+}
+.road-asks .k {
+  font:
+    690 17px/1.15 Bitter,
+    Georgia,
+    serif;
+}
+.road-act.stick {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 8px -10px 0;
+  padding: 12px 10px;
+  background: linear-gradient(transparent, var(--card-low) 14px);
+}
+.sketch .road-word {
+  cursor: default;
+}
+.sketch .road-tap {
+  cursor: default;
+}
+.road-filter {
+  margin: 12px 0 4px;
+}
+
+/* one milestone in a list: its day, its words, what it needs, its dial */
+.road-mile + .road-mile,
+.road-asks + .road-list .road-mile:first-child {
+  border-top: 1px solid var(--line);
+}
+.road-mile > button {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  width: calc(100% + 20px);
+  margin: 3px -10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  min-height: 60px;
+  transition: background 0.14s;
+}
+.road-mile .when {
+  font:
+    690 17px/1.15 Bitter,
+    Georgia,
+    serif;
+  font-feature-settings: 'lnum', 'tnum';
+  color: var(--act);
+}
+.road-mile .when i {
+  display: block;
+  font:
+    450 14.5px/1.2 Anek,
+    system-ui,
+    sans-serif;
+  color: var(--soft);
+}
+.road-mile .when.soft {
+  color: var(--soft);
+}
+.road-mile .t b {
+  display: block;
+  font-size: 16.5px;
+  font-weight: 640;
+  line-height: 1.26;
+  overflow-wrap: break-word;
+}
+.road-mile .t small {
+  display: block;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.32;
+}
+.road-mile .end {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.road-mile em {
+  font-style: normal;
+  font-weight: 640;
+  font-size: 15px;
+  color: var(--sky);
+  white-space: nowrap;
+}
+.under-row {
+  padding: 2px 0 13px 76px;
+}
+
+.road-part {
+  margin-top: 20px;
+}
+.road-part > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+  min-height: 44px;
+}
+.road-part h3 {
+  font-size: 17.5px;
+}
+.road-part .facts > li {
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+}
+.road-load {
+  display: flex;
+  gap: 2px;
+  margin-top: 7px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--hole);
+  overflow: hidden;
+}
+.road-load i {
+  background: var(--c);
+}
+.road-ways {
+  display: grid;
+  gap: 9px;
+  margin: 12px 0 8px;
+}
+.road-now {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+.road-now label {
+  font-weight: 640;
+  font-size: 15.5px;
+}
+.road-now .row {
+  gap: 8px;
+}
+.road-now .in {
+  flex: 1;
+}
+.road-line {
+  margin: 12px 0 6px;
+}
+.road-line svg {
+  display: block;
+  width: 100%;
+}
+.road-line figcaption {
+  display: flex;
+  justify-content: space-between;
+  color: var(--soft);
+  font-size: 14.5px;
+}
+.rung {
+  display: flex;
+  gap: 14px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.rung:first-child {
+  border-top: 0;
+}
+.rung .bead {
+  flex: none;
+  background: var(--hole);
+  color: var(--soft);
+}
+.rung.now .bead {
+  background: var(--sun);
+  color: var(--on-sun);
+}
+.rung.done .bead {
+  background: var(--ok);
+  color: var(--card);
+}
+.rung b {
+  font-weight: 640;
+}
+.rung .grow > b {
+  font-size: 16.5px;
+  line-height: 1.3;
+}
+.rung small {
+  display: block;
+  color: var(--soft);
+}
+.rung p {
+  margin-top: 4px;
+  line-height: 1.38;
+}
+.rung .test {
+  color: var(--soft);
+  font-size: 15.5px;
+}
+.rung .test b {
+  color: var(--text);
+}
+.rung .row {
+  gap: 6px;
+  margin-top: 7px;
+}
+.rung .btn.bare {
+  margin-left: -11px;
+}
+.rung .btn.bare ~ .btn.bare,
+.rung .btn:not(.bare) ~ .btn.bare {
+  margin-left: 0;
+}
+
+/* beginning */
+.road-ask {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.road-plan > li {
+  position: relative;
+  padding: 0 0 12px 22px;
+}
+.road-plan > li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 8px;
+  bottom: 0;
+  width: 5px;
+  border-radius: 3px;
+  background: var(--c);
+}
+.road-plan .span {
+  font-size: 15px;
+  font-weight: 620;
+  color: var(--c);
+  padding-top: 3px;
+}
+.road-pick {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 8px 10px;
+  margin: 0 -10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.14s;
+  min-height: 44px;
+}
+.road-pick b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.road-pick.phase b {
+  font-size: 17.5px;
+  font-weight: 670;
+}
+.road-pick small {
+  display: block;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.34;
+}
+.road-pick.have {
+  cursor: default;
+  opacity: 0.75;
+}
+.road-pick input,
+.road-check input {
+  appearance: none;
+  margin: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--edge);
+  cursor: inherit;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.road-pick input:checked,
+.road-check input:checked {
+  background: var(--ok);
+  box-shadow: none;
+}
+.road-pick input:checked::after,
+.road-check input:checked::after {
+  content: '';
+  width: 6px;
+  height: 11px;
+  margin-top: -3px;
+  border: solid var(--card);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+.road-check {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+}
+.road-years {
+  margin: 12px 0 0;
+}
+.road-paste {
+  margin-top: 12px;
+}
+.road-paste textarea {
+  min-height: 270px;
+}
+.road-rows .k {
+  font-size: 15px;
+}
+.road-remove {
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+textarea.in.short {
+  min-height: 74px;
+}
+.road-order {
+  display: grid;
+}
+.road-order li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 50px;
+  border-top: 1px solid var(--line);
+}
+.road-order li:first-child {
+  border-top: 0;
+}
+.road-order .icon[disabled] {
+  opacity: 0.28;
+}
+
+@media (hover: hover) {
+  .road-goals > li > button:hover,
+  .road-mile > button:hover,
+  .road-pick:not(.have):hover {
+    background: var(--press);
+  }
+  .road:not(.sketch) .road-word:hover {
+    background: color-mix(in srgb, var(--card) 45%, transparent);
+  }
+}
+@media (min-width: 760px) {
+  .road-title {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .road {
+    height: clamp(320px, 46vh, 396px);
+  }
+  .road-key {
+    position: absolute;
+    right: 0;
+    top: clamp(286px, calc(46vh - 34px), 362px);
+    margin: 0;
+    z-index: 1;
+  }
+  .road-page .road-asks > li {
+    grid-template-columns: 62px minmax(0, 1fr) auto;
+  }
+  .road-kinds {
+    grid-template-columns: 1fr 1fr;
+  }
+  .road-aims,
+  .road-phases {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 28px;
+  }
+  .road-ask {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 960px) {
+  .road-book > .left,
+  .road-book > .leaf-turn > .front {
+    display: block;
+    padding: 24px 34px 28px;
+  }
+  .road-book > .right {
+    padding-bottom: 28px;
+  }
+  .road-book > .leaf-turn > .back:not(.more) > * {
+    position: sticky;
+    top: 24px;
+  }
+  .road-book > .leaf-turn > .back.more {
+    flex-wrap: wrap;
+    align-content: flex-start;
+  }
+  .road-book > .leaf-turn > .back.more > div:nth-child(2) {
+    flex: 1 1 260px;
+  }
+  .road-book > .leaf-turn > .back > .road-aside {
+    flex: 1 1 100%;
+    padding-top: 4px;
+  }
+  .road-body .road-mile > button {
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+  }
+}
+@media (min-width: 760px) and (max-width: 959px) {
+  .road-book {
+    margin: 0;
+  }
+  .road-book > .page {
+    border-radius: 24px;
+    padding: 22px 28px 30px;
+  }
+}
+/* the bar above has more parts now: between a phone and a laptop they stand closer */
+@media (min-width: 760px) and (max-width: 899px) {
+  .bar {
+    gap: 6px;
+    padding-inline: 20px;
+  }
+  .bar .tab {
+    padding-inline: 8px;
+  }
+  .bar .add-btn {
+    padding: 0;
+  }
+  .bar .add-btn span,
+  .bar .sound {
+    display: none;
+  }
+}
+@media (min-width: 960px) and (max-width: 1279px) {
+  .road-book > .leaf-turn > .back {
+    flex-flow: column nowrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .road-book > .leaf-turn > .back > div:not(.bigdial) {
+    padding-top: 6px;
+    width: 100%;
+    flex: none !important;
+  }
+  .road-kinds,
+  .road-aims,
+  .road-phases {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 759px) {
+  .road-act.stick {
+    bottom: calc(env(safe-area-inset-bottom) + 62px);
+  }
+  .road-title {
+    max-width: none;
+  }
+  .road-title h1 {
+    font-size: 27px;
+    margin-top: 4px;
+  }
+  .road {
+    height: 236px;
+    margin: 0 -16px;
+  }
+  .road-book > .page {
+    padding-inline: 20px;
+  }
+  .road-mile > button {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: 11px;
+  }
+  .road-mile .when,
+  .road-asks .k {
+    font-size: 16px;
+  }
+  .road-page .road-asks > li {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .road-page .road-asks > li > :nth-child(3) {
+    grid-column: 2;
+  }
+  .road-mile .end {
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .road-mile em {
+    font-size: 14.5px;
+  }
+  .under-row {
+    padding-left: 67px;
+  }
+  .road-part .facts > li,
+  .road-body .facts > li {
+    grid-template-columns: 74px minmax(0, 1fr) auto;
+    gap: 11px;
+  }
+  .road-link {
+    min-height: 32px;
+  }
+  .kind .road-link {
+    min-height: 44px;
+  }
+  .part-nav button {
+    min-height: 44px;
+  }
+  .road-head .mini-btn {
+    min-height: 44px;
+    margin-block: -10px;
+  }
+}
+@media (max-width: 359px) {
+  .road,
+  .road-page .road-book {
+    margin-inline: -28px;
+  }
+  .road-body .facts > li {
+    grid-template-columns: 66px minmax(0, 1fr);
+  }
+  .road-body .facts > li > :nth-child(3) {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .road-mile > button {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 9px;
+  }
+  .road-mile .when {
+    font-size: 15.5px;
+  }
+  .road-mile em {
+    white-space: normal;
+    max-width: 74px;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .under-row {
+    padding-left: 61px;
+  }
+  .road-now .row {
+    flex-wrap: wrap;
+  }
+  .road-now .in {
+    flex: 1 1 100%;
+  }
+}

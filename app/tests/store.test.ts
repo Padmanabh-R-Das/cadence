@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as A from '../src/data/actions';
 import { fromBackup, overlay, type Pending } from '../src/data/merge';
 import * as S from '../src/data/store';
@@ -6,6 +6,10 @@ import type { Buckets } from '../src/model/types';
 import { addDays, minuteOf } from '../src/model/dates';
 import { readOps } from '../src/model/ops';
 import { makePlan, whatMoved } from '../src/model/planner';
+
+// always ten in the morning, or a test run late in the evening would have no evening left to plan
+vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 18, 10) });
+S.tick.value = Date.now();
 
 const w = () => S.world.value,
   t = () => S.today.value;

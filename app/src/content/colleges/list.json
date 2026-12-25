@@ -1,0 +1,102 @@
+[
+  {
+    "id": "anna",
+    "n": "Anna University, Chennai",
+    "short": "Anna University",
+    "also": ["Anna University", "AU", "Anna Univ", "AU Chennai", "Anna University affiliated colleges"],
+    "scheme": "Regulations 2025",
+    "joined": {
+      "all": [2025, null]
+    },
+    "branches": {
+      "cse": {
+        "n": "B.E. Computer Science and Engineering",
+        "sems": [1, 2, 3, 4, 5, 6, 7, 8],
+        "topics": [1, 2, 3, 4]
+      }
+    }
+  },
+  {
+    "id": "iiitdwd",
+    "n": "Indian Institute of Information Technology Dharwad",
+    "short": "IIIT Dharwad",
+    "also": ["IIIT Dharwad", "IIITDWD", "IIIT DWD", "Triple IT Dharwad"],
+    "scheme": "curriculum of May 2023",
+    "joined": {
+      "all": [2023, 2023]
+    },
+    "note": "For students who joined from 2024 on, the college has newer rules but has not published a list for each semester.",
+    "branches": {
+      "cse": {
+        "n": "Computer Science and Engineering",
+        "sems": [1, 2, 3, 4, 5, 6, 7, 8],
+        "topics": []
+      },
+      "dsai": {
+        "n": "Data Science and Artificial Intelligence",
+        "sems": [1, 2, 3, 4, 5, 6, 7, 8],
+        "topics": []
+      },
+      "ece": {
+        "n": "Electronics and Communication Engineering",
+        "sems": [1, 2, 3, 4, 5, 6, 7, 8],
+        "topics": []
+      }
+    }
+  },
+  {
+    "id": "jntuh",
+    "n": "Jawaharlal Nehru Technological University Hyderabad",
+    "short": "JNTU Hyderabad",
+    "also": ["JNTUH", "JNTU Hyderabad", "JNTU-H", "JNTU"],
+    "scheme": "R25 regulations",
+    "joined": {
+      "all": [2025, null]
+    },
+    "branches": {
+      "cse": {
+        "n": "B.Tech. in Computer Science and Engineering",
+        "sems": [1, 2, 3, 4, 5, 6, 7, 8],
+        "topics": [1, 2, 3]
+      }
+    }
+  },
+  {
+    "id": "makaut",
+    "n": "Maulana Abul Kalam Azad University of Technology, West Bengal",
+    "short": "MAKAUT",
+    "also": ["MAKAUT", "MAKAUT WB", "WBUT", "MAKAUTWB", "West Bengal University of Technology"],
+    "scheme": "first-year list of 2026, second-year list of 2023, later years from the 2018 list",
+    "joined": {
+      "1": [2026, null],
+      "2": [2026, null],
+      "3": [2023, null],
+      "4": [2023, null],
+      "all": [2018, null]
+    },
+    "branches": {
+      "cse": {
+        "n": "B. Tech in Computer Science and Engineering",
+        "sems": [1, 2, 3, 4, 5, 6, 7],
+        "topics": [1, 2, 3, 4, 5, 6, 7]
+      }
+    }
+  },
+  {
+    "id": "vtu",
+    "n": "Visvesvaraya Technological University, Belagavi",
+    "short": "VTU",
+    "also": ["VTU", "Visvesvaraya Technological University", "VTU Belgaum", "VTU Belagavi"],
+    "scheme": "2025 scheme",
+    "joined": {
+      "all": [2025, null]
+    },
+    "branches": {
+      "cse": {
+        "n": "B.E. in Computer Science and Engineering",
+        "sems": [1, 2, 3, 4, 5, 6, 7, 8],
+        "topics": [1, 2, 3, 4]
+      }
+    }
+  }
+]

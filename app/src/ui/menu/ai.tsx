@@ -2,6 +2,7 @@
 import { signal } from '@preact/signals';
 import { bridge, cloud, loadCloud, user } from '../../data/account';
 import { accountsOn, REST } from '../../config';
+import { fromAI } from '../../data/changes';
 import { plan } from '../../data/plan';
 import { change, newId, today, world } from '../../data/store';
 import { iso, shortDate } from '../../model/dates';
@@ -94,10 +95,7 @@ function AI() {
             <Btn
               kind="main"
               onClick={() => {
-                change(
-                  r.ok.flatMap((x) => x.changes),
-                  'Changed with AI',
-                );
+                fromAI(r.ok, 'Changed with AI');
                 closeSheet(true);
                 pasted.value = '';
                 wish.value = '';

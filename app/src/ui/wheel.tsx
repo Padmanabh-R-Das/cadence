@@ -1,0 +1,397 @@
+// The day as one great wheel, with the student always at its top.
+// It turns: by dragging, by a sideways swipe or a sideways scroll, by the mouse wheel over its rim, or with the arrow keys.
+// Past midnight it simply goes on into tomorrow, so the whole week can be reached by turning.
+import { computed, signal } from '@preact/signals';
+import { useEffect, useMemo, useRef } from 'preact/hooks';
+import { plan, minute } from '../data/plan';
+import { today, world } from '../data/store';
+import { addDays, clock, dayName, near, shortDate } from '../model/dates';
+import type { Row } from '../model/planner';
+import { arc, at, calm } from './round';
+import { ticking } from './sound';
+
+export const DAY = 1440;
+/** Minutes that the wheel is turned away from now. 0: it follows the time. */
+export const turn = signal(0);
+/** The five-minute step now at the top, counted from today 0:00. The words in the middle follow it. */
+export const top = signal(0);
+
+export interface Block {
+  a: number;
+  b: number;
+  r: Row;
+  d: string;
+  day: number;
+}
+/** A made-up day for people who have no plan yet: the same wheel, before the first question is answered. */
+export const sample = signal<{ now: number; l: Block[] } | null>(null);
+const all = computed<Block[]>(() => {
+  if (sample.value) return sample.value.l;
+  return plan.value.days
+    .slice(0, 8)
+    .flatMap((d, day) =>
+      d.rows
+        .filter((r) => r.a >= 0 && r.b > r.a)
+        .map((r) => ({ a: day * DAY + r.a, b: day * DAY + r.b, r, d: d.d, day })),
+    );
+});
+export const blocks = () => all.value;
+export const colourOf = (r: Row) => {
+  if (r.type === 'busy') return 'var(--rim)';
+  if (sample.value) return `var(--s${r.s || 0})`;
+  if (r.type === 'fixed') return r.ev?.k === 'exam' ? 'var(--late)' : 'var(--plum)';
+  const s = world.value.subs.find((x) => x.id === r.s);
+  if (s) return `var(--s${(s.c || 0) % 8})`;
+  return r.kind === 'code' || r.kind === 'again' ? 'var(--sky)' : r.kind === 'task' ? 'var(--teal)' : 'var(--ok)';
+};
+/** What stands at the top: the block there, or the next one to come. */
+export function atTop(t = top.value, turned = turn.value !== 0): Block | null {
+  const l = blocks().filter((x) => x.r.type !== 'busy');
+  if (!turned) {
+    const open = l.filter((x) => x.day === 0 && x.r.type === 'session' && !x.r.done);
+    return open.find((x) => x.r.running) || open[0] || l.find((x) => x.a > t) || null;
+  }
+  const l2 = blocks();
+  return l2.find((x) => x.a <= t && t < x.b) || l2.find((x) => x.a >= t) || null;
+}
+export const dayWord = (m: number) => {
+  const k = Math.floor(m / DAY),
+    d = addDays(today.value, k),
+    n = near(d, today.value);
+  return n === 'today' ? 'Today' : n === 'tomorrow' ? 'Tomorrow' : k < 0 ? shortDate(d) : dayName(d);
+};
+const hourName = (h: number) => {
+  const x = ((h % 24) + 24) % 24;
+  return x === 0 ? '12 am' : x === 12 ? '12 pm' : String(x % 12);
+};
+
+// ── the turning itself lives outside of Preact: 60 pictures a second need no re-drawing, only one number
+let want = 0,
+  have = 0,
+  raf = 0,
+  back = 0;
+const faces = new Set<(m: number) => void>();
+const now = () => sample.value?.now ?? minute.value;
+function run() {
+  raf = 0;
+  const d = want - have;
+  have = Math.abs(d) < 0.05 || calm() ? want : have + d * 0.24;
+  const m = now() + have,
+    step = Math.round(m / 5) * 5;
+  if (step !== top.value) {
+    if (turn.value || want) ticking(step % 60 === 0);
+    top.value = step;
+  }
+  const t = Math.abs(have) < 0.5 && !want ? 0 : Math.round(have);
+  if (t !== turn.value) turn.value = t;
+  faces.forEach((f) => f(m));
+  if (have !== want) raf = requestAnimationFrame(run);
+}
+/** Once the wheel was turned by hand, the line that explains it is gone for good. */
+export const knows = signal(
+  (() => {
+    try {
+      return localStorage.getItem('cadence-turned') === '1';
+    } catch {
+      return false;
+    }
+  })(),
+);
+function learnt() {
+  if (knows.value) return;
+  knows.value = true;
+  try {
+    localStorage.setItem('cadence-turned', '1');
+  } catch {
+    /* fine */
+  }
+}
+const go = () => {
+  if (!raf) raf = requestAnimationFrame(run);
+};
+export function turnBy(min: number) {
+  const far = 7 * DAY - now() - 60;
+  want = Math.max(-now(), Math.min(far, want + min));
+  clearTimeout(back);
+  go();
+}
+export const turnTo = (m: number) => turnBy(m - now() - want);
+export function backToNow() {
+  want = 0;
+  go();
+}
+/** After letting go, the wheel settles on a whole step. */
+function settle() {
+  learnt();
+  want = Math.round((now() + want) / 5) * 5 - now();
+  if (Math.abs(want) < 8) want = 0;
+  go();
+}
+
+export function Wheel({ size, band }: { size: number; band: number }) {
+  const g = useRef<SVGSVGElement>(null),
+    box = useRef<HTMLDivElement>(null),
+    c = size / 2,
+    R = c - band * 0.75;
+  void minute.value;
+  void sample.value;
+  const middle = Math.round(top.value / 60) * 60, // drawn anew only when an hour has passed under the top
+    p = plan.value;
+  const cur = atTop();
+  const drawn = useMemo(
+    () =>
+      blocks()
+        .filter((x) => x.b > middle - 700 && x.a < middle + 700)
+        .map((x) => {
+          const pad = 0.12,
+            a = x.a / 4 + pad,
+            b = x.b / 4 - pad,
+            busy = x.r.type === 'busy',
+            at = !!cur && cur.a === x.a && cur.r.key === x.r.key && !busy;
+          return (
+            <path
+              key={x.d + x.r.key + x.a}
+              d={arc(c, R, a, Math.max(b, a + 0.3))}
+              class="block"
+              stroke={at ? 'var(--sun)' : colourOf(x.r)}
+              stroke-width={busy ? band * 0.62 : at ? band * 1.34 : band}
+              opacity={x.r.done ? 0.42 : busy ? 0.75 : 1}
+            />
+          );
+        }),
+    [p, middle, size, band, world.value.subs, cur?.a, cur?.r.key],
+  );
+  const marks = useMemo(() => {
+    const out = [],
+      fs = Math.max(13.5, size / 82);
+    for (let m = middle - 720; m < middle + 720; m += 15) {
+      const h = m % 60 === 0,
+        r1 = R - band * 0.86,
+        r0 = r1 - (h ? band * 0.32 : band * 0.16),
+        [x, y] = at(c, r1, m / 4),
+        [u, v] = at(c, r0, m / 4);
+      out.push(
+        <path
+          key={m}
+          d={`M${x.toFixed(1)} ${y.toFixed(1)}L${u.toFixed(1)} ${v.toFixed(1)}`}
+          stroke="var(--rim)"
+          stroke-width={h ? 2.6 : 1.5}
+          stroke-linecap="round"
+        />,
+      );
+      if (h)
+        out.push(
+          <text
+            key={`t${m}`}
+            transform={`rotate(${m / 4} ${c} ${c})`}
+            x={c}
+            y={c - r0 + fs * 1.25}
+            text-anchor="middle"
+            font-size={fs}
+            font-weight="600"
+            fill="var(--faint)"
+          >
+            {hourName(m / 60)}
+          </text>,
+        );
+    }
+    return out;
+  }, [middle, size, band]);
+  useEffect(() => {
+    const f = (m: number) => {
+      if (g.current) g.current.style.transform = `rotate(${(-m / 4).toFixed(3)}deg)`;
+    };
+    faces.add(f);
+    f(now() + have);
+    if (!raf) run();
+    return () => {
+      faces.delete(f);
+    };
+  }, [size]);
+  useEffect(() => go(), [minute.value, sample.value]);
+  // the hands: pointer, wheel, keys
+  useEffect(() => {
+    const el = box.current!,
+      stage = el.closest<HTMLElement>('.stage') || el;
+    let id = -1,
+      last = 0,
+      moved = 0,
+      v = 0,
+      tm = 0,
+      rest = 0;
+    const angle = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      return (Math.atan2(e.clientX - (r.left + r.width / 2), r.top + r.height / 2 - e.clientY) * 180) / Math.PI;
+    };
+    let lastX = 0,
+      rim = false,
+      swallow = false;
+    const down = (e: PointerEvent) => {
+      if ((e.target as HTMLElement).closest('input,textarea,select') || e.button || !e.isPrimary) return;
+      const r = el.getBoundingClientRect();
+      rim = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) > R * 0.86;
+      id = e.pointerId;
+      last = angle(e);
+      lastX = e.clientX;
+      moved = v = 0;
+      swallow = false;
+      tm = e.timeStamp;
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      const a = angle(e);
+      // on the rim the hand holds the wheel itself; further in, a sideways swipe moves it
+      let d = rim ? a - last : ((e.clientX - lastX) / R) * 57.3;
+      if (d > 180) d -= 360;
+      if (d < -180) d += 360;
+      moved += Math.abs(d);
+      last = a;
+      lastX = e.clientX;
+      if (moved < 0.7) return;
+      if (!swallow) {
+        swallow = true; // the finger may have begun on a button: this is a turn, not a tap
+        stage.classList.add('held');
+        try {
+          stage.setPointerCapture(id);
+        } catch {
+          /* fine */
+        }
+      }
+      v = 0.7 * v + 0.3 * ((-d * 4) / Math.max(1, e.timeStamp - tm));
+      tm = e.timeStamp;
+      turnBy(-d * 4);
+    };
+    const click = (e: MouseEvent) => {
+      if (!swallow) return;
+      swallow = false;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    const up = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      id = -1;
+      stage.classList.remove('held');
+      if (swallow) {
+        if (e.timeStamp - tm > 80) v = 0;
+        turnBy(v * 90); // it runs on a little, like a real wheel
+        settle();
+      } else if (!(e.target as HTMLElement).closest('button,a')) {
+        // a tap on the rim brings that hour to the top
+        const r = el.getBoundingClientRect(),
+          away = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
+        if (Math.abs(away - R) < band) {
+          const d = angle(e);
+          turnBy(Math.round((d * 4) / 15) * 15);
+        }
+      }
+    };
+    const wheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return;
+      const side = Math.abs(e.deltaX) > Math.abs(e.deltaY),
+        r = el.getBoundingClientRect(),
+        away = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2),
+        rim = Math.abs(away - R) < band * 1.6;
+      if (!side && !rim) return; // an ordinary scroll stays an ordinary scroll
+      e.preventDefault();
+      const x = side ? e.deltaX : e.deltaY,
+        unit = e.deltaMode ? 24 : 1;
+      turnBy(Math.max(-90, Math.min(90, x * unit * 0.22)));
+      clearTimeout(rest);
+      rest = window.setTimeout(settle, 160);
+    };
+    stage.addEventListener('pointerdown', down);
+    stage.addEventListener('pointermove', move);
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+    stage.addEventListener('wheel', wheel, { passive: false });
+    stage.addEventListener('click', click, true);
+    return () => {
+      stage.removeEventListener('pointerdown', down);
+      stage.removeEventListener('pointermove', move);
+      stage.removeEventListener('pointerup', up);
+      stage.removeEventListener('pointercancel', up);
+      stage.removeEventListener('wheel', wheel);
+      stage.removeEventListener('click', click, true);
+    };
+  }, [size, band]);
+  const m = top.value;
+  return (
+    <div
+      ref={box}
+      class="wheel"
+      style={{ width: `${size}px`, height: `${size}px` }}
+      role="slider"
+      tabIndex={0}
+      aria-label="The day. Turn it with the arrow keys"
+      aria-valuemin={0}
+      aria-valuemax={7 * DAY}
+      aria-valuenow={m}
+      aria-valuetext={`${dayWord(m)}, ${clock(((m % DAY) + DAY) % DAY)}${atTop(m, true) ? `, ${atTop(m, true)!.r.n}` : ''}`}
+      onKeyDown={(e) => {
+        const k = { ArrowRight: 15, ArrowUp: 15, ArrowLeft: -15, ArrowDown: -15, PageDown: 60, PageUp: -60 }[e.key];
+        if (k) {
+          e.preventDefault();
+          turnBy(k);
+        } else if (e.key === 'Home' || e.key === 'Escape') backToNow();
+      }}
+    >
+      <svg ref={g} viewBox={`0 0 ${size} ${size}`} width={size} height={size} fill="none" aria-hidden="true">
+        <circle cx={c} cy={c} r={R} stroke="var(--hole)" stroke-width={band} />
+        {marks}
+        {drawn}
+      </svg>
+    </div>
+  );
+}
+
+/** The next blocks, written outside the rim where they stand. */
+export function Labels({
+  size,
+  left,
+  topY,
+  band,
+  wide,
+  onOpen,
+}: {
+  size: number;
+  left: number;
+  topY: number;
+  band: number;
+  wide: number;
+  onOpen: (r: Row, d: string) => void;
+}) {
+  const m = top.value,
+    c = size / 2,
+    cur = atTop();
+  let lastX = -999;
+  const near2 = blocks()
+    .filter((x) => x.r.type !== 'busy' && x !== cur && !(cur && x.r.key === cur.r.key && x.a === cur.a) && x.a >= m - 5)
+    .slice(0, 5);
+  return (
+    <>
+      {near2.map((x, i) => {
+        const deg = ((x.a + x.b) / 2 - m) / 4;
+        if (deg > 58 || deg < 5) return null;
+        const [px, py] = at(c, c - band * 0.1, deg),
+          X = left + px + 6,
+          Y = topY + py - 5;
+        // two names never lie over each other: the next one needs a name's width to the side, or the slope below it
+        if (X + 130 > wide || (X - lastX < 190 && deg < 34) || X - lastX < 62) return null;
+        lastX = X;
+        return (
+          <button
+            type="button"
+            onClick={() => onOpen(x.r, x.d)}
+            key={x.d + x.r.key + i}
+            class="tag"
+            style={{ left: `${X}px`, top: `${Y}px`, width: `${Math.min(deg < 34 ? 186 : 210, wide - X - 14)}px` }}
+          >
+            <b>{clock(x.r.a)}</b>
+            <span>{x.r.b - x.r.a} min</span>
+            <em>{x.r.n}</em>
+          </button>
+        );
+      })}
+    </>
+  );
+}

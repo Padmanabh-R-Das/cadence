@@ -1,0 +1,71 @@
+{
+  "src": [
+    [
+      "IIIT Dharwad B.Tech curricula (DSAI, CSE, ECE), file dated 16 May 2023",
+      "https://assets.iiitdwd.ac.in/docs/Curricula_16May23.pdf",
+      "2026-12-25"
+    ],
+    [
+      "IIIT Dharwad Major Programs page (links the curriculum and the major-program regulation)",
+      "https://www.iiitdwd.ac.in/academics/major-programs",
+      "2026-12-25"
+    ]
+  ],
+  "sems": {
+    "1": [
+      ["Calculus", "MA101", 4, "c", "Calculus", []],
+      ["Digital Design", "EC102", 4, "c", "Digital Design", []],
+      ["Programming and Data Structures", "CS103", 5, "c", "", []],
+      ["Physics for ECE", "PH104", 4, "c", "Physics", []],
+      ["Basic Circuit Theory", "EG102", 4, "c", "", []]
+    ],
+    "2": [
+      ["Differential Equations", "MA102", 4, "c", "Differential Equations", []],
+      ["Analog Electronics", "EC203", 4, "c", "Analog Circuits", []],
+      ["Introduction to Embedded Systems", "EC208", 4, "c", "Embedded Systems", []],
+      ["Engineering101", "EG101", 4, "c", "", []],
+      ["Language and Communication", "HS103", 3, "c", "", []]
+    ],
+    "3": [
+      ["Linear Algebra", "MA202", 4, "c", "Linear Algebra", []],
+      ["Electromagnetic Theory", "EC207", 4, "c", "", []],
+      ["Linear Integrated Circuits", "EC206", 4, "c", "", []],
+      ["Signals and Systems", "EC201", 4, "c", "Signals and Systems", []],
+      ["Microprocessors and Microcontrollers", "EC202", 4, "c", "Microprocessors", []],
+      ["Professional Communication", "HS203", 3, "c", "", []]
+    ],
+    "4": [
+      ["Probability and Random Processes", "MA203", 4, "c", "", []],
+      ["Control Systems", "EC205", 4, "c", "Control Systems", []],
+      ["Embedded Systems Design", "EC310", 4, "c", "Embedded Systems", []],
+      ["Analog and Digital Communication", "EC204", 5, "c", "", []],
+      ["Economics", "HS204", 4, "c", "Economics", []],
+      ["Ethics", "HS205", 3, "c", "", []]
+    ],
+    "5": [
+      ["Digital Signal Processing", "EC306", 4, "c", "", []],
+      ["Introduction to VLSI Design", "EC301", 4, "c", "", []],
+      ["Psychology/Sociology/Life Skills Basket", "", 3, "e", "", []],
+      ["Elective 1", "", 4, "e", "", []],
+      ["Elective 2", "", 4, "e", "", []],
+      ["Elective 3", "", 4, "e", "", []]
+    ],
+    "6": [
+      ["Wireless Communication", "EC307", 4, "c", "", []],
+      ["Elective 4", "", 4, "e", "", []],
+      ["Elective 5", "", 4, "e", "", []],
+      ["Elective 6", "", 4, "e", "", []],
+      ["Elective 7", "", 4, "e", "", []],
+      ["Mini Project I", "EC399", 2, "o", "", []]
+    ],
+    "7": [
+      ["Elective 8", "", 4, "e", "", []],
+      ["Elective 9", "", 4, "e", "", []],
+      ["Elective 10", "", 4, "e", "", []],
+      ["Elective 11", "", 4, "e", "", []],
+      ["Mini Project II", "EC498", 2, "o", "", []],
+      ["Environmental Studies", "HS101", 2, "o", "", []]
+    ],
+    "8": [["Major Project", "EC499", 8, "o", "", []]]
+  }
+}

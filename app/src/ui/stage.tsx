@@ -1,0 +1,231 @@
+// The top of Today: the great wheel, what stands at its top, and the clock it turns into.
+import { view } from './size';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { minute, plan } from '../data/plan';
+import { clock, dayName, long, near } from '../model/dates';
+import { Btn, buzz, Icon, subName } from './kit';
+import { Act, asking, Counts, Did, Ending, Face, Middle } from './hour';
+import { begin, large, planned, running, spent, stepsOf } from './live';
+import { knows, atTop, backToNow, dayWord, DAY, Labels, top, turn, turnBy, Wheel } from './wheel';
+import { notToday, openRow } from './today';
+import { offerTour } from './tour';
+
+const part = (m: number) =>
+  m < 300 ? 'night' : m < 720 ? 'morning' : m < 1020 ? 'afternoon' : m < 1260 ? 'evening' : 'night';
+
+/** One line on the day: what it still holds, and when it ends. */
+function Hello({ room }: { room: number }) {
+  const p = plan.value,
+    d = p.days[0],
+    open = d.rows.filter((r) => r.type === 'session' && !r.done),
+    last = open[open.length - 1],
+    mins = open.reduce((a, r) => a + r.b - r.a, 0);
+  return (
+    <div class="hello" style={{ width: `${room}px` }}>
+      <h1>
+        {dayName(p.today)} {part(minute.value)}
+      </h1>
+      <p>
+        {d.off
+          ? 'A day off. Everything has moved on.'
+          : open.length
+            ? `${long(mins)} of study fits today. It ends at ${clock(last.b)}.`
+            : 'Nothing is left for today.'}
+      </p>
+    </div>
+  );
+}
+
+export function Stage() {
+  const { w, h } = view.value,
+    phone = w < 760,
+    size = Math.round(phone ? Math.max(600, w * 1.66) : Math.min(1400, Math.max(1080, w * 0.972))),
+    band = size * (phone ? 0.04 : 0.0315),
+    topY = phone ? 46 : 58,
+    r = running.value,
+    on = !!r && large.value,
+    three = w >= 1180,
+    room = h - (phone ? 56 + 84 : 84),
+    D = Math.round(
+      three
+        ? Math.min(700, Math.max(440, room - 22), w - 740)
+        : Math.min(phone ? 372 : 460, w - 28, Math.max(300, room * 0.62)),
+    );
+  const cy = three ? Math.max(room, D + 20) / 2 - 4 : D / 2 + 6,
+    dy = cy - (topY + size / 2);
+  useEffect(() => {
+    document.body.classList.toggle('in-hour', on);
+    if (!on) asking.value = false;
+    if (on) scrollTo({ top: 0 });
+    const t = setTimeout(() => offerTour(on ? 'hour' : 'day'), 900);
+    return () => {
+      clearTimeout(t);
+      document.body.classList.remove('in-hour');
+    };
+  }, [on]);
+  // the last task stays in the clock while the clock becomes the wheel again
+  const last = useRef(r);
+  if (r) last.current = r;
+  const [gone, setGone] = useState(!on);
+  useEffect(() => {
+    if (on) return setGone(false);
+    const t = setTimeout(() => setGone(true), 420);
+    return () => clearTimeout(t);
+  }, [on]);
+  const c = r || last.current;
+  return (
+    <div
+      class={`stage ${on ? 'on' : ''} ${phone ? 'phone' : ''}`}
+      style={{
+        '--D': `${D}px`,
+        '--cy': `${cy}px`,
+        minHeight: on ? `${three ? Math.max(room, D + 20) : 0}px` : undefined,
+      }}
+    >
+      <div class="deep" aria-hidden={on}>
+        <div
+          class="disc"
+          style={{
+            width: `${size}px`,
+            height: `${size}px`,
+            top: `${topY + 90}px`,
+            marginLeft: `${-size / 2}px`,
+            transform: on ? `translateY(${dy}px) scale(${D / size})` : 'none',
+          }}
+        >
+          <Wheel size={size} band={band} />
+        </div>
+      </div>
+      {!on && (
+        <>
+          <svg
+            class="needle"
+            width="40"
+            height="80"
+            viewBox="0 0 40 80"
+            aria-hidden="true"
+            style={{ top: `${topY - (phone ? 20 : 30)}px` }}
+          >
+            <path d="M20 76V20" stroke="var(--late)" stroke-width="4.500" stroke-linecap="round" />
+            <circle cx="20" cy="14" r="8.500" fill="var(--late)" />
+          </svg>
+          {!phone && <Labels size={size} left={w / 2 - size / 2} topY={topY} band={band} wide={w} onOpen={openRow} />}
+          <Hello
+            room={Math.max(
+              120,
+              Math.min(260, w / 2 - Math.sqrt(Math.max(0, (size / 2) ** 2 - (topY + size / 2 - 118) ** 2)) - 50),
+            )}
+          />
+          <Centre pad={topY + band * (phone ? 3.4 : 2.85)} phone={phone} />
+        </>
+      )}
+      {(on || !gone) && c && (
+        <div class={`hour ${on ? '' : 'leaving'}`}>
+          <div class="clock">
+            <Face size={D} secs={spent.value} whole={planned(c)} steps={stepsOf(c)} />
+            <Middle r={c} small={!three} />
+          </div>
+          {!three && (
+            <div class={`under ${asking.value ? 'asked' : ''}`}>
+              <Act />
+              <Ending r={c} />
+            </div>
+          )}
+          <Did r={c} />
+          <Counts r={c} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Centre({ pad, phone }: { pad: number; phone: boolean }) {
+  const t = turn.value,
+    m = top.value,
+    x = atTop(),
+    r = x?.r,
+    run = running.value,
+    here = t === 0,
+    mine = !!r && r.type === 'session' && !r.done,
+    steps = r && mine ? stepsOf(r) : [],
+    n = r?.n || '',
+    fit = n.length > 46 ? 's' : n.length > 26 ? 'm' : 'l';
+  const when = !x
+    ? ''
+    : r!.running
+      ? 'Running now'
+      : here
+        ? `${x.day === 0 && x.r.a <= minute.value && minute.value < x.r.b ? 'Now' : 'Next'}, ${x.day ? near(x.d, plan.value.today) + ' ' : ''}${clock(r!.a)} to ${clock(r!.b)}`
+        : `${dayWord(m)}, ${clock(((m % DAY) + DAY) % DAY)}`;
+  const inside = x && (here || (x.a <= m && m < x.b));
+  return (
+    <div class="centre" style={{ paddingTop: `${pad}px` }}>
+      <div class="turner">
+        <button type="button" class="icon" aria-label="Turn back" onClick={() => turnBy(-30)}>
+          <Icon n="back" size={20} />
+        </button>
+        <p class="when" aria-live="polite">
+          {when || 'Nothing more is planned'}
+        </p>
+        <button type="button" class="icon" aria-label="Turn on" onClick={() => turnBy(30)}>
+          <Icon n="on" size={20} />
+        </button>
+      </div>
+      {inside && r ? (
+        <>
+          <h2 class={fit}>
+            <button type="button" onClick={() => openRow(r, x.d)}>
+              {n}
+            </button>
+          </h2>
+          {subName(r.s) && !n.includes(subName(r.s)) && <p class="of">{subName(r.s)}</p>}
+          {steps.length > 0 && (
+            <ol class="plan-steps">
+              {steps.slice(0, 3).map((s, i) => (
+                <li key={s.id}>
+                  <b>{i + 1}</b>
+                  <span>{s.n}</span>
+                </li>
+              ))}
+              {steps.length > 3 && (
+                <li class="more">
+                  <b>+</b>
+                  <span>{steps.length - 3} more</span>
+                </li>
+              )}
+            </ol>
+          )}
+        </>
+      ) : (
+        <h2 class="m">{here ? 'Done for today' : 'Free time'}</h2>
+      )}
+      <div class="row go">
+        {run && run === r ? (
+          <Btn kind="main" onClick={() => (large.value = true)}>
+            Open the clock
+          </Btn>
+        ) : mine && x!.day === 0 ? (
+          <>
+            <Btn
+              kind="main"
+              onClick={() => {
+                buzz();
+                backToNow();
+                begin(r!);
+              }}
+            >
+              Start now
+            </Btn>
+            {(here || !phone) && <Btn onClick={() => notToday(r!)}>Not today</Btn>}
+          </>
+        ) : null}
+        {!here && <Btn onClick={backToNow}>Back to now</Btn>}
+      </div>
+      {here && mine && !knows.value && (
+        <p class="turn-hint">
+          {phone ? 'Swipe the wheel to look ahead' : 'Turn the wheel to look ahead: drag it, or swipe sideways'}
+        </p>
+      )}
+    </div>
+  );
+}
