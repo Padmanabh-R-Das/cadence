@@ -1,6 +1,6 @@
 // What is different on a phone. A laptop shows a page's parts beside each other; a phone shows one part at a time, and a switch
 // under the title says which. Every page that uses it keeps its choice until Cadence is closed.
-import { computed, signal } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import { view } from './size';
 
 export const phone = computed(() => view.value.w < 760);
@@ -49,3 +49,28 @@ export const PageSwitch = ({ page, l, say }: { page: string; l: [string, string]
     />
   </div>
 );
+
+/**
+ * A page inside a page (a part of Today, a milestone) is one step in the phone's history, so the back button closes it.
+ * `close` may leave another page of the same kind open; then that one becomes the step.
+ */
+export function innerPage(key: string, open: () => boolean, close: () => void) {
+  const here = () => (history.state as { page?: string } | null)?.page === key,
+    push = () => history.pushState({ page: key }, '');
+  let was = false;
+  effect(() => {
+    const now = open();
+    if (now === was) return;
+    was = now;
+    if (!phone.peek()) return;
+    if (now) push();
+    else if (here()) history.back();
+  });
+  addEventListener('popstate', () => {
+    if (!phone.peek()) return;
+    if (open() && !here()) {
+      close();
+      if (open()) push();
+    } else if (!open() && here()) history.back(); // its page was closed meanwhile: go past the empty step
+  });
+}

@@ -167,8 +167,9 @@ export const subName = (s?: string | null) => world.value.subs.find((x) => x.id 
 // ── sheets: one at a time, closed by Escape, the back button, or a tap outside ──
 type Sheet = { title: string; body: () => ComponentChildren; key: number };
 export const sheets = signal<Sheet[]>([]);
+const onSheet = () => !!(history.state as { sheet?: number } | null)?.sheet;
 export function openSheet(title: string, body: () => ComponentChildren) {
-  if (!sheets.value.length)
+  if (!sheets.value.length && !onSheet())
     try {
       history.pushState({ sheet: 1 }, '');
     } catch {
@@ -176,13 +177,22 @@ export function openSheet(title: string, body: () => ComponentChildren) {
     }
   sheets.value = [...sheets.value, { title, body, key: Date.now() + Math.random() }];
 }
+/**
+ * An open sheet is one step in the browser's history, so that the back button closes it. Closing it takes that step back, but only
+ * after the tap has done everything else: history.back() comes late, and would undo a page that was opened by the same tap.
+ */
 export function closeSheet(all = false) {
   const left = all ? [] : sheets.value.slice(0, -1);
   sheets.value = left;
-  if (!left.length && (history.state as { sheet?: number } | null)?.sheet) history.back();
+  if (!left.length)
+    queueMicrotask(() => {
+      if (!sheets.value.length && onSheet()) history.back();
+    });
 }
 addEventListener('popstate', () => {
   if (sheets.value.length) sheets.value = [];
+  // the step of a sheet that led to another page: nothing is there any more, so the back button goes past it
+  else if (onSheet()) history.back();
 });
 
 function SheetBox({ s, top }: { s: Sheet; top: boolean }) {

@@ -6,7 +6,7 @@ import { setMe } from '../data/actions';
 import { world } from '../data/store';
 import { Btn, closeSheet, openSheet, Switch } from './kit';
 import { GROUPS, PARTS, type Part } from './parts';
-import { phone, showPart } from './phone';
+import { innerPage, phone, showPart } from './phone';
 import { calm } from './round';
 
 export const opened = signal('');
@@ -14,19 +14,16 @@ export const opened = signal('');
 const seen = signal('');
 const hidden = () => new Set(((world.value.me as unknown as { hid?: string[] | null }).hid || []) as string[]);
 const shown = () => PARTS.filter((p) => !hidden().has(p.id));
-const mine = () => !!(history.state as { part?: number } | null)?.part;
 export function openPart(id: string) {
-  if (phone.value) {
-    if (id) showPart('today', 'parts');
-    if (id && !opened.value) history.pushState({ part: 1 }, '');
-    if (!id && mine()) return history.back();
-  }
+  if (phone.value && id) showPart('today', 'parts');
   opened.value = id;
   if (id) seen.value = id;
 }
-addEventListener('popstate', () => {
-  if (phone.value && opened.value && !mine()) opened.value = '';
-});
+innerPage(
+  'part',
+  () => !!opened.value,
+  () => (opened.value = ''),
+);
 const Entry = ({ p }: { p: Part }) => (
   <button type="button" class="entry-part" id={`part-${p.id}`} onClick={() => openPart(p.id)}>
     {p.small()}

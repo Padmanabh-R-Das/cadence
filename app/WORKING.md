@@ -40,7 +40,8 @@ A phone (below 760 px) is not the laptop page made narrow. `ui/phone.tsx` and `u
 
 - One part at a time. `PageSwitch` stands under the title and stays there; each page lists its parts (`partOf`, `showPart`). A laptop shows the same parts beside each other.
 - The page's title is in the bar, the bar stays, and a second tap on the open tab leads to its beginning. Each tab is found where it was left. Pages change at once: a cross-fade of two pages reads as a fault on a small screen.
-- A part of Today that is open has the whole phone, and the phone's back button closes it.
+- A tap may close a sheet and open a page. `closeSheet` steps back in the history only when nothing else was opened, so pages may be opened right after it. Test such taps with real taps, not by setting the address.
+- A part of Today or a page of the Roadmap that is open has the whole phone, and the phone's back button closes it (`innerPage`).
 - The wheel does not turn into the clock here. It goes, and the clock comes.
 - Columns of dates and numbers do not grow with the phone's letters; text to be read does. Check every change at 320, 360 and 412 px, and with letters at 130 %.
 - Every rule in `phone.css` begins with `.app.ph`, because pages load their own styles later.

@@ -1,4 +1,5 @@
 // Small things every page of the Roadmap uses: which page is open, the colours of the phases, dials, bars and words.
+import { innerPage } from './phone';
 import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { parts } from '../data/parts';
@@ -22,6 +23,7 @@ export const go = (k: Kind, id = '') => {
 };
 export const back = () => (pages.value = pages.value.slice(0, -1));
 export const home = () => (pages.value = []);
+innerPage('road', () => pages.value.length > 0, back);
 
 const INKS = ['--s0', '--s4', '--s1', '--s5', '--s3', '--s2', '--s7', '--s6'];
 /** Each phase keeps its colour on the road, in the lists and on its own page. */

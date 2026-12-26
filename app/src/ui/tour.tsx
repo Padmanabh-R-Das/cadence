@@ -1,7 +1,9 @@
 // The first look around: a few short cards, each beside the thing it explains. Shown once, skipped with one tap, found again in the menu.
 import { signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { opened } from './book';
 import { Btn, sheets } from './kit';
+import { phone, showPart } from './phone';
 import { calm } from './round';
 
 interface Stop {
@@ -9,13 +11,15 @@ interface Stop {
   t: string;
   s: string;
   round?: boolean;
+  /** On a phone: the part of Today that has to be shown for it. */
+  part?: 'day' | 'parts';
 }
 const TOURS: Record<string, Stop[]> = {
   day: [
     { at: '.needle', t: 'This is your day', s: 'One turn is 24 hours, and you are always at the top. Drag it to look ahead: past midnight comes tomorrow, and Back to now brings you home.' },
     { at: '.row.go', t: 'One thing at a time', s: 'What stands here is what to do next. Start now turns the wheel into the clock of that hour.' },
-    { at: '.day-panel > header', t: 'The same day as a list', s: 'Tick what is done, or tap a line to move it or to see its steps. Each line says why it stands there.' },
-    { at: '.book .page', t: 'The rest is below', s: 'Dates, doubts, what changed, why this task is first. Tap a name and its page opens. You choose which parts stay.' },
+    { part: 'day', at: '.day-panel > header', t: 'The same day as a list', s: 'Tick what is done, or tap a line to move it or to see its steps. Each line says why it stands there.' },
+    { part: 'parts', at: '.book .page', t: 'The rest is below', s: 'Dates, doubts, what changed, why this task is first. Tap a name and its page opens. You choose which parts stay.' },
   ],
   hour: [
     { at: '.clock', t: 'Two rings, two truths', s: 'The outer ring is time. The inner ring has one piece for each step, and only that one closes a task.', round: true },
@@ -43,6 +47,8 @@ export const replayTours = () => {
   } catch {
     /* fine */
   }
+  opened.value = ''; // an open part would pull the page down to itself
+  scrollTo({ top: 0, behavior: 'instant' });
   on.value = { id: 'day', i: 0 };
 };
 function end() {
@@ -65,9 +71,12 @@ function Card({ id, i }: { id: string; i: number }) {
     card = useRef<HTMLDivElement>(null),
     [p, set] = useState<{ x: number; y: number; w: number; h: number; cx: number; cy: number } | null>(null);
   useLayoutEffect(() => {
+    let late = !(phone.value && s.part); // the part may still be on its way
+    if (!late) showPart('today', s.part!);
     const place = () => {
       const el = document.querySelector<HTMLElement>(s.at),
         c = card.current;
+      if (!el && !late) return;
       if (!el || !c) return on.value && (i + 1 < l.length ? (on.value = { id, i: i + 1 }) : end());
       const r = el.getBoundingClientRect(),
         W = innerWidth,
@@ -95,13 +104,22 @@ function Card({ id, i }: { id: string; i: number }) {
               : H - ch - 90;
       set({ x: Math.max(4, r.left - 8), y: top, w: Math.min(W - 8, r.width + 16), h: low - top, cx, cy });
     };
-    const el = document.querySelector<HTMLElement>(s.at);
-    if (el) {
+    const bring = () => {
+      const el = document.querySelector<HTMLElement>(s.at);
+      if (!el) return;
       const r = el.getBoundingClientRect();
       if (r.top < 0 || r.top > innerHeight * 0.72) scrollBy({ top: r.top - innerHeight * 0.4, behavior: 'auto' });
-    }
+    };
+    bring();
     place();
-    const t = setTimeout(place, calm() ? 0 : 420); // once the clock has taken its place
+    const t = setTimeout(
+      () => {
+        late = true;
+        bring();
+        place();
+      },
+      calm() ? 60 : 420,
+    ); // once the clock has taken its place
     addEventListener('resize', place);
     addEventListener('scroll', place, { passive: true });
     return () => {

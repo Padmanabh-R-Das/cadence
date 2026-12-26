@@ -63,10 +63,7 @@ function rows(
   return { ids, c };
 }
 const done = (x: ReturnType<typeof rows>, label: string) => {
-  // closing a sheet goes one step back in the browser's history, so the new subject opens after that step
-  if ((history.state as { sheet?: number } | null)?.sheet)
-    addEventListener('popstate', () => showSubject(x.ids[0]), { once: true });
-  else showSubject(x.ids[0]);
+  showSubject(x.ids[0]);
   closeSheet(true);
   change(x.c, label);
 };
