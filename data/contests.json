@@ -1,44 +1,34 @@
 {
  "v": 1,
- "fetchedAt": "2026-12-26T12:57:05.674Z",
+ "fetchedAt": "2026-12-26T21:45:57.214Z",
  "sources": {
   "cf": {
    "ok": true,
-   "n": 4,
-   "at": "2026-12-26T12:57:05.674Z"
+   "n": 3,
+   "at": "2026-12-26T21:45:57.214Z"
   },
   "lc": {
    "ok": true,
-   "n": 1,
-   "at": "2026-12-26T12:57:05.674Z"
+   "n": 2,
+   "at": "2026-12-26T21:45:57.214Z"
   },
   "cc": {
    "ok": true,
    "n": 3,
-   "at": "2026-12-26T12:57:05.674Z"
+   "at": "2026-12-26T21:45:57.214Z"
   },
   "ac": {
    "ok": true,
    "n": 7,
-   "at": "2026-12-26T12:57:05.674Z"
+   "at": "2026-12-26T21:45:57.214Z"
   },
   "hr": {
    "ok": true,
    "n": 0,
-   "at": "2026-12-26T12:57:05.674Z"
+   "at": "2026-12-26T21:45:57.214Z"
   }
  },
  "contests": [
-  {
-   "p": "cf",
-   "id": "cf2300",
-   "name": "Codeforces Round 1144 (Div. 2)",
-   "start": "2026-12-26T14:35:00.000Z",
-   "dur": 120,
-   "url": "https://codeforces.com/contests/2300",
-   "rated": true,
-   "div": 2
-  },
   {
    "p": "lc",
    "id": "lc-weekly-contest-534",
@@ -98,6 +88,16 @@
    "url": "https://atcoder.jp/contests/abc491",
    "rated": true,
    "div": "abc"
+  },
+  {
+   "p": "lc",
+   "id": "lc-biweekly-contest-199",
+   "name": "Biweekly Contest 199",
+   "start": "2027-01-02T14:30:00.000Z",
+   "dur": 90,
+   "url": "https://leetcode.com/contest/biweekly-contest-199",
+   "rated": true,
+   "div": "biweekly"
   },
   {
    "p": "cf",
