@@ -45,12 +45,16 @@ export function Stage() {
     w = room(on),
     phone = view.value.w < 760,
     // on a laptop the wheel stands in its own panel, and the day as a list beside it
-    side = w < 1000 ? 300 : w > 1240 ? 380 : 340,
-    plate = desk ? Math.min(980, w - 2 * PAD - side - 20) : w,
+    side = w < 1000 ? 300 : Math.round(Math.min(440, 340 + Math.max(0, w - 1240) * 0.25)),
+    plate = desk ? w - 2 * PAD - side - 20 : w,
     tall = desk ? Math.max(500, Math.min(660, h - 104)) : 0,
     mid = desk ? PAD + plate / 2 : w / 2,
     size = Math.round(
-      desk ? Math.max(660, plate * 1.2) : phone ? Math.max(600, w * 1.66) : Math.min(1400, Math.max(1080, w * 0.972)),
+      desk
+        ? Math.min(1180, Math.max(660, plate * 1.2))
+        : phone
+          ? Math.max(600, w * 1.66)
+          : Math.min(1400, Math.max(1080, w * 0.972)),
     ),
     band = size * (phone ? 0.042 : 0.032),
     topY = phone ? 46 : desk ? 84 : 58,

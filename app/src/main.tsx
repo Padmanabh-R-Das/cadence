@@ -1,4 +1,5 @@
 import { effect } from '@preact/signals';
+import { sheets } from './ui/kit';
 import { render } from 'preact';
 import './styles.css';
 import { emulator } from './config';
@@ -43,8 +44,33 @@ async function main() {
   });
   agent();
   counting();
-  if (import.meta.env.PROD && 'serviceWorker' in navigator && !emulator)
-    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  if (import.meta.env.PROD && 'serviceWorker' in navigator && !emulator) newest();
+}
+
+/** A new version is shown at once when the page has only just opened, and otherwise as soon as nobody is looking. */
+function newest() {
+  const sw = navigator.serviceWorker;
+  let had = !!sw.controller,
+    touched = false,
+    asked = Date.now();
+  for (const k of ['pointerdown', 'keydown'])
+    addEventListener(k, () => (touched = true), { once: true, capture: true });
+  const busy = () => !!sheets.value.length || !!(document.activeElement as HTMLInputElement | null)?.value;
+  sw.addEventListener('controllerchange', () => {
+    if (!had) return void (had = true); // the very first visit
+    if (!touched && !busy() && performance.now() < 20000) return location.reload();
+    addEventListener('visibilitychange', () => document.hidden && !busy() && location.reload());
+  });
+  sw.register('sw.js', { updateViaCache: 'none' })
+    .then((r) =>
+      // an app that stays open for days asks again when it is looked at
+      addEventListener('visibilitychange', () => {
+        if (document.hidden || Date.now() - asked < 36e5) return;
+        asked = Date.now();
+        r.update().catch(() => {});
+      }),
+    )
+    .catch(() => {});
 }
 
 /** Keeps a connected AI agent's copy fresh, and applies what it asked for. */
