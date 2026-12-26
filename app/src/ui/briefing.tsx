@@ -1,4 +1,6 @@
 // Briefing: the state of things on one page. It is worked out from the plan itself; when the student's AI wrote one, that stands first.
+import { signal } from '@preact/signals';
+import { phone } from './phone';
 import { more } from '../data/more';
 import { parts } from '../data/parts';
 import { plan } from '../data/plan';
@@ -16,6 +18,7 @@ import { FindLine } from './research';
 import { ScreenDay } from './screen';
 import { Fold, Text } from './text';
 
+const allDates = signal(false);
 export function Briefing() {
   const w = world.value,
     p = plan.value,
@@ -81,7 +84,7 @@ export function Briefing() {
           <section class="page mo-sec k-dates">
             <h2 class="eb">Next deadlines</h2>
             <ul class="br-d">
-              {dates.map((x) => (
+              {(phone.value && !allDates.value ? dates.slice(0, 5) : dates).map((x) => (
                 <li key={(x.e || x.t)!.id}>
                   <button type="button" onClick={() => (x.e ? openExam(x.e) : openTask(x.t!))}>
                     <b class={x.n <= 3 ? 'soon' : ''}>{x.n ? `T–${x.n}` : 'Today'}</b>
@@ -91,6 +94,11 @@ export function Briefing() {
                 </li>
               ))}
             </ul>
+            {phone.value && dates.length > 5 && (
+              <button type="button" class="mini-btn" onClick={() => (allDates.value = !allDates.value)}>
+                {allDates.value ? 'Show fewer' : `${dates.length - 5} more`}
+              </button>
+            )}
             {!dates.length && <p class="none">No date is written down yet.</p>}
           </section>
         </div>

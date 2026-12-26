@@ -6,7 +6,7 @@ import { hasPlan, history, ready, today, undo, world } from '../data/store';
 import { clock, dayShort, gap, monthShort } from '../model/dates';
 import { face, openSignIn } from './account';
 import { First } from './first';
-import { openPart } from './book';
+import { opened, openPart } from './book';
 import { AddLine, openAdd } from './forms';
 import { bringAll, later } from './later';
 import { LookSwitch } from './look';
@@ -16,6 +16,8 @@ import { large, running } from './live';
 import { Mini } from './mini';
 import { SAVED, Side } from './side';
 import { DESK, folded, view } from './size';
+import { phone } from './phone';
+import './phone.css';
 import { flipSound, soundOn } from './sound';
 import { Today } from './today';
 import { Tour } from './tour';
@@ -67,13 +69,20 @@ const fromHash = (): Tab => {
 const tab = signal<Tab>(fromHash()),
   about = signal(location.hash === '#about');
 bringAll();
-addEventListener('hashchange', () =>
-  glide(() => {
+/** On a phone each part is found again where it was left, and the change is at once: two pages must never shine through each other. */
+const left: Partial<Record<Tab, number>> = {};
+addEventListener('hashchange', () => {
+  const go = () => {
     tab.value = fromHash();
     about.value = location.hash === '#about';
     scrollTo(0, 0);
-  }),
-);
+  };
+  if (!phone.value) return glide(go);
+  left[tab.value] = scrollY;
+  go();
+  const y = (!opened.value && left[tab.value]) || 0;
+  if (y) requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' })));
+});
 
 /** On a laptop: N adds something, Ctrl+Z takes the last change back. */
 addEventListener('keydown', (e) => {
@@ -175,7 +184,7 @@ export function App() {
     small = desk && (folded.value || (t === 'today' && large.value && !!running.value));
   return (
     <>
-      <div class={`app ${t} ${desk ? 'desk' : ''} ${small ? 'folded' : ''}`}>
+      <div class={`app ${t} ${phone.value ? 'ph' : ''} ${desk ? 'desk' : ''} ${small ? 'folded' : ''}`}>
         {desk ? (
           <Side tabs={NAMES} at={t} small={small} add={() => openSheet('Add anything', () => <Adding />)} />
         ) : (
@@ -185,7 +194,18 @@ export function App() {
             </a>
             <nav class="tabs" aria-label="Parts of Cadence">
               {TABS.filter(([k]) => THUMB.includes(k)).map(([k, n]) => (
-                <a key={k} class="tab" href={`#${k}`} aria-current={k === t ? 'page' : undefined}>
+                <a
+                  key={k}
+                  class="tab"
+                  href={`#${k}`}
+                  aria-current={k === t ? 'page' : undefined}
+                  onClick={() => {
+                    // a second tap on the part that is open leads back to its beginning
+                    if (k !== t) return;
+                    if (opened.value) openPart('');
+                    scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                >
                   <Icon n={k} />
                   {n}
                 </a>
@@ -200,12 +220,13 @@ export function App() {
                 {THUMB.includes(t) ? 'More' : NAMES.find(([k]) => k === t)![1].replace('Cadence-', '')}
               </button>
             </nav>
+            {phone.value && t !== 'today' && <b class="bar-n">{NAMES.find(([k]) => k === t)![1]}</b>}
             <span class="space" />
             <button type="button" class="tool add-btn" onClick={() => openSheet('Add anything', () => <Adding />)}>
               <Icon n="plus" size={20} />
               <span>Add</span>
             </button>
-            <LookSwitch />
+            {!phone.value && <LookSwitch />}
             <button
               type="button"
               class="tool sound"
@@ -216,10 +237,12 @@ export function App() {
             >
               <Icon n={soundOn.value ? 'sound' : 'mute'} size={21} />
             </button>
-            <time class="clock-now" dateTime={now}>
-              <i>{dayShort(now)} </i>
-              {Number(now.slice(8))} {monthShort(now)}, {clock(minute.value)}
-            </time>
+            {(!phone.value || t === 'today') && (
+              <time class="clock-now" dateTime={now}>
+                <i>{dayShort(now)} </i>
+                {Number(now.slice(8))} {monthShort(now)}, {clock(minute.value)}
+              </time>
+            )}
             <button
               type="button"
               class="me"
@@ -281,7 +304,7 @@ export function App() {
           )}
         </main>
       </div>
-      <Mini here={t === 'today'} />
+      <Mini here={t === 'today' && !(phone.value && opened.value)} />
       <Tour />
       {over}
     </>

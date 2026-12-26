@@ -9,7 +9,6 @@ import { plan } from '../data/plan';
 import { today, world } from '../data/store';
 import { gap, inDays, long, near } from '../model/dates';
 import { openUrl, type Back, type How, type PracticeItem, type Prob } from '../model/parts/practice';
-import { Ray, Ring } from './dials';
 import { Btn, buzz, Chips, closeSheet, Field, glide, openSheet, val } from './kit';
 import {
   DaysLeft,
@@ -315,28 +314,18 @@ export function ComesBack() {
       {l.length > 0 && (
         <>
           <div class="back-head">
-            <svg
-              width="124"
-              height="124"
-              viewBox="0 0 100 100"
+            <span
+              class="days30"
               role="img"
               aria-label="How many problems return on each of the next thirty days, today on the left"
             >
-              <Ring r={27} w={1.4} />
               {perDay.map((k, i) => (
-                <Ray
+                <i
                   key={i}
-                  a={i * 12}
-                  r0={31}
-                  r1={k ? Math.min(48, 33 + k * 5) : 31.2}
-                  w={k ? 4.2 : 2}
-                  c={k ? COLOUR(i) : 'var(--rim)'}
+                  style={{ height: `${k ? Math.min(100, 30 + k * 22) : 8}%`, background: k ? COLOUR(i) : undefined }}
                 />
               ))}
-              <text x="50" y="59" text-anchor="middle" class="svg-num">
-                {b.now.length || week}
-              </text>
-            </svg>
+            </span>
             <p>
               <b>
                 {b.now.length

@@ -1,4 +1,5 @@
 // The student's timetable: what repeats every week, drawn as seven days, entered by hand or pasted, and changed one by one.
+import { phone } from './phone';
 import { signal } from '@preact/signals';
 import { change, newId, today, world } from '../data/store';
 import { clock, isDate, long, mins, shortDate, weekday } from '../model/dates';
@@ -34,7 +35,7 @@ export function WeekGrid() {
     B = 1440,
     at = (m: number) => `${(100 * (Math.min(B, Math.max(A, m)) - A)) / (B - A)}%`,
     bar = (a: number, b: number) => ({ left: at(a), width: `calc(${at(b <= a ? B : b)} - ${at(a)})` }),
-    marks = [6, 9, 12, 15, 18, 21].filter((h) => h * 60 >= A);
+    marks = (phone.value ? [6, 12, 18] : [6, 9, 12, 15, 18, 21]).filter((h) => h * 60 >= A);
   return (
     <div class="tt">
       <div class="tt-top" aria-hidden="true">

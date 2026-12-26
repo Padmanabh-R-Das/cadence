@@ -17,6 +17,7 @@ import { Notebook, Weak } from './practice-notebook';
 import { ComesBack, link, Off, Today } from './practice-today';
 import { chosen, current, nameOf, openBefore, shortStep, step, StepPage, Track, wideNow } from './practice-track';
 import { view } from './size';
+import { PageSwitch, partOf, phone } from './phone';
 import { TuneLink } from './tune';
 import './practice.css';
 
@@ -42,17 +43,34 @@ export function Practice() {
     ) : (
       ids.filter((x) => RIGHT[x]).map((x) => <Fragment key={x}>{RIGHT[x]()}</Fragment>)
     );
+  const lost = missing.value && (
+    <p class="notice">
+      <span>The other four lists need a connection once. Striver A2Z works without it.</span>
+      <Btn kind="bare" tight onClick={() => void bring()}>
+        Try again
+      </Btn>
+    </p>
+  );
+  if (phone.value) {
+    const more = ids.filter((x) => RIGHT[x]),
+      l = [['today', 'Today'], ['lists', 'Lists'], ...(ids.includes('back') ? [['back', 'Comes back']] : []), ['more', 'More']] as [string, string][],
+      at = partOf('practice', l);
+    return (
+      <div class="pr ph-parts">
+        <PageSwitch page="practice" l={l} say="What to see of your practice" />
+        {lost}
+        {at === 'today' && <div class="page"><Today /></div>}
+        {at === 'lists' && <><Dials v={v} /><div class="page"><Track /></div></>}
+        {at === 'back' && <div class="page"><ComesBack /></div>}
+        {at === 'more' && more.map((x) => <div class="page" key={x}>{RIGHT[x]()}</div>)}
+        {at === 'more' && <TuneLink p="practice" />}
+      </div>
+    );
+  } // prettier-ignore
   return (
     <div class="pr">
       <Head v={v} />
-      {missing.value && (
-        <p class="notice">
-          <span>The other four lists need a connection once. Striver A2Z works without it.</span>
-          <Btn kind="bare" tight onClick={() => void bring()}>
-            Try again
-          </Btn>
-        </p>
-      )}
+      {lost}
       {wide ? (
         <div class="pr-book">
           <div class="page l">
@@ -108,11 +126,7 @@ const RIGHT: Record<string, () => ComponentChildren> = {
 // ── the five lists ────────────────────────────────────────────────────────────
 const NAMES: Record<string, string> = { cf: 'Codeforces', lc: 'LeetCode', cses: 'CSES', usaco: 'USACO Bronze' };
 function Head({ v }: { v: TrackView }) {
-  const l = views.value,
-    w = world.value,
-    line = weekLine(w, today.value),
-    aims = l.some((x) => x.on && x.target),
-    begun = l.some((x) => x.alone + x.help + x.no > 0);
+  const aims = views.value.some((x) => x.on && x.target);
   return (
     <div class="pr-head">
       <div class="pr-hello">
@@ -124,6 +138,16 @@ function Head({ v }: { v: TrackView }) {
         </p>
         <Next />
       </div>
+      <Dials v={v} />
+    </div>
+  );
+}
+function Dials({ v }: { v: TrackView }) {
+  const l = views.value,
+    line = weekLine(world.value, today.value),
+    begun = l.some((x) => x.alone + x.help + x.no > 0);
+  return (
+    <>
       <div class="trks page">
         {TRACK_ORDER.map((id) => {
           const x = l.find((y) => y.id === id);
@@ -149,7 +173,7 @@ function Head({ v }: { v: TrackView }) {
           )}
         </p>
       )}
-    </div>
+    </>
   );
 }
 function Dial({ v, open }: { v: TrackView; open: boolean }) {

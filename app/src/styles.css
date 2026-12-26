@@ -390,6 +390,7 @@ dialog { color: inherit; }
 .sheet header { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; background: var(--card); z-index: 2; padding: 10px 0 8px; }
 .sheet header .icon { margin-right: -10px; }
 .menu > li > button { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; width: 100%; min-height: 58px; padding: 9px 0; border-top: 1px solid var(--line); font-weight: 600; }
+.menu > li > button:has(> svg:first-child) { grid-template-columns: 26px minmax(0, 1fr) auto; } .menu > li > button > svg:first-child { color: var(--soft); }
 .menu > li:first-child > * { border-top: 0; }
 .menu small { display: block; font-weight: 400; color: var(--soft); }
 .menu svg { color: var(--edge); }

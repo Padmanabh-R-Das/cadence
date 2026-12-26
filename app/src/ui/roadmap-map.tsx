@@ -341,7 +341,10 @@ function Rail({ b, c, pick, at }: { b: Branch; c: number; pick: (id: string) => 
       </button>
     </li>
   );
-  let hid = 0;
+  // folded, a goal shows what can be worked on now, the nearest first: the rest unfolds
+  const rank = { missed: 0, next: 1, later: 2, done: 3 },
+    few = [...b.all].sort((p, q) => rank[p.is] - rank[q.is] || (p.by || '9').localeCompare(q.by || '9')).slice(0, b.seed ? 3 : 2),
+    hid = b.all.length - few.length;
   return (
     <section class={`rl ${b.seed ? 'seed' : ''}`} style={{ '--c': ink(c) }} id={`rl-${b.id}`}>
       <header>
@@ -350,11 +353,8 @@ function Rail({ b, c, pick, at }: { b: Branch; c: number; pick: (id: string) => 
           <small>{b.seed ? `A road you could take${b.star?.by ? `, until ${dayWord(b.star.by)}` : ''}` : [b.star?.by && `by ${dayWord(b.star.by)}`, b.all.length ? `${lit} of ${b.all.length} lit` : 'no step yet'].filter(Boolean).join(', ')}</small>
         </button>
       </header>
-      {(b.seed && !full ? [{ id: 'few', n: '', l: [...b.all].sort((p, q) => (p.by || '9').localeCompare(q.by || '9')) }] : b.lines).map((x) => {
-        // the last thing reached, and what comes after it: the rest unfolds
-        const from = full ? 0 : Math.max(0, x.l.findIndex((y) => y.is !== 'done') - 1),
-          l = full ? x.l : x.l.slice(from, from + (b.seed ? 3 : b.lines.length > 2 ? 2 : 4));
-        hid += x.l.length - l.length;
+      {(!full ? [{ id: 'few', n: '', l: few }] : b.lines).map((x) => {
+        const l = x.l;
         return (
           <div class="rl-line" key={x.id}>
             {x.n && b.lines.length > 1 && <h4>{x.n}</h4>}

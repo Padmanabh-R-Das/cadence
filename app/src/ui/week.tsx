@@ -31,6 +31,7 @@ import { tooMuch, openTimes } from './menu/times';
 import { canMove, nowNow, openMove, ringRows, studyMin } from './move';
 import { datesAhead, Fact } from './parts';
 import { view } from './size';
+import { PageSwitch, partOf, phone } from './phone';
 import { openRow } from './today';
 import { FixedList, WeekGrid } from './timetable';
 import { Sec, TuneLink } from './tune';
@@ -220,10 +221,10 @@ function Strip({ days }: { days: DayPlan[] }) {
             aria-label={dayLabel(x)}
             onClick={() => (pick.value = x.d)}
           >
-            <small>{x.d === today.value ? 'Today' : dayShort(x.d)}</small>
+            <small>{x.d === today.value && !phone.value ? 'Today' : dayShort(x.d)}</small>
             <b>{Number(x.d.slice(8))}</b>
             <DayBar x={x} />
-            <small class="n">{x.off ? 'Off' : holds(x).replace(' min', ' m')}</small>
+            <small class="n">{phone.value ? '' : x.off ? 'Off' : holds(x).replace(' min', ' m')}</small>
           </button>
         ))}
       </div>
@@ -484,7 +485,7 @@ const Hours = () => {
 const allDates = signal(false);
 function Later() {
   const l = datesAhead(),
-    cut = allDates.value ? l : l.slice(0, 6),
+    cut = allDates.value ? l : l.slice(0, phone.value ? 4 : 6),
     gs = guesses(),
     w = world.value;
   return (
@@ -711,6 +712,31 @@ export function Week() {
       .map((x) => x.id),
     left = ['fits', 'aim', 'load', 'missed', 'weeks', 'out'];
   const sum = v.days.reduce((a, x) => a + x.plan + x.did, 0);
+  if (phone.value) {
+    const l = WEEK_PARTS,
+      at = partOf('week', l),
+      X = P.hours;
+    return (
+      <div class="wk">
+        <PageSwitch page="week" l={l} say="What to see of the week" />
+        {away && (
+          <div class="row apart ph-away">
+            <b>The week of {Number(s.slice(8))} {monthShort(s)}</b>
+            <Btn tight onClick={() => { from.value = ''; pick.value = ''; }}>Back to this week</Btn>
+          </div>
+        )}
+        {at === 'day' && (days.length ? <Strip days={days} /> : <div class="page wk-one"><p class="none">The plan doesn't reach these days yet.</p></div>)}
+        {at === 'week' && (
+          <div class="page wk-under">
+            <p class="ph-say">{sum ? <><b>{long(sum)}</b> of study in these seven days.</> : 'Nothing is planned in these seven days yet.'}</p>
+            <div>{ids.filter((x) => x !== 'hours').map((x) => { const Y = P[x]; return <Y key={x} />; })}</div>
+            <TuneLink p="week" />
+          </div>
+        )}
+        {at === 'hours' && <div class="page wk-under"><div><X /></div></div>}
+      </div>
+    );
+  } // prettier-ignore
   return (
     <div class="wk">
       <header class="wk-title">
@@ -797,6 +823,11 @@ export function Week() {
     </div>
   );
 }
+const WEEK_PARTS: [string, string][] = [
+  ['day', 'Day by day'],
+  ['week', 'This week'],
+  ['hours', 'Timetable'],
+];
 const LoadSheet = () => {
   const v = weekView(plan.value, planned.value);
   return (

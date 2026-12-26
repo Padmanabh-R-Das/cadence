@@ -57,7 +57,7 @@ const Line = ({ r, d, v }: { r: Row; d: string; v: DayView }) => {
                 (r.a < 0 ? ', no time given yet' : `, until ${clock(r.b)}`)
               : `${long(r.b - r.a)}${r.done ? ', done' : ''}${r.s && !r.n.includes(subName(r.s)) ? `, ${subName(r.s)}` : ''}`}
         </small>
-        {!r.done && r.why && <small>{r.why}</small>}
+        {!r.done && r.why && <small class="why">{r.why}</small>}
       </>
     );
   return (

@@ -4,7 +4,7 @@ import { computed, signal } from '@preact/signals';
 import { Fragment, type ComponentChildren } from 'preact';
 import { parts } from '../data/parts';
 import { today, world } from '../data/store';
-import { addDays, dayShort, gap, long, monthShort, shortDate } from '../model/dates';
+import { addDays, dayShort, gap, long, monthShort } from '../model/dates';
 import { lastWeek, rays, showed } from '../model/parts/log';
 import { pageView } from '../model/parts/tune';
 import { Arc, Dot, Ring, Small, WeekRays } from './dials';
@@ -17,6 +17,7 @@ import { Share } from './log-share';
 import { calm } from './round';
 import { ScreenTime } from './screen';
 import { view } from './size';
+import { PageSwitch, partOf, phone, showPart } from './phone';
 import { TuneLink } from './tune';
 
 /** How many times four weeks the circle looks back. */
@@ -31,10 +32,12 @@ const short = (d: string) => `${Number(d.slice(8))}\u00a0${monthShort(d)}`;
 function pick(d: string, scroll = false) {
   chosen.value = d;
   back.value = Math.max(0, Math.floor(gap(d, today.value) / 28));
+  if (phone.value) showPart('log', 'days');
   requestAnimationFrame(() => {
-    const el = document.querySelector('.day-page')!,
+    const el = document.querySelector('.day-page'),
       stage = document.querySelector('.log-days'),
       behavior = calm() ? 'auto' : 'smooth';
+    if (!el) return;
     if (scroll) el.scrollIntoView({ behavior, block: 'start' });
     // on a laptop the circle stays in sight while the day comes up under it
     else if (stage && el.getBoundingClientRect().top > innerHeight * 0.72 && stage.getBoundingClientRect().top > 12)
@@ -103,7 +106,6 @@ const Turn = () => {
 export function Log() {
   const { w } = view.value,
     three = w >= 1180,
-    two = w >= 760,
     r = circle.value,
     open = gaps().length + reports().length,
     picked = day.value;
@@ -139,7 +141,7 @@ export function Log() {
     </section>
   );
   const look = <DayPage d={picked} onPick={(d) => pick(d)} field={!three} />;
-  const words = <Diary onPick={(d) => pick(d, true)} main={!open} first={two ? 8 : 4} />;
+  const words = <Diary onPick={(d) => pick(d, true)} main={!open} first={8} />;
   const what = (
     <section aria-label="What changed">
       <header class="lg-head"><h2>What changed</h2><span>Each can be taken back</span></header>
@@ -156,19 +158,26 @@ export function Log() {
     },
     ids = pageView(world.value, 'log').parts.map((x) => x.id).filter((x) => all[x]),
     beside = ['showed', 'week']; // these two are cards by themselves
-  if (!two)
+  if (phone.value) {
+    const l = [['days', 'Days'], ...(ids.includes('line') ? [['words', 'Your words']] : []), ['week', 'Looking back'], ...(ids.includes('share') ? [['share', 'Report']] : [])] as [string, string][],
+      at = partOf('log', l);
     return (
       <div class="log-page">
-        {hello}
-        {disc}
-        {chosen.value && <div class="row see-day"><Btn tight onClick={() => pick(picked, true)}>See {shortDate(picked)}</Btn></div>}
-        {fill}
-        {begin}
-        {ids.map((x) => (beside.includes(x) ? <Fragment key={x}>{all[x]()}</Fragment> : <div class="panel" key={x}>{all[x]()}</div>))}
-        <ScreenTime />
-        <TuneLink p="log" />
+        <PageSwitch page="log" l={l} say="What to see of your log" />
+        {at === 'days' && <>{fill}{begin}{disc}{ids.includes('look') && <div class="panel">{look}</div>}</>}
+        {at === 'words' && <div class="panel">{words}</div>}
+        {at === 'week' && (
+          <>
+            {ids.filter((x) => beside.includes(x)).map((x) => <Fragment key={x}>{all[x]()}</Fragment>)}
+            {ids.includes('changed') && <div class="panel">{what}</div>}
+            <ScreenTime />
+            <TuneLink p="log" />
+          </>
+        )}
+        {at === 'share' && <div class="panel"><Share /></div>}
       </div>
     );
+  }
   // the diary lies left of the day it belongs to, whatever else is chosen
   const under = ids.filter((x) => !beside.includes(x));
   if (under[0] === 'look' && under[1] === 'line') under.splice(0, 2, 'line', 'look');

@@ -11,6 +11,7 @@ import { Small } from './dials';
 import { Btn, Icon } from './kit';
 import { calm } from './round';
 import { view as win } from './size';
+import { PageSwitch, partOf, phone, Seg } from './phone';
 import { Bar, dayWord, far, go, home, inkOf, Nav, pages, type Page } from './roadmap-bits';
 import { openAddRoad, openCourse, openGoal, openOrder, openPhase } from './roadmap-forms';
 import {
@@ -296,7 +297,7 @@ function RoadBook({ wide }: { wide: boolean }) {
   }, [key]);
   const v = at || kept.current?.v,
     left = bare.value ? <Explained /> : <Stands />,
-    right = bare.value ? <Ways short={kind.value === 'map'} /> : <Next />;
+    right = bare.value ? <Ways short={!phone.value && kind.value === 'map'} /> : <Next />;
   const intro = v && (
     <>
       {v.dial()}
@@ -353,16 +354,7 @@ function RoadBook({ wide }: { wide: boolean }) {
 }
 
 const kind = signal('map'),
-  zoom = signal(1);
-const Seg = ({ l, v, set, say }: { l: [string, string][]; v: string; set: (v: string) => void; say: string }) => (
-  <div class="seg" role="group" aria-label={say}>
-    {l.map(([k, n]) => (
-      <button type="button" key={k} aria-pressed={v === k} onClick={() => set(k)}>
-        {n}
-      </button>
-    ))}
-  </div>
-);
+  zoom = signal(phone.peek() ? 4 : 1); // a whole course is too much for the width of a phone
 export function Roadmap() {
   const wide = win.value.w >= 960,
     last = pages.value[pages.value.length - 1];
@@ -372,22 +364,29 @@ export function Roadmap() {
     if (parts.value.miles.some((m) => m.src === 'practice' && m.ref && m.ref !== 'a2z'))
       void loadTracks().catch(() => {});
   }, []);
-  const map = last?.k !== 'aim';
+  const map = last?.k !== 'aim',
+    ph = phone.value,
+    l: [string, string][] = [
+      ['map', 'Star map'],
+      ...(ph ? [['next', bare.value ? 'Begin' : 'What is next'] as [string, string]] : []),
+      ['time', 'Timeline'],
+    ],
+    at = ph ? partOf('road', l) : kind.value;
+  // on a phone a goal or a milestone that is open has the whole page
+  if (ph && last && last.k !== 'aim')
+    return (
+      <div class="road-page">
+        <RoadBook wide={false} />
+      </div>
+    );
   return (
     <div class="road-page">
-      <Title />
-      {map && (
+      {ph && map && <PageSwitch page="road" l={l} say="How to see your road" />}
+      {(!ph || at !== 'map') && <Title />}
+      {map && (!ph || at === 'time') && (
         <div class="road-kind">
-          <Seg
-            l={[
-              ['map', 'Star map'],
-              ['time', 'Timeline'],
-            ]}
-            v={kind.value}
-            set={(v) => (kind.value = v)}
-            say="How to see your road"
-          />
-          {kind.value === 'time' && (
+          {!ph && <Seg l={l} v={kind.value} set={(v) => (kind.value = v)} say="How to see your road" />}
+          {at === 'time' && (
             <Seg
               l={[
                 ['1', 'Whole course'],
@@ -400,23 +399,23 @@ export function Roadmap() {
             />
           )}
           <small class="soft">
-            {kind.value === 'map' ? 'What has to come first, and what it opens.' : 'When everything comes.'}
+            {at === 'map' ? 'What has to come first, and what it opens.' : 'When everything comes.'}
           </small>
         </div>
       )}
-      {map && kind.value === 'map' ? (
+      {map && at === 'next' ? null : map && at === 'map' ? (
         <StarMap />
       ) : (
         <Road zoom={map ? zoom.value : 1} sketch={last?.k === 'aim' ? sketchOf(last.id) : null} />
       )}
-      {!(map && kind.value === 'map') && (goals.value.some((g) => g.by) || (theRoad.value?.dots.length || 0) > 0) && (
+      {!(map && at !== 'time') && (goals.value.some((g) => g.by) || (theRoad.value?.dots.length || 0) > 0) && (
         <p class="road-key" aria-hidden="true">
           <span class="goal">Goal</span>
           <span class="mile">Milestone</span>
           <span class="event">Event</span>
         </p>
       )}
-      <RoadBook wide={wide} />
+      {(!ph || !map || at === 'next') && <RoadBook wide={wide} />}
     </div>
   );
 }

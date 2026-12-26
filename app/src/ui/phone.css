@@ -1,0 +1,435 @@
+/* Cadence on a phone. Everything that is only so on a phone stands here, under .ph: one part at a time, the title in the bar,
+   the switch and the days of the week always within reach. Loaded pages bring their own rules later, so each rule here is one step stronger. */
+.app.ph {
+  --bar: calc(env(safe-area-inset-top) + 52px);
+  padding-top: 0;
+}
+html:has(.app.ph) {
+  scroll-padding: 112px 0 96px;
+}
+
+/* the bar: a title, a plus and the menu. It stays */
+.app.ph .bar {
+  position: sticky;
+  top: 0;
+  height: var(--bar);
+  padding: env(safe-area-inset-top) 10px 0 12px;
+  gap: 4px;
+  margin: 0;
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+}
+.app.ph .bar-n {
+  font: 600 var(--t7)/1.1 var(--serif);
+  letter-spacing: -0.01em;
+  margin-left: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.app.ph .clock-now {
+  font-size: var(--t4);
+  font-weight: 600;
+  white-space: nowrap;
+  margin-left: 8px;
+}
+.app.ph .tool {
+  min-width: 44px;
+  height: 44px;
+}
+.app.ph main h1:not(.day-panel h1) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the five parts at the thumb: letters that never touch each other */
+.app.ph .tabs {
+  grid-auto-columns: minmax(0, 1fr);
+  padding-inline: 2px;
+  -webkit-text-size-adjust: 100%;
+}
+.app.ph .tab {
+  min-width: 0;
+  font-size: min(var(--t1), 3.4vw);
+  padding-inline: 1px;
+}
+
+/* one part at a time */
+.ph-switch {
+  position: sticky;
+  top: var(--bar);
+  z-index: 5;
+  margin: 0 -16px 10px;
+  padding: 6px 12px 8px;
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+}
+.ph-switch .seg {
+  overflow: visible;
+}
+.ph-switch .seg button {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  padding: 4px 6px;
+  font-size: min(var(--t3), 3.9vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app.today .ph-switch {
+  margin: 0 0 10px;
+  padding-inline: 0;
+}
+.app.ph.today .ph-switch {
+  background: linear-gradient(var(--ground) 85%, transparent);
+}
+
+/* Today: rows of one glance, and the parts as a sheet of cards, two beside each other */
+.app.ph .day-panel {
+  overflow: visible;
+}
+.app.ph .day-panel > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  padding: 13px 16px 10px;
+}
+.app.ph .day-panel h1 {
+  font-size: var(--t5);
+}
+.app.ph .dl {
+  grid-template-columns: 74px minmax(0, 1fr) 44px;
+  padding: 0 6px 0 14px;
+}
+.app.ph .dl + .dl::before {
+  left: 88px;
+}
+.app.ph .dl-tick {
+  width: 44px;
+  height: 44px;
+  margin-top: 0;
+}
+.app.ph .dl.quiet > .t,
+.app.ph .dl.quiet > .w {
+  padding: 7px 0;
+}
+.app.ph .book {
+  margin: 0;
+}
+.app.ph .book > .page.home-page {
+  background: none;
+  box-shadow: none;
+  padding: 0 0 12px;
+  min-height: 0;
+}
+.app.ph .group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+.app.ph .group > h3,
+.app.ph .group > .mini-btn {
+  grid-column: 1 / -1;
+  margin: 0 !important;
+  border: 0;
+  padding-bottom: 0;
+}
+.app.ph .group > .mini-btn {
+  justify-self: start;
+  min-height: 44px;
+}
+.app.ph .group .entry-part {
+  width: auto;
+  margin: 0;
+  padding: 11px 13px 12px;
+  min-height: 84px;
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  gap: 4px;
+  background: var(--hi), var(--card);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--lift);
+  border-radius: 14px;
+}
+.app.ph .group .entry-part > .bar44 {
+  order: 0;
+  margin: -10px 0 -14px;
+}
+.app.ph .group .entry-part b {
+  font-size: var(--t3);
+}
+.app.ph .group .entry-part small {
+  font-size: var(--t2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.app.ph .book > .page:not(.home-page) {
+  min-height: calc(100dvh - 150px);
+  border-radius: 16px;
+  padding: 6px 18px 28px;
+}
+.app.ph .part-nav {
+  position: sticky;
+  top: var(--bar);
+  z-index: 3;
+  margin: 0 -18px;
+  padding: 2px 18px;
+  background: var(--card);
+  border-radius: 16px 16px 0 0;
+}
+
+/* the running clock: the wheel is gone at once, the clock comes at once, nothing slides through anything */
+.app.ph .disc {
+  transition: none;
+}
+.app.ph .stage.on .deep {
+  display: none;
+}
+.app.ph .hour {
+  animation: come 0.2s;
+}
+.app.ph .hour .clock,
+.app.ph .hour .under,
+.app.ph .hour .panel {
+  animation: none;
+}
+.app.ph .hour.leaving {
+  display: none;
+}
+
+/* Week: the seven days stay in reach under the switch */
+.app.ph.week .wk {
+  padding: 0;
+}
+.app.ph.week .wk .ph-switch {
+  margin-bottom: 0;
+}
+.app.ph .wk-strip {
+  position: sticky;
+  top: calc(var(--bar) + 60px);
+  z-index: 4;
+  margin: 0 -16px 10px;
+  padding: 4px 10px 6px;
+  gap: 2px;
+  border-radius: 0;
+  background: var(--ground);
+  box-shadow: 0 1px 0 var(--line);
+  -webkit-text-size-adjust: 100%;
+}
+.app.ph .wk-strip button {
+  padding: 5px 0 6px;
+  gap: 2px;
+  min-height: 52px;
+  align-content: center;
+  overflow: hidden;
+}
+.app.ph .wk-strip small {
+  font-size: min(var(--t1), 3.4vw);
+}
+.app.ph .wk-strip small.n {
+  display: none;
+}
+.app.ph .wk-strip b {
+  font-size: min(var(--t5), 5vw);
+}
+.app.ph .wk-strip .wk-bar {
+  width: 62%;
+  margin: 2px 0 0;
+}
+.app.ph .wk-one,
+.app.ph .wk-under {
+  margin-inline: -4px;
+  border-radius: 16px;
+  padding: 14px 16px 18px;
+}
+.app.ph .wk-under {
+  margin-top: 0;
+}
+.app.ph .wk-line {
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+}
+.app.ph .wk-line .do .btn {
+  background: none;
+  box-shadow: none;
+  color: var(--act);
+  padding-inline: 6px;
+  min-height: 44px;
+  margin: -6px -6px 0 0;
+}
+.app.ph .ph-away {
+  padding: 8px 2px 10px;
+}
+.app.ph .ph-say {
+  padding-bottom: 12px;
+  color: var(--soft);
+}
+.app.ph .ph-say b {
+  font: 600 var(--t7)/1.1 var(--serif);
+  color: var(--text);
+}
+
+/* Practice, Log, Roadmap and the pages of text */
+.app.ph .ph-parts > .page {
+  border-radius: 16px;
+  padding: 16px 16px 18px;
+  margin: 0 -4px 12px;
+}
+.app.ph .trks {
+  margin: 0 -4px 12px;
+}
+.app.ph .back-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 4px 0 10px;
+}
+.app.ph .log-page {
+  padding-top: 0;
+  gap: 12px;
+}
+.app.ph .log-page .ph-switch {
+  margin-bottom: -2px;
+}
+.app.ph .log-page .panel {
+  margin-inline: -4px;
+}
+.app.ph .ray-key {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  justify-content: stretch;
+}
+.app.ph .road-kind {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.app.ph .road-kind .ph-switch {
+  margin-bottom: 0;
+}
+.app.ph .road-kind > small {
+  display: none;
+}
+.app.ph .road-title {
+  padding: 0;
+  margin: 4px 2px 12px;
+}
+.app.ph .road-page > .book {
+  margin-top: 0;
+}
+.app.ph .wk-title,
+.app.ph .mo-head {
+  margin: 2px 2px 12px;
+  padding: 0;
+  gap: 8px;
+}
+.app.ph .wk-title p,
+.app.ph .mo-head p {
+  font-size: var(--t3);
+  margin: 0;
+}
+.app.ph .br-d button {
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+}
+
+/* what lies over the page */
+.app.ph ~ .mini {
+  bottom: calc(env(safe-area-inset-bottom) + 72px);
+  left: 10px;
+  right: 10px;
+  max-width: none;
+}
+
+.app.ph .ph-switch .seg {
+  max-width: none;
+}
+.app.ph .ph-switch .seg button {
+  text-align: center;
+}
+.app.ph .ph-switch .seg button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--k, var(--sun)) 17%, var(--card));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k, var(--sun)) 38%, transparent);
+}
+.app.ph .notes:empty {
+  display: none;
+}
+.app.ph .centre {
+  padding-bottom: 8px;
+}
+.app.ph .turn-hint {
+  margin-top: 8px;
+}
+/* the reason stands in the task itself, one tap away: a list is for finding */
+.app.ph .wk-line .why {
+  display: none;
+}
+.app.ph .wk-head > .bigbar > p {
+  display: none;
+}
+
+.app.ph .bar-n {
+  line-height: 1.3;
+}
+/* times keep one size, so that a column of them always lines up */
+.app.ph .wk-line .at,
+.app.ph .dl > .w,
+.app.ph .centre .when,
+.app.ph .row.go .btn,
+.app.ph .facts .k {
+  -webkit-text-size-adjust: 100%;
+}
+.app.ph .row.go .btn {
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .app.ph {
+    padding-inline: 0;
+  }
+  .app.ph .centre {
+    padding-inline: 24px;
+  }
+}
+
+/* a line with a large button: the words keep the width, the button stands under them */
+.app.ph .facts > li {
+  grid-template-columns: 66px minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.app.ph .facts > li:has(> .btn, > .row, > span > .btn) {
+  grid-template-columns: 66px minmax(0, 1fr);
+}
+.app.ph .facts > li:has(> .btn, > .row, > span > .btn) > :last-child {
+  grid-column: 2;
+  justify-self: start;
+}
+.app.ph .facts .wk-two {
+  flex-direction: row;
+}
+
+body:has(.app.ph) .sheet {
+  background: var(--card);
+}
+
+/* columns of dates and numbers, and drawings with words in them, keep their size: only text to be read grows with the phone's letters */
+.app.ph
+  :is(.road-list .when, .diary-line > b, .stop, .trk, .tt-row > b, .tt-top, .br-d b, .db, .road, .num-dial, .bigbar) {
+  -webkit-text-size-adjust: 100%;
+}
+.app.ph .facts > li:has(> .t:first-child) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.app.ph .facts > li:has(> .t:first-child) > :last-child:not(.t) {
+  grid-column: 2;
+  justify-self: end;
+}

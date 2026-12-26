@@ -2,6 +2,7 @@
 import { signal } from '@preact/signals';
 import { render } from 'preact';
 import { useEffect } from 'preact/hooks';
+import { opened } from './book';
 import { Btn, Icon } from './kit';
 import { asking, Face, mmss } from './hour';
 import { large, pause, planned, running, sec, setLevel, spent, stepsOf } from './live';
@@ -18,6 +19,7 @@ function Small({ out }: { out?: boolean }) {
     next = stepsOf(r).find((x) => !x.st),
     open = () => {
       large.value = true;
+      opened.value = '';
       location.hash = '#today';
       if (out) (globalThis as unknown as Window).focus();
     };

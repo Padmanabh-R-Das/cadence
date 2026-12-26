@@ -57,13 +57,13 @@ export function Stage() {
           : Math.min(1400, Math.max(1080, w * 0.972)),
     ),
     band = size * (phone ? 0.042 : 0.032),
-    topY = phone ? 46 : desk ? 84 : 58,
+    topY = phone ? 30 : desk ? 84 : 58,
     three = desk,
     high = h - (phone ? 56 + 84 : desk ? 20 : 84),
     D = Math.round(
       three
         ? Math.min(680, Math.max(400, high - 40), w - 660)
-        : Math.min(phone ? 372 : 460, w - 28, Math.max(300, high * 0.62)),
+        : Math.min(phone ? 316 : 460, w - 28, Math.max(300, high * 0.62)),
     );
   const cy = three ? Math.max(high, D + 20) / 2 - 4 : D / 2 + 6,
     dy = cy - (topY + size / 2);
@@ -110,7 +110,7 @@ export function Stage() {
             height: `${size}px`,
             top: `${topY + 90}px`,
             marginLeft: `${-size / 2}px`,
-            transform: on ? `translate(${w / 2 - mid}px, ${dy}px) scale(${D / size})` : 'none',
+            transform: on && !phone ? `translate(${w / 2 - mid}px, ${dy}px) scale(${D / size})` : 'none',
           }}
         >
           <Wheel size={size} band={band} />

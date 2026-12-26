@@ -8,7 +8,8 @@ import type { Row } from '../model/planner';
 import type { Task } from '../model/types';
 import { openExam, openTask } from './forms';
 import type { Word } from '../model/show';
-import { Book } from './book';
+import { Book, opened } from './book';
+import { PageSwitch, partOf, phone } from './phone';
 import { begin, close, large, stepsOf } from './live';
 import { backToNow, colourOf } from './wheel';
 import { DESK, view } from './size';
@@ -234,7 +235,7 @@ function Line({ r, now }: { r: Row; now: boolean }) {
           {what}
           {r.a >= 0 && r.b > r.a && `, ${long(r.b - r.a)}`}
         </small>
-        {why && !r.done && <em>{why}</em>}
+        {why && !r.done && (now || !phone.value) && <em>{why}</em>}
       </button>
       {r.type === 'session' &&
         (r.done ? (
@@ -293,10 +294,13 @@ export function Today() {
     msg = Object.values(buckets.value.setup || {}).find(
       (x) => x.id === 'msg' && x.k === 'msg' && !x.del && x.d === p.today,
     );
+  const ph = phone.value,
+    part = ph ? partOf('today', DAY_PARTS) : '',
+    alone = ph && !!opened.value; // a part that is open has the whole phone
+  if (alone) return <Book wide={false} />;
   return (
     <div class="today-page">
       <Stage />
-      {view.value.w < DESK && !large.value && <DayPanel />}
       <div class="notes">
         {msg && (
           <div class="notice">
@@ -344,10 +348,16 @@ export function Today() {
           </div>
         )}
       </div>
-      <Book wide={view.value.w >= 960} />
+      {ph && !large.value && <PageSwitch page="today" l={DAY_PARTS} say="What to see of today" />}
+      {view.value.w < DESK && !large.value && part !== 'parts' && <DayPanel />}
+      {(!ph || (part === 'parts' && !large.value)) && <Book wide={view.value.w >= 960} />}
     </div>
   );
 }
+const DAY_PARTS: [string, string][] = [
+  ['day', 'The day'],
+  ['parts', 'Your parts'],
+];
 
 /** Today in order, on the page "Hour by hour". */
 export function HourList() {

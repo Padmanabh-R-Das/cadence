@@ -235,6 +235,9 @@ h3.pr-ask {
   inset: 0;
 }
 .num-dial > b {
+  /* the number stands over its bar, not on it */
+  align-self: start;
+  padding-top: 2px;
   position: relative;
   font: 700 var(--t3)/1 var(--font);
   font-feature-settings: 'lnum', 'tnum';
@@ -478,13 +481,9 @@ p.kept {
   font-weight: 600;
 }
 .back-head {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+  display: grid;
+  gap: 10px;
   margin: 10px 0 2px;
-}
-.back-head svg {
-  flex: none;
 }
 .back-head b {
   display: block;
@@ -497,10 +496,16 @@ p.kept {
   display: block;
   margin-top: 2px;
 }
-.svg-num {
-  font: 700 var(--t7) var(--font);
-  fill: var(--text);
-  font-feature-settings: 'lnum';
+.days30 {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 42px;
+}
+.days30 i {
+  flex: 1 1 0;
+  border-radius: 2px;
+  background: var(--hole);
 }
 
 /* a wide enough page keeps everything of a line on one line */

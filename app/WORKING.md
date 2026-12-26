@@ -7,12 +7,12 @@ More than one session edits this app, sometimes in the same hour. The app that s
 3. `npx tsc --noEmit && npx vitest run && npx vite build` before every push. Pushing to `main` publishes the app.
 4. This repository is public: no names, addresses, account emails, keys or private plans, in code, tests or commit messages.
 
-| Place | What it holds |
-| --- | --- |
-| `src/model/` | All rules, as pure functions without a screen: the planner, reading typed lines, steps, quizzes, the running hour. `parts/` holds the rules of single sections |
-| `src/data/` | What is stored, merged, undone and sent; `session.ts` and `parts.ts` are the doors the screens use |
-| `src/content/`, `public/checks/` | Syllabi, practice tracks, questions |
-| `src/ui/` | The screens. `wheel`, `stage`, `hour`, `mini`, `book` and `parts` are Today; `round`, `dials`, `kit` are shared |
+| Place                            | What it holds                                                                                                                                                  |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/model/`                     | All rules, as pure functions without a screen: the planner, reading typed lines, steps, quizzes, the running hour. `parts/` holds the rules of single sections |
+| `src/data/`                      | What is stored, merged, undone and sent; `session.ts` and `parts.ts` are the doors the screens use                                                             |
+| `src/content/`, `public/checks/` | Syllabi, practice tracks, questions                                                                                                                            |
+| `src/ui/`                        | The screens. `wheel`, `stage`, `hour`, `mini`, `book` and `parts` are Today; `round`, `dials`, `kit` are shared                                                |
 
 What must stay, whatever is redrawn: one student action is one change with an undo; steps can be added, renamed, moved and removed, and count; time never closes a task, only what was shown or the student's own word, and the two are never mixed up; nothing is said that the data doesn't hold; everything works offline and without an account; light and dark, laptop and phone, are equally finished.
 
@@ -33,3 +33,14 @@ Decided by Prince on 26 December 2026, after he put it beside his old Cadence: c
 `model/parts/stars.ts` joins goals, milestones and ladder steps by what has to come first. The student's own choice lives in `pq` (a list of ids) on that item; without it the order is worked out. A ladder step that is also a milestone is one star. `branches()` sorts the stars under their goals and `tree()` gives each its place on the ring. `ui/roadmap-map.tsx` draws that twice, on purpose: a tree with names for a laptop, and rails under a small picture for a phone (below 760 px of room). The timeline stays beside it for the question "when", and can be drawn closer.
 
 A map for somebody new comes from three places: their exams, the seven ready roads worked out with their own dates (`seeds` in `data/road.ts`, dashed, stored nowhere until taken), and `model/parts/grow.ts`, which turns a goal in plain words into five joined steps without any AI. A connected AI can draw a better one with the `road` change in `model/ops.ts`.
+
+## The phone
+
+A phone (below 760 px) is not the laptop page made narrow. `ui/phone.tsx` and `ui/phone.css` hold what is different:
+
+- One part at a time. `PageSwitch` stands under the title and stays there; each page lists its parts (`partOf`, `showPart`). A laptop shows the same parts beside each other.
+- The page's title is in the bar, the bar stays, and a second tap on the open tab leads to its beginning. Each tab is found where it was left. Pages change at once: a cross-fade of two pages reads as a fault on a small screen.
+- A part of Today that is open has the whole phone, and the phone's back button closes it.
+- The wheel does not turn into the clock here. It goes, and the clock comes.
+- Columns of dates and numbers do not grow with the phone's letters; text to be read does. Check every change at 320, 360 and 412 px, and with letters at 130 %.
+- Every rule in `phone.css` begins with `.app.ph`, because pages load their own styles later.
