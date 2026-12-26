@@ -298,35 +298,6 @@
 .fd-bar .in[type='search'] {
   flex: 1 1 180px;
 }
-.seg {
-  display: flex;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--well);
-  box-shadow: inset 0 0 0 1px var(--line);
-  max-width: 100%;
-  overflow-x: auto;
-}
-.seg button {
-  padding: 7px 12px;
-  border-radius: 8px;
-  font-size: var(--t3);
-  font-weight: 500;
-  color: var(--soft);
-  white-space: nowrap;
-}
-.seg button[aria-pressed='true'] {
-  background: var(--raise);
-  color: var(--text);
-  font-weight: 600;
-}
-.seg i {
-  font-style: normal;
-  color: var(--faint);
-  font-size: var(--t2);
-  margin-left: 3px;
-}
 .in.tall {
   min-height: 260px;
   resize: vertical;

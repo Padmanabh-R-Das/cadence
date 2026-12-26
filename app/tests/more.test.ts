@@ -55,3 +55,14 @@ it('reads light text without ever making HTML of it', () => {
   expect(blocks('## Aim\n- one\n- two\n\n1. first\n> said\nplain').map((x) => x.k)).toEqual(['h', 'ul', 'ol', 'q', 'p']);
   expect(bits('go to https://a.in/b. **now** [x](http://no.in)')).toEqual(['go to ', { a: 'a.in/b', to: 'https://a.in/b' }, '. ', { b: 'now' }, ' [x](http://no.in)']);
 }); // prettier-ignore
+
+it('lets an AI draw a whole road, each step joined to those before it, and refuses one without days', () => {
+  tell({ do: 'road', goal: 'Learn Rust', by: '2027-06-30', steps: [{ title: 'The first book read', by: '2027-02-01' }, { title: 'One small tool made', by: '2027-04-01', needs: [1] }, { title: 'A change accepted', by: '2027-06-01', needs: [1, 2, 3, 9] }] }); // prettier-ignore
+  const w = S.world.value,
+    g = w.goals.find((x) => x.n === 'Learn Rust')!,
+    m = Object.values(S.buckets.value.setup).filter((x) => x.k === 'mile' && x.g === g.id);
+  expect(m).toHaveLength(3);
+  expect(m.map((x) => (x.pq as string[]).length)).toEqual([0, 1, 2]);
+  tell({ do: 'road', goal: 'No days', steps: [{ title: 'Something' }] });
+  expect(S.world.value.goals.some((x) => x.n === 'No days')).toBe(false);
+});

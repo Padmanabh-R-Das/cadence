@@ -68,24 +68,35 @@ const AimDial = ({ id }: { id: string }) => {
     </Small>
   );
 };
-export const Ways = () => (
+/** short: the star map above shows the ready roads already, so only the other ways are named. */
+export const Ways = ({ short }: { short?: boolean }) => (
   <>
-    <header class="road-head">
-      <h2>{bare.value ? 'Where should it lead?' : 'A ready road'}</h2>
-    </header>
-    <p class="hint">See the whole road to an aim before anything is added. The dot shows how soon it is.</p>
-    <div class="road-aims">
-      {AIMS.map((a) => (
-        <button type="button" class="entry-part" key={a.id} id={`road-aim-${a.id}`} onClick={() => startAim(a.id)}>
-          <AimDial id={a.id} />
-          <span>
-            <b>{a.n}</b>
-            <small>{monthOf(dayOf(a.id))}</small>
-          </span>
-        </button>
-      ))}
-    </div>
-    <h3 class="road-or">Or begin another way</h3>
+    {!short && (
+      <>
+        <header class="road-head">
+          <h2>{bare.value ? 'Where should it lead?' : 'A ready road'}</h2>
+        </header>
+        <p class="hint">See the whole road to an aim before anything is added. The dot shows how soon it is.</p>
+        <div class="road-aims">
+          {AIMS.map((a) => (
+            <button type="button" class="entry-part" key={a.id} id={`road-aim-${a.id}`} onClick={() => startAim(a.id)}>
+              <AimDial id={a.id} />
+              <span>
+                <b>{a.n}</b>
+                <small>{monthOf(dayOf(a.id))}</small>
+              </span>
+            </button>
+          ))}
+        </div>
+      </>
+    )}
+    {short ? (
+      <header class="road-head">
+        <h2>Other ways to begin</h2>
+      </header>
+    ) : (
+      <h3 class="road-or">Or begin another way</h3>
+    )}
     <div class="road-aims">
       {(
         [

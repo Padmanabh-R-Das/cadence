@@ -66,7 +66,11 @@ function Menu() {
           s="When you study, how much, and your classes"
           onClick={() => openSheet('Study times', () => <Times />)}
         />
-        <Item t="Change the plan with AI" s="Works with ChatGPT, Gemini, Claude or any other" onClick={openAI} />
+        <Item
+          t="Change the plan with AI"
+          s="Works with ChatGPT, Gemini, Claude or any other"
+          onClick={() => openAI()}
+        />
         <Item t="Phone reminders" s="Put exams and study times in your calendar" onClick={openRemind} />
         <Item t="History" s="See what changed, and take it back" onClick={() => openSheet('History', () => <Hist />)} />
         <Item

@@ -24,6 +24,8 @@ export interface Goal extends Item {
   st?: string | null;
   /** the day the student said it was reached */
   done?: string | null;
+  /** the stars that have to come first, when the student said so (see stars.ts) */
+  pq?: string[] | null;
 }
 /** Where a milestone's number comes from. "yes" has no number: it is passed, or not yet. */
 export type Source = 'typed' | 'practice' | 'marks' | 'push' | 'yes';
@@ -52,6 +54,7 @@ export interface Mile extends Item {
   /** the day it was reached, and the student's words on it */
   dn?: string | null;
   nt?: string | null;
+  pq?: string[] | null;
 }
 /** A stretch of the course with one aim. Its habits, tasks and events are ordinary tasks and events with "ph". */
 export interface Phase extends Item {
@@ -78,6 +81,7 @@ export interface Rung extends Item {
   url?: string | null;
   /** the day it was closed */
   d?: string | null;
+  pq?: string[] | null;
 }
 /** The student's one line about a day. */
 export interface Line extends Item {

@@ -25,6 +25,7 @@ import {
   view,
   type PageView,
 } from './roadmap-pages';
+import { StarMap } from './roadmap-map';
 import { Road } from './roadmap-road';
 import { aimPage, Explained, pastePage, readyPage, sketchOf, startPage, Ways } from './roadmap-start';
 import './roadmap.css';
@@ -295,7 +296,7 @@ function RoadBook({ wide }: { wide: boolean }) {
   }, [key]);
   const v = at || kept.current?.v,
     left = bare.value ? <Explained /> : <Stands />,
-    right = bare.value ? <Ways /> : <Next />;
+    right = bare.value ? <Ways short={kind.value === 'map'} /> : <Next />;
   const intro = v && (
     <>
       {v.dial()}
@@ -351,6 +352,17 @@ function RoadBook({ wide }: { wide: boolean }) {
   );
 }
 
+const kind = signal('map'),
+  zoom = signal(1);
+const Seg = ({ l, v, set, say }: { l: [string, string][]; v: string; set: (v: string) => void; say: string }) => (
+  <div class="seg" role="group" aria-label={say}>
+    {l.map(([k, n]) => (
+      <button type="button" key={k} aria-pressed={v === k} onClick={() => set(k)}>
+        {n}
+      </button>
+    ))}
+  </div>
+);
 export function Roadmap() {
   const wide = win.value.w >= 960,
     last = pages.value[pages.value.length - 1];
@@ -360,11 +372,44 @@ export function Roadmap() {
     if (parts.value.miles.some((m) => m.src === 'practice' && m.ref && m.ref !== 'a2z'))
       void loadTracks().catch(() => {});
   }, []);
+  const map = last?.k !== 'aim';
   return (
     <div class="road-page">
       <Title />
-      <Road sketch={last?.k === 'aim' ? sketchOf(last.id) : null} />
-      {(goals.value.some((g) => g.by) || (theRoad.value?.dots.length || 0) > 0) && (
+      {map && (
+        <div class="road-kind">
+          <Seg
+            l={[
+              ['map', 'Star map'],
+              ['time', 'Timeline'],
+            ]}
+            v={kind.value}
+            set={(v) => (kind.value = v)}
+            say="How to see your road"
+          />
+          {kind.value === 'time' && (
+            <Seg
+              l={[
+                ['1', 'Whole course'],
+                ['4', 'A year'],
+                ['14', 'Three months'],
+              ]}
+              v={String(zoom.value)}
+              set={(v) => (zoom.value = Number(v))}
+              say="How close"
+            />
+          )}
+          <small class="soft">
+            {kind.value === 'map' ? 'What has to come first, and what it opens.' : 'When everything comes.'}
+          </small>
+        </div>
+      )}
+      {map && kind.value === 'map' ? (
+        <StarMap />
+      ) : (
+        <Road zoom={map ? zoom.value : 1} sketch={last?.k === 'aim' ? sketchOf(last.id) : null} />
+      )}
+      {!(map && kind.value === 'map') && (goals.value.some((g) => g.by) || (theRoad.value?.dots.length || 0) > 0) && (
         <p class="road-key" aria-hidden="true">
           <span class="goal">Goal</span>
           <span class="mile">Milestone</span>

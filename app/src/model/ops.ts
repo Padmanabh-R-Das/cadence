@@ -63,6 +63,7 @@ export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"
 {"do":"vacation","date":"first day","until":"last day"}  (no classes, more study)
 {"do":"study_time","class_day_minutes":120,"free_day_minutes":240}
 {"do":"solved","problem":"lc-two-sum","title":"Two Sum","alone":true}
+{"do":"road","goal":"a long goal","by":"YYYY-MM-DD","steps":[{"title":"...","by":"YYYY-MM-DD","needs":[1]}]}  (4 to 12 dated steps for the star map; "needs" are the numbers of the steps that come before it)
 {"do":"message","text":"one short line shown on Today"}
 {"do":"brief","date":"YYYY-MM-DD","text":"where things stand, in short lines"}  (one for each day, shown on Briefing)
 {"do":"finding","title":"what was found out","text":"why it matters","action":"what to do with it","effort":"30 min","when":"this week","area":"an area of life, or empty","url":"https://..."}
@@ -380,6 +381,33 @@ export function readOps(list: unknown[], by = 'ai'): Read {
         note = x;
         ok.push({ say: `Show on Today: "${x}"`, changes: [{ b: 'setup', id: 'msg', f: { k: 'msg', n: x, d: t0 } }] });
       }
+    } else if (what === 'road') {
+      const goal = str(o.goal, 90),
+        l = (Array.isArray(o.steps) ? o.steps : [])
+          .map((x) => (x && typeof x === 'object' ? x : {}) as Record<string, unknown>)
+          .map((x) => ({ n: str(x.title, 90), by: x.by, needs: Array.isArray(x.needs) ? x.needs : null }))
+          .slice(0, 24);
+      if (goal.length < 3 || !inRange(o.by) || !l.length || l.some((x) => x.n.length < 3 || !inRange(x.by))) {
+        no('it needs a goal, its day, and steps with a title and a day each');
+        continue;
+      }
+      const old = w.goals.find((g) => String(g.n).toLowerCase() === goal.toLowerCase()),
+        g = old?.id || newId('g'),
+        ids = l.map(() => newId('m'));
+      ok.push({
+        say: `Add the road to "${goal}", ${l.length} steps`,
+        changes: [
+          { b: 'setup', id: g, f: { k: 'goal', n: goal, by: String(o.by), ...(old ? {} : { o: w.goals.length }) } },
+          ...l.map((x, i) => ({
+            b: 'setup',
+            id: ids[i],
+            f: {
+              k: 'mile', n: x.n, g, src: 'yes', to: 1, from: t0, by: String(x.by),
+              pq: x.needs ? [...new Set(x.needs.map((q) => ids[Number(q) - 1]).filter((q) => q && q !== ids[i]))] : i ? [ids[i - 1]] : [],
+            },
+          })), // prettier-ignore
+        ],
+      });
     } else if (what === 'brief') {
       const d = o.date ? String(o.date) : t0,
         x = text(o.text, 8000);

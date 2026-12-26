@@ -15,7 +15,8 @@ const wish = signal(''),
   pasted = signal(''),
   result = signal<Read | null>(null);
 /** Opens the sheet with empty boxes. */
-export function openAI() {
+export function openAI(ask = '') {
+  if (ask) wish.value = ask;
   pasted.value = '';
   result.value = null;
   openSheet('Change the plan with AI', () => <AI />);

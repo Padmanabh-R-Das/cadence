@@ -2,9 +2,13 @@
 import { computed } from '@preact/signals';
 import { branch } from '../content';
 import { results } from '../model/parts/results';
+import { aimDay, aimPlan, AIMS, takeAim } from '../model/parts/aims';
 import { courseYears, goalViews, ladderViews, mileViews, phaseView, road } from '../model/parts/roadmap';
 import { parts, tracks } from './parts';
-import { today, world } from './store';
+import { branches, starsOf, type Branch, type Star } from '../model/parts/stars';
+import { partsOf } from '../model/parts/types';
+import { apply } from './merge';
+import { buckets, today, world } from './store';
 
 export const years = computed(() => courseYears(world.value, branch(world.value.me.branch)?.len));
 export const miles = computed(() => mileViews(world.value, parts.value, tracks.value, today.value));
@@ -24,3 +28,63 @@ export const bare = computed(() => {
   const p = parts.value;
   return !p.goals.length && !p.miles.length && !p.phases.length && !p.ladders.length;
 });
+
+/** Every star of the student: goals, milestones, steps, and the exams that are coming. */
+export const stars = computed((): Star[] => {
+  const m = miles.value,
+    w = world.value;
+  return [
+    ...starsOf(goals.value, [...m.missed, ...m.open, ...m.done], ladders.value, parts.value),
+    ...w.dated
+      .filter((e) => e.k === 'exam' && e.st !== 'skip' && e.d >= today.value)
+      .slice(0, 14)
+      .map((e): Star => {
+        const l = e.s ? w.tops.filter((t) => t.s === e.s).slice(0, e.cov || undefined) : [];
+        return { id: e.id, k: 'exam', n: e.n, by: e.d, is: 'next', part: l.length ? l.filter((t) => t.d).length / l.length : 0, line: 'exam|' + e.id, g: 'exams', needs: [], own: false }; // prettier-ignore
+      }),
+  ];
+});
+const SITES: Record<string, string> = { a2z: 'Striver A2Z', cf: 'Codeforces', lc: 'LeetCode', cses: 'CSES', usaco: 'USACO', nc: 'NeetCode 150' }; // prettier-ignore
+const lineName = (phases: { id: string; n: string }[]) => (line: string, l: Star[]) => {
+  const k = line.slice(line.indexOf('|') + 1),
+    [kind, ref = ''] = k.split(/:(.*)/);
+  if (line.startsWith('ladder|')) return '';
+  if (kind === 'stage') return phases.find((p) => p.id === ref)?.n || '';
+  if (kind === 'practice') return tracks.value.find((t) => t.id === ref)?.n || SITES[ref] || 'Problems solved';
+  if (ref.startsWith('cf:')) return SITES.cf;
+  return l[0].n.match(/[\p{L}₹][\p{L}\p{N}₹+]*/u)?.[0] || '';
+};
+/** The student's own map, branch by branch. */
+export const map = computed((): Branch[] => {
+  const g = goals.value;
+  return branches(
+    stars.value,
+    [
+      ...[...g.filter((x) => !x.reached), ...g.filter((x) => x.reached)].map((x) => ({ id: x.id, n: x.n })),
+      ...ladders.value.map((x) => ({ id: x.id, n: x.n })),
+      { id: 'exams', n: 'Exams ahead' },
+      { id: '', n: 'Other steps' },
+    ],
+    lineName(parts.value.phases),
+  );
+});
+/** Roads that could be taken, drawn for this student with their own dates. Nothing of it is stored until they say so. */
+export const seeds = computed((): Branch[] =>
+  AIMS.filter((a) => !parts.value.goals.some((g) => g.id === `am-${a.id}-goal`)).flatMap((a) => {
+    const w = world.value,
+      t = today.value,
+      by = aimDay(a.id, w, years.value, t),
+      p = aimPlan(a.id, by, w, parts.value, t);
+    if (!p) return [];
+    const take = takeAim(a.id, by, p.parts.map((x) => x.id), w, parts.value, t), // prettier-ignore
+      next = partsOf(apply(buckets.value, take.changes, 1)),
+      m = mileViews(w, next, tracks.value, t),
+      id = `am-${a.id}-goal`,
+      l = starsOf(goalViews(next, m), [...m.missed, ...m.open, ...m.done], [], next).filter((x) => x.g === id);
+    return branches(
+      l.map((x) => ({ ...x, seed: true })),
+      [{ id, n: a.n, seed: true }],
+      lineName(next.phases),
+    );
+  }),
+);
