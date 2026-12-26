@@ -20,10 +20,13 @@ const written = (s: Subject) =>
   world.value.dated.some(
     (e) => e.k === 'exam' && e.s === s.id && e.d < today.value && e.st !== 'skip' && !isPart(e) && !e.cov,
   );
+/** Out of the plan because it is over, not because it waits. */
+const isOver = (s: Subject) =>
+  written(s) || /\b(paper is written|papers are written|finished|is over|completed)\b/i.test(s.why || '');
 const lineOf = (s: Subject) => {
   const e = nextExam(s.id),
     n = nextRow(s.id);
-  if (written(s)) {
+  if (written(s) || (s.off && isOver(s))) {
     const p = papersOf(world.value, s.id)[0];
     return p ? `Paper written, ${p.got} of ${p.of}` : 'Paper written';
   }
@@ -79,11 +82,19 @@ export function Subjects() {
       .sort((a, b) => (nextExam(a.id)?.d || '9').localeCompare(nextExam(b.id)?.d || '9') || a.o - b.o),
     side = live.filter((s) => s.kd === 'side'),
     past = live.filter((s) => s.kd !== 'side' && written(s)),
-    held = w.subs.filter((s) => s.off),
+    over = w.subs.filter((s) => s.off && isOver(s)),
+    held = w.subs.filter((s) => s.off && !isOver(s)),
     big = beside(),
-    at = w.subs.find((s) => s.id === inSight.value) || (big ? col[0] || side[0] || past[0] || held[0] : undefined),
+    at =
+      w.subs.find((s) => s.id === inSight.value) ||
+      (big ? col[0] || side[0] || past[0] || over[0] || held[0] : undefined),
     guess = w.dated.filter((e) => e.k === 'exam' && e.gs && e.d >= today.value).length,
-    fresh = live.length > 0 && live.every((s) => topicsIn(w, s.id).every((t) => !stateOf(t)));
+    // only while classes run: with the papers written, there is nothing to catch up with
+    fresh =
+      !w.dated.some((e) => e.k === 'break' && e.d <= today.value && (e.b || e.d) >= today.value) &&
+      !over.length &&
+      col.length > 0 &&
+      live.every((s) => topicsIn(w, s.id).every((t) => !stateOf(t)));
   useEffect(() => {
     if (inSight.value && !w.subs.some((s) => s.id === inSight.value)) close();
   }, [w]);
@@ -165,6 +176,16 @@ export function Subjects() {
               <>
                 <h2 class="sj-h">Papers written</h2>
                 <Group l={past} />
+              </>
+            )}
+            {over.length > 0 && (
+              <>
+                <h2 class="sj-h">Finished</h2>
+                <div class="page sj-list">
+                  {over.map((s) => (
+                    <One key={s.id} s={s} on={big && s.id === at?.id} />
+                  ))}
+                </div>
               </>
             )}
             {held.length > 0 && (

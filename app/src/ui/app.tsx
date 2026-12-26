@@ -24,12 +24,40 @@ import { minute } from '../data/plan';
 
 const TABS = [
   ['today', 'Today', Today],
+  ['briefing', 'Briefing', later(() => import('./briefing'), 'Briefing')],
   ['week', 'Week', later(() => import('./week'), 'Week')],
   ['subjects', 'Subjects', later(() => import('./subjects'), 'Subjects')],
   ['practice', 'Practice', later(() => import('./practice'), 'Practice')],
   ['roadmap', 'Roadmap', later(() => import('./roadmap'), 'Roadmap')],
+  ['research', 'Research', later(() => import('./research'), 'Research')],
+  ['anchor', 'Cadence-Anchor', later(() => import('./anchor'), 'Anchor')],
   ['log', 'Log', later(() => import('./log'), 'Log')],
 ] as const;
+/** On a phone four parts stand at the thumb. The others are one tap further. */
+const THUMB = ['today', 'week', 'subjects', 'practice'];
+const SAY: Record<string, string> = {
+  briefing: 'Where things stand, what waits for you',
+  roadmap: 'Goals, years, milestones',
+  research: 'What was found out, and what to do with it',
+  anchor: 'Your areas beside the degree',
+  log: 'What each day became',
+};
+const Further = ({ at }: { at: string }) => (
+  <ul class="menu">
+    {NAMES.filter(([k]) => !THUMB.includes(k)).map(([k, n]) => (
+      <li key={k}>
+        <button type="button" aria-current={k === at ? 'page' : undefined} onClick={() => { closeSheet(true); location.hash = '#' + k; }}>
+          <Icon n={k} size={22} />
+          <span>
+            {n}
+            <small>{SAY[k]}</small>
+          </span>
+          <Icon n="on" size={18} />
+        </button>
+      </li>
+    ))}
+  </ul>
+); // prettier-ignore
 const NAMES = TABS.map(([k, n]) => [k, n] as const);
 type Tab = (typeof TABS)[number][0];
 const fromHash = (): Tab => {
@@ -156,12 +184,21 @@ export function App() {
               <Logo />
             </a>
             <nav class="tabs" aria-label="Parts of Cadence">
-              {TABS.map(([k, n]) => (
+              {TABS.filter(([k]) => THUMB.includes(k)).map(([k, n]) => (
                 <a key={k} class="tab" href={`#${k}`} aria-current={k === t ? 'page' : undefined}>
                   <Icon n={k} />
                   {n}
                 </a>
               ))}
+              <button
+                type="button"
+                class="tab"
+                aria-current={THUMB.includes(t) ? undefined : 'page'}
+                onClick={() => openSheet('More of Cadence', () => <Further at={t} />)}
+              >
+                <Icon n={THUMB.includes(t) ? 'more' : t} />
+                {THUMB.includes(t) ? 'More' : NAMES.find(([k]) => k === t)![1].replace('Cadence-', '')}
+              </button>
             </nav>
             <span class="space" />
             <button type="button" class="tool add-btn" onClick={() => openSheet('Add anything', () => <Adding />)}>

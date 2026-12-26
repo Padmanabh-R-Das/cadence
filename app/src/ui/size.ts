@@ -6,7 +6,7 @@ addEventListener('resize', () => (view.value = { w: document.documentElement.cli
 
 /** From this width on, the parts of Cadence stand in a column on the left. It can be folded to its marks. */
 export const DESK = 1120;
-const FULL = 216,
+const FULL = 244,
   FOLDED = 64;
 const kept = () => {
   try {

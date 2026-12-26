@@ -27,6 +27,20 @@ const shapes: Record<string, JSX.Element> = {
     />
   ),
   practice: <path {...P} d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />,
+  briefing: <path {...P} d="M6 4h12v16H6zM9 9h6M9 12.500h6M9 16h3" />,
+  research: (
+    <>
+      <circle {...P} cx="10.5" cy="10.500" r="6" />
+      <path {...P} d="M15 15l5 5" />
+    </>
+  ),
+  anchor: (
+    <path
+      {...P}
+      d="M12 8v12M8.500 11h7M4.500 13.500c.6 4 3.500 6.500 7.500 6.500s6.900-2.500 7.500-6.500M12 8a2.200 2.200 0 1 0 0-4.400A2.200 2.200 0 0 0 12 8z"
+    />
+  ),
+  more: <path {...P} stroke-width="2.600" d="M5.500 12h.01M12 12h.01M18.500 12h.01" />,
   menu: <path {...P} d="M5 8h14M5 12h14M5 16h14" />,
   close: <path {...P} d="M6 6l12 12M18 6L6 18" />,
   back: <path {...P} d="M14.5 5.500L8 12l6.5 6.5" />,
@@ -64,60 +78,18 @@ export const Icon = ({ n, size = 24 }: { n: string; size?: number }) => (
     {shapes[n]}
   </svg>
 );
+/** An open form with one thing in its opening: the C of Cadence, and the one task that matters now. The same shape as icons/logo.svg. */
 export const Logo = () => (
-  <svg viewBox="0 0 512 512" aria-hidden="true">
-    <rect width="512" height="512" fill="#161b2e" />
-    <g transform="translate(61.44 61.44) scale(3.8912)">
-      <path
-        d="M80.24 15.57A40.8 40.8 0 0 0 65.48 6.60L61.53 21.77A25.2 25.2 0 0 1 68.60 26.07Z"
-        fill="#7aa2ff"
-        stroke="#7aa2ff"
-        stroke-width="6.4"
-        stroke-linejoin="round"
-      />
-      <path
-        d="M50.19 11.26A40.8 40.8 0 0 0 33.14 14.00L39.97 28.11A25.2 25.2 0 0 1 48.13 26.80Z"
-        fill="#ffffff"
-        stroke="#ffffff"
-        stroke-width="6.4"
-        stroke-linejoin="round"
-      />
-      <path
-        d="M23.25 19.57A40.8 40.8 0 0 0 12.05 32.71L26.40 39.02A25.2 25.2 0 0 1 31.76 32.73Z"
-        fill="#ffffff"
-        stroke="#ffffff"
-        stroke-width="6.4"
-        stroke-linejoin="round"
-      />
-      <path
-        d="M8.12 43.36A40.8 40.8 0 0 0 8.12 60.64L23.14 56.13A25.2 25.2 0 0 1 23.14 47.87Z"
-        fill="#ffffff"
-        stroke="#ffffff"
-        stroke-width="6.4"
-        stroke-linejoin="round"
-      />
-      <path
-        d="M12.05 71.29A40.8 40.8 0 0 0 23.25 84.43L31.76 71.27A25.2 25.2 0 0 1 26.40 64.98Z"
-        fill="#ffffff"
-        stroke="#ffffff"
-        stroke-width="6.4"
-        stroke-linejoin="round"
-      />
-      <path
-        d="M33.14 90.00A40.8 40.8 0 0 0 50.19 92.74L48.13 77.20A25.2 25.2 0 0 1 39.97 75.89Z"
-        fill="#ffffff"
-        stroke="#ffffff"
-        stroke-width="6.4"
-        stroke-linejoin="round"
-      />
-      <path
-        d="M61.33 90.56A40.8 40.8 0 0 0 76.09 81.59L64.44 71.10A25.2 25.2 0 0 1 57.38 75.39Z"
-        fill="#ffffff"
-        stroke="#ffffff"
-        stroke-width="6.4"
-        stroke-linejoin="round"
-      />
-    </g>
+  <svg viewBox="0 0 100 100" class="mark" aria-hidden="true">
+    <rect width="100" height="100" class="m-tile" />
+    <path
+      d="M65.41 30.25A27 27 0 1 0 65.41 69.75"
+      fill="none"
+      class="m-form"
+      stroke-width="13"
+      stroke-linecap="round"
+    />
+    <circle cx="71.500" cy="50" r="9.400" class="m-one" />
   </svg>
 );
 

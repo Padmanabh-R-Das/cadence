@@ -220,6 +220,12 @@ const INSIDE: [string, string, string][] = [
   ['practice', 'Practice', 'Striver A2Z, Codeforces, LeetCode, CSES and USACO, with what to repeat and when.'],
   ['roadmap', 'Roadmap', 'From this semester to an internship, GATE or your own product, in dated steps.'],
   ['log', 'Log', 'What each day became, in hours and in work you can show.'],
+  ['briefing', 'Briefing', 'One page each morning: where things stand, what waits for you, what is near.'],
+  [
+    'anchor',
+    'Research and Cadence-Anchor',
+    'Findings with one step each, and areas beside your degree with pages of their own.',
+  ],
 ];
 const Plan = ({ n, price, children }: { n: string; price: string; children: ComponentChildren }) => (
   <div class="page wl-plan">

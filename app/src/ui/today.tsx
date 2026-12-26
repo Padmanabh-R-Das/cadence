@@ -10,7 +10,7 @@ import { openExam, openTask } from './forms';
 import type { Word } from '../model/show';
 import { Book } from './book';
 import { begin, close, large, stepsOf } from './live';
-import { backToNow } from './wheel';
+import { backToNow, colourOf } from './wheel';
 import { DESK, view } from './size';
 import { Stage } from './stage';
 import { openMove } from './move';
@@ -225,7 +225,7 @@ function Line({ r, now }: { r: Row; now: boolean }) {
           (r.kind === 'code' || r.kind === 'again' ? 'Practice' : r.kind === 'recall' ? 'Recall' : 'Task'),
     why = r.why || (r.kind === 'task' ? r.how : '');
   return (
-    <li class={`dl ${r.done ? 'done' : ''} ${now ? 'now' : ''}`} style={tint(r.s)}>
+    <li class={`dl ${r.done ? 'done' : ''} ${now ? 'now' : ''}`} style={{ '--c': colourOf(r) }}>
       <span class="w">{r.a < 0 ? 'All day' : clock(r.a)}</span>
       <button type="button" class="t" onClick={() => openRow(r)}>
         <b>{r.n}</b>

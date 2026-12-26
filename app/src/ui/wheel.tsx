@@ -36,13 +36,27 @@ const all = computed<Block[]>(() => {
     );
 });
 export const blocks = () => all.value;
+/** Work without a subject: what belongs together ("C++ basics, part 1" and "part 2") has one colour, on every page and every day. */
+const HUES = [0, 1, 4, 5, 2, 7, 3];
+export const hueOf = (n: string) => {
+  const stem = n
+    .toLowerCase()
+    .replace(/[:(].*$|,? part \d+.*$|\d+/g, '')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .join(' ');
+  let h = 7;
+  for (const c of stem) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return `var(--s${HUES[h % HUES.length]})`;
+};
 export const colourOf = (r: Row) => {
   if (r.type === 'busy') return 'var(--rim)';
   if (sample.value) return `var(--s${r.s || 0})`;
   if (r.type === 'fixed') return r.ev?.k === 'exam' ? 'var(--late)' : 'var(--s1)';
   const s = world.value.subs.find((x) => x.id === r.s);
   if (s) return `var(--s${(s.c || 0) % 8})`;
-  return r.kind === 'code' || r.kind === 'again' ? 'var(--s0)' : r.kind === 'task' ? 'var(--s5)' : 'var(--s4)';
+  return r.kind === 'code' || r.kind === 'again' ? 'var(--s0)' : r.kind === 'task' ? hueOf(r.n) : 'var(--s4)';
 };
 /** What stands at the top: the block there, or the next one to come. */
 export function atTop(t = top.value, turned = turn.value !== 0): Block | null {
@@ -128,6 +142,8 @@ function settle() {
   go();
 }
 
+/** What lies on the rim under a point of the screen: a piece of work with its times, or the bare hour. */
+export let onRim: ((x: number, y: number) => string) | null = null;
 export function Wheel({ size, band }: { size: number; band: number }) {
   const g = useRef<SVGSVGElement>(null),
     box = useRef<HTMLDivElement>(null),
@@ -227,6 +243,18 @@ export function Wheel({ size, band }: { size: number; band: number }) {
       const r = el.getBoundingClientRect();
       return (Math.atan2(e.clientX - (r.left + r.width / 2), r.top + r.height / 2 - e.clientY) * 180) / Math.PI;
     };
+    onRim = (x, y) => {
+      const r = el.getBoundingClientRect(),
+        dx = x - r.left - r.width / 2,
+        dy = r.top + r.height / 2 - y;
+      if (id !== -1 || Math.abs(Math.hypot(dx, dy) - R) > band * 0.6) return '';
+      const m = now() + have + ((Math.atan2(dx, dy) * 180) / Math.PI) * 4,
+        b = blocks().find((k) => k.a <= m && m < k.b),
+        time = (k: number) => clock(((Math.round(k) % DAY) + DAY) % DAY);
+      return b
+        ? `${b.r.n}. ${time(b.a)} to ${time(b.b)}${b.r.done ? ', done' : ''}`
+        : `${dayWord(m)}, ${time(Math.round(m / 5) * 5)}: free. Tap to bring this hour to the top.`;
+    };
     let lastX = 0,
       from = [0, 0],
       rim = false,
@@ -309,6 +337,7 @@ export function Wheel({ size, band }: { size: number; band: number }) {
     stage.addEventListener('pointercancel', up);
     stage.addEventListener('click', click, true);
     return () => {
+      onRim = null;
       stage.removeEventListener('pointerdown', down);
       stage.removeEventListener('pointermove', move);
       stage.removeEventListener('pointerup', up);

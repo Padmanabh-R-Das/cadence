@@ -44,14 +44,14 @@ export function Stage() {
     desk = view.value.w >= DESK,
     w = room(on),
     phone = view.value.w < 760,
-    // on a laptop the wheel stands in its own panel, and the day as a list beside it
+    // on a laptop the wheel rises out of the page itself, and the day lies beside it as a list
     side = w < 1000 ? 300 : Math.round(Math.min(440, 340 + Math.max(0, w - 1240) * 0.25)),
     plate = desk ? w - 2 * PAD - side - 20 : w,
     tall = desk ? Math.max(500, Math.min(660, h - 104)) : 0,
     mid = desk ? PAD + plate / 2 : w / 2,
     size = Math.round(
       desk
-        ? Math.min(1180, Math.max(660, plate * 1.2))
+        ? Math.min(1240, Math.max(700, plate * 1.22))
         : phone
           ? Math.max(600, w * 1.66)
           : Math.min(1400, Math.max(1080, w * 0.972)),
@@ -98,11 +98,10 @@ export function Stage() {
         '--plate': `${plate}px`,
         '--tall': `${tall}px`,
         '--rim-y': `${topY + band - 20}px`,
-        '--sink': `${90 + (desk ? 20 + tall * 0.52 : phone ? 330 : 420)}px`,
+        '--sink': `${90 + (desk ? 20 + tall * 0.5 : phone ? 330 : 420)}px`,
         '--side': `${side}px`,
       }}
     >
-      {desk && <div class="plate" aria-hidden="true" />}
       <div class="deep" aria-hidden={on}>
         <div
           class="disc"

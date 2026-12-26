@@ -15,6 +15,7 @@ import { chosen, DateField, DayPage, Diary } from './log-day';
 import { DayBars, Key } from './log-rays';
 import { Share } from './log-share';
 import { calm } from './round';
+import { ScreenTime } from './screen';
 import { view } from './size';
 import { TuneLink } from './tune';
 
@@ -164,6 +165,7 @@ export function Log() {
         {fill}
         {begin}
         {ids.map((x) => (beside.includes(x) ? <Fragment key={x}>{all[x]()}</Fragment> : <div class="panel" key={x}>{all[x]()}</div>))}
+        <ScreenTime />
         <TuneLink p="log" />
       </div>
     );
@@ -189,6 +191,7 @@ export function Log() {
           </div>
         ),
       )}
+      <ScreenTime />
       <TuneLink p="log" />
     </div>
   );

@@ -62,6 +62,8 @@ const PAST: [RegExp, string][] = [
   [/^Tick off\b/, 'Ticked off'],
   [/^Change\b/, 'Changed'],
 ];
+/** What it only wrote down, where it can be read and removed by itself. */
+const QUIET = /^(Show on Today|New finding|Write the|Screen time)/;
 /** What the student's AI changed. Each of its changes is kept on its own, so that one can be taken back and the rest stay. */
 export function fromAI(ops: { say: string; changes: Change[] }[], label: string, lost: string[] = []) {
   const at = Date.now(),
@@ -69,7 +71,7 @@ export function fromAI(ops: { say: string; changes: Change[] }[], label: string,
   let b = buckets.value;
   for (const x of ops) {
     const said = PAST.reduce((s, [a, z]) => s.replace(a, z), x.say),
-      l = /^Show on Today/.test(x.say) ? x.changes : noted(b, x.changes, { n: said, by: 'ai', at, d: today.value, id: newId('c') }); // prettier-ignore
+      l = QUIET.test(x.say) ? x.changes : noted(b, x.changes, { n: said, by: 'ai', at, d: today.value, id: newId('c') }); // prettier-ignore
     out.push(...l);
     b = apply(b, l, at);
   }

@@ -44,6 +44,12 @@ async function main() {
   });
   agent();
   counting();
+  // short words about what the cursor rests on: only where there is a cursor
+  if (matchMedia('(hover: hover)').matches)
+    void import('./ui/tips').then(
+      (m) => m.watchCursor(),
+      () => {},
+    );
   if (import.meta.env.PROD && 'serviceWorker' in navigator && !emulator) newest();
 }
 

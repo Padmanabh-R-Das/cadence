@@ -181,6 +181,7 @@ const NAMES: Record<string, string> = {
   phase: 'the phase',
   rung: 'the step',
   ladder: 'the ladder',
+  area: 'the area',
   you: '',
   doubt: 'the doubt',
   thought: 'the note',

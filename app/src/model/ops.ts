@@ -2,8 +2,10 @@
 // Every change is checked here. Unknown or malformed ones are refused with a reason, and nothing is applied until all are read.
 
 import { freeColour, dayChange, examChange, readTopics, subjectChanges, taskChange } from '../data/actions';
+import { more } from '../data/more';
 import { newId, today, world } from '../data/store';
 import { addDays, gap, isDate, isTime, near } from './dates';
+import { put } from './more';
 import { revisionDays, type Plan } from './planner';
 import type { Change, Flat, World } from './types';
 
@@ -16,6 +18,24 @@ export interface Read {
 }
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const str = (x: unknown, n = 140) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim().slice(0, n) : '');
+/** Longer words, with their lines kept. */
+const text = (x: unknown, n: number) =>
+  typeof x === 'string'
+    ? x
+        .replace(/\r/g, '')
+        .replace(/[ \t]+/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim()
+        .slice(0, n)
+    : '';
+const parted = (x: unknown) =>
+  x && typeof x === 'object' && !Array.isArray(x)
+    ? Object.entries(x)
+        .filter(([n, m]) => typeof m === 'number' && m >= 1 && n.trim())
+        .sort((a, b) => (b[1] as number) - (a[1] as number))
+        .slice(0, 12)
+        .map(([n, m]) => `${str(n, 40).replace(/\|/g, ' ')}|${Math.min(1440, Math.round(m as number))}`)
+    : [];
 const num = (x: unknown, a: number, b: number) =>
   typeof x === 'number' && isFinite(x) ? Math.max(a, Math.min(b, Math.round(x))) : null;
 const link = (x: unknown) => {
@@ -43,7 +63,11 @@ export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"
 {"do":"vacation","date":"first day","until":"last day"}  (no classes, more study)
 {"do":"study_time","class_day_minutes":120,"free_day_minutes":240}
 {"do":"solved","problem":"lc-two-sum","title":"Two Sum","alone":true}
-{"do":"message","text":"one short line shown on Today"}`;
+{"do":"message","text":"one short line shown on Today"}
+{"do":"brief","date":"YYYY-MM-DD","text":"where things stand, in short lines"}  (one for each day, shown on Briefing)
+{"do":"finding","title":"what was found out","text":"why it matters","action":"what to do with it","effort":"30 min","when":"this week","area":"an area of life, or empty","url":"https://..."}
+{"do":"page","area":"an area of life","title":"...","text":"## a heading, - a point, **bold**"}  (writes or replaces that page in Cadence-Anchor)
+{"do":"screen_time","date":"YYYY-MM-DD","minutes":400,"by_kind":{"Study":120},"by_subject":{"DSA":60},"by_site":{"youtube.com":40},"noticed":["one sentence"]}`;
 
 /** Finds the JSON in an answer, whatever the AI wrote around it. */
 export function extract(text: string): unknown[] | null {
@@ -95,6 +119,8 @@ export function readOps(list: unknown[], by = 'ai'): Read {
     busyOf = new Map<string, string[]>();
   const colours = w.subs.map((s) => s.c);
   let order = w.subs.length ? Math.max(...w.subs.map((s) => s.o || 0)) + 1 : 0;
+  const known = more.value,
+    places: { id: string; n: string; o: number }[] = known.areas.map((x) => ({ id: x.id, n: x.n, o: x.o || 0 }));
   const sub = (x: unknown) => {
     const n = str(x).toLowerCase();
     return n
@@ -354,6 +380,66 @@ export function readOps(list: unknown[], by = 'ai'): Read {
         note = x;
         ok.push({ say: `Show on Today: "${x}"`, changes: [{ b: 'setup', id: 'msg', f: { k: 'msg', n: x, d: t0 } }] });
       }
+    } else if (what === 'brief') {
+      const d = o.date ? String(o.date) : t0,
+        x = text(o.text, 8000);
+      if (x.length < 10) {
+        no('it says nothing');
+        continue;
+      }
+      ok.push({
+        say: `Write the briefing of ${near(d, t0)}`,
+        changes: [put('brief', `brief-${d}`, d, { t: x, by: null, del: null })],
+      });
+    } else if (what === 'finding' || what === 'page') {
+      const x = text(o.text, what === 'page' ? 20000 : 1500),
+        an = str(o.area, 40);
+      if (title.length < 3 || (what === 'page' && (!an || x.length < 3))) {
+        no(what === 'page' ? 'it needs an area, a title and words' : 'it has no title');
+        continue;
+      }
+      let ar = an ? places.find((y) => y.n.toLowerCase() === an.toLowerCase()) : undefined;
+      const l: Change[] = [];
+      if (an && !ar) {
+        ar = { id: newId('ar'), n: an, o: places.length };
+        places.push(ar);
+        l.push(put('area', ar.id, '', { n: an, c: ar.o % 8, o: ar.o }));
+      }
+      if (what === 'page') {
+        const same = known.pages.find((y) => y.ar === ar!.id && y.n.toLowerCase() === title.toLowerCase()),
+          d = same?.d || t0;
+        l.push(put('page', same?.id || newId('pg'), d, { ar: ar!.id, n: title, t: x }));
+        ok.push({ say: `Write the page "${title}" in ${an}`, changes: l });
+      } else {
+        const same = known.finds.find((y) => y.n.toLowerCase() === title.toLowerCase());
+        if (same) {
+          no('it is in Research already');
+          continue;
+        }
+        l.push(
+          put('find', newId('fd'), t0, {
+            n: title, t: x || null, act: text(o.action, 300) || null, ef: str(o.effort, 30) || null, wh: str(o.when, 40) || null,
+            gl: str(o.goal, 80) || null, cf: str(o.sure, 20) || null, ar: ar?.id || null, url: link(o.url),
+          }),
+        ); // prettier-ignore
+        ok.push({ say: `New finding: ${title}`, changes: l });
+      }
+    } else if (what === 'screen_time') {
+      const m = num(o.minutes, 1, 1440);
+      if (!o.date || !m) {
+        no('it needs a date and minutes');
+        continue;
+      }
+      const d = String(o.date);
+      ok.push({
+        say: `Screen time of ${near(d, t0)}`,
+        changes: [
+          put('scr', `scr-${d}`, d, {
+            m, ki: parted(o.by_kind), su: parted(o.by_subject), si: parted(o.by_site),
+            f: Array.isArray(o.noticed) ? o.noticed.map((y) => text(y, 220)).filter(Boolean).slice(0, 6) : [],
+          }),
+        ],
+      }); // prettier-ignore
     } else no("Cadence doesn't know this change");
   }
   return { ok, bad, lost, note };
@@ -415,6 +501,11 @@ export function snapshot(w: World, plan: Plan) {
     })),
     done_last_7_days: w.did.filter((x) => x.d >= from).map((x) => ({ date: x.d, title: x.n, minutes: x.m })),
     goals: w.goals.map((g) => ({ title: g.n, by: g.by || undefined })),
+    areas_of_life: more.value.areas.map((a) => ({
+      name: a.n,
+      pages: more.value.pages.filter((x) => x.ar === a.id).map((x) => x.n),
+    })),
+    findings_known: more.value.finds.slice(0, 60).map((x) => x.n),
   };
 }
 
