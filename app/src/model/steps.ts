@@ -500,6 +500,7 @@ export type Sort =
 // prettier-ignore
 const SORTS: [Sort, RegExp][] = [
   ['errand', /^(buy|collect|bring|return|get|pick up|drop off|renew|repair|wash|clean|pack|courier)\b/],
+  ['errand', /^(book|reserve)\b.*\b(travel|tickets?|trains?|bus|flights?|cab|taxi|hotel|room|slot|seat|appointment|table)\b/],
   ['print', /^(print|xerox|photocopy|photostat)\b/],
   ['pay', /\b(pay|fees?|challan|recharge)\b/],
   ['handin', /^(submit|hand in|upload|turn in|send)\b/],
