@@ -21,3 +21,7 @@ it('takes every size and weight from the scale', () => {
   }
   expect(odd).toEqual([]);
 });
+it('lets the page scroll under a finger: on a phone no list on a page holds the movement for itself', () => {
+  const s = readFileSync('src/styles.css', 'utf8');
+  for (const m of s.matchAll(/([^{}]*)\{[^{}]*overscroll-behavior:\s*contain[^{}]*\}/g)) expect(m[1]).toContain('.sheet');
+}); // prettier-ignore
