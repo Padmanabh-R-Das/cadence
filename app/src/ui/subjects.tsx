@@ -1,4 +1,4 @@
-// Subjects: a ring for each, one piece for each topic, coloured by how well it is known. One of them stands open beside them.
+// Subjects: a line for each with one piece of its bar for each topic, coloured by how well it is known. One of them stands open beside them.
 import { useEffect } from 'preact/hooks';
 import { change, today, world } from '../data/store';
 import { gap, inDays, near } from '../model/dates';
@@ -8,9 +8,8 @@ import { stateOf, sureOf, STATES } from '../model/show';
 import type { Subject } from '../model/types';
 import { openAddSubject, openSide, Ways } from './addsub';
 import { Btn } from './kit';
-import { view } from './size';
 import { nextRow, SubjectPage } from './subject';
-import { beside, inSight, nextExam, openFar, showSubject, TopicRing, topicsSay } from './topics';
+import { beside, inSight, nextExam, openFar, showSubject, TopicBar, topicsSay } from './topics';
 import { openGuesses } from './week';
 import './week.css';
 import './subjects.css';
@@ -38,15 +37,18 @@ const lineOf = (s: Subject) => {
     ? `${e.n.toLowerCase().startsWith(s.n.toLowerCase()) ? 'Exam' : e.n} ${inDays(gap(today.value, e.d))}`
     : 'No exam date yet';
 };
-const One = ({ s, on, size }: { s: Subject; on: boolean; size: number }) => {
+const One = ({ s, on }: { s: Subject; on: boolean }) => {
   const l = topicsIn(world.value, s.id),
     x = sureOf(world.value, s.id),
     begun = x.total - x.states[0];
   return (
     <button type="button" class={`sj-one ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => showSubject(s.id)}>
-      <TopicRing
+      <b class="n">{s.n}</b>
+      <span class="c">
+        {!l.length ? 'No topics yet' : begun ? `${begun} of ${l.length} begun` : topicsSay(l.length)}
+      </span>
+      <TopicBar
         l={l}
-        size={size}
         label={
           l.length
             ? `${topicsSay(l.length)}: ${STATES.map((n, i) => (x.states[i] ? `${x.states[i]} ${n.toLowerCase()}` : ''))
@@ -54,11 +56,7 @@ const One = ({ s, on, size }: { s: Subject; on: boolean; size: number }) => {
                 .join(', ')}`
             : 'No topics yet'
         }
-      >
-        <b>{l.length ? begun || l.length : '?'}</b>
-        <small>{!l.length ? 'add topics' : begun ? `of ${l.length} begun` : l.length === 1 ? 'topic' : 'topics'}</small>
-      </TopicRing>
-      <b class="n">{s.n}</b>
+      />
       <small>{lineOf(s)}</small>
     </button>
   );
@@ -84,7 +82,6 @@ export function Subjects() {
     held = w.subs.filter((s) => s.off),
     big = beside(),
     at = w.subs.find((s) => s.id === inSight.value) || (big ? col[0] || side[0] || past[0] || held[0] : undefined),
-    size = big ? 158 : view.value.w < 760 ? Math.max(96, Math.min(148, Math.floor((view.value.w - 52) / 2) - 8)) : 158,
     guess = w.dated.filter((e) => e.k === 'exam' && e.gs && e.d >= today.value).length,
     fresh = live.length > 0 && live.every((s) => topicsIn(w, s.id).every((t) => !stateOf(t)));
   useEffect(() => {
@@ -97,9 +94,9 @@ export function Subjects() {
       </div>
     );
   const Group = ({ l }: { l: Subject[] }) => (
-    <div class="sj-rings">
+    <div class="page sj-list">
       {l.map((s) => (
-        <One key={s.id} s={s} on={big && s.id === at?.id} size={size} />
+        <One key={s.id} s={s} on={big && s.id === at?.id} />
       ))}
     </div>
   );
@@ -110,8 +107,8 @@ export function Subjects() {
           <h1>Subjects</h1>
           <p>
             {w.subs.length
-              ? 'Each piece of a ring is one topic. Its colour is how well you know it.'
-              : 'Every subject becomes a ring with one piece for each topic. Its colour shows how well you know it.'}
+              ? 'Each piece of a bar is one topic. Its colour is how well you know it.'
+              : 'Every subject becomes a bar with one piece for each topic. Its colour shows how well you know it.'}
           </p>
         </div>
         {w.subs.length > 0 && (
@@ -123,17 +120,6 @@ export function Subjects() {
       </header>
       {!w.subs.length ? (
         <div class="page sj-empty">
-          <svg width="200" height="200" viewBox="0 0 100 100" aria-hidden="true">
-            <circle
-              cx="50"
-              cy="50"
-              r="41"
-              fill="none"
-              stroke="var(--hole)"
-              stroke-width="11"
-              stroke-dasharray="19.500 2"
-            />
-          </svg>
           <div class="stack">
             <h2>Begin with the subjects of this semester</h2>
             <p class="soft">

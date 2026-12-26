@@ -26,7 +26,6 @@ import {
   type PageView,
 } from './roadmap-pages';
 import { Road } from './roadmap-road';
-import type { Box } from './roadmap-lay';
 import { aimPage, Explained, pastePage, readyPage, sketchOf, startPage, Ways } from './roadmap-start';
 import './roadmap.css';
 
@@ -44,21 +43,11 @@ const pageOf = (p: Page | undefined): PageView | null =>
             : view(p.k, p.id);
 
 // ── the title on the sky ─────────────────────────────────────────────────
-function Title({ size }: { size: (b: Box) => void }) {
-  const ref = useRef<HTMLDivElement>(null),
-    r = theRoad.value,
-    g = goals.value.find((x) => !x.reached),
-    w = win.value.w;
-  useEffect(() => {
-    const read = () =>
-        ref.current && size({ x: 0, y: 0, w: ref.current.offsetWidth + 10, h: ref.current.offsetHeight + 4 }),
-      see = new ResizeObserver(read);
-    read();
-    see.observe(ref.current!);
-    return () => see.disconnect();
-  }, [w]);
+function Title() {
+  const r = theRoad.value,
+    g = goals.value.find((x) => !x.reached);
   return (
-    <div class="road-title" ref={ref}>
+    <div class="road-title">
       <h1>The long road</h1>
       {r ? (
         <p>
@@ -136,7 +125,7 @@ function Stands() {
       </ul>
       <header class="road-head two-nd">
         <h2>Its phases</h2>
-        <small>Each ring is the time that has gone</small>
+        <small>The bar is the time that has gone</small>
       </header>
       {p.length ? (
         <div class="road-phases">
@@ -363,8 +352,7 @@ function RoadBook({ wide }: { wide: boolean }) {
 }
 
 export function Roadmap() {
-  const [box, size] = useState<Box | null>(null),
-    wide = win.value.w >= 960,
+  const wide = win.value.w >= 960,
     last = pages.value[pages.value.length - 1];
   useEffect(() => {
     home();
@@ -374,8 +362,8 @@ export function Roadmap() {
   }, []);
   return (
     <div class="road-page">
-      <Title size={size} />
-      <Road top={win.value.w >= 760 ? box : null} sketch={last?.k === 'aim' ? sketchOf(last.id) : null} />
+      <Title />
+      <Road sketch={last?.k === 'aim' ? sketchOf(last.id) : null} />
       {(goals.value.some((g) => g.by) || (theRoad.value?.dots.length || 0) > 0) && (
         <p class="road-key" aria-hidden="true">
           <span class="goal">Goal</span>

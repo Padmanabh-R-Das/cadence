@@ -16,13 +16,14 @@ import { risksOf, stateOf, STATES, sureOf, type Known, type State } from '../mod
 import type { Dated, Flat, Subject } from '../model/types';
 import { Pace } from './addsub';
 import { openAdd, openExam } from './forms';
+import { Arc, Ring, Small } from './dials';
 import { Btn, Chips, closeSheet, Field, Icon, openSheet, say, tint, val } from './kit';
 import { openTimes } from './menu/times';
 import { nowNow } from './move';
 import { openShare } from './share';
 import { openSource, sourceFor } from './source';
 import { openRow } from './today';
-import { inkState, lineOf, nextExam, openFar, openMore, openTopic, Pill, TopicRing, topicsSay } from './topics';
+import { inkState, lineOf, nextExam, openFar, openMore, openTopic, Pill, TopicBar, topicsSay } from './topics';
 
 const set = (s: Subject, f: Record<string, Flat>, label = `${s.n}: saved`) =>
   change([{ b: 'study', id: s.id, f }], label);
@@ -64,20 +65,6 @@ export function SubjectPage({ s, back }: { s: Subject; back?: () => void }) {
         </div>
       )}
       <header class="sj-head">
-        <TopicRing
-          l={l}
-          size={224}
-          big
-          label={`${s.n}: ${
-            sure.states
-              .map((k, i) => (k ? `${k} ${STATES[i].toLowerCase()}` : ''))
-              .filter(Boolean)
-              .join(', ') || 'no topics yet'
-          }`}
-        >
-          <b>{!l.length ? 'New' : begun ? `${begun} of ${l.length}` : l.length}</b>
-          <small>{!l.length ? 'no topics yet' : begun ? 'begun' : l.length === 1 ? 'topic' : 'topics'}</small>
-        </TopicRing>
         <div>
           <h2>{s.n}</h2>
           {(s.code || s.off || s.lst) && (
@@ -141,6 +128,22 @@ export function SubjectPage({ s, back }: { s: Subject; back?: () => void }) {
               Next: {n.r.n}, {near(n.d, today.value)}.
             </p>
           )}
+        </div>
+        <div class="sj-far">
+          <p>
+            <b>{!l.length ? 'New' : begun ? `${begun} of ${l.length}` : l.length}</b>{' '}
+            {!l.length ? 'no topics yet' : begun ? 'topics begun' : l.length === 1 ? 'topic' : 'topics'}
+          </p>
+          <TopicBar
+            l={l}
+            big
+            label={`${s.n}: ${
+              sure.states
+                .map((k, i) => (k ? `${k} ${STATES[i].toLowerCase()}` : ''))
+                .filter(Boolean)
+                .join(', ') || 'no topics yet'
+            }`}
+          />
         </div>
       </header>
       <ul class="sj-key" aria-hidden="true">
@@ -216,19 +219,10 @@ function Exam({ s, e, l }: { s: Subject; e?: Dated; l: Known[] }) {
             {risks.slice(0, 4).map((r) => (
               <li key={r.t.id}>
                 <button type="button" onClick={() => openTopic(r.t.id)}>
-                  <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-                    <circle cx="13" cy="13" r="9.500" fill="none" stroke="var(--hole)" stroke-width="5" />
-                    <circle
-                      cx="13"
-                      cy="13"
-                      r="9.500"
-                      fill="none"
-                      stroke="var(--sun)"
-                      stroke-width="5"
-                      stroke-dasharray={`${(r.risk * 59.7).toFixed(1)} 60`}
-                      transform="rotate(-90 13 13)"
-                    />
-                  </svg>
+                  <Small>
+                    <Ring />
+                    <Arc a={0} b={r.risk * 360} c="var(--sun)" />
+                  </Small>
                   <span>
                     <b>{r.t.n}</b>
                     <small>{r.why}</small>
@@ -238,7 +232,7 @@ function Exam({ s, e, l }: { s: Subject; e?: Dated; l: Known[] }) {
             ))}
           </ul>
           <p class="hint">
-            The fuller the small ring, the likelier it goes wrong on that day as things stand now.
+            The fuller the small bar, the likelier it goes wrong on that day as things stand now.
             {risks.length > 4 ? ` ${risks.length - 4} more behind these.` : ''}
           </p>
         </>

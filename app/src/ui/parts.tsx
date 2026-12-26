@@ -2,7 +2,7 @@
 import { signal } from '@preact/signals';
 import type { ComponentChildren, JSX } from 'preact';
 import { change, today, world } from '../data/store';
-import { minute, plan } from '../data/plan';
+import { plan } from '../data/plan';
 import { addDays, clock, dayShort, gap, inDays, long, near, shortDate, weekday } from '../model/dates';
 import { floorOf, floorWeek, whyFirst } from '../model/day';
 import { readyChange, type Lock } from '../model/planner';
@@ -11,13 +11,12 @@ import type { Dated, Task } from '../model/types';
 import { AddLine, openAdd, openExam, openTask } from './forms';
 import { openMenu } from './menu';
 import { Btn, subName } from './kit';
-import { Big, Dates, DayRing, Arc, Pieces, Ring, Sieve, Small, Voice, Word, WeekRays } from './dials';
+import { Big, Dates, Arc, Pieces, Ring, Sieve, Small, Voice, Word, WeekRays } from './dials';
 import { changed, doubts, fill, inbox, poc, you } from './log-parts';
 import { code, contests } from './practice-parts';
 import { results } from './roadmap-parts';
-import { colourOf } from './wheel';
 import { begin } from './live';
-import { HourList, openRow } from './today';
+import { openRow } from './today';
 import { openDay } from './weekday';
 
 export interface Part {
@@ -69,25 +68,6 @@ export const Fact = ({
 );
 
 // ── your day
-const ring = (big?: boolean) => (
-  <DayRing
-    big={big}
-    now={minute.value}
-    rows={day()
-      .rows.filter((r) => r.a >= 0)
-      .map((r) => ({ a: r.a, b: r.b, c: colourOf(r), quiet: r.type === 'busy', done: r.done }))}
-  />
-);
-const hours: Part = {
-  id: 'hours', g: 0, n: 'Hour by hour',
-  what: 'Every block of today, in order. If you miss one, the rest slide forward by themselves.',
-  line: () => (day().off ? 'A day off' : open().length ? `${long(mins(open()))} of study to come` : 'Nothing left today'),
-  key: () => 'Midnight is at the top, noon at the bottom. Each colour is a block of today, thin lines are classes and meals. The red hand is now.',
-  small: () => <Small>{ring()}</Small>,
-  big: () => <Big label="Today in 24 hours" a={open().length ? long(mins(open())) : 'Done'} b={open().length ? 'still to come' : 'for today'}>{ring(true)}</Big>,
-  body: () => <HourList />,
-}; // prettier-ignore
-
 const least = () => floorOf(world.value, plan.value);
 const DAYS = { held: 1, free: 1, open: 0, missed: 0, ahead: 0, none: 0 };
 const floorDial = (big?: boolean) => {
@@ -141,9 +121,9 @@ const dates: Part = {
   id: 'dates', g: 0, n: 'Dates',
   what: 'What is coming, and whether you will be ready. A few days before an exam, that exam gets the whole day.',
   line: () => { const x = datesAhead()[0]; return x ? `${x.name.length > 22 ? 'The nearest' : x.name} ${inDays(x.n)}` : 'No dates yet'; },
-  key: () => (datesAhead().length ? 'One turn is the next 30 days, today at the top. The number in a bead is the days left, and the same bead stands beside its name.' : 'One turn is the next 30 days. Add a date and it appears here.'),
+  key: () => (datesAhead().length ? 'The bar is the next 30 days, today at its left end. The number is the days left, and the same number stands beside its name.' : 'The bar is the next 30 days. Add a date and it appears here.'),
   small: () => <Small><Dates l={datesAhead()} /></Small>,
-  big: () => { const x = datesAhead()[0]; return <Big label="The next thirty days" a={x ? (x.n === 0 ? 'Today' : many(x.n, 'day')) : 'Free'} b={x ? (x.n ? 'to the nearest' : 'is a date') : 'no dates yet'}><Dates big l={datesAhead()} /></Big>; },
+  big: () => { const x = datesAhead()[0]; return <Big label="The next thirty days" a={x ? (x.n === 0 ? 'Today' : many(x.n, 'day')) : 'Free'} b={x ? (x.n ? 'to the nearest' : 'is the nearest date') : 'no dates yet'}><Dates big l={datesAhead()} /></Big>; },
   body: () => <DatesPage />,
 }; // prettier-ignore
 /** The last days before a date belong to it alone. One tap says "I am ready", and the rest of the plan comes back. */
@@ -227,7 +207,7 @@ const week: Part = {
   id: 'week', g: 0, n: 'This week',
   what: 'What each day holds. Move a task to another day, and both days are planned again.',
   line: () => { const l = weekLoad(), left = l.filter((x) => x.d >= today.value).reduce((a, x) => a + x.m, 0); return left ? `${long(left)} planned until Sunday` : 'Nothing planned until Sunday'; },
-  key: () => 'Each ray is a day, as long as the hours it holds. Green was done, gold is today, blue is planned.',
+  key: () => 'Each bar is a day, as tall as the hours it holds. Green was done, gold is today, blue is planned.',
   small: () => <Small><WeekRays l={weekLoad()} /></Small>,
   big: () => { const x = weekLoad().find((y) => y.now)!; return <Big label="The hours of this week" a={x.m ? long(x.m) : 'Free'} b="today"><WeekRays big l={weekLoad()} /></Big>; },
   body: () => (
@@ -294,7 +274,7 @@ const track: Part = {
   id: 'track', g: 2, n: 'Where your time went',
   what: 'The minutes you worked with the clock, by subject. Time is only half of the truth: the other half is what you showed.',
   line: () => { const m = didToday().reduce((a, x) => a + (x.m || 0), 0); return m ? `${long(m)} worked today` : 'Nothing measured today'; },
-  key: () => 'One turn is all you worked in the last seven days. Each colour is a subject.',
+  key: () => 'The whole bar is all you worked in the last seven days. Each colour is a subject.',
   small: () => <Small>{timeDial()}</Small>,
   big: () => { const m = bySubject().reduce((a, x) => a + x[1], 0); return <Big label="Time by subject" a={m ? long(m) : '0'} b="in seven days">{timeDial(true)}</Big>; },
   body: () => {
@@ -384,7 +364,6 @@ const why: Part = {
 }; // prettier-ignore
 
 export const PARTS: Part[] = [
-  hours,
   floor,
   dates,
   week,

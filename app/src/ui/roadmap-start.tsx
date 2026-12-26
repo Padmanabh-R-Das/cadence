@@ -73,7 +73,7 @@ export const Ways = () => (
     <header class="road-head">
       <h2>{bare.value ? 'Where should it lead?' : 'A ready road'}</h2>
     </header>
-    <p class="hint">See the whole road to an aim before anything is added. The bead shows how soon it is.</p>
+    <p class="hint">See the whole road to an aim before anything is added. The dot shows how soon it is.</p>
     <div class="road-aims">
       {AIMS.map((a) => (
         <button type="button" class="entry-part" key={a.id} id={`road-aim-${a.id}`} onClick={() => startAim(a.id)}>
@@ -106,11 +106,6 @@ export const Ways = () => (
             ) : (
               <>
                 <Ring w={7} />
-                {k === 'paste' ? (
-                  <path d="M33 38h34M33 50h34M33 62h20" stroke="var(--act)" stroke-width="6" stroke-linecap="round" />
-                ) : (
-                  <path d="M50 34v32M34 50h32" stroke="var(--act)" stroke-width="6" stroke-linecap="round" />
-                )}
               </>
             )}
           </Small>
@@ -220,7 +215,7 @@ export function aimPage(id: string): PageView | null {
       </Big>
     ),
     what: x.what,
-    how: <>{x.tip} One turn of the ring is the time until then, each colour a phase, each gold bead a dated step.</>,
+    how: <>{x.tip} The bar is the time until then, each colour a phase, each gold dot a dated step.</>,
     body: () => (
       <>
         <div class="road-ask">

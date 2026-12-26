@@ -35,16 +35,6 @@ export const CodeDial = ({ big }: { big?: boolean }) => {
       {part(open, 'var(--sun)')}
       {part(empty, 'var(--plum)')}
       {part(all - open - empty, 'var(--ok)')}
-      {!big && (
-        <path
-          d="M42 38L29 50l13 12M58 38l13 12-13 12"
-          fill="none"
-          stroke={r ? 'var(--text)' : 'var(--faint)'}
-          stroke-width="7"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      )}
     </>
   );
 };

@@ -198,7 +198,7 @@ export function Off() {
     );
   return (
     <p class="none">
-      Every list is switched off, so nothing is offered. Tap a ring and switch one on. Your marks are all still there.
+      Every list is switched off, so nothing is offered. Choose a list and switch it on. Your marks are all still there.
     </p>
   );
 }
@@ -320,7 +320,7 @@ export function ComesBack() {
               height="124"
               viewBox="0 0 100 100"
               role="img"
-              aria-label="How many problems return on each of the next thirty days, today at the top"
+              aria-label="How many problems return on each of the next thirty days, today on the left"
             >
               <Ring r={27} w={1.4} />
               {perDay.map((k, i) => (
@@ -343,9 +343,7 @@ export function ComesBack() {
                   ? `${many(b.now.length, 'is', 'are')} due now`
                   : `${many(week, 'returns', 'return')} within a week`}
               </b>
-              <small>
-                One turn is the next 30 days, today at the top. A longer ray means that more return on that day.
-              </small>
+              <small>The next 30 days, today on the left. A taller stroke means that more return on that day.</small>
             </p>
           </div>
           <ul class="pr-rows">

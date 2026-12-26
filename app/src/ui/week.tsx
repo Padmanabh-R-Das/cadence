@@ -3,7 +3,7 @@ import { signal } from '@preact/signals';
 import { useMemo } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { saveDated, saveTask } from '../data/actions';
-import { minute, plan, planned, problems } from '../data/plan';
+import { plan, planned, problems } from '../data/plan';
 import { run } from '../data/parts';
 import { change, today, world } from '../data/store';
 import { clock, dayShort, gap, long, monthShort, shortDate } from '../model/dates';
@@ -30,7 +30,6 @@ import { Btn, Chips, closeSheet, Field, openSheet, val } from './kit';
 import { tooMuch, openTimes } from './menu/times';
 import { canMove, nowNow, openMove, ringRows, studyMin } from './move';
 import { datesAhead, Fact } from './parts';
-import { arc } from './round';
 import { view } from './size';
 import { openRow } from './today';
 import { FixedList, WeekGrid } from './timetable';
@@ -92,106 +91,26 @@ const Ghost = () => {
 };
 
 // ── the seven days
-const Sun = ({
-  x,
-  size,
-  big,
-  y,
-  on,
-  onClick,
-}: {
-  x: DayPlan;
-  size: number;
-  big?: boolean;
-  y?: number;
-  on?: boolean;
-  onClick: () => void;
-}) => {
+/** How much a day holds, against eight hours. */
+const DayBar = ({ x }: { x: DayPlan }) => {
   const m = studyMin(x.rows),
-    lite = !!world.value.days.get(x.d)?.lite,
-    now = x.d === today.value,
-    exam = x.rows.find((r) => r.ev?.k === 'exam');
+    did = Math.min(
+      m,
+      x.rows.filter((r) => r.done).reduce((a, r) => a + r.b - r.a, 0),
+    );
   return (
-    <button
-      type="button"
-      class={`wk-sun ${now ? 'is' : ''} ${on ? 'on' : ''} ${drag.value?.over === x.d ? 'over' : ''}`}
-      data-day={x.d}
-      style={{ width: `${size}px`, height: `${size}px`, ...(y == null ? {} : { marginTop: `${y}px` }) }}
-      aria-label={`${shortDate(x.d)}: ${x.off ? 'day off' : m ? `${long(m)} of study` : 'free'}${exam ? `, ${exam.n}` : ''}. Open this day`}
-      aria-pressed={on}
-      onClick={onClick}
-    >
-      <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
-        <Ring r={41} w={big ? 8.5 : 10} />
-        {ringRows(x.rows).map((r, i) => (
-          <g key={i} opacity={r.done ? 0.4 : 1}>
-            <path
-              d={arc(50, 41, r.a / 4 + 0.5, Math.max(r.a / 4 + 1.2, r.b / 4 - 0.5))}
-              fill="none"
-              stroke={r.c}
-              stroke-width={r.quiet ? 3.4 : big ? 8.5 : 10}
-            />
-          </g>
-        ))}
-        {now && big && <Dot a={minute.value / 4} r={41} s={2.6} c="var(--late)" />}
-      </svg>
-      {big ? (
-        <span>
-          <b>
-            {dayShort(x.d)} {Number(x.d.slice(8))}
-          </b>
-          <small>{x.off ? 'Day off' : m ? hrs(m) : 'Free'}</small>
-          {lite && !x.off && <small>light</small>}
-        </span>
-      ) : (
-        <span>
-          <b>{Number(x.d.slice(8))}</b>
-        </span>
-      )}
-    </button>
+    <span class="wk-bar" aria-hidden="true">
+      <u style={{ width: `${(Math.min(480, did) / 480) * 100}%`, background: 'var(--ok)' }} />
+      <u style={{ width: `${(Math.min(480 - did, m - did) / 480) * 100}%` }} />
+    </span>
   );
 };
-function Arch({ v }: { v: DayPlan[] }) {
-  const { w, h } = view.value,
-    W = Math.min(w, 1500) - 72,
-    low = h < 780,
-    size = Math.round(Math.min(W / 7 - 22, low ? 122 : 142)),
-    one = size + (low ? 14 : 24),
-    k = low ? 1.5 : 2.6,
-    top = (i: number) => (i - 1.2) ** 2 * k + (one - size) / 2,
-    X = (t: number) => ((t + 0.5) * W) / 7,
-    Y = (t: number) => (t - 1.2) ** 2 * k + one / 2 + 4,
-    H = Math.ceil(top(6) + size + 14);
-  return (
-    <div class="wk-arch" style={{ height: `${H}px` }}>
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-        <path
-          d={
-            'M' +
-            Array.from({ length: 71 }, (_, i) => i / 10 - 0.5)
-              .map((t) => `${X(t).toFixed(1)} ${Y(t).toFixed(1)}`)
-              .join('L')
-          }
-          fill="none"
-          stroke="var(--thread)"
-          stroke-width="3"
-          stroke-dasharray="2 9"
-          stroke-linecap="round"
-        />
-      </svg>
-      {v.map((x, i) => (
-        <Sun
-          key={x.d}
-          x={x}
-          big
-          size={x.d === today.value ? one : size}
-          y={x.d === today.value ? Y(i) - one / 2 : top(i)}
-          onClick={() => openDay(x.d)}
-        />
-      ))}
-    </div>
-  );
-}
+const holds = (x: DayPlan) => (x.off ? 'Day off' : studyMin(x.rows) ? hrs(studyMin(x.rows)) : 'Free');
+const dayLabel = (x: DayPlan) => {
+  const m = studyMin(x.rows),
+    exam = x.rows.find((r) => r.ev?.k === 'exam');
+  return `${shortDate(x.d)}: ${x.off ? 'day off' : m ? `${long(m)} of study` : 'free'}${exam ? `, ${exam.n}` : ''}`;
+};
 const Card = ({ r, d }: { r: Row; d: string }) => {
   const can = canMove(r),
     f = r.ev?.k === 'exam' ? fitLines(plan.value, planned.value).find((x) => x.id === r.ev!.id) : null;
@@ -237,9 +156,23 @@ function Columns({ v, days }: { v: WeekView; days: DayPlan[] }) {
           warn = ref && moveWarning(w, ref, x.d);
         return (
           <section key={x.d} data-day={x.d} class={over ? 'over' : ''} aria-label={shortDate(x.d)}>
-            <button type="button" class="wk-why" onClick={() => openDay(x.d)}>
-              {day.why}
-              <u>Change</u>
+            <button
+              type="button"
+              class={`wk-top ${x.d === today.value ? 'is' : ''}`}
+              aria-label={`${dayLabel(x)}. ${day.why} Change this day`}
+              title="Change this day"
+              onClick={() => openDay(x.d)}
+            >
+              <b>
+                {dayShort(x.d)} {Number(x.d.slice(8))}
+              </b>
+              <span>{holds(x)}</span>
+              <DayBar x={x} />
+              <small>
+                {/a usual day\.$/.test(day.why)
+                  ? 'A usual day'
+                  : day.why.replace(/^\d+ ?h?[^.]*\. (?=\S)/, '').replace(/ \d+[^.]*\.$/, '')}
+              </small>
             </button>
             <div>
               {day.blocks.map((b, j) => {
@@ -274,20 +207,24 @@ function Columns({ v, days }: { v: WeekView; days: DayPlan[] }) {
   );
 }
 function Strip({ days }: { days: DayPlan[] }) {
-  const w = view.value.w,
-    size = Math.max(34, Math.min(84, Math.floor((w - (w < 360 ? 28 : 36)) / 7) - 4)),
-    at = days.some((x) => x.d === pick.value) ? pick.value : days[0].d;
+  const at = days.some((x) => x.d === pick.value) ? pick.value : days[0].d;
   return (
     <>
-      <div class="wk-strip">
+      <div class="page wk-strip">
         {days.map((x) => (
-          <div key={x.d} class={x.d === at ? 'at' : ''}>
+          <button
+            type="button"
+            key={x.d}
+            class={`${x.d === at ? 'at' : ''} ${x.d === today.value ? 'is' : ''}`}
+            aria-pressed={x.d === at}
+            aria-label={dayLabel(x)}
+            onClick={() => (pick.value = x.d)}
+          >
             <small>{x.d === today.value ? 'Today' : dayShort(x.d)}</small>
-            <Sun x={x} size={size} on={x.d === at} onClick={() => (pick.value = x.d)} />
-            <small class="n">
-              {x.off ? 'Off' : studyMin(x.rows) ? hrs(studyMin(x.rows)).replace(' min', ' m') : 'Free'}
-            </small>
-          </div>
+            <b>{Number(x.d.slice(8))}</b>
+            <DayBar x={x} />
+            <small class="n">{x.off ? 'Off' : holds(x).replace(' min', ' m')}</small>
+          </button>
         ))}
       </div>
       <div class="page wk-one" key={at}>
@@ -304,7 +241,7 @@ const level = (n: number, big?: boolean) => {
   return (
     <>
       <Ring w={big ? 8 : 12} />
-      <Arc a={-180 * f} b={180 * f} w={big ? 8 : 12} c={n < 0 ? 'var(--ok)' : n > 0 ? 'var(--plum)' : 'var(--sky)'} />
+      <Arc a={0} b={360 * f} w={big ? 8 : 12} c={n < 0 ? 'var(--ok)' : n > 0 ? 'var(--plum)' : 'var(--sky)'} />
     </>
   );
 };
@@ -381,7 +318,7 @@ function Fits({ v }: { v: WeekView }) {
           </Btn>
         </div>
       )}
-      {l.length > 0 && <p class="hint">The number is the days left. A ring piece is full when that exam fits.</p>}
+      {l.length > 0 && <p class="hint">The number is the days left. A piece of the bar is full when that exam fits.</p>}
     </Sec>
   );
 }
@@ -556,7 +493,7 @@ function Later() {
       n="Dates ahead"
       what={
         l.length
-          ? 'One turn of the ring is 30 days. The number is the days left.'
+          ? 'The bar is the next 30 days. The number is the days left.'
           : 'Exams, submissions, contests and events. Your plan is built around them.'
       }
       dial={
@@ -624,7 +561,7 @@ const Weeks = () => {
     <Sec
       id="weeks"
       n="The weeks after this one"
-      what="Each ray is one day, from Monday at the top. The longer it is, the more it holds."
+      what="Each stroke is one day, from Monday on. The taller it is, the more it holds."
       dial={
         <Small>
           <WeekRays l={(l[0]?.mins || []).map((m) => ({ m: m || 0, c: 'var(--sky)', n: '' }))} />
@@ -821,7 +758,6 @@ export function Week() {
         </div>
       ) : wide ? (
         <>
-          <Arch v={days} />
           <Columns v={v} days={days} />
         </>
       ) : (

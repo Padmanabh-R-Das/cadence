@@ -1,20 +1,21 @@
+import { useEffect, useRef } from 'preact/hooks';
 import { cantToday, dayOff, oneMore, removeItem, saveTask, tickTopic } from '../data/actions';
 import { away, minute, moved, plan } from '../data/plan';
 import { lateNews, sayMoved, semesterOver } from '../model/day';
 import { buckets, change, history, toast, today, undo, world } from '../data/store';
-import { addDays, clock, near, shortDate } from '../model/dates';
+import { addDays, clock, dayName, long, monthName, near, shortDate } from '../model/dates';
 import type { Row } from '../model/planner';
 import type { Task } from '../model/types';
 import { openExam, openTask } from './forms';
 import type { Word } from '../model/show';
 import { Book } from './book';
-import { begin, close, stepsOf } from './live';
+import { begin, close, large, stepsOf } from './live';
 import { backToNow } from './wheel';
-import { view } from './size';
+import { DESK, view } from './size';
 import { Stage } from './stage';
 import { openMove } from './move';
 import { openDay } from './weekday';
-import { Btn, buzz, Chips, closeSheet, glide, openSheet, say, subName, tint } from './kit';
+import { Btn, buzz, Chips, closeSheet, glide, Icon, openSheet, say, subName, tint } from './kit';
 
 const act = (f: () => void) => {
   buzz();
@@ -204,43 +205,81 @@ export function notToday(r: Row) {
   });
 }
 
-function Line({ r, day }: { r: Row; day?: string }) {
-  const m = minute.value,
-    isToday = !day || day === today.value,
-    past = isToday && r.type === 'busy' && r.b <= m;
+/** One thing of today: tick it, or open it. The second line says what it belongs to, the third why it stands here. */
+function Line({ r, now }: { r: Row; now: boolean }) {
   if (r.type === 'busy')
     return (
-      <li>
-        <div class={`line quiet ${past ? 'past' : ''}`}>
-          <span />
-          <span class="t">{r.n}</span>
-          <span class="w">{clock(r.a)}</span>
-        </div>
+      <li class={`dl quiet ${r.b <= minute.value ? 'past' : ''}`}>
+        <span class="w">{clock(r.a)}</span>
+        <span class="t">{r.n}</span>
       </li>
     );
+  const what =
+      r.type === 'fixed'
+        ? r.ev?.k === 'exam'
+          ? 'Exam'
+          : r.ev?.k === 'contest'
+            ? 'Contest'
+            : 'Event'
+        : subName(r.s) ||
+          (r.kind === 'code' || r.kind === 'again' ? 'Practice' : r.kind === 'recall' ? 'Recall' : 'Task'),
+    why = r.why || (r.kind === 'task' ? r.how : '');
   return (
-    <li>
-      <button type="button" class={`line ${r.done ? 'done' : ''}`} style={tint(r.s)} onClick={() => openRow(r, day)}>
-        <span class="dot" />
-        <span>
-          <span class="t">
-            {r.n}
-            {r.done && <span class="vh"> (done)</span>}
-          </span>
-          <span class="s" style={{ display: 'block' }}>
-            {r.type === 'fixed'
-              ? r.ev?.k === 'exam'
-                ? 'Exam'
-                : r.ev?.k === 'contest'
-                  ? 'Contest'
-                  : 'Event'
-              : subName(r.s) ||
-                (r.kind === 'code' || r.kind === 'again' ? 'Coding practice' : r.kind === 'recall' ? 'Recall' : 'Task')}
-          </span>
-        </span>
-        <span class="w">{r.a < 0 ? 'All day' : clock(r.a)}</span>
+    <li class={`dl ${r.done ? 'done' : ''} ${now ? 'now' : ''}`} style={tint(r.s)}>
+      <span class="w">{r.a < 0 ? 'All day' : clock(r.a)}</span>
+      <button type="button" class="t" onClick={() => openRow(r)}>
+        <b>{r.n}</b>
+        <small>
+          <i />
+          {what}
+          {r.a >= 0 && r.b > r.a && `, ${long(r.b - r.a)}`}
+        </small>
+        {why && !r.done && <em>{why}</em>}
       </button>
+      {r.type === 'session' &&
+        (r.done ? (
+          <span class="dl-tick" role="img" aria-label="Done">
+            <Icon n="tick" size={16} />
+          </span>
+        ) : (
+          <button type="button" class="dl-tick" aria-label={`Done: ${r.n}`} title="Done" onClick={() => complete(r)}>
+            <Icon n="tick" size={16} />
+          </button>
+        ))}
     </li>
+  );
+}
+/** The day as a list, beside the wheel on a laptop and under it on a phone. */
+export function DayPanel() {
+  const p = plan.value,
+    d = p.days[0],
+    open = d.rows.filter((r) => r.type === 'session' && !r.done),
+    mins = open.reduce((a, r) => a + r.b - r.a, 0),
+    list = useRef<HTMLDivElement>(null);
+  // what is over is above: the list begins with what is now
+  useEffect(() => {
+    const el = list.current,
+      at = el?.querySelector<HTMLElement>('.now');
+    if (el && at && el.scrollHeight > el.clientHeight) el.scrollTop = Math.max(0, at.offsetTop - 48);
+  }, [open[0]?.key]);
+  return (
+    <section class="day-panel" aria-label="Today as a list">
+      <header>
+        <h1>
+          {dayName(p.today)}, {Number(p.today.slice(8))} {monthName(p.today)}
+        </h1>
+        <p>
+          {d.off
+            ? 'A day off. Everything has moved on.'
+            : open.length
+              ? `${long(mins)} of study, until ${clock(open[open.length - 1].b)}`
+              : 'Nothing is left for today.'}
+        </p>
+      </header>
+      <div class="day-list" ref={list}>
+        <HourList />
+      </div>
+    </section>
   );
 }
 
@@ -257,6 +296,7 @@ export function Today() {
   return (
     <div class="today-page">
       <Stage />
+      {view.value.w < DESK && !large.value && <DayPanel />}
       <div class="notes">
         {msg && (
           <div class="notice">
@@ -327,9 +367,9 @@ export function HourList() {
     );
   return (
     <>
-      <ol class="order" aria-label="Today">
+      <ol class="dls" aria-label="Today">
         {d.rows.map((r) => (
-          <Line key={r.key + r.a} r={r} />
+          <Line key={r.key + r.a} r={r} now={r === open[0]} />
         ))}
       </ol>
       {!d.rows.length && <p class="none">Today is empty. Add a subject in Subjects, or anything with Add.</p>}
@@ -394,14 +434,34 @@ function WelcomeBack() {
     </div>
   );
 }
+const placeOf = (d: string, a: number | null) => {
+  const n = near(d, today.value);
+  return `${n[0].toUpperCase()}${n.slice(1)}${a == null ? '' : `, ${clock(a)}`}`;
+};
+/** Each with its old place and its new one, in the order in which they come. */
 const Moved = () => {
-  const l = moved.value;
+  const l = [...moved.value].sort((x, y) => {
+    const at = (m: typeof x) => (m.to ? m.to.d + String(m.to.a).padStart(5, '0') : 'z');
+    return at(x) < at(y) ? -1 : 1;
+  });
   return (
     <ul class="list">
       {l.length ? (
         l.map((x) => (
-          <li key={x.key} class="line quiet">
-            <span class="t">{sayMoved(x, today.value)}</span>
+          <li key={x.key} class="mv">
+            <b>{x.n}</b>
+            <s>
+              <span class="vh">Before: </span>
+              {placeOf(x.from.d, x.from.a)}
+            </s>
+            {x.to ? (
+              <span>
+                <span class="vh">Now: </span>
+                {placeOf(x.to.d, x.to.a)}
+              </span>
+            ) : (
+              <span class="soft">No longer planned</span>
+            )}
           </li>
         ))
       ) : (

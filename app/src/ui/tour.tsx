@@ -12,10 +12,10 @@ interface Stop {
 }
 const TOURS: Record<string, Stop[]> = {
   day: [
-    { at: '.needle', t: 'This is your day', s: 'One turn is 24 hours, and you are always at the top. Each colour is something planned: the nearer to the top, the sooner.' },
-    { at: '.centre .when', t: 'Turn it to look ahead', s: 'Drag it, swipe sideways, or roll the mouse wheel on its rim. Past midnight comes tomorrow. Back to now brings you home.' },
+    { at: '.needle', t: 'This is your day', s: 'One turn is 24 hours, and you are always at the top. Drag it to look ahead: past midnight comes tomorrow, and Back to now brings you home.' },
     { at: '.row.go', t: 'One thing at a time', s: 'What stands here is what to do next. Start now turns the wheel into the clock of that hour.' },
-    { at: '.book .page', t: 'The rest is in the book', s: 'Dates, doubts, what changed, why this task is first. Tap a name and its page opens. You choose which parts stay.' },
+    { at: '.day-panel > header', t: 'The same day as a list', s: 'Tick what is done, or tap a line to move it or to see its steps. Each line says why it stands there.' },
+    { at: '.book .page', t: 'The rest is below', s: 'Dates, doubts, what changed, why this task is first. Tap a name and its page opens. You choose which parts stay.' },
   ],
   hour: [
     { at: '.clock', t: 'Two rings, two truths', s: 'The outer ring is time. The inner ring has one piece for each step, and only that one closes a task.', round: true },

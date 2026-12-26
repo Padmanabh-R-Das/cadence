@@ -74,17 +74,6 @@ export const mileDial = (m: MileView, gone: number, big?: boolean) => {
       {m.duePart != null && m.duePart > 0.01 && m.state === 'open' && (
         <Ray a={360 * Math.min(0.998, m.duePart)} r0={r - w * 0.8} r1={r + w * 0.8} w={big ? 1.8 : 5} c="var(--text)" />
       )}
-      {!big && m.state === 'done' && (
-        <path
-          d="M35 51l11 11 21-23"
-          fill="none"
-          stroke="var(--ok)"
-          stroke-width="8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      )}
-      {!big && yes && m.state !== 'done' && <circle cx="50" cy="50" r="9" fill={mileInk(m)} />}
     </>
   );
 };

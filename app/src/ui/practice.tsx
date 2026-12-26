@@ -1,4 +1,4 @@
-// Practice: five rings on the sky, and an open book under them with today's problems, the path, the notebook and the code check.
+// Practice: the next problem, five lists in one row, and under them today's problems, the steps, the notebook and the code check.
 import { signal } from '@preact/signals';
 import { Fragment, type ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -9,26 +9,13 @@ import { long, shortDate } from '../model/dates';
 import { TRACK_ORDER } from '../content/tracks';
 import { weekLine, type How, type TrackView } from '../model/parts/practice';
 import { pageView } from '../model/parts/tune';
-import { Arc, Ring } from './dials';
 import { CodeCheck } from './codecheck';
 import { Contests } from './contests';
 import { Btn, buzz, glide } from './kit';
 import { Out, returns, Sec } from './practice-bits';
 import { Notebook, Weak } from './practice-notebook';
 import { ComesBack, link, Off, Today } from './practice-today';
-import {
-  chosen,
-  current,
-  nameOf,
-  Needle,
-  openBefore,
-  shortStep,
-  step,
-  StepPage,
-  TINT,
-  Track,
-  wideNow,
-} from './practice-track';
+import { chosen, current, nameOf, openBefore, shortStep, step, StepPage, Track, wideNow } from './practice-track';
 import { view } from './size';
 import { TuneLink } from './tune';
 import './practice.css';
@@ -118,7 +105,7 @@ const RIGHT: Record<string, () => ComponentChildren> = {
   contests: () => <Rounds />,
 };
 
-// ── the rings ────────────────────────────────────────────────────────────
+// ── the five lists ────────────────────────────────────────────────────────────
 const NAMES: Record<string, string> = { cf: 'Codeforces', lc: 'LeetCode', cses: 'CSES', usaco: 'USACO Bronze' };
 function Head({ v }: { v: TrackView }) {
   const l = views.value,
@@ -132,19 +119,18 @@ function Head({ v }: { v: TrackView }) {
         <h1>Practice</h1>
         <p>
           {aims
-            ? 'The small mark on a ring is where it should be by today.'
-            : 'Five lists of problems. A ring fills with what you solve alone.'}
+            ? 'The thin mark is where you should be by today.'
+            : 'Five lists of problems. A bar fills with what you solve alone.'}
         </p>
         <Next />
       </div>
-      <div class="rings">
-        {TRACK_ORDER.map((id, i) => {
+      <div class="trks page">
+        {TRACK_ORDER.map((id) => {
           const x = l.find((y) => y.id === id);
           return x ? (
-            <Dial key={id} v={x} i={i} open={x.id === v.id} />
+            <Dial key={id} v={x} open={x.id === v.id} />
           ) : (
-            <div class="ring-btn off" key={id} style={{ '--i': i }}>
-              <span class="ring-face" />
+            <div class="trk off" key={id}>
               <b>{NAMES[id]}</b>
               <small>{missing.value ? 'Needs a connection' : 'Coming'}</small>
             </div>
@@ -166,10 +152,10 @@ function Head({ v }: { v: TrackView }) {
     </div>
   );
 }
-function Dial({ v, i, open }: { v: TrackView; i: number; open: boolean }) {
+function Dial({ v, open }: { v: TrackView; open: boolean }) {
   const of = v.target ? v.target.to : v.of,
-    a = Math.min(1, v.alone / Math.max(1, of)) * 360,
-    h = Math.min(360 - a, (v.help / Math.max(1, of)) * 360),
+    a = Math.min(1, v.alone / Math.max(1, of)) * 100,
+    h = Math.min(100 - a, (v.help / Math.max(1, of)) * 100),
     name = nameOf(v),
     under = v.target
       ? `of ${v.target.to} by ${shortDate(v.target.by).split('\u00a0').slice(1).join('\u00a0')}`
@@ -178,8 +164,7 @@ function Dial({ v, i, open }: { v: TrackView; i: number; open: boolean }) {
   return (
     <button
       type="button"
-      class={`ring-btn ${v.on ? '' : 'off'} ${open ? 'open' : ''}`}
-      style={{ '--i': i }}
+      class={`trk ${v.on ? '' : 'off'} ${open ? 'open' : ''}`}
       aria-pressed={open}
       aria-label={`${name}: ${v.alone} ${under}. ${v.on ? (v.step ? `Now at ${v.step.n}` : 'All tried') : 'Switched off'}${v.behind ? `. ${v.behind} behind its line` : ''}`}
       onClick={() => {
@@ -196,23 +181,15 @@ function Dial({ v, i, open }: { v: TrackView; i: number; open: boolean }) {
         });
       }}
     >
-      <span class="ring-face">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <Ring r={41} w={8.5} />
-          {v.alone > 0 && <Arc a={0} b={Math.max(3, a)} r={41} w={8.5} c={TINT[v.id]} round />}
-          {h > 0 && (
-            <g opacity=".42">
-              <Arc a={a + (a ? 5 : 0)} b={a + 5 + h} r={41} w={8.5} c={TINT[v.id]} />
-            </g>
-          )}
-          {v.on && v.due != null && v.target && <Needle f={v.due / v.target.to} r0={33.5} r1={48.5} w={1.9} />}
-        </svg>
-        <span class="ring-in">
-          <b>{v.alone}</b>
-          <small>{under}</small>
-        </span>
-      </span>
       <b>{name}</b>
+      <span class="num">
+        <strong>{v.alone}</strong> {under}
+      </span>
+      <span class="trk-bar" aria-hidden="true">
+        <u style={{ width: `${a}%`, background: 'var(--ok)' }} />
+        <u style={{ width: `${h}%`, background: 'var(--sun)' }} />
+        {v.on && v.due != null && v.target && <s style={{ left: `${Math.min(99, (v.due / v.target.to) * 100)}%` }} />}
+      </span>
       <small>{at}</small>
     </button>
   );

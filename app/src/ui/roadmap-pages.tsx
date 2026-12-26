@@ -33,7 +33,6 @@ import { Arc, Big, Dot, Pieces, Ray, Ring, Word } from './dials';
 import { openTask } from './forms';
 import { Btn, Icon, say, val } from './kit';
 import { Fact } from './parts';
-import { arc } from './round';
 import { dayWord, far, go, goneOf, inFar, inkOf, mileDial, MileDial, mileInk, monthWord, other } from './roadmap-bits';
 import {
   NowField,
@@ -173,7 +172,7 @@ function goalPage(id: string): PageView | null {
     what: goalSays(g),
     how: g.cells.length
       ? 'One piece for each dated step, the nearest first, filled as far as it has come. Amber waits for you.'
-      : 'Each dated step becomes a piece of this ring.',
+      : 'Each dated step becomes a piece of this bar.',
     aside:
       needs.length || g.part != null
         ? () => (
@@ -395,10 +394,10 @@ function milePage(id: string): PageView | null {
       v.state === 'done'
         ? 'It stays on the road, behind you.'
         : yes
-          ? 'The thin ring is the time that has gone since you set it.'
+          ? 'The thin bar is the time that has gone since you set it.'
           : v.have == null
-            ? 'The ring fills as soon as a number is known.'
-            : 'The ring is what you have. The thin line across it is where you would be on time today.',
+            ? 'The bar fills as soon as a number is known.'
+            : 'The bar is what you have. The thin line across it is where you would be on time today.',
     aside: valuesOf(m).length > 1 ? () => <History m={m} to={m.to} /> : undefined,
     body: () => (
       <>
@@ -554,7 +553,6 @@ export const phaseDial = (p: PhaseView, big?: boolean) => {
     <>
       <Ring r={r} w={w} />
       {now > 0 && <Arc a={0} b={360 * now} r={r} w={w} c={ink} />}
-      {p.is === 'ahead' && !big && <circle cx="50" cy="50" r="10" fill={ink} />}
       {p.is === 'now' && (
         <Ray a={360 * now} r0={r - (big ? 6 : 13)} r1={r + (big ? 6 : 10)} w={big ? 1.8 : 6} c="var(--late)" />
       )}
@@ -629,7 +627,7 @@ function phasePage(id: string): PageView | null {
       </Big>
     ),
     what: p.aim || 'One aim makes a phase easier to follow. Tap Change and write it in a sentence.',
-    how: `One turn is the phase, from ${dayWord(p.a)} to ${dayWord(p.b)}. Gold beads are milestones, violet ones events.`,
+    how: `The bar is the phase, from ${dayWord(p.a)} to ${dayWord(p.b)}. Gold dots are milestones, violet ones events.`,
     aside: () => (
       <>
         {p.miles.length > 0 && (
@@ -833,11 +831,12 @@ function ladderPage(id: string): PageView | null {
       >
         <Pieces big l={l.rungs.map((r) => ({ f: r.is === 'done' ? 1 : 0, c: 'var(--ok)' }))} />
         {at > 0 && (
-          <path
-            d={arc(50, 43, ((at - 1) * 360) / l.rungs.length + 3, (at * 360) / l.rungs.length - 3)}
-            fill="none"
-            stroke="var(--sun)"
-            stroke-width="7"
+          <Arc
+            a={((at - 1) * 360) / l.rungs.length + 3}
+            b={(at * 360) / l.rungs.length - 3}
+            r={43}
+            w={7}
+            c="var(--sun)"
           />
         )}
       </Big>
@@ -926,7 +925,7 @@ function yearPage(id: string): PageView | null {
       </Big>
     ),
     what: `From ${monthWord(y.a)} to ${monthWord(y.b)}${y.is === 'now' ? '. You are in it now.' : y.is === 'past' ? '. It lies behind you.' : '.'}`,
-    how: 'One turn is the year, its first month at the top. Colours are phases, gold beads are milestones.',
+    how: 'The bar is the year. Colours are phases, gold dots are milestones.',
     aside:
       ms.length || ev.length
         ? () => (

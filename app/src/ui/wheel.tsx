@@ -7,7 +7,7 @@ import { plan, minute } from '../data/plan';
 import { today, world } from '../data/store';
 import { addDays, clock, dayName, near, shortDate } from '../model/dates';
 import type { Row } from '../model/planner';
-import { arc, at, calm } from './round';
+import { at, block, calm, softOf } from './round';
 import { ticking } from './sound';
 
 export const DAY = 1440;
@@ -39,10 +39,10 @@ export const blocks = () => all.value;
 export const colourOf = (r: Row) => {
   if (r.type === 'busy') return 'var(--rim)';
   if (sample.value) return `var(--s${r.s || 0})`;
-  if (r.type === 'fixed') return r.ev?.k === 'exam' ? 'var(--late)' : 'var(--plum)';
+  if (r.type === 'fixed') return r.ev?.k === 'exam' ? 'var(--late)' : 'var(--s1)';
   const s = world.value.subs.find((x) => x.id === r.s);
   if (s) return `var(--s${(s.c || 0) % 8})`;
-  return r.kind === 'code' || r.kind === 'again' ? 'var(--sky)' : r.kind === 'task' ? 'var(--teal)' : 'var(--ok)';
+  return r.kind === 'code' || r.kind === 'again' ? 'var(--s0)' : r.kind === 'task' ? 'var(--s5)' : 'var(--s4)';
 };
 /** What stands at the top: the block there, or the next one to come. */
 export function atTop(t = top.value, turned = turn.value !== 0): Block | null {
@@ -143,19 +143,23 @@ export function Wheel({ size, band }: { size: number; band: number }) {
       blocks()
         .filter((x) => x.b > middle - 700 && x.a < middle + 700)
         .map((x) => {
-          const pad = 0.12,
+          const pad = 0.16,
             a = x.a / 4 + pad,
             b = x.b / 4 - pad,
             busy = x.r.type === 'busy',
-            at = !!cur && cur.a === x.a && cur.r.key === x.r.key && !busy;
+            at = !!cur && cur.a === x.a && cur.r.key === x.r.key && !busy,
+            half = band * (busy ? 0.16 : at ? 0.5 : 0.36),
+            paint = at ? 'var(--sun)' : busy ? 'var(--rim)' : colourOf(x.r);
           return (
             <path
               key={x.d + x.r.key + x.a}
-              d={arc(c, R, a, Math.max(b, a + 0.3))}
+              d={block(c, R - half, R + half, a, Math.max(b, a + 0.3), 5)}
               class="block"
-              stroke={at ? 'var(--sun)' : colourOf(x.r)}
-              stroke-width={busy ? band * 0.62 : at ? band * 1.34 : band}
-              opacity={x.r.done ? 0.42 : busy ? 0.75 : 1}
+              fill={paint}
+              stroke={paint}
+              stroke-width={softOf(R - half, R + half, a, Math.max(b, a + 0.3), 5) * 2}
+              stroke-linejoin="round"
+              opacity={x.r.done ? 0.35 : busy ? 0.7 : 1}
             />
           );
         }),
@@ -163,10 +167,10 @@ export function Wheel({ size, band }: { size: number; band: number }) {
   );
   const marks = useMemo(() => {
     const out = [],
-      fs = Math.max(13.5, size / 82);
+      fs = Math.max(13, size / 92);
     for (let m = middle - 720; m < middle + 720; m += 15) {
       const h = m % 60 === 0,
-        r1 = R - band * 0.86,
+        r1 = R - band * 0.95,
         r0 = r1 - (h ? band * 0.32 : band * 0.16),
         [x, y] = at(c, r1, m / 4),
         [u, v] = at(c, r0, m / 4);
@@ -175,7 +179,8 @@ export function Wheel({ size, band }: { size: number; band: number }) {
           key={m}
           d={`M${x.toFixed(1)} ${y.toFixed(1)}L${u.toFixed(1)} ${v.toFixed(1)}`}
           stroke="var(--rim)"
-          stroke-width={h ? 2.6 : 1.5}
+          stroke-width={h ? 1.6 : 1}
+          opacity={h ? 1 : 0.7}
           stroke-linecap="round"
         />,
       );
@@ -188,7 +193,7 @@ export function Wheel({ size, band }: { size: number; band: number }) {
             y={c - r0 + fs * 1.25}
             text-anchor="middle"
             font-size={fs}
-            font-weight="600"
+            font-weight="500"
             fill="var(--faint)"
           >
             {hourName(m / 60)}
@@ -217,28 +222,40 @@ export function Wheel({ size, band }: { size: number; band: number }) {
       last = 0,
       moved = 0,
       v = 0,
-      tm = 0,
-      rest = 0;
+      tm = 0;
     const angle = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
       return (Math.atan2(e.clientX - (r.left + r.width / 2), r.top + r.height / 2 - e.clientY) * 180) / Math.PI;
     };
     let lastX = 0,
+      from = [0, 0],
       rim = false,
       swallow = false;
     const down = (e: PointerEvent) => {
+      if (stage.classList.contains('on')) return; // while a task runs the wheel is put away
       if ((e.target as HTMLElement).closest('input,textarea,select') || e.button || !e.isPrimary) return;
       const r = el.getBoundingClientRect();
       rim = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) > R * 0.86;
       id = e.pointerId;
       last = angle(e);
       lastX = e.clientX;
+      from = [e.clientX, e.clientY];
       moved = v = 0;
       swallow = false;
       tm = e.timeStamp;
     };
     const move = (e: PointerEvent) => {
       if (e.pointerId !== id) return;
+      if (!swallow) {
+        // a finger or a hand that moves up or down is scrolling or slipping: only a clear pull to the side takes the wheel
+        const x = Math.abs(e.clientX - from[0]),
+          y = Math.abs(e.clientY - from[1]);
+        if (x < 6 && y < 6) return;
+        if (e.pointerType === 'touch' ? x < y * 1.2 : !rim && x < y) return void (id = -1);
+        last = angle(e);
+        lastX = e.clientX;
+        moved = 1;
+      }
       const a = angle(e);
       // on the rim the hand holds the wheel itself; further in, a sideways swipe moves it
       let d = rim ? a - last : ((e.clientX - lastX) / R) * 57.3;
@@ -285,32 +302,17 @@ export function Wheel({ size, band }: { size: number; band: number }) {
         }
       }
     };
-    const wheel = (e: WheelEvent) => {
-      if (e.ctrlKey) return;
-      const side = Math.abs(e.deltaX) > Math.abs(e.deltaY),
-        r = el.getBoundingClientRect(),
-        away = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2),
-        rim = Math.abs(away - R) < band * 1.6;
-      if (!side && !rim) return; // an ordinary scroll stays an ordinary scroll
-      e.preventDefault();
-      const x = side ? e.deltaX : e.deltaY,
-        unit = e.deltaMode ? 24 : 1;
-      turnBy(Math.max(-90, Math.min(90, x * unit * 0.22)));
-      clearTimeout(rest);
-      rest = window.setTimeout(settle, 160);
-    };
+    // Scrolling belongs to the page alone, in every direction: the wheel turns only by dragging it, by its arrows and by the keys.
     stage.addEventListener('pointerdown', down);
     stage.addEventListener('pointermove', move);
     stage.addEventListener('pointerup', up);
     stage.addEventListener('pointercancel', up);
-    stage.addEventListener('wheel', wheel, { passive: false });
     stage.addEventListener('click', click, true);
     return () => {
       stage.removeEventListener('pointerdown', down);
       stage.removeEventListener('pointermove', move);
       stage.removeEventListener('pointerup', up);
       stage.removeEventListener('pointercancel', up);
-      stage.removeEventListener('wheel', wheel);
       stage.removeEventListener('click', click, true);
     };
   }, [size, band]);

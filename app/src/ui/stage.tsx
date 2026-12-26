@@ -1,5 +1,5 @@
 // The top of Today: the great wheel, what stands at its top, and the clock it turns into.
-import { view } from './size';
+import { DESK, room, view } from './size';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { minute, plan } from '../data/plan';
 import { clock, dayName, long, near } from '../model/dates';
@@ -7,7 +7,7 @@ import { Btn, buzz, Icon, subName } from './kit';
 import { Act, asking, Counts, Did, Ending, Face, Middle } from './hour';
 import { begin, large, planned, running, spent, stepsOf } from './live';
 import { knows, atTop, backToNow, dayWord, DAY, Labels, top, turn, turnBy, Wheel } from './wheel';
-import { notToday, openRow } from './today';
+import { DayPanel, notToday, openRow } from './today';
 import { offerTour } from './tour';
 
 const part = (m: number) =>
@@ -36,22 +36,32 @@ function Hello({ room }: { room: number }) {
   );
 }
 
+const PAD = 28; // the margin of a page beside the column
 export function Stage() {
-  const { w, h } = view.value,
-    phone = w < 760,
-    size = Math.round(phone ? Math.max(600, w * 1.66) : Math.min(1400, Math.max(1080, w * 0.972))),
-    band = size * (phone ? 0.04 : 0.0315),
-    topY = phone ? 46 : 58,
-    r = running.value,
+  const r = running.value,
     on = !!r && large.value,
-    three = w >= 1180,
-    room = h - (phone ? 56 + 84 : 84),
+    h = view.value.h,
+    desk = view.value.w >= DESK,
+    w = room(on),
+    phone = view.value.w < 760,
+    // on a laptop the wheel stands in its own panel, and the day as a list beside it
+    side = w < 1000 ? 300 : w > 1240 ? 380 : 340,
+    plate = desk ? Math.min(980, w - 2 * PAD - side - 20) : w,
+    tall = desk ? Math.max(500, Math.min(660, h - 104)) : 0,
+    mid = desk ? PAD + plate / 2 : w / 2,
+    size = Math.round(
+      desk ? Math.max(660, plate * 1.2) : phone ? Math.max(600, w * 1.66) : Math.min(1400, Math.max(1080, w * 0.972)),
+    ),
+    band = size * (phone ? 0.042 : 0.032),
+    topY = phone ? 46 : desk ? 84 : 58,
+    three = desk,
+    high = h - (phone ? 56 + 84 : desk ? 20 : 84),
     D = Math.round(
       three
-        ? Math.min(700, Math.max(440, room - 22), w - 740)
-        : Math.min(phone ? 372 : 460, w - 28, Math.max(300, room * 0.62)),
+        ? Math.min(680, Math.max(400, high - 40), w - 660)
+        : Math.min(phone ? 372 : 460, w - 28, Math.max(300, high * 0.62)),
     );
-  const cy = three ? Math.max(room, D + 20) / 2 - 4 : D / 2 + 6,
+  const cy = three ? Math.max(high, D + 20) / 2 - 4 : D / 2 + 6,
     dy = cy - (topY + size / 2);
   useEffect(() => {
     document.body.classList.toggle('in-hour', on);
@@ -79,9 +89,16 @@ export function Stage() {
       style={{
         '--D': `${D}px`,
         '--cy': `${cy}px`,
-        minHeight: on ? `${three ? Math.max(room, D + 20) : 0}px` : undefined,
+        minHeight: on ? `${three ? Math.max(high, D + 20) : 0}px` : desk ? `${tall + 40}px` : undefined,
+        '--mid': `${mid}px`,
+        '--plate': `${plate}px`,
+        '--tall': `${tall}px`,
+        '--rim-y': `${topY + band - 20}px`,
+        '--sink': `${90 + (desk ? 20 + tall * 0.52 : phone ? 330 : 420)}px`,
+        '--side': `${side}px`,
       }}
     >
+      {desk && <div class="plate" aria-hidden="true" />}
       <div class="deep" aria-hidden={on}>
         <div
           class="disc"
@@ -90,7 +107,7 @@ export function Stage() {
             height: `${size}px`,
             top: `${topY + 90}px`,
             marginLeft: `${-size / 2}px`,
-            transform: on ? `translateY(${dy}px) scale(${D / size})` : 'none',
+            transform: on ? `translate(${w / 2 - mid}px, ${dy}px) scale(${D / size})` : 'none',
           }}
         >
           <Wheel size={size} band={band} />
@@ -106,17 +123,31 @@ export function Stage() {
             aria-hidden="true"
             style={{ top: `${topY - (phone ? 20 : 30)}px` }}
           >
-            <path d="M20 76V20" stroke="var(--late)" stroke-width="4.500" stroke-linecap="round" />
-            <circle cx="20" cy="14" r="8.500" fill="var(--late)" />
+            <path d="M20 74V24" stroke="var(--late)" stroke-width="2" stroke-linecap="round" />
+            <circle cx="20" cy="20" r="4.500" fill="var(--late)" />
           </svg>
-          {!phone && <Labels size={size} left={w / 2 - size / 2} topY={topY} band={band} wide={w} onOpen={openRow} />}
-          <Hello
-            room={Math.max(
-              120,
-              Math.min(260, w / 2 - Math.sqrt(Math.max(0, (size / 2) ** 2 - (topY + size / 2 - 118) ** 2)) - 50),
-            )}
-          />
-          <Centre pad={topY + band * (phone ? 3.4 : 2.85)} phone={phone} />
+          {!phone && (
+            <Labels
+              size={size}
+              left={mid - size / 2}
+              topY={topY}
+              band={band}
+              wide={desk ? PAD + plate : w}
+              onOpen={openRow}
+            />
+          )}
+          {!desk && (
+            <Hello
+              room={Math.max(
+                120,
+                Math.min(260, w / 2 - Math.sqrt(Math.max(0, (size / 2) ** 2 - (topY + size / 2 - 118) ** 2)) - 50),
+              )}
+            />
+          )}
+          <div class="mids">
+            <Centre pad={desk ? 0 : topY + band * (phone ? 3.4 : 2.85)} phone={phone} />
+          </div>
+          {desk && <DayPanel />}
         </>
       )}
       {(on || !gone) && c && (
@@ -222,9 +253,7 @@ function Centre({ pad, phone }: { pad: number; phone: boolean }) {
         {!here && <Btn onClick={backToNow}>Back to now</Btn>}
       </div>
       {here && mine && !knows.value && (
-        <p class="turn-hint">
-          {phone ? 'Swipe the wheel to look ahead' : 'Turn the wheel to look ahead: drag it, or swipe sideways'}
-        </p>
+        <p class="turn-hint">{phone ? 'Swipe the wheel to look ahead' : 'Drag the wheel to look ahead'}</p>
       )}
     </div>
   );

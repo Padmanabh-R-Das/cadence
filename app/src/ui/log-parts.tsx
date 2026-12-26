@@ -79,7 +79,6 @@ const doubtDial = (big?: boolean) => {
     <>
       <Ring r={r} w={big ? 3 : 7} />
       {show.map((x, i) => <Dot key={x.id} a={(i * 360) / Math.max(big ? 6 : 3, show.length)} r={r} s={big ? 6.8 : 12} c={x.s ? inkOf(x.s) : 'var(--plum)'}>{big ? x.wait : null}</Dot>)}
-      {!big && !l.length && <text x="50" y="60" text-anchor="middle" font-size="30" font-weight="700" fill="var(--faint)">?</text>}
     </>
   );
 }; // prettier-ignore
@@ -87,7 +86,7 @@ export const doubts: Part = {
   id: 'doubts', g: 3, n: 'Doubts',
   what: 'Park a doubt and keep working. Then settle them in one sitting, or ask someone. Your answer stays with it.',
   line: () => { const x = waiting(), old = x.open.filter((y) => y.wait >= 7).length; return x.open.length ? (old ? `${many(old, 'waits', 'wait')} a week or more` : `${many(x.open.length, 'doubt')} to settle`) : x.settled.length ? `${many(x.settled.length, 'doubt')} settled` : 'None waiting'; },
-  key: () => (waiting().open.length ? 'One bead for each doubt, in the colour of its subject. The number is how many days it has waited, the oldest at the top.' : 'Each doubt becomes a bead, in the colour of its subject, with the days it has waited.'),
+  key: () => (waiting().open.length ? 'One dot for each doubt, in the colour of its subject. The number is how many days it has waited, the oldest first.' : 'Each doubt becomes a dot, in the colour of its subject, with the days it has waited.'),
   small: () => <Small>{doubtDial()}</Small>,
   big: () => { const n = waiting().open.length; return <Big label="Doubts that wait" a={n ? String(n) : 'None'} b={n === 1 ? 'waits' : n ? 'wait' : 'waiting'}>{doubtDial(true)}</Big>; },
   body: () => <DoubtsPage />,
@@ -205,7 +204,7 @@ export const you: Part = {
   id: 'you', g: 3, n: 'Only you can do',
   what: 'Small things no planner can do for you: pay a fee, ask a teacher, sign a form. With a day, and a word on why.',
   line: () => { const l = mine(), x = l[0]; return !x ? 'Nothing waits' : x.left != null && x.left < 0 ? 'One asks: is it done?' : x.left != null ? `${cut(x.n, 20)}, ${x.left ? near(x.by!, today.value) : 'today'}` : many(l.length, 'thing'); },
-  key: () => (mine().some((x) => x.left != null) ? 'One turn is the next 30 days, today at the top. The number in a bead is the days left, and 0 is a day that is here or has passed.' : 'One mark for each thing that waits for you. With a day it becomes a bead that shows the days left.'),
+  key: () => (mine().some((x) => x.left != null) ? 'The bar is the next 30 days, today at its left end. The number in a dot is the days left, and 0 is a day that is here or has passed.' : 'One mark for each thing that waits for you. With a day it becomes a dot that shows the days left.'),
   small: () => <Small>{youDial()}</Small>,
   big: () => { const n = mine().length; return <Big label="Only you can do" a={n ? String(n) : 'None'} b={n === 1 ? 'waits for you' : n ? 'wait for you' : 'waiting'}>{youDial(true)}</Big>; },
   body: () => <YouPage />,
@@ -283,7 +282,7 @@ export const changed: Part = {
   id: 'changed', g: 1, n: 'What changed',
   what: 'What moved by itself, what you changed, and what your AI did. Each stands with who did it, and can be taken back exactly.',
   line: () => { const l = changes.value, n = l.filter((x) => x.fresh && x.who !== 'you').length; return n ? `${many(n, 'change')} you haven’t seen` : l.length ? `Last: ${cut(l[0].n, 26)}` : 'Nothing yet'; },
-  key: () => 'One bead for each change, the newest at the top. Violet moved by itself, blue was you, gold your AI, teal another device. A hollow one was taken back.',
+  key: () => 'One dot for each change, the newest first. Violet moved by itself, blue was you, gold your AI, teal another device. A hollow one was taken back.',
   small: () => <Small>{beads()}</Small>,
   big: () => { const n = changes.value.length; return <Big label="What changed" a={n ? String(n) : 'None'} b={n === 1 ? 'change' : n ? 'changes' : 'so far'}>{beads(true)}</Big>; },
   body: () => <ChangedList first={8} />,

@@ -61,7 +61,7 @@ export function DayPage({ d, onPick, field }: { d: string; onPick: (d: string) =
     <section class="day-page" aria-label="Look up a day">
       <header class="lg-head">
         <h2>Look up a day</h2>
-        <span>Tap a ray, or choose a date</span>
+        <span>Tap a day above, or choose a date</span>
       </header>
       <div class="day-nav">
         <button type="button" class="icon" aria-label="The day before" onClick={() => onPick(addDays(d, -1))}><Icon n="back" size={20} /></button>
@@ -82,7 +82,7 @@ export function DayPage({ d, onPick, field }: { d: string; onPick: (d: string) =
             {x.is === 'unknown' && d < t ? 'Nothing is known about this day. That isn’t a failure: add what you did, or leave it.' : x.is === 'unknown' && d === t ? 'This day has just begun. What you finish stands here.' : x.say}
           </p>
           {x.dates.length > 0 && <p><b>On that day:</b> {x.dates.join(', ')}</p>}
-          <p class="soft">{timed.length ? 'The ring is that day in 24 hours, midnight at the top.' : x.items.length ? 'It was filled in later, so the hours aren’t known.' : x.is === 'rest' || x.is === 'exam' ? 'Such days are never held against you.' : ''}</p>
+          <p class="soft">{timed.length ? 'The bar is that day in 24 hours.' : x.items.length ? 'It was filled in later, so the hours aren’t known.' : x.is === 'rest' || x.is === 'exam' ? 'Such days are never held against you.' : ''}</p>
         </div>
       </div>
       {open.length > 0 && (

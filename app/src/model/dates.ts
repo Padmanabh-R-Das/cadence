@@ -71,6 +71,7 @@ const MONTHS = [
 ];
 export const dayName = (d: string) => DAYS[weekday(d)];
 export const dayShort = (d: string) => DAYS[weekday(d)].slice(0, 3);
+export const monthName = (d: string) => MONTHS[toDate(d).getMonth()];
 export const monthShort = (d: string) => MONTHS[toDate(d).getMonth()].slice(0, 3);
 export const longDate = (d: string) => `${dayName(d)} ${toDate(d).getDate()}\u00a0${MONTHS[toDate(d).getMonth()]}`;
 export const shortDate = (d: string) =>

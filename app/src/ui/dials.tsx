@@ -1,19 +1,29 @@
-// The small and the large dial of every part of the day. Each is drawn from that part's own facts: nothing here is decoration.
-// All are 100 wide. The small one is read at a glance beside the name, the large one is explained in words next to it.
-import type { ComponentChildren } from 'preact';
-import { arc, at } from './round';
+// The small and the large bar of every part of the day. Each is drawn from that part's own facts: nothing here is decoration.
+// A place is given in degrees from 0 to 360 and by a radius from 0 to 50, as on the wheel, and is drawn here on a straight line:
+// degrees run from left to right, a larger radius lies higher. The wheel itself is the only round thing in Cadence.
+import { createContext, type ComponentChildren } from 'preact';
+import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
+/** The width of the bar in pixels, and whether it is the large one. */
+const Scale = createContext({ w: 44, big: false });
 const f = (x: number) => x.toFixed(2);
-export const Ring = ({ r = 41, w = 11, c = 'var(--hole)' }) => (
-  <circle cx="50" cy="50" r={r} fill="none" stroke={c} stroke-width={w} />
-);
+const useScale = () => {
+  const { w, big } = useContext(Scale);
+  return {
+    w,
+    big,
+    x: (a: number) => (Math.max(0, Math.min(360, a)) / 360) * w,
+    y: (r: number) => (big ? (47 - r) * 2.3 : 22 + (41 - r) * 0.42),
+    thick: (n: number) => (big ? Math.min(12, Math.max(2, n * 1.5)) : Math.min(6, Math.max(2, n * 0.5))),
+  };
+};
+export const Ring = ({ r = 41, w = 11, c = 'var(--hole)' }) => <Arc a={0} b={360} r={r} w={w} c={c} />;
 export const Arc = ({
   a,
   b,
   r = 41,
   w = 11,
   c,
-  round,
   dash,
 }: {
   a: number;
@@ -21,18 +31,24 @@ export const Arc = ({
   r?: number;
   w?: number;
   c: string;
-  round?: boolean;
   dash?: string;
-}) => (
-  <path
-    d={arc(50, r, a, Math.max(a + 0.5, b))}
-    fill="none"
-    stroke={c}
-    stroke-width={w}
-    stroke-linecap={round ? 'round' : 'butt'}
-    stroke-dasharray={dash}
-  />
-);
+}) => {
+  const k = useScale(),
+    h = k.thick(w),
+    x = k.x(a),
+    wide = Math.max(1.5, k.x(b) - x);
+  return dash ? (
+    <path
+      d={`M${f(x)} ${f(k.y(r))}h${f(wide)}`}
+      stroke={c}
+      stroke-width={h}
+      stroke-dasharray={k.big ? '5 4' : '3 2'}
+      fill="none"
+    />
+  ) : (
+    <rect x={f(x)} y={f(k.y(r) - h / 2)} width={f(wide)} height={h} rx={Math.min(3, h / 2, wide / 2)} fill={c} />
+  );
+};
 export const Dot = ({
   a,
   r = 41,
@@ -48,23 +64,27 @@ export const Dot = ({
   hollow?: boolean;
   children?: ComponentChildren;
 }) => {
-  const [x, y] = at(50, r, a);
+  const k = useScale();
+  if (!r) return null; // what stood in the middle of a circle is said beside the bar
+  const size = k.big ? Math.max(3, s * 1.75) : Math.max(2.5, Math.min(4, s * 0.36)),
+    x = Math.max(size, Math.min(k.w - size, k.x(a))),
+    y = k.y(r);
   return (
     <>
       <circle
         cx={f(x)}
         cy={f(y)}
-        r={hollow ? s - 0.9 : s}
+        r={hollow ? size - 1 : size}
         fill={hollow ? 'var(--card)' : c}
-        stroke={hollow ? c : 'none'}
-        stroke-width={hollow ? 1.8 : 0}
+        stroke={hollow ? c : 'var(--card)'}
+        stroke-width={hollow ? 2 : k.big ? 1.5 : 1}
       />
-      {children != null && (
+      {children != null && k.big && (
         <text
           x={f(x)}
-          y={f(y + s * 0.38)}
+          y={f(y + 4)}
           text-anchor="middle"
-          font-size={s * 1.08}
+          font-size="11.500"
           font-weight="700"
           fill={hollow ? c : 'var(--card)'}
         >
@@ -75,14 +95,24 @@ export const Dot = ({
   );
 };
 export const Ray = ({ a, r0, r1, w, c }: { a: number; r0: number; r1: number; w: number; c: string }) => {
-  const [x, y] = at(50, r0, a),
-    [u, v] = at(50, r1, a);
-  return <path d={`M${f(x)} ${f(y)}L${f(u)} ${f(v)}`} stroke={c} stroke-width={w} stroke-linecap="round" />;
+  const k = useScale(),
+    wide = k.big ? Math.min(28, Math.max(2, w * 1.9)) : Math.min(4, Math.max(1.5, w * 0.42)),
+    x = Math.max(wide / 2, Math.min(k.w - wide / 2, k.x(a))),
+    y = (r: number) => (k.big ? k.y(r) : 32 - (r / 50) * 22);
+  return (
+    <rect
+      x={f(x - wide / 2)}
+      y={f(y(r1))}
+      width={f(wide)}
+      height={f(Math.max(2, y(r0) - y(r1)))}
+      rx={Math.min(3, wide / 2)}
+      fill={c}
+    />
+  );
 };
 export const Word = ({
   a,
   r,
-  s = 5,
   c = 'var(--soft)',
   b,
   children,
@@ -94,41 +124,62 @@ export const Word = ({
   b?: boolean;
   children: ComponentChildren;
 }) => {
-  const [x, y] = at(50, r, a);
+  const k = useScale(),
+    x = k.x(a),
+    side = x < 12 ? 'start' : x > k.w - 12 ? 'end' : 'middle';
   return (
-    <text x={f(x)} y={f(y + s * 0.35)} text-anchor="middle" font-size={s} font-weight={b ? 700 : 560} fill={c}>
+    <text x={f(x)} y={f(k.y(r) + 4)} text-anchor={side} font-size="12" font-weight={b ? 700 : 500} fill={c}>
       {children}
     </text>
   );
 };
 export const Small = ({ children }: { children: ComponentChildren }) => (
-  <svg width="44" height="44" viewBox="0 0 100 100" aria-hidden="true">
-    {children}
+  <svg class="bar44" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+    <Scale.Provider value={{ w: 44, big: false }}>{children}</Scale.Provider>
   </svg>
 );
+/** The one number of a part, what it counts, and the bar it was read from. */
 export const Big = ({
   children,
   a,
   b,
   label,
-  size = 252,
 }: {
   children: ComponentChildren;
   a?: string;
   b?: string;
   label: string;
   size?: number;
-}) => (
-  <div class="bigdial" style={{ width: `${size}px`, height: `${size}px` }}>
-    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={label}>
-      {children}
-    </svg>
-    <div>
-      {a && <b class={a.length > 7 ? 'long' : ''}>{a}</b>}
-      {b && <span>{b}</span>}
+}) => {
+  const box = useRef<HTMLDivElement>(null),
+    svg = useRef<SVGSVGElement>(null),
+    [w, setW] = useState(320),
+    [v, setV] = useState([0, 40]);
+  useLayoutEffect(() => {
+    const see = new ResizeObserver(() => box.current && setW(Math.max(180, Math.floor(box.current.clientWidth))));
+    see.observe(box.current!);
+    return () => see.disconnect();
+  }, []);
+  // as high as what is drawn in it
+  useLayoutEffect(() => {
+    const r = svg.current!.getBBox(),
+      y = Math.floor(r.y) - 2,
+      h = Math.ceil(r.height) + 4;
+    if (r.height && (Math.abs(v[0] - y) > 1 || Math.abs(v[1] - h) > 1)) setV([y, h]);
+  });
+  return (
+    <div class="bigbar" ref={box}>
+      {a && (
+        <p>
+          <b>{a}</b> {b && <span>{b}</span>}
+        </p>
+      )}
+      <svg ref={svg} width={w} height={v[1]} viewBox={`0 ${v[0]} ${w} ${v[1]}`} role="img" aria-label={label}>
+        <Scale.Provider value={{ w, big: true }}>{children}</Scale.Provider>
+      </svg>
     </div>
-  </div>
-);
+  );
+};
 
 // ── the day in 24 hours, midnight at the top
 export const DayRing = ({
@@ -200,7 +251,7 @@ export const WeekRays = ({ l, big }: { l: { m: number; c: string; n: string; now
   return (
     <>
       {l.map((x, i) => {
-        const a = (i * 360) / 7;
+        const a = ((i + 0.5) * 360) / 7;
         return (
           <g key={i}>
             <Ray a={a} r0={r0} r1={big ? 40 : 45} w={big ? 5.4 : 9} c="var(--hole)" />
@@ -262,11 +313,10 @@ export const Sieve = ({ l, big }: { l: number[]; big?: boolean }) => {
         return (
           <g key={i}>
             <Ring r={r} w={big ? 4 : 8} />
-            {part > 0 && <Arc a={-180 * part} b={180 * part} r={r} w={big ? 4 : 8} c={c[i]} />}
+            {part > 0 && <Arc a={0} b={360 * part} r={r} w={big ? 4 : 8} c={c[i]} />}
           </g>
         );
       })}
-      <circle cx="50" cy={big ? 27.5 : 50} r={big ? 0 : 7} fill="var(--sun)" />
     </>
   );
 };
@@ -278,23 +328,19 @@ export const Marks = ({ n, c, mark, big }: { n: number; c: string; mark: string;
         {mark}
       </Dot>
     ))}
-    {!big && !n && (
-      <text x="50" y="60" text-anchor="middle" font-size="30" font-weight="700" fill="var(--faint)">
-        {mark}
-      </text>
-    )}
   </>
 );
+/** Five strokes of a voice. */
 export const Voice = ({ big }: { big?: boolean }) => (
   <>
-    <Ring r={big ? 43 : 41} w={big ? 3 : 7} />
     {[7, 15, 22, 11, 5].map((h, i) => (
-      <path
+      <Ray
         key={i}
-        d={`M${34 + i * 8} ${50 - h}V${50 + h}`}
-        stroke="var(--sun)"
-        stroke-width="4.400"
-        stroke-linecap="round"
+        a={big ? 12 + i * 14 : 60 + i * 60}
+        r0={big ? 36 - h / 2 : 25 - h}
+        r1={big ? 36 + h / 2 : 25 + h}
+        w={big ? 3 : 7}
+        c="var(--act)"
       />
     ))}
   </>

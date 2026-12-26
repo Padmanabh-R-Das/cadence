@@ -12,12 +12,14 @@ import { bringAll, later } from './later';
 import { LookSwitch } from './look';
 import { Btn, closeSheet, glide, Icon, Logo, openSheet, Sheets, sheets, Toast } from './kit';
 import { openMenu } from './menu';
-import { large } from './live';
+import { large, running } from './live';
 import { Mini } from './mini';
-import { Sky } from './skybox';
+import { SAVED, Side } from './side';
+import { DESK, folded, view } from './size';
 import { flipSound, soundOn } from './sound';
 import { Today } from './today';
 import { Tour } from './tour';
+import { Welcome } from './welcome';
 import { minute } from '../data/plan';
 
 const TABS = [
@@ -28,16 +30,19 @@ const TABS = [
   ['roadmap', 'Roadmap', later(() => import('./roadmap'), 'Roadmap')],
   ['log', 'Log', later(() => import('./log'), 'Log')],
 ] as const;
+const NAMES = TABS.map(([k, n]) => [k, n] as const);
 type Tab = (typeof TABS)[number][0];
 const fromHash = (): Tab => {
   const h = location.hash.slice(1);
   return TABS.some(([k]) => k === h) ? (h as Tab) : 'today';
 };
-const tab = signal<Tab>(fromHash());
+const tab = signal<Tab>(fromHash()),
+  about = signal(location.hash === '#about');
 bringAll();
 addEventListener('hashchange', () =>
   glide(() => {
     tab.value = fromHash();
+    about.value = location.hash === '#about';
     scrollTo(0, 0);
   }),
 );
@@ -109,6 +114,13 @@ export function App() {
       {!sheets.value.length && <Toast />}
     </>
   );
+  if (about.value && hasPlan.value)
+    return (
+      <>
+        <Welcome start={() => {}} bring={() => {}} restore={() => {}} />
+        {over}
+      </>
+    );
   if (!hasPlan.value)
     return (
       <>
@@ -130,65 +142,70 @@ export function App() {
     u = user.value;
   const nudge =
     canSignIn && !u && !wasSignedIn() && t === 'today' && gap(world.value.me.made, today.value) >= 2 && !hushed.value;
-  const now = today.value;
+  const now = today.value,
+    desk = view.value.w >= DESK,
+    small = desk && (folded.value || (t === 'today' && large.value && !!running.value));
   return (
     <>
-      <Sky />
-      <div class={`app ${t}`}>
-        <header class="bar">
-          <a class="home" href="#today" aria-label="Cadence, Today">
-            <Logo />
-          </a>
-          <nav class="tabs" aria-label="Parts of Cadence">
-            {TABS.map(([k, n]) => (
-              <a key={k} class="tab" href={`#${k}`} aria-current={k === t ? 'page' : undefined}>
-                <Icon n={k} />
-                {n}
-              </a>
-            ))}
-          </nav>
-          <span class="space" />
-          <button type="button" class="tool add-btn" onClick={() => openSheet('Add anything', () => <Adding />)}>
-            <Icon n="plus" size={20} />
-            <span>Add</span>
-          </button>
-          <LookSwitch />
-          <button
-            type="button"
-            class="tool sound"
-            aria-pressed={soundOn.value}
-            aria-label="Sound of the dial"
-            title={soundOn.value ? 'Sound is on' : 'Sound is off'}
-            onClick={flipSound}
-          >
-            <Icon n={soundOn.value ? 'sound' : 'mute'} size={21} />
-          </button>
-          <time class="clock-now" dateTime={now}>
-            <i>{dayShort(now)} </i>
-            {Number(now.slice(8))} {monthShort(now)}, {clock(minute.value)}
-          </time>
-          <button
-            type="button"
-            class="me"
-            onClick={openMenu}
-            aria-label={u ? `Menu, ${u.name || u.email}. ${SHORT[state.value]}` : 'Menu'}
-            title="Menu"
-          >
-            <span class="face">
-              {face() || (
-                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                  <path
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    d="M5 8h14M5 12h14M5 16h14"
-                  />
-                </svg>
-              )}
-            </span>
-          </button>
-        </header>
+      <div class={`app ${t} ${desk ? 'desk' : ''} ${small ? 'folded' : ''}`}>
+        {desk ? (
+          <Side tabs={NAMES} at={t} small={small} add={() => openSheet('Add anything', () => <Adding />)} />
+        ) : (
+          <header class="bar">
+            <a class="home" href="#today" aria-label="Cadence, Today">
+              <Logo />
+            </a>
+            <nav class="tabs" aria-label="Parts of Cadence">
+              {TABS.map(([k, n]) => (
+                <a key={k} class="tab" href={`#${k}`} aria-current={k === t ? 'page' : undefined}>
+                  <Icon n={k} />
+                  {n}
+                </a>
+              ))}
+            </nav>
+            <span class="space" />
+            <button type="button" class="tool add-btn" onClick={() => openSheet('Add anything', () => <Adding />)}>
+              <Icon n="plus" size={20} />
+              <span>Add</span>
+            </button>
+            <LookSwitch />
+            <button
+              type="button"
+              class="tool sound"
+              aria-pressed={soundOn.value}
+              aria-label="Sound of the wheel"
+              title={soundOn.value ? 'Sound is on' : 'Sound is off'}
+              onClick={flipSound}
+            >
+              <Icon n={soundOn.value ? 'sound' : 'mute'} size={21} />
+            </button>
+            <time class="clock-now" dateTime={now}>
+              <i>{dayShort(now)} </i>
+              {Number(now.slice(8))} {monthShort(now)}, {clock(minute.value)}
+            </time>
+            <button
+              type="button"
+              class="me"
+              onClick={openMenu}
+              aria-label={u ? `Menu, ${u.name || u.email}. ${SAVED[state.value]}` : 'Menu'}
+              title="Menu"
+            >
+              <span class="face">
+                {face() || (
+                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                    <path
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      d="M5 8h14M5 12h14M5 16h14"
+                    />
+                  </svg>
+                )}
+              </span>
+            </button>
+          </header>
+        )}
         <main tabIndex={-1}>
           {!durable.value && (
             <p class="notice" role="alert">
@@ -268,14 +285,6 @@ const Adding = () => {
       </ul>
     </div>
   );
-};
-const SHORT = {
-  off: '',
-  starting: 'Getting your plan…',
-  synced: 'Saved to your account',
-  saving: 'Saving…',
-  offline: 'Offline, saved here',
-  refused: 'Not saved online',
 };
 const hushed = signal(
   (() => {

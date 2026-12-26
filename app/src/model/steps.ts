@@ -517,7 +517,7 @@ const SORTS: [Sort, RegExp][] = [
   ['resume', /\b(resume|cv|linkedin|portfolio)\b/],
   ['project', /\b(python|shell|bash|sql|js) script\b/],
   ['report', /\b(report|essay|synopsis|abstract|script|speech|story|blog|documentation|readme|sop|statement of purpose|cover letter|letter|write.?up)\b/],
-  ['form', /\b(form|apply|application|register|registration|enrol|scholarship|admit card|certificate|upload|sign up)\b/],
+  ['form', /\b(form|feedback|survey|apply|application|register|registration|enrol|scholarship|admit card|certificate|upload|sign up)\b/],
   ['chapter', /\b(read|reading|chapter|pages?|book|novel|newspaper)\b/],
   ['watch', /\b(watch|lectures?|videos?|playlist|webinar|course)\b/],
   ['notes', /\b(notes|cheat ?sheet|formula sheet|flash ?cards|mind map)\b/],

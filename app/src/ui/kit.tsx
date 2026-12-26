@@ -27,6 +27,7 @@ const shapes: Record<string, JSX.Element> = {
     />
   ),
   practice: <path {...P} d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />,
+  menu: <path {...P} d="M5 8h14M5 12h14M5 16h14" />,
   close: <path {...P} d="M6 6l12 12M18 6L6 18" />,
   back: <path {...P} d="M14.5 5.500L8 12l6.5 6.5" />,
   on: <path {...P} d="M9.5 5.500L16 12l-6.5 6.5" />,
@@ -218,7 +219,7 @@ function SheetBox({ s, top }: { s: Sheet; top: boolean }) {
     const d = ref.current!,
       from = document.activeElement as HTMLElement | null;
     if (!d.open) d.showModal();
-    d.scrollTop = 0;
+    d.firstElementChild!.scrollTop = 0;
     // back to where the student was, unless that would open the phone's keyboard
     return () => {
       if (d.open) d.close();
@@ -243,7 +244,7 @@ function SheetBox({ s, top }: { s: Sheet; top: boolean }) {
         if (e.target === ref.current) closeSheet();
       }}
     >
-      <div>
+      <div class="in-sheet">
         <header>
           <h2>{s.title}</h2>
           <button

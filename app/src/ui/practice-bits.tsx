@@ -109,7 +109,7 @@ export const DaysLeft = ({ n, c, turn = 14 }: { n: number; c: string; turn?: num
     <Small>
       <Ring r={43} w={9} />
       {n > 0 && <Arc a={0} b={Math.min(1, n / turn) * 360} r={43} w={9} c={c} />}
-      {n <= 0 && <circle cx="50" cy="50" r="43" fill="none" stroke={c} stroke-width="9" />}
+      {n <= 0 && <Arc a={0} b={360} r={43} w={9} c={c} />}
     </Small>
     <b>{Math.max(0, n)}</b>
   </span>

@@ -27,9 +27,9 @@ import {
   type TrackDef,
   type TrackView,
 } from '../model/parts/practice';
-import { Arc, Big, Pieces, Ring, Small } from './dials';
-import { Btn, Chips, closeSheet, Field, openSheet, Switch, val } from './kit';
-import { INK, many, MarkDot, openProblem, Out, SAID, Sec, useWidth } from './practice-bits';
+import { Arc, Big, Pieces, Ray, Ring, Small } from './dials';
+import { Btn, Chips, closeSheet, Field, openSheet, Switch, val, Icon } from './kit';
+import { INK, many, MarkDot, openProblem, Out, SAID, Sec } from './practice-bits';
 import { link } from './practice-today';
 
 /** The track whose path is open, and the step whose problems are, counted from 1. */
@@ -82,56 +82,7 @@ const SHORT: Record<string, string> = {
 };
 export const shortStep = (n: string) => SHORT[n] || n;
 
-// ── the path ─────────────────────────────────────────────────────────────
-const ROW = 92;
-/** Where each step stands: rows that run to and fro, a little up and down, like a path. */
-const spot = (i: number, cols: number) => {
-  const r = Math.floor(i / cols),
-    c = i % cols;
-  return { x: ((r % 2 ? cols - 1 - c : c) + 0.5) / cols, y: r * ROW + 26 + (c % 2 ? 9 : 0) };
-};
-const Bead = ({ s }: { s: StepView }) => {
-  const f = s.of ? s.alone / s.of : 0,
-    h = s.of ? s.help / s.of : 0,
-    no = s.of ? s.no / s.of : 0,
-    now = s.state === 'now',
-    done = s.state === 'done';
-  return (
-    <svg width={now ? 48 : 40} height={now ? 48 : 40} viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="50" fill="var(--card)" />
-      {done ? (
-        <circle cx="50" cy="50" r="43" fill="var(--ok)" />
-      ) : (
-        <>
-          <circle cx="50" cy="50" r={now ? 32 : 36} fill={now ? 'var(--sun)' : 'var(--well)'} />
-          <circle
-            cx="50"
-            cy="50"
-            r="43"
-            fill="none"
-            stroke="var(--rim)"
-            stroke-width="9"
-            stroke-dasharray={s.state === 'read' ? '6 8' : undefined}
-            opacity={s.state === 'read' ? 1 : 0.55}
-          />
-          {f > 0 && <Arc a={0} b={f * 360} r={43} w={11} c="var(--ok)" />}
-          {h > 0 && <Arc a={f * 360} b={(f + h) * 360} r={43} w={11} c="var(--sun)" />}
-          {no > 0 && <Arc a={(f + h) * 360} b={(f + h + no) * 360} r={43} w={11} c="var(--plum)" />}
-        </>
-      )}
-      <text
-        x="50"
-        y="64"
-        text-anchor="middle"
-        font-size={36}
-        font-weight="700"
-        fill={now ? 'var(--on-sun)' : done ? 'var(--card)' : 'var(--soft)'}
-      >
-        {s.i}
-      </text>
-    </svg>
-  );
-};
+// ── the steps ─────────────────────────────────────────────────────────────
 const said = (s: StepView) =>
   s.state === 'read'
     ? 'something to read'
@@ -139,41 +90,32 @@ const said = (s: StepView) =>
       ? `done, ${s.alone} alone`
       : `${s.alone} of ${s.of} alone${s.state === 'now' ? ', you are here' : ''}`;
 export function Path({ v }: { v: TrackView }) {
-  const [ref, w] = useWidth<HTMLOListElement>(600),
-    most = Math.max(3, Math.floor(w / 84)),
-    n = v.steps.length,
-    // no lonely step in the last row
-    cols = Math.min(n, [most, most - 1, most - 2].find((c) => c >= 3 && (n % c === 0 || n % c > c / 2)) || most),
-    rows = Math.ceil(n / cols),
-    at = v.steps.map((_, i) => spot(i, cols)),
-    d = (l: typeof at) => l.map((p, i) => `${i ? 'L' : 'M'}${(p.x * w).toFixed(1)} ${p.y}`).join(''),
-    gone = v.steps.findIndex((s) => s.state !== 'done' && s.state !== 'read');
   return (
-    <ol class="path" ref={ref} style={{ height: `${rows * ROW + 8}px` }}>
-      <svg class="way" width={w} height={rows * ROW + 8} aria-hidden="true">
-        <path d={d(at)} stroke="var(--hole)" />
-        {gone !== 0 && (
-          <path d={d(gone < 0 ? at : at.slice(0, gone + 1))} stroke="color-mix(in srgb, var(--ok) 55%, var(--hole))" />
-        )}
-      </svg>
-      {v.steps.map((s, i) => (
-        <li
-          key={s.i}
-          style={{ left: `${at[i].x * 100}%`, top: `${at[i].y}px`, width: `${Math.floor(w / cols) - 2}px` }}
-        >
-          <button
-            type="button"
-            class={`stop ${s.state} ${step.value === s.i ? 'open' : ''} ${i % cols === cols - 1 && i < n - 1 ? 'end' : ''}`}
-            aria-label={`Step ${s.i}, ${s.n}: ${said(s)}`}
-            aria-pressed={step.value === s.i}
-            title={s.n}
-            onClick={() => openStep(v.id, s.i)}
-          >
-            <Bead s={s} />
-            <span>{shortStep(s.n)}</span>
-          </button>
-        </li>
-      ))}
+    <ol class="stops">
+      {v.steps.map((s) => {
+        const of = Math.max(1, s.of),
+          pc = (n: number) => `${(n / of) * 100}%`;
+        return (
+          <li key={s.i}>
+            <button
+              type="button"
+              class={`stop ${s.state} ${step.value === s.i ? 'open' : ''}`}
+              aria-label={`Step ${s.i}, ${s.n}: ${said(s)}`}
+              aria-pressed={step.value === s.i}
+              onClick={() => openStep(v.id, s.i)}
+            >
+              <span class="no">{s.state === 'done' ? <Icon n="tick" size={15} /> : s.i}</span>
+              <span class="nm">{s.n}</span>
+              <span class="cn">{s.state === 'read' ? 'Read' : `${s.alone}/${s.of}`}</span>
+              <span class="trk-bar" aria-hidden="true">
+                <u style={{ width: pc(s.alone), background: 'var(--ok)' }} />
+                <u style={{ width: pc(s.help), background: 'var(--sun)' }} />
+                <u style={{ width: pc(s.no), background: 'var(--plum)' }} />
+              </span>
+            </button>
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -241,9 +183,6 @@ export function Track() {
             <Small>
               <Ring r={41} w={10} />
               {v.step && v.step.of > 0 && <Arc a={0} b={(v.step.alone / v.step.of) * 360} r={41} w={10} c={c} />}
-              <text x="50" y="62" text-anchor="middle" font-size="34" font-weight="700" fill="var(--text)">
-                {v.step?.i}
-              </text>
             </Small>
             <span class="t">
               <b>{v.next.n}</b>
@@ -263,9 +202,6 @@ export function Track() {
               <Pieces
                 l={Array.from({ length: up.needAlone }, (_, i) => ({ f: i < up.alone ? 1 : 0, c: 'var(--ok)' }))}
               />
-              <text x="50" y="62" text-anchor="middle" font-size="34" font-weight="700" fill="var(--text)">
-                {up.alone}
-              </text>
             </Small>
             <span class="t">
               <b>{up.next ? `From ${up.at.replace('Rated ', '')} to ${up.next.replace('Rated ', '')}` : up.at}</b>
@@ -306,11 +242,11 @@ function Target({ v }: { v: TrackView }) {
       <li class="prob slim">
         <Small>
           <Ring r={41} w={10} />
-          <path d="M50 1V22" stroke="var(--soft)" stroke-width="7" stroke-linecap="round" />
+          <Ray a={270} r0={28} r1={50} w={5} c="var(--soft)" />
         </Small>
         <span class="t">
           <b>No target</b>
-          <small>A number and a day. Then a mark on the ring shows where you should be.</small>
+          <small>A number and a day. Then a mark on the bar shows where you should be.</small>
         </span>
         <span class="acts">
           <Btn tight onClick={() => openTarget(v.id)}>
@@ -347,11 +283,7 @@ function Target({ v }: { v: TrackView }) {
     </li>
   );
 }
-export const Needle = ({ f, r0 = 28, r1 = 49, w = 6 }: { f: number; r0?: number; r1?: number; w?: number }) => {
-  const a = Math.min(1, f) * 2 * Math.PI,
-    p = (r: number) => `${(50 + r * Math.sin(a)).toFixed(2)} ${(50 - r * Math.cos(a)).toFixed(2)}`;
-  return <path d={`M${p(r0)}L${p(r1)}`} stroke="var(--text)" stroke-width={w} stroke-linecap="round" />;
-};
+export const Needle = ({ f }: { f: number }) => <Ray a={Math.min(1, f) * 360} r0={8} r1={38} w={5} c="var(--text)" />;
 const openTarget = (id: string) => openSheet(`A target for ${nameOf(defOf(id))}`, () => <TargetForm id={id} />);
 function TargetForm({ id }: { id: string }) {
   const v = views.value.find((x) => x.id === id)!,

@@ -1,5 +1,4 @@
 // Topics: their ring, their four states in words and colour, and everything a student can change about one of them.
-import type { ComponentChildren } from 'preact';
 import { editTopic, readTopics, removeItem } from '../data/actions';
 import { run } from '../data/parts';
 import { plan } from '../data/plan';
@@ -20,7 +19,7 @@ import { scopeOf } from '../model/planner';
 import { faded, STATES, stateOf, type Known, type State } from '../model/show';
 import type { Subject } from '../model/types';
 import { signal } from '@preact/signals';
-import { arc, at, calm } from './round';
+import { calm } from './round';
 import { Btn, Chips, closeSheet, Field, openSheet, say, val } from './kit';
 import { view } from './size';
 import { openSource, sourceFor } from './source';
@@ -60,62 +59,17 @@ export const nextExam = (s: string) =>
 const many = (n: number, one: string, more = one + 's') => `${n}\u00a0${n === 1 ? one : more}`;
 export const topicsSay = (n: number) => many(n, 'topic');
 
-/** One piece for each topic. Topics that the next paper doesn't cover are pale. */
-export function TopicRing({
-  l,
-  size,
-  big,
-  label,
-  children,
-}: {
-  l: Known[];
-  size: number;
-  big?: boolean;
-  label: string;
-  children?: ComponentChildren;
-}) {
-  const n = l.length,
-    e = n ? nextExam(l[0].s) : null,
-    in_ = new Set((e ? scopeOf(e, l).tops : l).map((t) => t.id)),
-    g = n > 1 ? Math.min(5, 90 / n) : 0,
-    r = big ? 42 : 41,
-    w = big ? 10 : 11;
+/** One piece for each topic, in their order. Topics that the next paper doesn't cover are thin. */
+export function TopicBar({ l, big, label }: { l: Known[]; big?: boolean; label: string }) {
+  const e = l.length ? nextExam(l[0].s) : null,
+    in_ = new Set((e ? scopeOf(e, l).tops : l).map((t) => t.id));
   return (
-    <span class={`sj-ring ${big ? 'big' : ''}`} style={{ width: `${size}px`, height: `${size}px` }}>
-      <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={label}>
-        {n ? (
-          l.map((t, i) => (
-            <path
-              key={t.id}
-              d={arc(50, r, (i * 360) / n + g / 2, ((i + 1) * 360) / n - g / 2)}
-              fill="none"
-              stroke={inkState(stateOf(t))}
-              stroke-width={in_.has(t.id) ? w : w * 0.42}
-            />
-          ))
-        ) : (
-          <circle cx="50" cy="50" r={r} fill="none" stroke="var(--hole)" stroke-width={w} stroke-dasharray="2 3" />
-        )}
-        {big &&
-          n <= 14 &&
-          l.map((t, i) => {
-            const [x, y] = at(50, 31.5, ((i + 0.5) * 360) / n);
-            return (
-              <text
-                key={t.id}
-                x={x.toFixed(1)}
-                y={(y + 2).toFixed(1)}
-                text-anchor="middle"
-                font-size="5.8"
-                font-weight="620"
-                fill="var(--soft)"
-              >
-                {i + 1}
-              </text>
-            );
-          })}
-      </svg>
-      <span>{children}</span>
+    <span class={`sj-bar ${big ? 'big' : ''} ${l.length > 30 ? 'fine' : ''}`} role="img" aria-label={label}>
+      {l.length ? (
+        l.map((t) => <i key={t.id} class={in_.has(t.id) ? '' : 'thin'} style={{ background: inkState(stateOf(t)) }} />)
+      ) : (
+        <i />
+      )}
     </span>
   );
 }

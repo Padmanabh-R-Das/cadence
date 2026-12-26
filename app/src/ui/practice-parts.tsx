@@ -15,8 +15,8 @@ export const code: Part = {
   line: codeLine,
   key: () =>
     repoOf()
-      ? 'One turn is every file it has read. Gold waits for your word, violet is still empty, green is settled.'
-      : 'It fills when you name a repository. One turn is then every file it has read.',
+      ? 'The bar is every file it has read. Gold waits for your word, violet is still empty, green is settled.'
+      : 'It fills when you name a repository. The bar is then every file it has read.',
   small: () => (
     <Small>
       <CodeDial />
@@ -63,7 +63,7 @@ export const contests: Part = {
     return contestLine();
   },
   key: () =>
-    'One turn is the next 30 days, today at the top. Green rounds are in your plan, blue ones are not. The number is the days left.',
+    'The bar is the next 30 days, today at its left end. Green rounds are in your plan, blue ones are not. The number is the days left.',
   small: () => (
     <Small>
       <ContestDial />

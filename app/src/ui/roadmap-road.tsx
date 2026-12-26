@@ -5,7 +5,7 @@ import { today } from '../data/store';
 import { gap } from '../model/dates';
 import type { Road as RoadData } from '../model/parts/roadmap';
 import { dayWord, go, inkAt, monthWord } from './roadmap-bits';
-import { lanes, place, type Box, type Mark, type Measure } from './roadmap-lay';
+import { lanes, place, type Mark, type Measure } from './roadmap-lay';
 
 const NTH = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh'];
 export const yearName = (i: number) => (i === years.value && i > 1 ? 'Final year' : `${NTH[i - 1] || i} year`);
@@ -25,24 +25,16 @@ export function shape(r: RoadData, w: number, h: number) {
           ? (here * at) / r.now
           : here
         : here + ((size - here) * (at - r.now)) / Math.max(0.0001, 1 - r.now)),
-    base = h - (phone ? 72 : 92),
-    rise = base - (phone ? 40 : 50),
-    y = (px: number) =>
-      base -
-      rise * Math.sin(Math.PI * Math.min(1, 0.05 + ((px - left) / size) * 0.97) * 0.6) +
-      rise * Math.sin(Math.PI * 0.05 * 0.6);
+    // words above it, the phases and more words below
+    y = () => Math.round(h * 0.42);
   return { x, y, left, right, phone };
 }
-const path = (y: (x: number) => number, a: number, b: number, off = 0) => {
-  const l: string[] = [];
-  for (let x = a; x < b; x += 5) l.push(`${x.toFixed(1)} ${(y(x) + off).toFixed(1)}`);
-  return `M${[...l, `${b.toFixed(1)} ${(y(b) + off).toFixed(1)}`].join('L')}`;
-};
+const path = (y: () => number, a: number, b: number, off = 0) => `M${a.toFixed(1)} ${y() + off}H${b.toFixed(1)}`;
 let pen: CanvasRenderingContext2D | null = null;
 const size: Measure = (t, bold) => {
   pen ||= document.createElement('canvas').getContext('2d');
   if (!pen) return t.length * 8;
-  pen.font = bold ? '680 16px Anek' : '450 14.5px Anek';
+  pen.font = bold ? '600 15px Figtree' : '400 13.5px Figtree';
   return pen.measureText(t).width;
 };
 
@@ -51,7 +43,7 @@ export interface Sketch {
   goals: { id: string; n: string; by: string | null; reached: string | null }[];
 }
 /** Draws the student's own road, or the sketch of one that isn't taken yet. */
-export function Road({ top, sketch }: { top: Box | null; sketch?: Sketch | null }) {
+export function Road({ sketch }: { sketch?: Sketch | null }) {
   const box = useRef<HTMLDivElement>(null),
     [at, set] = useState({ w: 0, h: 0, fonts: 0 });
   useEffect(() => {
@@ -77,7 +69,7 @@ export function Road({ top, sketch }: { top: Box | null; sketch?: Sketch | null 
     const s = shape(r, w, h),
       place1 = (d: string) => s.x(Math.max(0, Math.min(1, gap(r.from, d) / Math.max(1, gap(r.from, r.to) + 1)))),
       now = s.x(r.now),
-      rNow = s.phone ? 15 : 24;
+      rNow = 9;
     const years = r.years.filter((y) => y.i > 1 && y.at > 0),
       dated = g.filter((x) => x.by && !x.reached),
       seen = r.phases.filter((p) => p.is !== 'past');
@@ -122,11 +114,11 @@ export function Road({ top, sketch }: { top: Box | null; sketch?: Sketch | null 
       h,
       most: s.phone ? 104 : 142,
       y: s.y,
-      taken: top ? [top] : [],
+      taken: [],
       size,
     });
     return { s, now, rNow, years, dated, seen, words, marks, place1 };
-  }, [r, g, w, h, top?.w, top?.h, at.fonts, t]);
+  }, [r, g, w, h, at.fonts, t]);
   if (!r) return null;
   const say = `The road of your course, from ${monthWord(r.from)} to graduation in ${monthWord(r.end)}. Today is day ${r.day} of ${r.days}.`;
   const tap = (k: Parameters<typeof go>[0], x: string) => !sketch && go(k, x);
@@ -141,7 +133,7 @@ export function Road({ top, sketch }: { top: Box | null; sketch?: Sketch | null 
   const lane = lanes(r.phases),
     ink = (id: string) => inkAt(r.phases.findIndex((p) => p.id === id));
   return (
-    <div class={`road ${sketch ? 'sketch' : ''}`} ref={box}>
+    <div class={`road page ${sketch ? 'sketch' : ''}`} ref={box}>
       {drawn && (
         <>
           <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={say}>
@@ -167,7 +159,7 @@ export function Road({ top, sketch }: { top: Box | null; sketch?: Sketch | null 
             <path
               d={path(drawn.s.y, drawn.s.left, drawn.now)}
               stroke="var(--sun)"
-              stroke-width="7"
+              stroke-width="5"
               stroke-linecap="round"
               fill="none"
             />
@@ -176,10 +168,10 @@ export function Road({ top, sketch }: { top: Box | null; sketch?: Sketch | null 
               return y.is === 'ahead' ? (
                 <g key={y.i} class="road-tap" onClick={() => tap('year', String(y.i))}>
                   <title>{`${yearName(y.i)}, from ${monthWord(y.a)}`}</title>
-                  <circle cx={x} cy={drawn.s.y(x)} r="9.5" class="road-year" />
+                  <circle cx={x} cy={drawn.s.y()} r="6" class="road-year" />
                 </g>
               ) : (
-                <circle key={y.i} cx={x} cy={drawn.s.y(x)} r="3" fill="var(--on-sun)" />
+                <circle key={y.i} cx={x} cy={drawn.s.y()} r="3" fill="var(--on-sun)" />
               );
             })}
             {r.dots
@@ -187,30 +179,23 @@ export function Road({ top, sketch }: { top: Box | null; sketch?: Sketch | null 
               .map((d, i) => {
                 const x = drawn.s.x(d.at);
                 return (
-                  <circle key={i} cx={x} cy={drawn.s.y(x)} r="3.6" class={`road-dot ${d.kind}`}>
+                  <circle key={i} cx={x} cy={drawn.s.y()} r="3.6" class={`road-dot ${d.kind}`}>
                     <title>{`${d.n}, ${dayWord(d.d)}`}</title>
                   </circle>
                 );
               })}
-            <circle cx={drawn.s.x(r.endAt)} cy={drawn.s.y(drawn.s.x(r.endAt))} r="10" class="road-end" />
+            <circle cx={drawn.s.x(r.endAt)} cy={drawn.s.y()} r="7" class="road-end" />
             {drawn.dated.map((x) => {
               const px = drawn.place1(x.by!);
               return (
                 <g key={x.id} class="road-tap" onClick={() => tap('goal', x.id)}>
                   <title>{`${x.n}, ${dayWord(x.by!)}`}</title>
-                  <circle cx={px} cy={drawn.s.y(px)} r="11" class="road-goal" />
-                  <circle cx={px} cy={drawn.s.y(px)} r="4.5" fill="var(--sun)" />
+                  <circle cx={px} cy={drawn.s.y()} r="8" class="road-goal" />
+                  <circle cx={px} cy={drawn.s.y()} r="3" fill="var(--sun)" />
                 </g>
               );
             })}
-            <circle cx={drawn.now} cy={drawn.s.y(drawn.now)} r={drawn.rNow * 2.1} fill="url(#road-glow)" />
-            <circle cx={drawn.now} cy={drawn.s.y(drawn.now)} r={drawn.rNow} fill="var(--sun)" />
-            <defs>
-              <radialGradient id="road-glow">
-                <stop offset="35%" stop-color="var(--sun)" stop-opacity=".38" />
-                <stop offset="100%" stop-color="var(--sun)" stop-opacity="0" />
-              </radialGradient>
-            </defs>
+            <circle cx={drawn.now} cy={drawn.s.y()} r={drawn.rNow} class="road-now-dot" />
             {drawn.words.map(
               (p) =>
                 p.lead && (

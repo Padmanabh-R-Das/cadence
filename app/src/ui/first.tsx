@@ -5,20 +5,17 @@ import { useEffect } from 'preact/hooks';
 import { allSubjects, branch, findBranch, subjectsFor, topicsOf as usualTopics } from '../content';
 import { colleges, semester, type Semester, type TopicRow } from '../content/colleges';
 import { freeColour, subjectChanges } from '../data/actions';
-import { bringOld, oldPlan } from '../data/old';
-import { canSignIn } from '../data/account';
+import { bringOld } from '../data/old';
 import { change, newId, today } from '../data/store';
-import { addDays, clock, gap, inDays, mins, shortDate, weekday } from '../model/dates';
+import { addDays, gap, inDays, mins, shortDate, weekday } from '../model/dates';
 import { isJunk } from '../model/parse';
 import { revisionDays } from '../model/planner';
 import type { Change } from '../model/types';
-import { openSignIn } from './account';
 import { restore } from './menu/data';
 import { LookSwitch } from './look';
-import { calm } from './round';
-import { Sky } from './skybox';
 import { view } from './size';
-import { atTop, backToNow, sample, top, turnTo, Wheel, type Block } from './wheel';
+import { sample, Wheel } from './wheel';
+import { DEMO, demoDay, Welcome } from './welcome';
 import { incoming, takeShared } from './shared';
 import { Btn, Chips, Field, Logo, say, Switch, val } from './kit';
 
@@ -69,38 +66,6 @@ const set = (f: Partial<ReturnType<typeof blank>>) => {
   a.value = { ...a.value, ...f };
 };
 
-// ── the welcome screen is the thing itself: a wheel that turns ───────────
-const demoDay = (l: [number, number, string, string, number, ('busy' | 'session')?][], day = 0): Block[] =>
-  l.map(([a, b, n, how, c, type]) => ({
-    a: a + day * 1440,
-    b: b + day * 1440,
-    day,
-    d: '',
-    r: { key: `${day}${n}`, type: type || 'session', a, b, n, how, s: String(c) },
-  }));
-const DEMO = {
-  now: 18 * 60 + 55,
-  l: [
-    ...demoDay([
-      [540, 780, 'Classes', '', 0, 'busy'],
-      [780, 840, 'Lunch', '', 0, 'busy'],
-      [1020, 1065, 'Boolean algebra', 'Digital Design', 4],
-      [1140, 1185, 'Linked lists', 'Data Structures', 0],
-      [1195, 1240, 'SQL joins', 'Databases', 1],
-      [1240, 1285, 'Dinner', '', 0, 'busy'],
-      [1290, 1330, 'Two sum, from a blank file', 'Coding practice', 6],
-    ]),
-    ...demoDay(
-      [
-        [420, 465, 'Say back linked lists, notes closed', 'It comes back before you forget it', 5],
-        [540, 780, 'Classes', '', 0, 'busy'],
-        [1020, 1065, 'Normal forms', 'Databases', 1],
-        [1140, 1185, 'Conditional probability', 'Applied Probability', 3],
-      ],
-      1,
-    ),
-  ],
-};
 /** While the student answers, the wheel already fills with their own hours and subjects. */
 function preview() {
   const x = a.value,
@@ -122,17 +87,6 @@ function preview() {
   }
   return { now: l[0] ? l[0][0] - 10 : DEMO.now, l: demoDay(l) };
 }
-const FACTS: [string, string][] = [
-  ['One thing at a time', 'What to do now stands at the top, with its steps. The rest of the day waits behind it.'],
-  [
-    'A missed day costs nothing',
-    'The work is placed again before your exams. When something no longer fits, Cadence says so early.',
-  ],
-  [
-    'It knows what you know',
-    'Three questions after a topic, and it comes back before you would forget it. Time alone never closes a task.',
-  ],
-];
 const Top = ({ children }: { children?: ComponentChildren }) => (
   <header class="bar">
     <span class="logo">
@@ -143,105 +97,6 @@ const Top = ({ children }: { children?: ComponentChildren }) => (
     <LookSwitch />
   </header>
 );
-function Welcome() {
-  const { w } = view.value,
-    phone = w < 760,
-    size = Math.round(phone ? Math.max(600, w * 1.66) : Math.min(1300, Math.max(1080, w * 0.9))),
-    band = size * (phone ? 0.04 : 0.0315),
-    m = top.value,
-    x = atTop(m, true),
-    here = x && x.a <= m && m < x.b;
-  useEffect(() => {
-    sample.value = DEMO;
-    // one slow quarter turn when it opens, so that nobody needs to be told that it turns
-    if (!calm()) turnTo(DEMO.now - 90);
-    const t = setTimeout(() => turnTo(DEMO.now + 15), 350);
-    return () => {
-      clearTimeout(t);
-      sample.value = null;
-      backToNow();
-    };
-  }, []);
-  return (
-    <>
-      <Sky />
-      <div class="app today welcome">
-        <Top />
-        <main>
-          <div class="promise">
-            <h1>Know what to study today.</h1>
-            <p>Add your subjects and exam dates. Miss a day, and Cadence re-plans the rest.</p>
-          </div>
-          <div class={`stage ${phone ? 'phone' : ''}`}>
-            <div class="deep">
-              <div
-                class="disc"
-                style={{ width: `${size}px`, height: `${size}px`, top: '126px', marginLeft: `${-size / 2}px` }}
-              >
-                <Wheel size={size} band={band} />
-              </div>
-            </div>
-            <svg
-              class="needle"
-              width="40"
-              height="80"
-              viewBox="0 0 40 80"
-              aria-hidden="true"
-              style={{ top: `${phone ? 14 : 6}px` }}
-            >
-              <path d="M20 76V20" stroke="var(--late)" stroke-width="4.500" stroke-linecap="round" />
-              <circle cx="20" cy="14" r="8.500" fill="var(--late)" />
-            </svg>
-            <div class="centre" style={{ paddingTop: `${36 + band * (phone ? 3.15 : 2.85)}px` }}>
-              <p class="when">
-                {m >= 1440 ? 'Tomorrow, ' : ''}
-                {clock(((m % 1440) + 1440) % 1440)}
-              </p>
-              <h2 class={here && x.r.n.length > 26 ? 's' : 'm'}>{here ? x.r.n : 'Free time'}</h2>
-              <p class="of">
-                {(here && x.r.how) || (here && x.r.type === 'busy' ? 'Cadence plans around it' : 'Turn the wheel')}
-              </p>
-              <div class="row go">
-                <Btn
-                  kind="main"
-                  onClick={() => {
-                    step.value = 1;
-                    scrollTo(0, 0);
-                  }}
-                >
-                  Make my plan
-                </Btn>
-                {oldPlan() ? (
-                  <Btn onClick={bringOld}>Bring my old plan</Btn>
-                ) : (
-                  canSignIn && <Btn onClick={() => openSignIn()}>Sign in</Btn>
-                )}
-              </div>
-              <p class="turn-hint">Five short questions, about two minutes</p>
-            </div>
-          </div>
-          <div class="page facts-page">
-            {FACTS.map(([t, s]) => (
-              <section key={t}>
-                <h2>{t}</h2>
-                <p>{s}</p>
-              </section>
-            ))}
-            <p class="soft small">
-              For students of computer science, AI, data science and IT. Free, works offline, and installs on your phone
-              and laptop. <a href="privacy.html">Privacy</a>
-              <label class="file">
-                I have a backup file
-                <input class="vh" type="file" accept="application/json,.json" onChange={restore} />
-              </label>
-            </p>
-          </div>
-        </main>
-      </div>
-    </>
-  );
-}
-
 const WINDOWS: [string, string, string][] = [
   ['early', 'Early morning, 5\u00a0to\u00a08', '05:00-08:00'],
   ['day', 'Between classes, 11\u00a0to\u00a02', '11:00-14:00'],
@@ -298,7 +153,6 @@ function Setup() {
     size = Math.round(w < 760 ? 640 : 1180);
   return (
     <>
-      <Sky />
       <div class="app setup">
         <Top>
           <Btn
@@ -728,5 +582,12 @@ export const First = () =>
   ) : step.value ? (
     <Setup />
   ) : (
-    <Welcome />
+    <Welcome
+      start={() => {
+        step.value = 1;
+        scrollTo(0, 0);
+      }}
+      bring={bringOld}
+      restore={restore}
+    />
   );

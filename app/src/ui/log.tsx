@@ -12,7 +12,7 @@ import { Btn, closeSheet, Icon, openSheet } from './kit';
 import { FillList, gaps, reports, Line, many, None, PastWork } from './log-bits';
 import { ChangedList } from './log-changed';
 import { chosen, DateField, DayPage, Diary } from './log-day';
-import { Key, RayCircle } from './log-rays';
+import { DayBars, Key } from './log-rays';
 import { Share } from './log-share';
 import { calm } from './round';
 import { view } from './size';
@@ -32,7 +32,7 @@ function pick(d: string, scroll = false) {
   back.value = Math.max(0, Math.floor(gap(d, today.value) / 28));
   requestAnimationFrame(() => {
     const el = document.querySelector('.day-page')!,
-      stage = document.querySelector('.log-stage'),
+      stage = document.querySelector('.log-days'),
       behavior = calm() ? 'auto' : 'smooth';
     if (scroll) el.scrollIntoView({ behavior, block: 'start' });
     // on a laptop the circle stays in sight while the day comes up under it
@@ -103,14 +103,13 @@ export function Log() {
   const { w } = view.value,
     three = w >= 1180,
     two = w >= 760,
-    size = three ? Math.min(470, w - 780) : two ? Math.min(400, w - 400) : Math.max(262, Math.min(400, w - (w < 360 ? 56 : 22))),
     r = circle.value,
     open = gaps().length + reports().length,
     picked = day.value;
   const hello = (
     <div class="log-hello">
       <h1>What the days became</h1>
-      <p>{back.value ? 'Each ray is a day. Gold is time, the green end is work you could show.' : r.minutes ? r.say : 'Each ray is a day. Gold is time, the green end is work you could show. Yours begin with the first thing you finish.'}</p>
+      <p>{back.value ? 'Each bar is a day. Gold is time, the green end is work you could show.' : r.minutes ? r.say : 'Each bar is a day. Gold is time, the green end is work you could show. Yours begin with the first thing you finish.'}</p>
     </div>
   );
   const fill = open > 0 && (
@@ -126,7 +125,18 @@ export function Log() {
       <Btn tight onClick={() => openSheet('Work from before', () => <PastWork done={() => closeSheet()} />)}>Add past work</Btn>
     </div>
   );
-  const disc = <RayCircle r={r} size={size} picked={chosen.value ? picked : ''} onPick={(d) => pick(d)} />;
+  const disc = (
+    <section class="panel log-days" aria-label="Four weeks">
+      <header>
+        <div>
+          <h2>{r.minutes ? `${long(r.minutes)} in four weeks` : 'Four weeks'}</h2>
+        </div>
+        <Turn />
+      </header>
+      <DayBars r={r} picked={chosen.value ? picked : ''} onPick={(d) => pick(d)} />
+      <Key r={r} />
+    </section>
+  );
   const look = <DayPage d={picked} onPick={(d) => pick(d)} field={!three} />;
   const words = <Diary onPick={(d) => pick(d, true)} main={!open} first={two ? 8 : 4} />;
   const what = (
@@ -150,11 +160,9 @@ export function Log() {
       <div class="log-page">
         {hello}
         {disc}
-        <Turn />
         {chosen.value && <div class="row see-day"><Btn tight onClick={() => pick(picked, true)}>See {shortDate(picked)}</Btn></div>}
         {fill}
         {begin}
-        <Key r={r} />
         {ids.map((x) => (beside.includes(x) ? <Fragment key={x}>{all[x]()}</Fragment> : <div class="panel" key={x}>{all[x]()}</div>))}
         <TuneLink p="log" />
       </div>
@@ -164,18 +172,14 @@ export function Log() {
   if (under[0] === 'look' && under[1] === 'line') under.splice(0, 2, 'line', 'look');
   return (
     <div class="log-page">
-      <div class={`log-stage ${three ? 'three' : ''}`}>
-        <div class="log-left">
-          {hello}
-          <Turn />
-          <Key r={r} />
-          {three && <DateField id="look-date" value={picked} onPick={(d) => pick(d, true)} />}
-          {fill}
-          {begin}
-        </div>
-        {disc}
-        <div class="log-right">{ids.filter((x) => beside.includes(x)).map((x) => <Fragment key={x}>{all[x]()}</Fragment>)}</div>
-      </div>
+      <header class="log-top">
+        {hello}
+        {three && <DateField id="look-date" value={picked} onPick={(d) => pick(d, true)} />}
+      </header>
+      {fill}
+      {begin}
+      {disc}
+      <div class="log-right">{ids.filter((x) => beside.includes(x)).map((x) => <Fragment key={x}>{all[x]()}</Fragment>)}</div>
       {under.map((x, i) =>
         i % 2 ? null : (
           <div class={`spread ${under[i + 1] ? '' : 'one'}`} key={x}>

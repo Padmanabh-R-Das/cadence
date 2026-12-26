@@ -20,7 +20,7 @@ const dial = (big?: boolean) => {
   return (
     <>
       <Ring r={r} w={big ? 3 : 7} />
-      <Ray a={0} r0={r - (big ? 5 : 9)} r1={r + (big ? 5 : 9)} w={big ? 1.6 : 5} c="var(--text)" />
+      <Ray a={360} r0={r - (big ? 5 : 9)} r1={r + (big ? 5 : 9)} w={big ? 1.6 : 5} c="var(--text)" />
       {moves.value.slice(0, big ? 14 : 4).map((x) => {
         const n = gap(x.d, today.value),
           row = seen.get(n) || 0;
@@ -42,7 +42,7 @@ export const results: Part = {
     return !x ? 'The first one comes' : x.n.length > 27 ? `${x.n.slice(0, 26).trimEnd()}…` : x.n;
   },
   key: () =>
-    'One turn is the last thirty days, today at the top and earlier days to its left. Each bead is a result, in the colour of its line.',
+    'The bar is the last thirty days, today at its right end. Each dot is a result, in the colour of its line.',
   small: () => <Small>{dial()}</Small>,
   big: () => {
     const n = moves.value.length;

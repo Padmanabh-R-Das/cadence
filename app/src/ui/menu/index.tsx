@@ -83,6 +83,14 @@ function Menu() {
         )}
         <Item t="Your data" s="Backup, account, delete" onClick={() => openSheet('Your data', () => <Data />)} />
         <Item
+          t="About Cadence, and plans"
+          s="What it does, and what it costs"
+          onClick={() => {
+            closeSheet(true);
+            location.hash = '#about';
+          }}
+        />
+        <Item
           t="Show me around"
           s="The short first look, once more"
           onClick={() => {
@@ -136,11 +144,11 @@ const Look = () => (
     <p class="soft">The small switch above every page changes between light and dark too.</p>
     <div class="row apart keep">
       <span class="grow">
-        <b>Sound of the dial</b>
+        <b>Sound of the wheel</b>
         <br />
         <small class="soft">A soft tick while the wheel turns, two notes when the time is over.</small>
       </span>
-      <Switch label="Sound of the dial" on={soundOn.value} onFlip={flipSound} />
+      <Switch label="Sound of the wheel" on={soundOn.value} onFlip={flipSound} />
     </div>
   </div>
 );

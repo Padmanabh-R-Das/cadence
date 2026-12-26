@@ -837,7 +837,17 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
           : t.due === d
             ? `It is due today, with ${left}.`
             : `It is due ${until(d, t.due)}, with ${left}.`;
-        for (let k = 0; x.left > 0 && k < (over ? (focus ? 1 : 2) : behind ? 1 : 8); k++)
+        // a long task whose days are only just enough takes its share of each of them: the first day isn't filled with it alone
+        const most = over
+          ? focus
+            ? 1
+            : 2
+          : behind
+            ? 1
+            : lock || D <= 1
+              ? 8
+              : Math.max(0, share.get(t.id)! - taskCount(t.id));
+        for (let k = 0; x.left > 0 && k < most; k++)
           if (!(has() || (D <= 1 && room > -0.6)) || !doTask(x, why, over ? 'late' : 'due', t.due)) break;
       }
 
