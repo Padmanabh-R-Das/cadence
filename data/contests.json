@@ -1,44 +1,34 @@
 {
  "v": 1,
- "fetchedAt": "2026-12-27T05:39:25.336Z",
+ "fetchedAt": "2026-12-27T13:09:38.609Z",
  "sources": {
   "cf": {
    "ok": true,
    "n": 3,
-   "at": "2026-12-27T05:39:25.336Z"
+   "at": "2026-12-27T13:09:38.609Z"
   },
   "lc": {
    "ok": true,
    "n": 2,
-   "at": "2026-12-27T05:39:25.336Z"
+   "at": "2026-12-27T13:09:38.609Z"
   },
   "cc": {
    "ok": true,
    "n": 3,
-   "at": "2026-12-27T05:39:25.336Z"
+   "at": "2026-12-27T13:09:38.609Z"
   },
   "ac": {
    "ok": true,
    "n": 7,
-   "at": "2026-12-27T05:39:25.336Z"
+   "at": "2026-12-27T13:09:38.609Z"
   },
   "hr": {
    "ok": true,
    "n": 0,
-   "at": "2026-12-27T05:39:25.336Z"
+   "at": "2026-12-27T13:09:38.609Z"
   }
  },
  "contests": [
-  {
-   "p": "ac",
-   "id": "ac-agc081",
-   "name": "AtCoder Grand Contest 081",
-   "start": "2026-12-27T12:00:00.000Z",
-   "dur": 180,
-   "url": "https://atcoder.jp/contests/agc081",
-   "rated": true,
-   "div": "agc"
-  },
   {
    "p": "cc",
    "id": "cc-DSAMONDAY035",
@@ -128,6 +118,16 @@
    "url": "https://codeforces.com/contests/2307",
    "rated": true,
    "div": 2
+  },
+  {
+   "p": "ac",
+   "id": "ac-ahc077",
+   "name": "AtCoder Heuristic Contest 077",
+   "start": "2027-01-09T06:00:00.000Z",
+   "dur": 240,
+   "url": "https://atcoder.jp/contests/ahc077",
+   "rated": false,
+   "div": "ahc"
   },
   {
    "p": "ac",
