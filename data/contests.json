@@ -1,44 +1,34 @@
 {
  "v": 1,
- "fetchedAt": "2026-12-26T21:45:57.214Z",
+ "fetchedAt": "2026-12-27T05:39:25.336Z",
  "sources": {
   "cf": {
    "ok": true,
    "n": 3,
-   "at": "2026-12-26T21:45:57.214Z"
+   "at": "2026-12-27T05:39:25.336Z"
   },
   "lc": {
    "ok": true,
    "n": 2,
-   "at": "2026-12-26T21:45:57.214Z"
+   "at": "2026-12-27T05:39:25.336Z"
   },
   "cc": {
    "ok": true,
    "n": 3,
-   "at": "2026-12-26T21:45:57.214Z"
+   "at": "2026-12-27T05:39:25.336Z"
   },
   "ac": {
    "ok": true,
    "n": 7,
-   "at": "2026-12-26T21:45:57.214Z"
+   "at": "2026-12-27T05:39:25.336Z"
   },
   "hr": {
    "ok": true,
    "n": 0,
-   "at": "2026-12-26T21:45:57.214Z"
+   "at": "2026-12-27T05:39:25.336Z"
   }
  },
  "contests": [
-  {
-   "p": "lc",
-   "id": "lc-weekly-contest-534",
-   "name": "Weekly Contest 534",
-   "start": "2026-12-27T02:30:00.000Z",
-   "dur": 90,
-   "url": "https://leetcode.com/contest/weekly-contest-534",
-   "rated": true,
-   "div": "weekly"
-  },
   {
    "p": "ac",
    "id": "ac-agc081",
@@ -98,6 +88,16 @@
    "url": "https://leetcode.com/contest/biweekly-contest-199",
    "rated": true,
    "div": "biweekly"
+  },
+  {
+   "p": "lc",
+   "id": "lc-weekly-contest-535",
+   "name": "Weekly Contest 535",
+   "start": "2027-01-03T02:30:00.000Z",
+   "dur": 90,
+   "url": "https://leetcode.com/contest/weekly-contest-535",
+   "rated": true,
+   "div": "weekly"
   },
   {
    "p": "cf",
