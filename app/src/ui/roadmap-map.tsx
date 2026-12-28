@@ -311,8 +311,9 @@ function Tree({ l, one, all, at, pick, over, setOver, size, small }: { l: Branch
         return (
           <g key={d.id} transform={`translate(${f(X)} ${f(Y)})`} style={{ '--c': d.k === 'root' ? 'var(--sun-mark)' : ink(d.c) }}
             class={`tr-n n-${d.k} s-${s?.is || 'none'} ${d.seed ? 'seed' : ''} ${way(id) || next.has(id) ? 'near' : ''} ${id && id === at ? 'at' : ''}`}
-            {...(hit && !small ? { tabIndex: 0, role: 'button', 'aria-label': s ? say1({ ...d, star: s }) : d.n, 'data-tip': s ? say1({ ...d, star: s }) : '', onClick: () => pick(id), onKeyDown: (e: KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(id)), onPointerEnter: (e: PointerEvent) => e.pointerType === 'mouse' && setOver(id), onPointerLeave: () => setOver(''), onFocus: (e: FocusEvent) => (e.target as Element).matches(':focus-visible') && setOver(id), onBlur: () => setOver('') } : {})}>
-            {hit && !small && <circle r={r + 10} fill="transparent" />}
+            {...(hit ? { tabIndex: 0, role: 'button', 'aria-label': s ? say1({ ...d, star: s }) : d.n, onClick: () => pick(id), onKeyDown: (e: KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(id)) } : {})}
+            {...(hit && !small ? { 'data-tip': s ? say1({ ...d, star: s }) : '', onPointerEnter: (e: PointerEvent) => e.pointerType === 'mouse' && setOver(id), onPointerLeave: () => setOver(''), onFocus: (e: FocusEvent) => (e.target as Element).matches(':focus-visible') && setOver(id), onBlur: () => setOver('') } : {})}>
+            {hit && <circle r={r + (small ? 8 : 10)} fill="transparent" />}
             {id && id === at && <circle r={r + 6} class="ring" />}
             <circle r={r} class="body" />
             {s && s.is !== 'done' && s.part > 0.02 && d.k !== 'root' && <circle r={r} class="part" pathLength={100} stroke-dasharray={`${s.part * 100} 100`} transform="rotate(-90)" />}
@@ -427,6 +428,14 @@ export function StarMap() {
       chosen.value = id;
       openSheet(KIND[s.k], () => <About s={all.find((x) => x.id === chosen.value) || s} all={all} pick={pickW} />);
     };
+  // on the phone's small map a star opens what is said about it; a goal without a star of its own leads down to its rail
+  const pickMap = (id: string) => {
+    if (all.some((x) => x.id === id)) return pickP(id);
+    const r = document.getElementById(`rl-${id}`);
+    if (!r) return;
+    r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    r.querySelector<HTMLElement>('header button')?.focus({ preventScroll: true });
+  };
   const hello = fresh && (
     <div class="sm-hello">
       <h2>Where should it lead?</h2>
@@ -454,8 +463,8 @@ export function StarMap() {
         <p class="none">Your map begins with one goal.</p>
       ) : phone ? (
         <div class="rl-all">
-          <div class="rl-map" aria-hidden="true"><Tree l={l} one={!!focus} all={all} at={at?.id || ''} pick={() => {}} over="" setOver={() => {}} size={Math.min(330, w - 32)} small /></div>
-          {own > 0 && <p class="soft rl-sum">{lit} of {own} stars lit. Tap a stop to see what comes first.</p>}
+          <div class="rl-map"><Tree l={l} one={!!focus} all={all} at={at?.id || ''} pick={pickMap} over="" setOver={() => {}} size={Math.min(330, w - 32)} small /></div>
+          {own > 0 && <p class="soft rl-sum">{lit} of {own} stars lit. Tap a star or a stop to see what comes first.</p>}
           {l.map((b, i) => <Rail key={b.id} b={b} c={i} pick={pickP} at={at?.id || ''} />)}
         </div>
       ) : (

@@ -78,3 +78,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **The idea to keep:** when the same fact is stored in two places, every reader must look at both, or the fact is "true" only for some screens.
 - **Try it:** in the second test, take out the `continue` line in `worked`. Say what `x.minutes` will be before you run `npx vitest run tests/stopped-log.test.ts`.
 - **Added later the same day:** work that went on after "Stop for now" can get its minutes in the Log ("Add time" under a stopped line). `addTime` in `src/model/run.ts` raises the stored figure, so the Log and the plan both see it, and it refuses finished work, which has its own record. Try it: why does it also change the session's `m`? (Look at what `before` reads in `clockOf`.)
+
+## 11. The small map on a phone looked alive but did nothing
+
+- **What was wrong:** on a phone the star map drew its picture with `pick={() => {}}` and `aria-hidden`, so a tap on a star did nothing. Only the rails under it answered, and the picture read as broken.
+- **Where:** `Tree` and `pickMap` in `src/ui/roadmap-map.tsx`.
+- **Why the fix works:** the tap and the keys are now given to every star, on a phone too; only the hover and the tooltips stay laptop-only, since a finger has no hover. A star opens its sheet, and a goal without a star of its own scrolls to its rail.
+- **The idea to keep:** split "what every device can do" (tap, keys) from "what only a mouse can do" (hover) instead of switching everything off with one `!small`.
+- **Try it:** why is the invisible hit circle drawn larger than the dot itself? Measure a small star on a 360 px phone and compare it with a fingertip.
