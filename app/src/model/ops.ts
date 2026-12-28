@@ -59,6 +59,15 @@ const link = (x: unknown) => {
   }
 };
 
+/** Study hours as "HH:MM-HH:MM", in order and not overlapping. Anything else refuses the whole list. */
+const spans = (x: unknown): string[] | null => {
+  if (!Array.isArray(x) || !x.length || x.length > 6) return null;
+  const l = x.map((v) => str(v, 11).replace(/\s/g, ''));
+  if (!l.every((v) => /^\d\d:\d\d-\d\d:\d\d$/.test(v) && v.split('-').every(isTime) && v.slice(0, 5) < v.slice(6)))
+    return null;
+  l.sort();
+  return l.every((v, i) => !i || l[i - 1].slice(6) <= v.slice(0, 5)) ? l : null;
+};
 /** The words that say what a task is about, without numbers, signs and small words. */
 const SMALL = new Set([
   'a',
@@ -132,7 +141,7 @@ export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"
 {"do":"busy","date":"YYYY-MM-DD","from":"HH:MM","to":"HH:MM","title":"..."}
 {"do":"day_off","date":"YYYY-MM-DD","until":"YYYY-MM-DD for several days"}  (no study at all)
 {"do":"vacation","date":"first day","until":"last day"}  (no classes, more study)
-{"do":"study_time","class_day_minutes":120,"free_day_minutes":240}
+{"do":"study_time","class_day_minutes":120,"free_day_minutes":240,"class_day_hours":["05:30-08:00","19:30-21:30"],"free_day_hours":["09:00-13:00","14:00-18:00"]}  (any of the four; hours are when study may be planned, a free day being a day off or a vacation day)
 {"do":"solved","problem":"lc-two-sum","title":"Two Sum","alone":true}
 {"do":"road","goal":"a long goal","by":"YYYY-MM-DD","steps":[{"title":"...","by":"YYYY-MM-DD","needs":[1]}]}  (4 to 12 dated steps for the star map; "needs" are the numbers of the steps that come before it)
 {"do":"answer","id":"doubt id","text":"the answer, with - points, **bold** and \`\`\` around code"}  (an answer to one of my open doubts; I settle it myself)
@@ -438,14 +447,35 @@ export function readOps(list: unknown[], by = 'ai'): Read {
       });
     } else if (what === 'study_time') {
       const x = num(o.class_day_minutes, 15, 720),
-        y = num(o.free_day_minutes, 15, 840);
-      if (!x && !y) {
-        no('it needs minutes');
+        y = num(o.free_day_minutes, 15, 840),
+        hx = spans(o.class_day_hours),
+        hy = spans(o.free_day_hours);
+      if (!x && !y && !hx && !hy) {
+        no('it needs minutes or hours, as "HH:MM-HH:MM"');
         continue;
       }
+      const say = (l: string[]) => l.map((v) => v.replace('-', ' to ')).join(', ');
       ok.push({
-        say: 'Change daily study time',
-        changes: [{ b: 'setup', id: 'me', f: { ...(x ? { cap: x } : {}), ...(y ? { capOff: y } : {}) } }],
+        say: [
+          x || y ? 'Change daily study time' : '',
+          hx ? `study on class days ${say(hx)}` : '',
+          hy ? `study on free days ${say(hy)}` : '',
+        ]
+          .filter(Boolean)
+          .join(', ')
+          .replace(/^s/, 'S'),
+        changes: [
+          {
+            b: 'setup',
+            id: 'me',
+            f: {
+              ...(x ? { cap: x } : {}),
+              ...(y ? { capOff: y } : {}),
+              ...(hx ? { win: hx } : {}),
+              ...(hy ? { winOff: hy } : {}),
+            },
+          },
+        ],
       });
     } else if (what === 'solved') {
       const key = str(o.problem, 90);

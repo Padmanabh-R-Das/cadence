@@ -61,3 +61,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why the fix works:** each name becomes a set of meaningful words (no numbers, signs or small words like "part"). If almost all the words of the shorter name are in the other one, Cadence says so before the change is applied. It only warns and never refuses, because the student knows best.
 - **The idea to keep:** a set makes "how much do two things share" one line of code. Dividing by the *smaller* set lets a short name match a long one.
 - **Try it:** what does `likeOf('Two Sum', …)` return when the plan has "Two Sum, Second Highest Occurring Element"? Count the words, then check in the test file.
+
+## 9. An AI could set how long you study, but not when
+
+- **What was wrong:** `study_time` changed only the minutes. The hours (`win` for class days, `winOff` for days off and vacation days) could only be set by hand, so an AI could see why a day didn't fit but couldn't fix it.
+- **Where:** `spans` and the `study_time` change in `src/model/ops.ts`.
+- **Why the fix works:** every list of hours from outside is checked before it is used: the right shape, real times, start before end, sorted, no overlaps. If one is wrong, the whole list is refused, so a plan is never left with half of an AI's idea.
+- **The idea to keep:** check what comes from outside at the door, then trust it inside.
+- **Try it:** in `tests/same-work.test.ts`, what happens with `['13:00-14:00', '09:00-13:00']`, where one span ends exactly when the next begins? Decide, then run it.
