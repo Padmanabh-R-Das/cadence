@@ -8,7 +8,7 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `src/model/planner.ts`, search for `past` and for `for (const t of habits)`.
 - **Why the fix works:** the question "has it gone by?" is now one small function, `past`, and both kinds of task ask it.
 - **The idea to keep:** a rule written in two places will one day be true in only one of them. Write it once.
-- **Try it:** in `tests/weekly-hour.test.ts`, find "holds while its time is running" and change `+ 20` to `+ 44`. Say what will happen before you run `npx vitest run tests/weekly-hour.test.ts`. Then try `+ 45`. Why does one minute decide it?
+- **Try it:** in `tests/weekly-hour.test.ts`, find "holds while its time is running" and change `+ 20` to `+ 40`. Say what will happen before you run `npx vitest run tests/weekly-hour.test.ts`. Then try `+ 41`. The task runs until 45, so why does it let go at 41? (Look for `up5` in `src/model/planner.ts`.)
 
 ## 2. The line about moved work never changed
 
