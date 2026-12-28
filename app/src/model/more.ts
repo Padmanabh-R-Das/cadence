@@ -113,7 +113,7 @@ export const pairs = (l?: string[] | null): [string, number][] =>
 
 // ── light text ───────────────────────────────────────────────────────────
 export type Bit = string | { b: string } | { a: string; to: string };
-export type Block = { k: 'h' | 'p' | 'q'; l: Bit[] } | { k: 'ul' | 'ol'; i: Bit[][] };
+export type Block = { k: 'h' | 'p' | 'q'; l: Bit[] } | { k: 'code'; t: string } | { k: 'ul' | 'ol'; i: Bit[][] };
 /** Bold words and links in one line. Only https addresses become links. */
 export function bits(s: string): Bit[] {
   const out: Bit[] = [];
@@ -128,8 +128,18 @@ export function bits(s: string): Bit[] {
 } // prettier-ignore
 export function blocks(text: string): Block[] {
   const out: Block[] = [];
+  let code: string[] | null = null;
   for (const raw of text.split('\n')) {
     const s = raw.trim();
+    if (s.startsWith('```')) {
+      if (code) out.push({ k: 'code', t: code.join('\n') });
+      code = code ? null : [];
+      continue;
+    }
+    if (code) {
+      code.push(raw);
+      continue;
+    }
     if (!s) {
       out.push({ k: 'p', l: [] });
       continue;
@@ -144,5 +154,6 @@ export function blocks(text: string): Block[] {
     else if (s.startsWith('> ')) out.push({ k: 'q', l: bits(s.slice(2)) });
     else out.push({ k: 'p', l: bits(s) });
   }
-  return out.filter((x) => 'i' in x || x.l.length);
+  if (code?.length) out.push({ k: 'code', t: code.join('\n') });
+  return out.filter((x) => (x.k === 'code' ? x.t.trim() : 'i' in x || x.l.length));
 }

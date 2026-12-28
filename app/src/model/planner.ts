@@ -726,24 +726,26 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
             : `You planned it for ${isToday ? 'today' : onDay(pd, today).replace(/^on /, '')}.`;
     /** An hour that has gone by on the same day no longer holds a task: it gets the next free place. */
     const hourOf = (x: { pd?: string | null; pt?: string | null }, m: number) =>
-      x.pt && x.pd === d && !(isToday && late(x.pt) + m <= Math.max(start, now.minute)) ? late(x.pt) : null;
+      x.pt && x.pd === d && !past(x.pt, m) ? late(x.pt) : null;
+    const past = (t: string, m: number) => isToday && late(t) + m <= Math.max(start, now.minute);
     const late = (t: string) => (mins(t) < mins(me.flip) ? mins(t) + 1440 : mins(t));
     for (const t of habits)
       if (repeats(t, d) && !off) {
-        const key = `task:${t.id}:${d}`;
+        const key = `task:${t.id}:${d}`,
+          gone = !!t.pt && past(t.pt, t.m); // the same promise as hourOf: it moves on, and is at its hour again next time
         if (!blocked(key))
           put({
             key,
             n: t.n,
             how: t.note || '',
-            why: `You do this ${weekdays(t.rep!)}.`,
+            why: `You do this ${weekdays(t.rep!)}.${gone ? ` ${clock(late(t.pt!))} has gone by, so it takes the next free place.` : ''}`,
             cause: 'repeat',
             kind: 'task',
             s: t.s,
             ref: [t.id],
             url: t.url,
             m: t.m,
-            at: t.pt ? late(t.pt) : null,
+            at: t.pt && !gone ? late(t.pt) : null,
           });
       }
     if (!off)

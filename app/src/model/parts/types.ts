@@ -98,6 +98,9 @@ export interface Doubt extends Item {
   /** the answer in the student's words, and the day it was settled */
   a?: string | null;
   ad?: string | null;
+  /** what the student's own AI answered, and the day. It never settles the doubt: only the student does. */
+  h?: string | null;
+  hd?: string | null;
 }
 export interface Thought extends Item {
   n: string;

@@ -203,6 +203,7 @@ function sentence(a: Item | undefined, b: Item, keys: string[], today: string): 
       : keys.includes('practice') || keys.includes('nocode')
         ? 'Coding practice changed'
         : 'Your settings changed';
+  if (b.k === 'doubt' && keys.includes('h') && b.h) return `Your AI answered ${n}`;
   if (keys.includes('n')) return `Renamed ${nameOf(a)} to ${b.n}`;
   const has = (k: string) => keys.includes(k);
   if (b.k === 'top' || b.k === 'task') {

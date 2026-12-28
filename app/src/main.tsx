@@ -11,6 +11,7 @@ import { keepTime, plan } from './data/plan';
 import { buckets, change, GUEST, hasPlan, lastUser, open, ready, today, uid, world } from './data/store';
 import { gap } from './model/dates';
 import { extract, readOps, snapshot } from './model/ops';
+import { watchAddress } from './ui/address';
 import { App } from './ui/app';
 import { readLink } from './ui/shared';
 
@@ -22,6 +23,7 @@ async function main() {
   document.getElementById('wait')?.remove();
   keepTime();
   void readLink();
+  watchAddress();
   if (canSignIn && (wasSignedIn() || (who && who !== GUEST))) {
     const load = () => loadCloud().catch(() => {});
     void load();

@@ -9,6 +9,7 @@ import { replayTours } from '../tour';
 import { flipSound, soundOn } from '../sound';
 import { Times } from './times';
 import { openAI } from './ai';
+import { openPlanText } from '../plan-text';
 import { openRemind } from './remind';
 import { Install, installed } from './install';
 import { Data } from './data';
@@ -71,6 +72,7 @@ function Menu() {
           s="Works with ChatGPT, Gemini, Claude or any other"
           onClick={() => openAI()}
         />
+        <Item t="My plan as text" s="To copy, to send, or for your AI to read" onClick={() => openPlanText()} />
         <Item t="Phone reminders" s="Put exams and study times in your calendar" onClick={openRemind} />
         <Item t="History" s="See what changed, and take it back" onClick={() => openSheet('History', () => <Hist />)} />
         <Item

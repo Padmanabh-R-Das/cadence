@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { cantToday, dayOff, oneMore, removeItem, saveTask, tickTopic } from '../data/actions';
-import { away, minute, moved, plan } from '../data/plan';
+import { away, minute, moved, movedNews, plan, readMoves } from '../data/plan';
 import { lateNews, sayMoved, semesterOver } from '../model/day';
 import { buckets, change, history, toast, today, undo, world } from '../data/store';
 import { addDays, clock, dayName, long, monthName, near, shortDate } from '../model/dates';
@@ -15,6 +15,7 @@ import { backToNow, colourOf } from './wheel';
 import { DESK, view } from './size';
 import { Stage } from './stage';
 import { openMove } from './move';
+import { openPlanText } from './plan-text';
 import { openDay } from './weekday';
 import { Btn, buzz, Chips, closeSheet, glide, Icon, openSheet, say, subName, tint } from './kit';
 
@@ -288,7 +289,8 @@ export function Today() {
   const p = plan.value,
     w = world.value,
     kept = p.days[0].rows.some((r) => r.done),
-    gone = moved.value,
+    // what happened today is news at any time, what yesterday left over only until the first work is done
+    gone = movedNews.value.filter((x) => !kept || x.from.d === p.today),
     over = semesterOver(w, p.today),
     news = lateNews(w, p),
     msg = Object.values(buckets.value.setup || {}).find(
@@ -317,17 +319,28 @@ export function Today() {
         {away.value >= 2 && !kept ? (
           <WelcomeBack />
         ) : (
-          gone.length > 0 &&
-          !kept && (
+          gone.length > 0 && (
             <div class="notice">
               <span>
                 {gone.length === 1
                   ? sayMoved(gone[0], p.today)
                   : `${gone[0].n} and ${gone.length - 1} more have found a new place.`}
               </span>
-              <Btn kind="bare" tight onClick={() => openSheet('What moved', () => <Moved />)}>
-                See
-              </Btn>
+              <span class="row keep" style={{ gap: 0 }}>
+                <Btn
+                  kind="bare"
+                  tight
+                  onClick={() => {
+                    openSheet('What moved', () => <Moved />);
+                    readMoves();
+                  }}
+                >
+                  See
+                </Btn>
+                <Btn kind="bare" tight label="OK, I know what moved" onClick={readMoves}>
+                  OK
+                </Btn>
+              </span>
             </div>
           )
         )}
@@ -398,6 +411,9 @@ export function HourList() {
       <div class="row">
         <Btn tight onClick={() => openDay(p.today)}>
           Change today
+        </Btn>
+        <Btn tight onClick={() => openPlanText('today')}>
+          Copy as text
         </Btn>
         {!open.length && (
           <Btn

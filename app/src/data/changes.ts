@@ -63,7 +63,7 @@ const PAST: [RegExp, string][] = [
   [/^Change\b/, 'Changed'],
 ];
 /** What it only wrote down, where it can be read and removed by itself. */
-const QUIET = /^(Show on Today|New finding|Write the|Screen time)/;
+const QUIET = /^(Show on Today|New finding|Write the|Screen time|Answer the doubt)/;
 /** What the student's AI changed. Each of its changes is kept on its own, so that one can be taken back and the rest stay. */
 export function fromAI(ops: { say: string; changes: Change[] }[], label: string, lost: string[] = []) {
   const at = Date.now(),
@@ -112,7 +112,7 @@ export const changes = computed((): Changed[] => {
     .map((x): Changed => ({
       id: x.id, at: x.at, who: 'you', n: x.label, why: '', m: null, undone: !!x.undone, fresh: x.at > since, flip: x.undone ? null : () => undo(x.id),
     })); // prettier-ignore
-  const slid = moved.value.map((x): Changed => ({ id: 'to:' + x.key, at: null, who: 'cadence', n: x.n, why: x.why === 'off' ? 'You put it off.' : 'It wasn’t done on its day.', m: null, undone: false, fresh: true, flip: null, to: x.to?.d })); // prettier-ignore
+  const slid = moved.value.map((x): Changed => ({ id: 'to:' + x.key, at: null, who: 'cadence', n: x.n, why: x.why === 'off' ? 'You put it off.' : x.from.d < today.value ? 'It wasn’t done on its day.' : x.why === 'pushed' ? 'What comes before it takes longer.' : 'Its time went by.', m: null, undone: false, fresh: true, flip: null, to: x.to?.d })); // prettier-ignore
   return [
     ...slid,
     ...[...w.fresh.map(line(true)), ...w.older.map(line(false)), ...own].sort(

@@ -19,7 +19,11 @@ const Bits = ({ l }: { l: Bit[] }) => (
 export const Text = ({ t }: { t: string }) => (
   <div class="lt">
     {blocks(t).map((x, i) =>
-      x.k === 'h' ? (
+      x.k === 'code' ? (
+        <pre key={i} tabIndex={0}>
+          <code>{x.t}</code>
+        </pre>
+      ) : x.k === 'h' ? (
         <h4 key={i}>
           <Bits l={x.l} />
         </h4>

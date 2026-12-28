@@ -3,10 +3,11 @@ import { computed, effect, signal } from '@preact/signals';
 import { gap, minuteOf } from '../model/dates';
 import { nextProblems, openUrl } from '../model/parts/practice';
 import { honour } from '../model/parts/week';
-import { movedSince, type Moved } from '../model/day';
+import { movedNow, newsOf, tell, type Told } from '../model/day';
 import { makePlan } from '../model/planner';
 import { beginDay, reanchor } from './actions';
 import { state } from './account';
+import { read, write } from './local';
 import { loadTracks, parts, tracks } from './parts';
 import { GUEST, hasPlan, ready, tick, today, uid, world } from './store';
 
@@ -24,8 +25,24 @@ export const planned = computed(() => honour(world.value, today.value));
 export const plan = computed(() =>
   makePlan(planned.value, { today: today.value, minute: minute.value, ms: tick.value }, problems.value),
 );
-/** What moved since the last open day, worked out once a day so that it doesn't change while you read it. */
-export const moved = signal<Moved[]>([]);
+/** What is no longer at its place, as it stands now: it changes with the plan, and goes when the work is done. */
+export const moved = computed(() =>
+  ready.value && hasPlan.value
+    ? movedNow(world.value, plan.value, { today: today.value, minute: minute.value, ms: tick.value })
+    : [],
+);
+/** What this device has told already. Null until it has been read. */
+const told = signal<Told | null>(null);
+/** The moves that are still news on Today. */
+export const movedNews = computed(() => (told.value ? newsOf(moved.value, told.value, tick.value) : []));
+const keepTold = (x: Told) => {
+  if (x === told.value) return;
+  told.value = x;
+  void write(uid.value + ':told', x);
+};
+/** The student read it: it stands on "What changed" from here on, and only a new move is said again. */
+export const readMoves = () => told.value && keepTold(tell(moved.value, told.value, tick.value, true));
+let toldOf = '';
 export const away = signal(0);
 let movedFor = '';
 
@@ -39,6 +56,20 @@ export function keepTime() {
   effect(() => {
     if (ready.value && [...parts.value.tracks].some(([id, x]) => id !== 'a2z' && x.on)) loadTracks().catch(() => {});
   });
+  effect(() => {
+    const who = uid.value;
+    if (!ready.value) return;
+    if (toldOf !== who) {
+      toldOf = who;
+      told.value = null;
+      void read<Told>(who + ':told').then((x) => {
+        if (uid.value === who) told.value = x || {};
+      });
+    } else if (told.value && hasPlan.value && !waitForCloud()) {
+      const next = tell(moved.value, told.value, tick.value);
+      if (next !== told.value) queueMicrotask(() => keepTold(next));
+    }
+  });
   return effect(() => {
     if (!ready.value || !hasPlan.value || waitForCloud()) return;
     const p = plan.value,
@@ -46,7 +77,6 @@ export function keepTime() {
       m = minute.value;
     if (movedFor !== p.today) {
       movedFor = p.today;
-      moved.value = movedSince(world.value, p);
       const seen = [...world.value.days.values()]
         .filter((d) => d.pl && d.d < p.today)
         .map((d) => d.d)

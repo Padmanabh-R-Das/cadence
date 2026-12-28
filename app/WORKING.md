@@ -45,3 +45,11 @@ A phone (below 760 px) is not the laptop page made narrow. `ui/phone.tsx` and `u
 - The wheel does not turn into the clock here. It goes, and the clock comes.
 - Columns of dates and numbers do not grow with the phone's letters; text to be read does. Check every change at 320, 360 and 412 px, and with letters at 130 %.
 - Every rule in `phone.css` begins with `.app.ph`, because pages load their own styles later.
+
+## The student's own AI
+
+- An AI proposes and the student applies. The way without a key comes first: the address `#text` shows the plan, `#ai=` with percent-encoded JSON opens the proposed changes for review (`ui/address.ts`, `openProposal`). Never apply anything from an address by itself.
+- The key (`bridge`) is only for programs a student runs. No text of the app may ask to paste it into a chat.
+- An AI's answer to a doubt is kept in `h`, never in `a`, and doesn't settle it.
+- `moved` in `data/plan.ts` is live. What was told, and read, is kept on the device (`told`).
+- `LESSONS.md` gets a short lesson for each change worth learning from.

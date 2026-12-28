@@ -30,7 +30,8 @@ import { openExam, openTask } from './forms';
 import { Btn, Chips, copy, Field, say, subName, val } from './kit';
 import { cap, cut, FillList, gaps, reports, HowLong, inkOf, Line, many, None, WhichSubject } from './log-bits';
 import { ChangedList, WHO } from './log-changed';
-import { openAI } from './menu/ai';
+import { openAI, openDoubtsAI } from './menu/ai';
+import { Text } from './text';
 import type { Part } from './parts';
 import { openRow } from './today';
 import { openDay } from './weekday';
@@ -84,13 +85,22 @@ const doubtDial = (big?: boolean) => {
 }; // prettier-ignore
 export const doubts: Part = {
   id: 'doubts', g: 3, n: 'Doubts',
-  what: 'Park a doubt and keep working. Then settle them in one sitting, or ask someone. Your answer stays with it.',
+  what: 'Park a doubt and keep working. Then settle them in one sitting, ask someone, or let your own AI answer. Your answer stays with it.',
   line: () => { const x = waiting(), old = x.open.filter((y) => y.wait >= 7).length; return x.open.length ? (old ? `${many(old, 'waits', 'wait')} a week or more` : `${many(x.open.length, 'doubt')} to settle`) : x.settled.length ? `${many(x.settled.length, 'doubt')} settled` : 'None waiting'; },
   key: () => (waiting().open.length ? 'One dot for each doubt, in the colour of its subject. The number is how many days it has waited, the oldest first.' : 'Each doubt becomes a dot, in the colour of its subject, with the days it has waited.'),
   small: () => <Small>{doubtDial()}</Small>,
   big: () => { const n = waiting().open.length; return <Big label="Doubts that wait" a={n ? String(n) : 'None'} b={n === 1 ? 'waits' : n ? 'wait' : 'waiting'}>{doubtDial(true)}</Big>; },
   body: () => <DoubtsPage />,
 }; // prettier-ignore
+/** What the AI said, marked as its words. */
+const Answer = ({ x, open }: { x: DoubtLine; open?: boolean }) => (
+  <details class="ai-said" open={open}>
+    <summary>Your AI’s answer</summary>
+    <Text t={x.h!} />
+    {!x.ad && <p class="soft small">It can be wrong. Settle the doubt once you can say it in your own words.</p>}
+    {!x.ad && <Btn tight kind="bare" onClick={() => openDoubtsAI([x])}>Ask again</Btn>}
+  </details>
+); // prettier-ignore
 function DoubtOpen({ x }: { x: DoubtLine }) {
   const [open, setOpen] = useState(false),
     [a, setA] = useState(x.a || ''),
@@ -101,8 +111,14 @@ function DoubtOpen({ x }: { x: DoubtLine }) {
       tag={x.subject || undefined}
       n={x.n}
       s={[x.wait ? `Waiting ${many(x.wait, 'day')}` : 'Since today', top && `came up in ${top}`].filter(Boolean).join(', ')}
-      act={!open && <Btn tight label={`Settle: ${x.n}`} onClick={() => setOpen(true)}>Settle</Btn>}
+      act={!open && (
+        <>
+          {!x.h && <Btn tight kind="bare" label={`Ask my AI: ${x.n}`} onClick={() => openDoubtsAI([x])}>Ask my AI</Btn>}
+          <Btn tight label={`Settle: ${x.n}`} onClick={() => setOpen(true)}>Settle</Btn>
+        </>
+      )}
     >
+      {x.h && <Answer x={x} open />}
       {open && (
         <form class="lg-form" onSubmit={(e) => (e.preventDefault(), run(settleDoubt(x, a, today.value)))}>
           <Field label="What is the answer?" hint="In your own words. It stays here to read again, or leave it empty.">
@@ -137,7 +153,8 @@ function DoubtsPage() {
       {!x.open.length && <None>{x.settled.length ? 'All settled.' : 'While you work, write what is unclear beside the clock. It waits here.'}</None>}
       {x.open.length > 1 && (
         <div class="row">
-          <Btn tight onClick={async () => say((await copy(`My open doubts\n${x.open.map((y, i) => `${i + 1}. ${y.n}${y.subject ? ` (${y.subject})` : ''}`).join('\n')}`)) ? 'Copied. Send them to a friend, a teacher or your AI' : 'Copying didn’t work here')}>Copy them to ask someone</Btn>
+          {x.open.some((y) => !y.h) && <Btn tight onClick={() => openDoubtsAI(x.open.filter((y) => !y.h).slice(0, 12))}>Ask my AI about all of them</Btn>}
+          <Btn tight onClick={async () => say((await copy(`My open doubts\n${x.open.map((y, i) => `${i + 1}. ${y.n}${y.subject ? ` (${y.subject})` : ''}`).join('\n')}`)) ? 'Copied. Send them to a friend or a teacher' : 'Copying didn’t work here')}>Copy them to ask someone</Btn>
         </div>
       )}
       {x.settled.length > 0 && (
@@ -145,7 +162,7 @@ function DoubtsPage() {
           <h3 class="lg-sub">Settled</h3>
           <ul class="lg-lines">
             {x.settled.slice(0, n).map((y) => (
-              <Line key={y.id} c={inkOf(y.s)} tag={y.subject || undefined} n={y.n} s={y.a || `Settled ${/^\D/.test(near(y.ad!, t)) && gap(y.ad!, t) > 1 ? 'on ' : ''}${near(y.ad!, t)}`} act={<Btn tight kind="bare" label={`Open again: ${y.n}`} onClick={() => run(reopenDoubt(y))}>Open again</Btn>} />
+              <Line key={y.id} c={inkOf(y.s)} tag={y.subject || undefined} n={y.n} s={y.a || `Settled ${/^\D/.test(near(y.ad!, t)) && gap(y.ad!, t) > 1 ? 'on ' : ''}${near(y.ad!, t)}`} act={<Btn tight kind="bare" label={`Open again: ${y.n}`} onClick={() => run(reopenDoubt(y))}>Open again</Btn>}>{y.h && <Answer x={y} />}</Line>
             ))}
           </ul>
           {x.settled.length > n && <Btn tight kind="bare" onClick={() => setN(n + 20)}>Show older answers</Btn>}

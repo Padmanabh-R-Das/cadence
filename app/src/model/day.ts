@@ -220,6 +220,49 @@ export function movedSince(w: World, plan: Plan): Moved[] {
   }
   return out;
 }
+/** A shift this small is only the day breathing, not news. */
+const SMALL = 30;
+/** How long one line of news stays on Today by itself. It can always be read on "What changed". */
+export const NEWS = 2 * 36e5;
+/** Everything that isn't at its place any more, as it stands now: today's own moves first, then what the last open day left over. */
+export function movedNow(w: World, plan: Plan, now: Now): Moved[] {
+  // finished or removed in another way: there is nothing to say about it
+  const over = (k: string) => {
+    const [kind, id] = k.split('#')[0].split(':');
+    const x =
+      kind === 'task' ? w.tasks.find((t) => t.id === id) : kind === 'top' ? w.tops.find((t) => t.id === id) : null;
+    return (kind === 'task' || kind === 'top') && (!x || !!x.d);
+  };
+  const habit = (k: string) => /^task:[^:]+:\d{4}-/.test(k),
+    own = movedToday(w, plan, now).filter((x) =>
+      (habit(x.key) && x.to?.d !== plan.today) || (!x.to && over(x.key))
+        ? false // it comes back on its own weekday: it did not move there
+        : x.why === 'off' || !x.to || x.to.d !== plan.today || x.to.a - (x.from.a ?? x.to.a) >= SMALL,
+    ),
+    has = new Set(own.map((x) => baseOf(x.key)));
+  return [...own, ...movedSince(w, plan).filter((x) => !has.has(baseOf(x.key)))];
+}
+/** Where each move led when it was first told, and when that was. at 0: the student has read it. */
+export type Told = Record<string, { d: string; a: number; at: number }>;
+const sameNews = (m: Moved, t?: Told[string]) =>
+  !!t && t.d === (m.to?.d || '') && Math.abs(t.a - (m.to?.a ?? 0)) < SMALL;
+/** The moves that are still news. What the student put off is known to them already. */
+export const newsOf = (l: Moved[], told: Told, ms: number) =>
+  l.filter((m) => m.why !== 'off' && (!sameNews(m, told[m.key]) || (told[m.key].at > 0 && ms - told[m.key].at < NEWS)));
+/** Writes down what is told now. With "read" all of it is known. Gives back the same object when nothing is new. */
+export function tell(l: Moved[], told: Told, ms: number, read = false): Told {
+  const out: Told = {};
+  let same = Object.keys(told).length === l.length;
+  for (const m of l) {
+    const t = told[m.key];
+    if (sameNews(m, t) && !(read && t.at)) out[m.key] = t;
+    else {
+      out[m.key] = { d: m.to?.d || '', a: m.to?.a ?? 0, at: read ? 0 : ms };
+      same = false;
+    }
+  }
+  return same ? told : out;
+}
 /** "Trees was planned for 7:00 PM. Now it is at 8:15 PM." One line for each. */
 export function sayMoved(m: Moved, today: string): string {
   const day = (d: string) => (d === today ? '' : ` ${near(d, today)}`);
