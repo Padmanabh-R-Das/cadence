@@ -4,7 +4,7 @@ import { gap, minuteOf } from '../model/dates';
 import { nextProblems, openUrl } from '../model/parts/practice';
 import { honour } from '../model/parts/week';
 import { movedNow, newsOf, tell, type Told } from '../model/day';
-import { makePlan } from '../model/planner';
+import { makePlan, sayTight } from '../model/planner';
 import { beginDay, reanchor } from './actions';
 import { state } from './account';
 import { read, write } from './local';
@@ -23,7 +23,7 @@ export const problems = computed(() =>
 /** The student with cancelled classes left out and a lighter or fuller week taken in. Every plan is made from this. */
 export const planned = computed(() => honour(world.value, today.value));
 export const plan = computed(() =>
-  makePlan(planned.value, { today: today.value, minute: minute.value, ms: tick.value }, problems.value),
+  sayTight(makePlan(planned.value, { today: today.value, minute: minute.value, ms: tick.value }, problems.value)),
 );
 /** What is no longer at its place, as it stands now: it changes with the plan, and goes when the work is done. */
 export const moved = computed(() =>

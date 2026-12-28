@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { makePlan, sayTight } from '../src/model/planner';
+import type { Task, World } from '../src/model/types';
+import { mk } from './small';
+
+const MON = '2027-01-18',
+  TUE = '2027-01-19';
+const task = (id: string, n: string, f: Partial<Task>) => ({ id, k: 'task', n, m: 40, ...f }) as Task;
+// a study window that does not hold the hours the student fixed, as on a holiday at home
+const world = (tasks: Task[]): World =>
+  mk({ tasks }, { win: ['05:30-07:00', '20:00-21:00'], flip: '03:00', len: 45, cap: 90 });
+const rowsOn = (w: World, today: string, minute: number, day = 0) =>
+  sayTight(makePlan(w, { today, minute, ms: 0 })).days[day].rows.filter((r) => r.type === 'session');
+
+describe('work planned for a day that has gone by', () => {
+  const first = task('a', 'Video, first half', { pd: MON, pt: '10:00' }),
+    second = task('b', 'Video, second half', { pd: TUE, pt: '10:00' });
+  it('keeps its hour on the next day and goes before what was planned after it', () => {
+    const l = rowsOn(world([second, first]), TUE, 6 * 60);
+    const a = l.find((r) => r.ref?.[0] === 'a')!,
+      b = l.find((r) => r.ref?.[0] === 'b')!;
+    expect(a.a).toBe(600);
+    expect(b.a).toBeGreaterThanOrEqual(a.b);
+    expect(a.why).toMatch(/still open/);
+    expect(a.why).toMatch(/keeps its hour/);
+  });
+  it('does not wait for a gap in the study window that never comes', () => {
+    const l = rowsOn(world([first]), TUE, 6 * 60);
+    expect(l.find((r) => r.ref?.[0] === 'a')).toBeTruthy();
+  });
+  it('once its hour has gone by today, it still takes the next free place', () => {
+    const l = rowsOn(world([first]), TUE, 11 * 60);
+    const a = l.find((r) => r.ref?.[0] === 'a');
+    if (a) expect(a.a).toBeGreaterThanOrEqual(11 * 60);
+  });
+});
+
+describe('a task that cannot be finished by its date', () => {
+  it('says so where it stands, with what can be done', () => {
+    const big = task('c', 'C++ basics', { m: 300, due: TUE });
+    const l = rowsOn(world([big]), MON, 6 * 60, 0);
+    const r = l.find((x) => x.ref?.[0] === 'c')!;
+    expect(r.why).toMatch(/doesn't fit before/);
+    expect(r.why).toMatch(/move its date/);
+  });
+  it('a task that fits says nothing of the kind', () => {
+    const small = task('d', 'Read notes', { m: 40, due: TUE });
+    const r = rowsOn(world([small]), MON, 6 * 60, 0).find((x) => x.ref?.[0] === 'd')!;
+    expect(r.why).not.toMatch(/doesn't fit/);
+  });
+});

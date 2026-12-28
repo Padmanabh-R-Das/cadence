@@ -32,6 +32,10 @@ export function planText(w: World, p: Plan, parts: Parts, minute: number, o: { r
       `${d.d === p.today ? 'Today, ' : ''}${longDate(d.d)}`,
       d.off ? ['A day off'] : d.rows.length ? d.rows.map(row) : ['Nothing is planned'],
     );
+  part(
+    "Can't be finished by its date",
+    p.short.map((x) => `${one(x.t.n)}, due ${shortDate(x.t.due!)}: ${long(x.m)} doesn't fit before then${id(x.t.id)}`),
+  );
   if (o.reach !== 'today') {
     const end = days[days.length - 1].d;
     part(
@@ -68,6 +72,11 @@ export function planText(w: World, p: Plan, parts: Parts, minute: number, o: { r
         return `${one(s.n)}: ${l.length - l.filter((t) => !t.d).length} of ${l.length} topics learnt${next.length ? `. Next: ${next.map((t) => one(t.n)).join('; ')}` : ''}`;
       }),
     ); // prettier-ignore
+    const span = (l: string[]) => l.map((x) => x.split('-').map(hour).join(' to ')).join(', ');
+    part('When I study', [
+      `On a class day: ${span(w.me.win)}, about ${long(w.me.cap)}`,
+      `On a day off (${w.me.offDays.map((d) => DAY[d]).join(', ') || 'none'}) or a holiday: ${span(w.me.winOff)}, about ${long(w.me.capOff)}`,
+    ]);
     part('Every week I am not free', w.busy.map((b) => `${b.days.map((d) => DAY[d]).join(', ')}, ${hour(b.a)} to ${hour(b.b)}: ${one(b.n)}`)); // prettier-ignore
     part('Goals', w.goals.map((g) => `${one(String(g.n))}${g.by ? `, by ${shortDate(String(g.by))} ${String(g.by).slice(0, 4)}` : ''}`)); // prettier-ignore
     part('Open doubts', parts.doubts.filter((x) => !x.ad).map((x) => `${one(x.n)}${sub(x.s) ? ` (${sub(x.s)})` : ''}${id(x.id)}`)); // prettier-ignore

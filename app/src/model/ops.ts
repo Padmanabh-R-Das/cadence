@@ -59,6 +59,50 @@ const link = (x: unknown) => {
   }
 };
 
+/** The words that say what a task is about, without numbers, signs and small words. */
+const SMALL = new Set([
+  'a',
+  'an',
+  'the',
+  'and',
+  'or',
+  'of',
+  'to',
+  'in',
+  'on',
+  'for',
+  'with',
+  'my',
+  'part',
+  'first',
+  'second',
+  'half',
+  'bridge',
+]);
+const wordsOf = (n: string) =>
+  new Set(
+    n
+      .toLowerCase()
+      .replace(/c\+\+/g, 'cpp')
+      .split(/[^a-z0-9]+/)
+      .filter((x) => x.length > 1 && !SMALL.has(x) && !/^\d+$/.test(x)),
+  );
+/** An open task that is very likely the same work under another name: almost all the words of the shorter name are in the other. */
+export function likeOf<T extends { n: string }>(title: string, l: T[]): T | null {
+  const a = wordsOf(title);
+  if (a.size < 2) return null;
+  let best: T | null = null,
+    top = 0;
+  for (const x of l) {
+    const b = wordsOf(x.n);
+    if (b.size < 2) continue;
+    const both = [...a].filter((y) => b.has(y)).length,
+      score = both / Math.min(a.size, b.size);
+    if (both >= 2 && score >= 0.8 && score > top) [best, top] = [x, score];
+  }
+  return best;
+}
+
 /** An AI can send its changes as a link: the changes stand behind "#ai=" and never leave the browser that opens it. */
 const LINK = /#ai=([^\s"'<>`]+)/;
 export function fromLink(s: string): string {
@@ -76,7 +120,7 @@ export function fromLink(s: string): string {
 
 export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"name or empty","due":"YYYY-MM-DD","on":"YYYY-MM-DD to fix it to a day","at":"HH:MM","repeat":["mon","wed"],"note":"one line","url":"https://..."}
 {"do":"done_task","id":"task id from the plan","title":"its name"}
-{"do":"move_task","id":"...","on":"YYYY-MM-DD"}
+{"do":"move_task","id":"...","on":"YYYY-MM-DD","due":"YYYY-MM-DD to change its due date"}  (on, due or both)
 {"do":"remove_task","id":"..."}
 {"do":"add_exam","title":"...","subject":"...","date":"YYYY-MM-DD","from":"HH:MM","to":"HH:MM","covers_up_to":"last topic it covers, or empty"}
 {"do":"move_exam","id":"...","date":"YYYY-MM-DD"}
@@ -206,12 +250,18 @@ export function readOps(list: unknown[], by = 'ai'): Read {
         by,
       };
       const to = f.url ? `, with a link to ${new URL(String(f.url)).host}` : '',
-        same = w.tasks.find((x) => !x.d && x.n.toLowerCase() === title.toLowerCase());
+        same = w.tasks.find((x) => !x.d && x.n.toLowerCase() === title.toLowerCase()),
+        twin = same
+          ? null
+          : likeOf(
+              title,
+              w.tasks.filter((x) => !x.d && !x.del),
+            );
       ok.push(
         same
           ? { say: `Update "${title}"${to}`, changes: [{ b: 'tasks', id: same.id, f }] }
           : {
-              say: `Add "${title}"${f.due ? `, due ${near(String(f.due), t0)}` : f.pd ? `, ${near(String(f.pd), t0)}` : ''}${to}`,
+              say: `Add "${title}"${f.due ? `, due ${near(String(f.due), t0)}` : f.pd ? `, ${near(String(f.pd), t0)}` : ''}${to}${twin ? `. It looks like "${twin.n}", which is already in your plan: leave this one out if it is the same work` : ''}`,
               changes: [taskChange(f as never)],
             },
       );
@@ -223,13 +273,21 @@ export function readOps(list: unknown[], by = 'ai'): Read {
       }
       ok.push({ say: `Tick off "${task.n}"`, changes: [{ b: 'tasks', id: task.id, f: { d: t0 } }] });
     } else if (what === 'move_task') {
-      if (!task || !o.on) {
-        no('no such task or day');
+      if (!task || (!o.on && !o.due)) {
+        no('no such task, or no day and no due date');
         continue;
       }
+      const f: Record<string, Flat> = {};
+      if (o.on) f.pd = String(o.on);
+      if (o.due) f.due = String(o.due);
       ok.push({
-        say: `Move "${task.n}" to ${near(String(o.on), t0)}`,
-        changes: [{ b: 'tasks', id: task.id, f: { pd: String(o.on) } }],
+        say: [
+          o.on ? `Move "${task.n}" to ${near(String(o.on), t0)}` : '',
+          o.due ? `${o.on ? 'and make it' : `Make "${task.n}"`} due ${near(String(o.due), t0)}` : '',
+        ]
+          .filter(Boolean)
+          .join(', '),
+        changes: [{ b: 'tasks', id: task.id, f }],
       });
     } else if (what === 'remove_task') {
       if (!task) {

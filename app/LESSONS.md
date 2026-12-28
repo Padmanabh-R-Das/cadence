@@ -37,3 +37,27 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** the field `h` in `src/model/parts/types.ts`, the change `answer` in `src/model/ops.ts`, `Answer` in `src/ui/log-parts.tsx`.
 - **The idea to keep:** the AI's words (`h`) and the student's words (`a`) are two fields. If one could overwrite the other, nobody could tell later who said it.
 - **Try it:** find the line that makes sure an AI's answer never settles a doubt. There is none that forbids it. What keeps it true instead? (Look at which fields `answer` writes.)
+
+## 6. Work planned for a day that had gone by fell behind what came after it
+
+- **What was wrong:** "first half" was set for Monday 10:00 and "second half" for Tuesday 10:00. Monday went by. On Tuesday the first half had lost its hour, because an hour only counted on its own day, so it waited for a gap in the study window. There was none until Saturday, and the second half was done before it. The walk also sorted work with no due date by its id, which is just a random name.
+- **Where:** `src/model/planner.ts`, search for `const hourOf` and for `two at the same hour`.
+- **Why the fix works:** the hour a student chose is the best evidence of when they are free, so a slipped task keeps that hour on the next day. When two tasks want the same hour, the one planned for the earlier day goes first (`by` holds that day), and the rest move after it. So the order the student planned in is kept.
+- **The idea to keep:** when you sort, ask what the order *means*. Sorting by id gives an order, but not one that means anything.
+- **Try it:** in `tests/slipped-plan.test.ts`, swap the days of `first` and `second`. Say what will happen before you run `npx vitest run tests/slipped-plan.test.ts`.
+
+## 7. A task that could not make its date stayed quiet
+
+- **What was wrong:** five hours were due the next day, and only one hour fitted. The planner knew (`short`), but said it only in "How Today decides". Today just said "due tomorrow, with 5 h of work left", which sounds fine.
+- **Where:** `sayTight` in `src/model/planner.ts`, used in `src/data/plan.ts`. The plan as text now has a "Can't be finished by its date" part and a "When I study" part, in `src/model/parts/plantext.ts`.
+- **Why it is added afterwards:** a plan for today alone can't know about the days after it. A test (`tests/semester.test.ts`, "today depends on how far is looked ahead") broke when the warning was put inside `makePlan`, because today's words then depended on how far ahead it looked. So `makePlan` stays the same, and the warning is added to the finished plan.
+- **The idea to keep:** a fact that is true but only shown where nobody looks is the same as a fact that is missing. And a function should give the same answer to the same question.
+- **Try it:** in `tests/slipped-plan.test.ts`, make `big` 60 minutes. Will the warning still show? Why?
+
+## 8. The same work came in twice under two names
+
+- **What was wrong:** an AI added "C++ bridge 1: Reverse Integer · GCD" next to "C++: Reverse Integer, GCD". Cadence only caught exactly the same name.
+- **Where:** `likeOf` and `wordsOf` in `src/model/ops.ts`, with `tests/same-work.test.ts`.
+- **Why the fix works:** each name becomes a set of meaningful words (no numbers, signs or small words like "part"). If almost all the words of the shorter name are in the other one, Cadence says so before the change is applied. It only warns and never refuses, because the student knows best.
+- **The idea to keep:** a set makes "how much do two things share" one line of code. Dividing by the *smaller* set lets a short name match a long one.
+- **Try it:** what does `likeOf('Two Sum', …)` return when the plan has "Two Sum, Second Highest Occurring Element"? Count the words, then check in the test file.

@@ -716,17 +716,20 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       }
       return true;
     };
-    const setFor = (pd: string, pt?: string | null, gone = false) =>
+    const setFor = (pd: string, pt?: string | null, gone = false, at: number | null = null) =>
       gone
         ? `You set it for ${clock(late(pt!))}, and that time has gone by.`
         : pd < d
-          ? `You planned it for ${onDay(pd, d).replace(/^on /, '')}, and it is still open.`
+          ? `You planned it for ${onDay(pd, d).replace(/^on /, '')}, and it is still open.${at != null ? ` It keeps its hour, ${clock(at)}, and goes before what you planned after it.` : ''}`
           : pt
             ? `You set it for ${clock(late(pt))}.`
             : `You planned it for ${isToday ? 'today' : onDay(pd, today).replace(/^on /, '')}.`;
-    /** An hour that has gone by on the same day no longer holds a task: it gets the next free place. */
+    /** An hour that has gone by on the same day no longer holds a task: it gets the next free place.
+     *  Planned for a day that has gone by and still open: it keeps its hour on the next day, because that hour is
+     *  when the student said they are free. Without it, it waits for a gap that may not come for days, and work
+     *  planned after it overtakes it (a "first half" behind its "second half"). */
     const hourOf = (x: { pd?: string | null; pt?: string | null }, m: number) =>
-      x.pt && x.pd === d && !past(x.pt, m) ? late(x.pt) : null;
+      x.pt && x.pd && x.pd <= d && !past(x.pt, m) ? late(x.pt) : null;
     const past = (t: string, m: number) => isToday && late(t) + m <= Math.max(start, now.minute);
     const late = (t: string) => (mins(t) < mins(me.flip) ? mins(t) + 1440 : mins(t));
     for (const t of habits)
@@ -762,7 +765,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
             if (
               teach(
                 x,
-                setFor(x.t.pd, x.t.pt, at == null && !!x.t.pt && x.t.pd === d),
+                setFor(x.t.pd, x.t.pt, at == null && !!x.t.pt && x.t.pd === d, at),
                 at == null ? 'pin' : 'time',
                 x.t.pd,
                 at,
@@ -810,7 +813,10 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
     // 2. tasks that can't wait any longer
     if (!off)
       for (const x of [...tasks].sort(
-        (a, b) => (a.t.due || '9').localeCompare(b.t.due || '9') || a.t.id.localeCompare(b.t.id),
+        (a, b) =>
+          (a.t.due || '9').localeCompare(b.t.due || '9') ||
+          (a.t.pd || '9').localeCompare(b.t.pd || '9') ||
+          a.t.id.localeCompare(b.t.id),
       )) {
         const t = x.t;
         if (x.left <= 0 || (t.from && t.from > d && !(t.pd && t.pd <= d)) || (t.pd && t.pd > d)) continue;
@@ -818,7 +824,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
           // the whole of it on the chosen day, as far as the day holds it
           const at = hourOf(t, x.left);
           pinnedDone.add(x);
-          doTask(x, setFor(t.pd, t.pt, at == null && !!t.pt && t.pd === d), at == null ? 'pin' : 'time', t.pd, at);
+          doTask(x, setFor(t.pd, t.pt, at == null && !!t.pt && t.pd === d, at), at == null ? 'pin' : 'time', t.pd, at);
           for (let k = 1; x.left > 0 && k < 6 && (has() || k < 2); k++)
             if (!doTask(x, setFor(t.pd), 'pin', t.pd)) break;
         }
@@ -1240,7 +1246,10 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
     if (running) walls.push([running.a, Math.max(now.minute, running.a + running.m)]);
     for (const x of did) walls.push(clockOf(x));
     if (isToday) for (const r of picked) r.b = Math.max(10, r.b - spentOn(day, r.key)); // stopped earlier: only the rest is left
-    for (const r of picked.filter((x) => hour.has(x)).sort((x, y) => hour.get(x)! - hour.get(y)!)) {
+    // two at the same hour: what was planned for the earlier day goes first
+    for (const r of picked
+      .filter((x) => hour.has(x))
+      .sort((x, y) => hour.get(x)! - hour.get(y)! || (x.by || '9').localeCompare(y.by || '9'))) {
       const m = r.b,
         want = hour.get(r)!;
       // never two things at once: what the student set for an hour that is taken comes right after it
@@ -1610,6 +1619,18 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
           .map((x) => ({ t: x.t, m: Math.round(x.late + x.left) }));
   return { today, days: out, fits, focus: out[0].focus, locks, waits, short, codeWaits, pace: PACE, missed, reduced };
 }
+/** A task that can't be finished by its date says so where it stands, not only in a part that may never be opened.
+ *  Only a plan that looked far enough ahead knows this, so it is added afterwards: today's plan stays the same however far it looks. */
+export function sayTight(p: Plan): Plan {
+  for (const x of p.short) {
+    const r = p.days.flatMap((o) => o.rows).find((y) => y.type === 'session' && !y.done && y.ref?.[0] === x.t.id);
+    if (r && !r.why?.includes("doesn't fit")) r.why = `${r.why ? r.why + ' ' : ''}${tight(x.m, x.t.due!, p.today)}`;
+  }
+  return p;
+}
+/** What a task that can't be finished by its date says, with what can be done about it. */
+export const tight = (m: number, due: string, today: string) =>
+  `${long(m)} of it doesn't fit before ${due === today ? 'the end of today' : onDay(due, today).replace(/^on /, '')}: give it more study time, move its date, or make it smaller.`;
 
 const your = (e: Dated) => `Your ${e.n}`;
 /** "Your DBMS exam is in 3 days". A date that Cadence only guessed is said as a guess. */
