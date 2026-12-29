@@ -166,6 +166,9 @@ main { padding: 0 16px; }
 .plan-steps li { display: flex; gap: 12px; align-items: flex-start; font-size: var(--t4); line-height: 1.36; }
 .plan-steps b { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: var(--t2); color: var(--soft); background: var(--well); box-shadow: inset 0 0 0 1px var(--line); }
 .plan-steps .more { color: var(--soft); }
+.plan-steps .did { color: var(--soft); }
+.plan-steps .did b { color: var(--ok); }
+.of.progress { color: var(--sun); }
 .row.go { justify-content: center; margin-top: 18px; gap: 12px; }
 .row.go .btn.main { padding: 10px 34px; font-size: var(--t5); }
 .row.go .btn { padding-inline: 20px; min-height: 48px; }

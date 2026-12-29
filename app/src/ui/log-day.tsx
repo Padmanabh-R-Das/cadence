@@ -83,7 +83,7 @@ export function DayPage({ d, onPick, field }: { d: string; onPick: (d: string) =
             {x.is === 'unknown' && d < t ? 'Nothing is known about this day. That isn’t a failure: add what you did, or leave it.' : x.is === 'unknown' && d === t ? 'This day has just begun. What you finish stands here.' : x.say}
           </p>
           {x.dates.length > 0 && <p><b>On that day:</b> {x.dates.join(', ')}</p>}
-          <p class="soft">{timed.length ? 'The bar is that day in 24 hours.' : x.items.length ? 'It was filled in later, so the hours aren’t known.' : x.is === 'rest' || x.is === 'exam' ? 'Such days are never held against you.' : ''}</p>
+          <p class="soft">{timed.length ? 'The bar is that day in 24 hours.' : x.items.some((y) => !y.at && !y.open) ? 'It was filled in later, so the hours aren’t known.' : x.items.length ? 'Work you stopped counts here while it is still open.' : x.is === 'rest' || x.is === 'exam' ? 'Such days are never held against you.' : ''}</p>
         </div>
       </div>
       {open.length > 0 && (
@@ -102,8 +102,8 @@ export function DayPage({ d, onPick, field }: { d: string; onPick: (d: string) =
               n={y.n}
               s={[
                 long(y.m) + (y.at ? `, until ${clock(mins(y.at))}` : y.open ? '' : ', filled in later') + (y.open ? ', stopped for now, still open' : ''),
-                y.mk ? `${y.mk.replace('/', ' of ')} marks` : y.shown >= y.m && y.m ? 'all of it shown' : y.shown ? `${long(y.shown)} of it shown` : 'on your word',
-              ].join(', ')}
+                y.mk ? `${y.mk.replace('/', ' of ')} marks` : y.shown >= y.m && y.m ? 'all of it shown' : y.shown ? `${long(y.shown)} of it shown` : y.open ? '' : 'on your word',
+              ].filter(Boolean).join(', ')}
               children={y.open && <AddTime d={d} k={y.key} />}
               act={y.key.startsWith('own:') && <button type="button" class="icon" aria-label={`Remove ${y.n}`} title="Remove" onClick={() => run(dropPast(d, y))}><Icon n="close" size={18} /></button>}
             />

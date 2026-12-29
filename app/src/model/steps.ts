@@ -5,6 +5,7 @@
 import { gap, near } from './dates';
 import type { Row } from './planner';
 import { hash, nameKey, type BankTopic } from './quiz';
+import { partsOf } from './taskparts';
 import { openSlips, stateOf, strength, telling, type Known, type Level, type Proved, type Slip } from './show';
 import type { Change, Dated, Flat, Item, Task, Topic, World } from './types';
 
@@ -495,7 +496,7 @@ function codeSteps(r: Row, a: About, minutes: number): Step[] {
 // prettier-ignore
 export type Sort =
   | 'contest' | 'record' | 'lab' | 'assignment' | 'slides' | 'viva' | 'paper' | 'article' | 'chapter' | 'resume' | 'report'
-  | 'print' | 'pay' | 'handin' | 'bug' | 'learn' | 'meeting' | 'message' | 'form' | 'errand' | 'setup' | 'watch' | 'notes' | 'project' | 'problems' | 'prepare' | 'other';
+  | 'print' | 'pay' | 'handin' | 'opensource' | 'bug' | 'learn' | 'meeting' | 'message' | 'form' | 'errand' | 'setup' | 'watch' | 'notes' | 'project' | 'problems' | 'prepare' | 'other';
 /** The first line that fits wins, so the narrower kinds stand above the wider ones. */
 // prettier-ignore
 const SORTS: [Sort, RegExp][] = [
@@ -507,6 +508,7 @@ const SORTS: [Sort, RegExp][] = [
   ['message', /^(call|phone|e?-?mail|message|text|reply|ask|write to|remind|talk to)\b/],
   ['setup', /^(install|set ?up|configure|download)\b/],
   ['meeting', /\b(meeting|meet with|discussion|group work|standup)\b|^meet\b/],
+  ['opensource', /\b(open[ -]source|contribut\w*|pull requests?|good first issue|gsoc|upstream|maintainers?)\b/],
   ['contest', /\b(contest|codeforces round|cf round|div\.? ?[1-4]|starters|(bi)?weekly \d+|icpc|lockout)\b/],
   ['record', /\b(record|observation book|practical file|lab (file|report|manual|notebook|write.?up)|lab.*\b(report|write.?up))\b/],
   ['slides', /\b(slides?|ppt|presentation|seminar|pitch|poster)\b/],
@@ -677,6 +679,14 @@ const JOBS: Record<Exclude<Sort, 'prepare' | 'paper'>, (j: Job) => Draft[]> = {
     d('what', 'write', 'Write what you need to know or want to get, in two lines', 'The two lines', 3),
     d('do*', 'send', cap(j.name), 'When, and what came of it', 4),
   ],
+  opensource: (j) => {
+    const read = d('read', 'write', 'Read CONTRIBUTING and the README of the repository: how to set it up, and how a pull request is checked', 'The two or three rules you must follow, one line each', 10, 1),
+      env = d('env', 'write', 'Set the project up exactly as CONTRIBUTING says, and run its tests once', 'The command, and how many tests passed', 12, 1),
+      find = d('find*', 'write', 'Take one small problem: make it happen on your machine, then find the file and the line where it goes wrong', 'The file and line, and what goes wrong there', 15),
+      fix = d('fix*', 'code', 'Change only that, with the docs of what you call open, then run the tests and the linter again', 'Paste the change, or push it', 15),
+      pr = d('pr', 'send', 'Open the pull request: what was wrong, what you changed, how you tested it', 'The link of the pull request', 5);
+    return j.part === 'first' ? [read, env, find, STOP] : j.part === 'middle' ? [find, fix, STOP] : j.part === 'last' ? [fix, pr] : [read, env, find, fix, pr];
+  },
   bug: (j) => [
     d('see', 'write', `Make it go wrong on purpose: ${j.o}`, 'The exact steps that lead there, in one line', 6),
     d('fix*', 'code', 'Find the line that causes it, changing one thing at a time', '', 12),
@@ -762,10 +772,43 @@ function taskSteps(r: Row, a: About, minutes: number): Step[] {
     last = !t || !!t.rep?.length || done + minutes >= all - 4;
   const ok = (t?.ok as string[] | null) || [],
     own = (t?.steps || []).map((x) => x.trim()).filter((x) => x && !ok.includes(x));
-  // the student has written the steps already: those are the steps
+  // the student, or their AI, has written the steps already: those are the steps. The ones done in an earlier sitting stay
+  // in the list, ticked, so that the student sees how far the task has come.
+  const mine = (t?.steps || []).map((x) => x.trim()).filter(Boolean);
   if (own.length)
     return fit(
-      own.slice(0, 5).map((n) => ({ id: ownId(n), kind: kindOf(n), n, how: HOW[kindOf(n)], min: 5, flex: true })),
+      mine.slice(0, 8).map((n) => {
+        const k = kindOf(n),
+          had = ok.includes(n);
+        return { id: ownId(n), kind: k, n, how: HOW[k], min: had ? 0 : 5, flex: !had };
+      }),
+      minutes,
+    ).map((s) => (ok.includes(s.n) ? { ...s, st: 1 as const } : s));
+  // the task names its own parts: each part is a step, said as a piece of work
+  const parts = partsOf(name).filter((n) => !ok.includes(n));
+  if (parts.length >= 2 || (parts.length === 1 && ok.length))
+    return fit(
+      [
+        ...parts.map((n): Draft => {
+          const setup = /^(install|set ?up|configure|download)\b/i.test(n),
+            reading = /^read\b/i.test(n),
+            k: StepKind = setup || reading ? 'write' : kindOf(n);
+          return {
+            id: ownId(n),
+            kind: k,
+            n,
+            how: setup
+              ? 'From its official page. Then one command that proves it works, and what it printed'
+              : reading
+                ? 'The two or three things you must remember, one line each'
+                : HOW[k],
+            min: 8,
+            imp: 0,
+            flex: true,
+          };
+        }),
+        ...(first && last ? [] : [STOP]),
+      ],
       minutes,
     );
   const sort = sortOf(name),

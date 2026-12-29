@@ -64,7 +64,6 @@ export function worked(w: World): Did[] {
           m,
           a: x.at,
           t: 'open',
-          lt: x.at ? null : 1,
         });
     }
   return out;
@@ -253,7 +252,7 @@ export function lookUp(w: World, parts: Parts, d: string, today: string): LogDay
         m: x.m,
         shown: Math.round(x.m * shownPart(x, w)),
         late: !!x.lt,
-        at: x.lt ? null : x.a,
+        at: x.lt ? null : x.a || null,
         open: x.t === 'open',
         s: x.s || null,
         mk: typeof x.mk === 'string' && x.mk ? x.mk : null,

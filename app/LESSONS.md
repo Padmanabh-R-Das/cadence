@@ -86,3 +86,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why the fix works:** the tap and the keys are now given to every star, on a phone too; only the hover and the tooltips stay laptop-only, since a finger has no hover. A star opens its sheet, and a goal without a star of its own scrolls to its rail.
 - **The idea to keep:** split "what every device can do" (tap, keys) from "what only a mouse can do" (hover) instead of switching everything off with one `!small`.
 - **Try it:** why is the invisible hit circle drawn larger than the dot itself? Measure a small star on a 360 px phone and compare it with a fingertip.
+
+## 12. Steps that fit the task, and progress you can see
+
+- **What was wrong:** "Open source: LlamaIndex README and CONTRIBUTING, install uv in WSL" got the steps of writing a report, because the word "README" matched the rule for reports. And after "Stop for now", Today and the wheel showed only a shorter row, never how much was done, and the next day forgot it.
+- **Where:** `partsOf` in `src/model/taskparts.ts` (a task that names its parts gets one step for each), the `opensource` steps in `src/model/steps.ts`, `openSpent` and the row's `sp` in `src/model/planner.ts`, the `task_steps` change in `src/model/ops.ts` (your AI can write the real steps).
+- **Why the fix works:** what the student wrote is better evidence than any guess from keywords, so the parts of the name come first, and steps written for the task win over the ones kept when it began. `partsOf` sits in its own file because both `steps.ts` and `show.ts` need it, and `steps.ts` already imports `show.ts`: two files that import each other is a circle.
+- **The idea to keep:** a keyword rule is a guess. Look for what the user already told you before guessing.
+- **Try it:** what does `partsOf('read chapter 3 and solve the exercises')` give, and why does `partsOf('salt and pepper')` give nothing? Find the line that decides it.

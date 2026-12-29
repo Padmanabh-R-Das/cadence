@@ -418,7 +418,7 @@ export function Labels({
             style={{ left: `${X}px`, top: `${Y}px`, width: `${Math.min(deg < 34 ? 186 : 210, wide - X - 14)}px` }}
           >
             <b>{clock(x.r.a)}</b>
-            <span>{x.r.b - x.r.a} min</span>
+            <span>{x.r.sp && !x.r.done ? `${x.r.b - x.r.a} min left, ${x.r.sp} done` : `${x.r.b - x.r.a} min`}</span>
             <em>{x.r.n}</em>
           </button>
         );

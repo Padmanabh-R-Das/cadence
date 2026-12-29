@@ -1,3 +1,4 @@
+import { partsOf } from '../src/model/taskparts';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { matchTopic } from '../src/content/checks';
@@ -217,14 +218,20 @@ describe('steps of a topic', () => {
 });
 
 describe('steps of a task', () => {
-  it('are the student’s own when there are any, without those already finished', () => {
+  it('are the student’s own when there are any, the finished ones ticked and without time', () => {
     const steps = ['Draw the ER diagram', 'Write the create table queries', 'Send it to Asha'];
     expect(task('Project', 45, { steps }).map((s) => [s.n, s.kind])).toEqual([
       [steps[0], 'file'],
       [steps[1], 'code'],
       [steps[2], 'send'],
     ]);
-    expect(task('Project', 45, { steps, ok: [steps[0]] }).map((s) => s.n)).toEqual(steps.slice(1));
+    const later = task('Project', 45, { steps, ok: [steps[0]] });
+    expect(later.map((s) => [s.n, s.st])).toEqual([
+      [steps[0], 1],
+      [steps[1], 0],
+      [steps[2], 0],
+    ]);
+    expect(later[0].min).toBe(0);
   });
   it('change from the first sitting to the last', () => {
     const f = { m: 200, due: '2027-01-22' },
@@ -330,5 +337,30 @@ describe('changes by the student', () => {
       ['Drink water', 'tick'],
     ];
     expect(said.map(([n]) => [n, kindOf(n)])).toEqual(said);
+  });
+});
+
+describe('the parts a task names', () => {
+  it('become its steps, said as work', () => {
+    expect(partsOf('Open source: LlamaIndex README and CONTRIBUTING, install uv in WSL')).toEqual([
+      'Read LlamaIndex README and CONTRIBUTING',
+      'Install uv in WSL',
+    ]);
+    expect(partsOf('read chapter 3 and solve the exercises')).toEqual(['Read chapter 3', 'Solve the exercises']);
+    expect(partsOf('salt and pepper')).toEqual([]);
+    expect(partsOf('DBMS assignment 2')).toEqual([]);
+  });
+  it('are used for the task, and an open-source task without parts gets the steps of a contribution', () => {
+    expect(task('Open source: LlamaIndex README and CONTRIBUTING, install uv in WSL', 45).map((s) => s.n)).toEqual([
+      'Read LlamaIndex README and CONTRIBUTING',
+      'Install uv in WSL',
+    ]);
+    expect(task('Open source contribution to LlamaIndex', 60).map((s) => s.id)).toEqual([
+      'read',
+      'env',
+      'find',
+      'fix',
+      'pr',
+    ]);
   });
 });

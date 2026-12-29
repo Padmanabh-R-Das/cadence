@@ -131,6 +131,7 @@ export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"
 {"do":"done_task","id":"task id from the plan","title":"its name"}
 {"do":"move_task","id":"...","on":"YYYY-MM-DD","due":"YYYY-MM-DD to change its due date"}  (on, due or both)
 {"do":"remove_task","id":"..."}
+{"do":"task_steps","id":"task id","steps":["one concrete piece of work, starting with a verb"],"done":["those of the steps already done"]}  (2 to 8 steps that replace the ones Cadence guessed)
 {"do":"add_exam","title":"...","subject":"...","date":"YYYY-MM-DD","from":"HH:MM","to":"HH:MM","covers_up_to":"last topic it covers, or empty"}
 {"do":"move_exam","id":"...","date":"YYYY-MM-DD"}
 {"do":"add_event","title":"...","date":"YYYY-MM-DD","from":"HH:MM","to":"HH:MM","url":"https://..."}
@@ -297,6 +298,17 @@ export function readOps(list: unknown[], by = 'ai'): Read {
           .filter(Boolean)
           .join(', '),
         changes: [{ b: 'tasks', id: task.id, f }],
+      });
+    } else if (what === 'task_steps') {
+      const steps = Array.isArray(o.steps) ? [...new Set(o.steps.map((x) => str(x)).filter((x) => x.length > 2))] : [];
+      if (!task || steps.length < 2 || steps.length > 8) {
+        no('no such task, or not 2 to 8 steps');
+        continue;
+      }
+      const done = Array.isArray(o.done) ? o.done.map((x) => str(x)).filter((x) => steps.includes(x)) : [];
+      ok.push({
+        say: `Steps of "${task.n}": ${steps.map((x, i) => `${i + 1}. ${x}${done.includes(x) ? ' (done)' : ''}`).join(' ')}`,
+        changes: [{ b: 'tasks', id: task.id, f: { steps, ok: done } }],
       });
     } else if (what === 'remove_task') {
       if (!task) {

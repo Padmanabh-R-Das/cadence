@@ -5,6 +5,7 @@
 import { addDays, gap, near } from './dates';
 import { recallGap, type Kind, type Row } from './planner';
 import { askedNow, hash, nameKey, VAGUE, type Marked, type Question } from './quiz';
+import { partsOf } from './taskparts';
 import type { Change, Dated, Did, Flat, Item, Topic, World } from './types';
 
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -566,7 +567,9 @@ export function closeSession(
       const x = (t.x || 0) + c.m,
         // it took longer or shorter than planned, but what is left to do is still as much as before
         left = t.m - (t.x || 0) - c.pl,
-        all = (t.steps || []).filter((s) => s.trim()),
+        written = (t.steps || []).filter((s) => s.trim()),
+        // the steps it was written with, or else the parts its name lists
+        all = written.length ? written : partsOf(t.n),
         had = [...new Set([...((t.ok as string[] | null) || []), ...(c.own || [])])],
         every = all.length > 0 && all.every((s) => had.includes(s));
       closed = !!c.whole || !!c.anyway || every || (c.word !== 'not' && !all.length && left <= 4);

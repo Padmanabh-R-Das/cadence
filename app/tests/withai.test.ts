@@ -98,3 +98,13 @@ describe('an AI answers a doubt', () => {
     expect(readOps([{ do: 'answer', id: 'zz', text: 'Because' }, { do: 'answer', id: 'd1', text: '' }]).bad.length).toBe(2); // prettier-ignore
   });
 });
+
+describe('steps written by an AI', () => {
+  it('replace the guessed steps of a task, with the done ones marked', () => {
+    start();
+    const r = readOps([{ do: 'task_steps', id: 'k1', steps: ['Write the aim', 'Paste the output', 'Get it signed'], done: ['Write the aim', 'Something else'] }]); // prettier-ignore
+    expect(r.ok[0].changes).toEqual([{ b: 'tasks', id: 'k1', f: { steps: ['Write the aim', 'Paste the output', 'Get it signed'], ok: ['Write the aim'] } }]); // prettier-ignore
+    expect(readOps([{ do: 'task_steps', id: 'k1', steps: ['Only one'] }]).ok).toEqual([]);
+    expect(readOps([{ do: 'task_steps', id: 'nope', steps: ['a b c', 'd e f'] }]).ok).toEqual([]);
+  });
+});

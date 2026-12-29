@@ -213,18 +213,33 @@ function Centre({ pad, phone }: { pad: number; phone: boolean }) {
             </button>
           </h2>
           {subName(r.s) && !n.includes(subName(r.s)) && <p class="of">{subName(r.s)}</p>}
+          {mine && (!!r.sp || steps.some((s) => s.st)) && (
+            <p class="of progress">
+              {[
+                r.sp ? `${long(r.sp)} done` : '',
+                steps.length ? `${steps.filter((s) => s.st).length} of ${steps.length} steps` : '',
+                `${long(r.b - r.a)} left`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          )}
           {steps.length > 0 && (
             <ol class="plan-steps">
-              {steps.slice(0, 3).map((s, i) => (
-                <li key={s.id}>
-                  <b>{i + 1}</b>
-                  <span>{s.n}</span>
-                </li>
-              ))}
-              {steps.length > 3 && (
+              {steps
+                .map((s, i) => ({ s, i }))
+                .filter((x) => !x.s.st)
+                .slice(0, 3)
+                .map(({ s, i }) => (
+                  <li key={s.id}>
+                    <b>{i + 1}</b>
+                    <span>{s.n}</span>
+                  </li>
+                ))}
+              {steps.filter((s) => !s.st).length > 3 && (
                 <li class="more">
                   <b>+</b>
-                  <span>{steps.length - 3} more</span>
+                  <span>{steps.filter((s) => !s.st).length - 3} more</span>
                 </li>
               )}
             </ol>
@@ -248,7 +263,7 @@ function Centre({ pad, phone }: { pad: number; phone: boolean }) {
                 begin(r!);
               }}
             >
-              Start now
+              {r!.sp ? 'Go on' : 'Start now'}
             </Btn>
             {(here || !phone) && <Btn onClick={() => notToday(r!)}>Not today</Btn>}
           </>

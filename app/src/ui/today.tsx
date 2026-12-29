@@ -79,6 +79,11 @@ function RowSheet({ r, day }: { r: Row; day: string }) {
           .filter(Boolean)
           .join(', ')}
       </p>
+      {!!r.sp && !r.done && (
+        <p>
+          <b>{long(r.sp)} done so far.</b> {long(r.b - r.a)} is planned for the rest.
+        </p>
+      )}
       {(r.why || r.how) && (
         <p>
           {r.why && <b>Why now: </b>}
@@ -98,8 +103,8 @@ function RowSheet({ r, day }: { r: Row; day: string }) {
       {!r.done && r.type === 'session' && (
         <ol class="plan-steps">
           {stepsOf(r).map((x, i) => (
-            <li key={x.id}>
-              <b>{i + 1}</b>
+            <li key={x.id} class={x.st ? 'did' : ''}>
+              <b>{x.st ? <Icon n="tick" size={14} /> : i + 1}</b>
               <span>{x.n}</span>
             </li>
           ))}
@@ -234,7 +239,7 @@ function Line({ r, now }: { r: Row; now: boolean }) {
         <small>
           <i />
           {what}
-          {r.a >= 0 && r.b > r.a && `, ${long(r.b - r.a)}`}
+          {r.a >= 0 && r.b > r.a && `, ${long(r.b - r.a)}${r.sp && !r.done ? ` left, ${long(r.sp)} done` : ''}`}
         </small>
         {why && !r.done && (now || !phone.value) && <em>{why}</em>}
       </button>

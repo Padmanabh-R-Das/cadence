@@ -45,6 +45,8 @@ export interface Row {
   url?: string | null;
   done?: boolean;
   running?: boolean;
+  /** minutes already worked on it in sittings that were stopped, while it is still open */
+  sp?: number;
   /** true for the one session that makes the day count */
   key1?: boolean;
   ev?: Dated;
@@ -328,6 +330,19 @@ export function putOff(keys: string[]) {
 /** Minutes already spent today on a session that was stopped before its end. */
 export const spentOn = (day: { sp?: string[] | null } | undefined, key: string) =>
   Number((day?.sp || []).find((x) => x.startsWith(key + '|'))?.slice(key.length + 1)) || 0;
+/**
+ * Minutes of stopped work that is still open: kept on this day, or on an earlier day of the same open session. The figures
+ * add up from one sitting to the next, so the largest one is the whole; work finished since then has its own record.
+ */
+export function openSpent(w: Pick<World, 'days' | 'did'>, d: string, key: string): number {
+  let best = 0;
+  for (const day of w.days.values())
+    if (day.d <= d && gap(day.d, d) <= 14) {
+      const m = spentOn(day, key);
+      if (m > best && !w.did.some((x) => x.key === key && x.d >= day.d)) best = m;
+    }
+  return best;
+}
 
 /** What a study session really takes this student: the middle of the last eight, once there are four. Never shorter than chosen. */
 export function paceOf(w: World, today: string) {
@@ -1245,7 +1260,12 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
     const walls = rows.filter((r) => r.a >= 0).map((r) => [r.a, r.b] as Span);
     if (running) walls.push([running.a, Math.max(now.minute, running.a + running.m)]);
     for (const x of did) walls.push(clockOf(x));
-    if (isToday) for (const r of picked) r.b = Math.max(10, r.b - spentOn(day, r.key)); // stopped earlier: only the rest is left
+    // stopped earlier, today or on a day before: only the rest is left, and the row says how much was done
+    if (isToday)
+      for (const r of picked) {
+        const m = openSpent(w, d, r.key);
+        if (m) Object.assign(r, { b: Math.max(r.a + 10, r.b - m), sp: m });
+      }
     // two at the same hour: what was planned for the earlier day goes first
     for (const r of picked
       .filter((x) => hour.has(x))
@@ -1434,7 +1454,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       else if (r.kind === 'task') {
         const x = tasks.find((y) => y.t.id === r.ref![0]);
         if (x) {
-          x.left += m + spentOn(isToday ? day : undefined, r.key);
+          x.left += m + (isToday ? openSpent(w, d, r.key) : 0);
           if (x.t.due && x.t.due < d) x.late -= m;
           pinnedDone.delete(x);
         }

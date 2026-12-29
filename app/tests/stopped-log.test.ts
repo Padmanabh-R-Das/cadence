@@ -72,3 +72,15 @@ it('takes minutes worked on without the clock, and the rest of the plan shrinks 
   R.addTime(d, r.key, 20);
   expect(log(d).minutes).toBe(before);
 });
+it('the row says how much was done, today and on the next day, until it is finished', () => {
+  const r = first();
+  R.start(r);
+  go(45);
+  R.pause();
+  const now = plan.value.days[0].rows.find((x) => x.key === r.key)!;
+  expect(now.sp).toBe(45);
+  go(24 * 60);
+  A.beginDay(plan.value);
+  const next = plan.value.days[0].rows.find((x) => x.key === r.key);
+  expect(next?.sp).toBe(45);
+});

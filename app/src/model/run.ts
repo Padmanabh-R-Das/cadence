@@ -160,12 +160,20 @@ export function moreTime(h: Here, m = 10): Change[] {
 export function stepsNow(h: Here, r: Row) {
   const ses = sessionOf(h.all, r.key, h.today),
     fixed = !!ses?.base?.length,
-    fresh = fixed && !untouched(ses!) ? [] : stepsFor(r, h, ses?.pl || undefined),
+    // steps written for the task itself (by the student or their AI) win over the ones kept when it was begun
+    t = r.kind === 'task' ? h.w.tasks.find((x) => x.id === r.ref?.[0]) : undefined,
+    written = !!t?.steps?.some((s) => s.trim()),
+    ok = new Set((t?.ok as string[] | null) || []),
+    fresh = fixed && !untouched(ses!) && !written ? [] : stepsFor(r, h, ses?.pl || undefined),
     asks = (l: Step[]) => l.filter((s) => s.kind === 'quiz').length,
     // the questions arrived after the start: they may still come in while nothing was marked
-    renew = fixed && fresh.length > 0 && asks(fresh) > asks(stepsOf(ses, fresh)),
-    use = renew ? { ...ses!, base: freeze(fresh) } : ses;
-  return { steps: stepsOf(use, fresh), out: leftOut(use, fresh), ses, base: renew || !fixed ? fresh : null };
+    renew =
+      fixed &&
+      fresh.length > 0 &&
+      (asks(fresh) > asks(stepsOf(ses, fresh)) || (written && freeze(fresh).join() !== ses!.base!.join())),
+    use = renew ? { ...ses!, base: freeze(fresh) } : ses,
+    steps = stepsOf(use, fresh).map((s) => (ok.has(s.n) && s.st < 1 ? { ...s, st: 1 as const } : s));
+  return { steps, out: leftOut(use, fresh), ses, base: renew || !fixed ? fresh : null };
 }
 /** One change in a session's item, together with its steps when they aren't kept yet. */
 function put(h: Here, r: Row, f: Record<string, Flat>): Change {
