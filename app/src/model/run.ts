@@ -132,6 +132,21 @@ export function pauseRun(h: Here, an: number, minutes?: number): Change[] {
   const c = clockOf(h);
   return c ? stop(h, c, minutes ?? fair(c), an) : [];
 }
+/**
+ * Minutes worked on stopped work after the clock was stopped, told afterwards. Only work that is still open on that day takes
+ * them: finished work has its own record. The rest of the plan shrinks by the same minutes.
+ */
+export function addTime(h: Here, d: string, key: string, m: number): Change[] {
+  const day = h.w.days.get(d),
+    had = spentOn(day, key);
+  if (!day || !had || !(m >= 1) || h.w.did.some((x) => x.key === key && x.d === d)) return [];
+  const whole = had + Math.min(600, Math.round(m)),
+    ses = sessionOf(h.all, key, h.today);
+  return [
+    dayChange(d, { sp: [...(day.sp || []).filter((x) => !x.startsWith(key + '|')), `${key}|${whole}`] }),
+    ...(ses ? [{ b: 'log-' + ses.d.slice(0, 7), id: ses.id, f: { m: Math.max(ses.m || 0, whole) } }] : []),
+  ];
+}
 export function moreTime(h: Here, m = 10): Change[] {
   const c = clockOf(h);
   // over time already: the extra minutes count from now. A forgotten clock is asked about first.

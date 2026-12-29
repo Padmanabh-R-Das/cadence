@@ -53,3 +53,22 @@ it('counts each sitting once, also when the work is finished later the same day'
   expect(x.items.filter((y) => y.key === r.key)).toHaveLength(1);
   expect(x.items[0].open).toBe(false);
 });
+it('takes minutes worked on without the clock, and the rest of the plan shrinks with them', () => {
+  const r = first(),
+    d = S.today.value;
+  R.start(r);
+  go(45);
+  R.pause();
+  const left = first().b - first().a;
+  R.addTime(d, r.key, 35);
+  expect(log(d).minutes).toBe(80);
+  expect(log(d).items[0]).toMatchObject({ m: 80, open: true });
+  expect(first().b - first().a).toBeLessThanOrEqual(Math.max(10, left - 35));
+  // finished work keeps its own record and takes no added time
+  R.start(first());
+  go(5);
+  R.end(first(), { word: 'not' });
+  const before = log(d).minutes;
+  R.addTime(d, r.key, 20);
+  expect(log(d).minutes).toBe(before);
+});

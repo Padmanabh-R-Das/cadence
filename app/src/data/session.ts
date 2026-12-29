@@ -7,6 +7,7 @@ import { minuteOf, up5 } from '../model/dates';
 import type { Row } from '../model/planner';
 import { pickQuiz, type Asked } from '../model/quiz';
 import {
+  addTime as addMinutes,
   clockOf,
   editStep,
   endRun,
@@ -100,6 +101,9 @@ export function start(r: Row) {
 /** Stops the clock and keeps the minutes. `minutes` is the student's answer when the clock was forgotten. */
 export const pause = (minutes?: number) => change(pauseRun(here(), anchor(), minutes));
 export const more = (m = 10) => change(moreTime(here(), m));
+/** Minutes worked on stopped work without the clock, told afterwards. */
+export const addTime = (d: string, key: string, m: number) =>
+  change(addMinutes(here(), d, key, m), `${Math.round(m)} min added. The rest of the plan moves with it`);
 
 const SAID: Partial<Record<Edit['do'], string>> = { remove: 'Step left out', rename: 'Step changed' };
 /** Marks, renames, moves, removes or brings back a step. */

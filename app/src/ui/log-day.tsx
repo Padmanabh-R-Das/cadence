@@ -2,6 +2,7 @@
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { parts, run } from '../data/parts';
+import { addTime } from '../data/session';
 import { today, world } from '../data/store';
 import { addDays, clock, isDate, long, longDate, mins, monthShort, shortDate } from '../model/dates';
 import { lookUp, ownLines, writeLine } from '../model/parts/log';
@@ -103,6 +104,7 @@ export function DayPage({ d, onPick, field }: { d: string; onPick: (d: string) =
                 long(y.m) + (y.at ? `, until ${clock(mins(y.at))}` : y.open ? '' : ', filled in later') + (y.open ? ', stopped for now, still open' : ''),
                 y.mk ? `${y.mk.replace('/', ' of ')} marks` : y.shown >= y.m && y.m ? 'all of it shown' : y.shown ? `${long(y.shown)} of it shown` : 'on your word',
               ].join(', ')}
+              children={y.open && <AddTime d={d} k={y.key} />}
               act={y.key.startsWith('own:') && <button type="button" class="icon" aria-label={`Remove ${y.n}`} title="Remove" onClick={() => run(dropPast(d, y))}><Icon n="close" size={18} /></button>}
             />
           ))}
@@ -123,6 +125,21 @@ export function DayPage({ d, onPick, field }: { d: string; onPick: (d: string) =
           </div>
         ))}
     </section>
+  );
+} // prettier-ignore
+
+/** Stopped work that went on without the clock: its minutes can be added afterwards. */
+function AddTime({ d, k }: { d: string; k: string }) {
+  const [on, setOn] = useState(false),
+    [m, setM] = useState('');
+  if (!on) return <Btn tight kind="bare" onClick={() => setOn(true)}>Worked on without the clock? Add time</Btn>;
+  const n = Number(m);
+  return (
+    <form class="row" onSubmit={(e) => { e.preventDefault(); if (n >= 1) { addTime(d, k, n); setOn(false); setM(''); } }}>
+      <input class="in" type="number" inputMode="numeric" min={1} max={600} aria-label="Minutes to add" placeholder="Minutes" value={m} onInput={(e) => setM(val(e))} style={{ maxWidth: '8em' }} />
+      <Btn tight kind="main" type="submit" disabled={!(n >= 1)}>Add</Btn>
+      <Btn tight kind="bare" onClick={() => setOn(false)}>Cancel</Btn>
+    </form>
   );
 } // prettier-ignore
 
