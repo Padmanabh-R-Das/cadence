@@ -69,3 +69,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why the fix works:** every list of hours from outside is checked before it is used: the right shape, real times, start before end, sorted, no overlaps. If one is wrong, the whole list is refused, so a plan is never left with half of an AI's idea.
 - **The idea to keep:** check what comes from outside at the door, then trust it inside.
 - **Try it:** in `tests/same-work.test.ts`, what happens with `['13:00-14:00', '09:00-13:00']`, where one span ends exactly when the next begins? Decide, then run it.
+
+## 10. "Stop for now" kept the minutes, but the Log never showed them
+
+- **What was wrong:** stopping a session stored its minutes in the day's record (`sp`), so only the rest of the work was planned. But the Log, the week bars and the report count only finished work (`did`). Work stopped after 45 minutes looked like zero until it was finished.
+- **Where:** `worked` in `src/model/parts/log.ts`; `stop` in `src/model/run.ts` now also keeps the time it stopped (`sa`). Test: `tests/stopped-log.test.ts`.
+- **Why the fix works:** the Log reads one list made of both. The stored figures add up from one sitting to the next (30 minutes, then 50), so each day counts only what is new on that day, and a finished record replaces the stopped one, so nothing is counted twice.
+- **The idea to keep:** when the same fact is stored in two places, every reader must look at both, or the fact is "true" only for some screens.
+- **Try it:** in the second test, take out the `continue` line in `worked`. Say what `x.minutes` will be before you run `npx vitest run tests/stopped-log.test.ts`.

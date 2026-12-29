@@ -102,15 +102,18 @@ const others = (h: Here, c: Clock): Change[] =>
 function stop(h: Here, c: Clock, minutes: number, an: number): Change[] {
   const whole = c.before + minutes,
     kept = minutes >= 3,
-    line = (d: string) => [
-      ...(h.w.days.get(d)?.sp || []).filter((x) => !x.startsWith(c.key + '|')),
-      `${c.key}|${whole}`,
+    at = new Date(h.ms),
+    put = (d: string, f: 'sp' | 'sa', v: string | number) => [
+      ...(h.w.days.get(d)?.[f] || []).filter((x) => !x.startsWith(c.key + '|')),
+      `${c.key}|${v}`,
     ],
+    // the minutes, and the time it was stopped, so that the Log can show it while the work is still open
+    line = (d: string) => ({ sp: put(d, 'sp', whole), sa: put(d, 'sa', hhmm(at.getHours() * 60 + at.getMinutes())) }),
     ses = sessionOf(h.all, c.key, h.today);
   return [
     ...(c.d === h.today
-      ? [...others(h, c), dayChange(c.d, { ...OFF, an, ...(kept ? { sp: line(c.d) } : {}) })]
-      : [...others(h, c), dayChange(c.d, OFF), dayChange(h.today, { an, ...(kept ? { sp: line(h.today) } : {}) })]),
+      ? [...others(h, c), dayChange(c.d, { ...OFF, an, ...(kept ? line(c.d) : {}) })]
+      : [...others(h, c), dayChange(c.d, OFF), dayChange(h.today, { an, ...(kept ? line(h.today) : {}) })]),
     ...(ses && kept ? [{ b: 'log-' + ses.d.slice(0, 7), id: ses.id, f: { m: whole } }] : []),
   ];
 }

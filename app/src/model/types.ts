@@ -174,6 +174,8 @@ export interface Day extends Item {
   busy?: string[] | null;
   /** sessions stopped before their end, as "key|minutes spent" */
   sp?: string[] | null;
+  /** when each of those was last stopped, as "key|HH:MM" */
+  sa?: string[] | null;
 }
 
 export interface Did extends Item {

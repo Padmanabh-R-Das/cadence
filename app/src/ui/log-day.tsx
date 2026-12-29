@@ -100,7 +100,7 @@ export function DayPage({ d, onPick, field }: { d: string; onPick: (d: string) =
               dial={<MinDial m={y.m} shown={y.shown} most={most} />}
               n={y.n}
               s={[
-                long(y.m) + (y.at ? `, until ${clock(mins(y.at))}` : ', filled in later'),
+                long(y.m) + (y.at ? `, until ${clock(mins(y.at))}` : y.open ? '' : ', filled in later') + (y.open ? ', stopped for now, still open' : ''),
                 y.mk ? `${y.mk.replace('/', ' of ')} marks` : y.shown >= y.m && y.m ? 'all of it shown' : y.shown ? `${long(y.shown)} of it shown` : 'on your word',
               ].join(', ')}
               act={y.key.startsWith('own:') && <button type="button" class="icon" aria-label={`Remove ${y.n}`} title="Remove" onClick={() => run(dropPast(d, y))}><Icon n="close" size={18} /></button>}

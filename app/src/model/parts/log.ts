@@ -17,9 +17,61 @@ export function shownPart(x: Did, w: World): number {
   const s = typeof x.sh === 'string' ? x.sh : '';
   return s ? [...s].filter((c) => c === '2').length / s.length : 0;
 }
+/** What stopped work is called: its own name where one was kept, otherwise the task's or the topic's. */
+function nameOf(w: World, d: string, key: string): { n: string; s: string | null } {
+  const done = w.did.find((x) => x.key === key);
+  if (done) return { n: done.n, s: done.s || null };
+  const pl = w.days.get(d)?.pl?.find((x) => x.startsWith(key + '|'));
+  const id = key.replace(/^(task|top|code|again|paper|rev):/, '').split(/[:#]/)[0],
+    t = key.startsWith('task:') ? w.tasks.find((x) => x.id === id) : undefined,
+    top = key.startsWith('top:') ? w.tops.find((x) => x.id === id) : undefined;
+  return { n: pl ? pl.slice(key.length + 1) : t?.n || top?.n || 'Work stopped for now', s: t?.s || top?.s || null };
+}
+/**
+ * The work as the Log counts it: what was finished, and what was stopped for now and is still open. A session that went on
+ * over several days counts on each day with that day's minutes, because the stored figures add up from one day to the next.
+ */
+export function worked(w: World): Did[] {
+  const sits = new Map<string, { d: string; m: number; at: string }[]>();
+  for (const day of w.days.values())
+    for (const e of day.sp || []) {
+      const i = e.lastIndexOf('|'),
+        key = e.slice(0, i),
+        m = Number(e.slice(i + 1)),
+        at = day.sa?.find((x) => x.startsWith(key + '|'))?.slice(key.length + 1) || '';
+      if (key && m > 0) sits.set(key, [...(sits.get(key) || []), { d: day.d, m, at }]);
+    }
+  /** The minutes already counted on earlier days of the same open session: since it was last finished, at most 14 days back. */
+  const counted = (key: string, d: string) => {
+    const lastDone = w.did.filter((x) => x.key === key && x.d < d).reduce((a, x) => (x.d > a ? x.d : a), '');
+    return Math.max(
+      0,
+      ...(sits.get(key) || []).filter((x) => x.d < d && x.d > lastDone && gap(x.d, d) <= 14).map((x) => x.m),
+    );
+  };
+  const out: Did[] = w.did.map((x) => (sits.has(x.key) ? { ...x, m: Math.max(0, x.m - counted(x.key, x.d)) } : x));
+  for (const [key, l] of sits)
+    for (const x of l) {
+      if (w.did.some((y) => y.key === key && y.d === x.d)) continue; // finished that day: the finished record holds it
+      const m = x.m - counted(key, x.d);
+      if (m >= 1)
+        out.push({
+          id: `${x.d}:open:${key}`,
+          k: 'did',
+          d: x.d,
+          key,
+          ...nameOf(w, x.d, key),
+          m,
+          a: x.at,
+          t: 'open',
+          lt: x.at ? null : 1,
+        });
+    }
+  return out;
+}
 const byDay = (w: World) => {
   const out = new Map<string, Did[]>();
-  for (const x of w.did) out.set(x.d, [...(out.get(x.d) || []), x]);
+  for (const x of worked(w)) out.set(x.d, [...(out.get(x.d) || []), x]);
   return out;
 };
 const solvedOn = (w: World, d: string) =>
@@ -158,7 +210,7 @@ export interface OwnLine {
 /** All lines, the newest first. */
 export function ownLines(w: World, parts: Parts): OwnLine[] {
   const known = new Set([
-    ...w.did.map((x) => x.d),
+    ...worked(w).map((x) => x.d),
     ...[...w.probs.values()].filter((p) => !p.pre && markOf(p) !== 'skip').map((p) => p.d),
   ]);
   return [...parts.lines.values()].map((x) => ({ d: x.d, n: x.n, reason: !known.has(x.d) })).reverse();
@@ -175,6 +227,8 @@ export interface LogDay {
     shown: number;
     late: boolean;
     at: string | null;
+    /** stopped for now: the work is still open */
+    open: boolean;
     s: string | null;
     mk: string | null;
   }[];
@@ -190,7 +244,8 @@ export interface LogDay {
 }
 const HOW: Record<string, string> = { alone: 'alone', help: 'with help', team: 'with the team', no: 'not yet' };
 export function lookUp(w: World, parts: Parts, d: string, today: string): LogDay {
-  const items = w.did
+  const all = worked(w),
+    items = all
       .filter((x) => x.d === d)
       .map((x) => ({
         key: x.key,
@@ -199,6 +254,7 @@ export function lookUp(w: World, parts: Parts, d: string, today: string): LogDay
         shown: Math.round(x.m * shownPart(x, w)),
         late: !!x.lt,
         at: x.lt ? null : x.a,
+        open: x.t === 'open',
         s: x.s || null,
         mk: typeof x.mk === 'string' && x.mk ? x.mk : null,
       })),
@@ -209,9 +265,9 @@ export function lookUp(w: World, parts: Parts, d: string, today: string): LogDay
     line = parts.lines.get(d)?.n || '',
     exam = w.dated.some((e) => e.d === d && e.k === 'exam' && e.st !== 'skip'),
     is = items.length || problems.length ? 'work' : exam ? 'exam' : w.days.get(d)?.off ? 'rest' : 'unknown';
-  const all = [
+  const known = [
     ...new Set([
-      ...w.did.map((x) => x.d),
+      ...all.map((x) => x.d),
       ...[...w.probs.values()].filter((p) => !p.pre).map((p) => p.d),
       ...parts.lines.keys(),
     ]),
@@ -225,8 +281,8 @@ export function lookUp(w: World, parts: Parts, d: string, today: string): LogDay
     minutes,
     shown,
     line,
-    before: all.filter((x) => x < d).pop() || null,
-    after: all.find((x) => x > d && x <= today) || null,
+    before: known.filter((x) => x < d).pop() || null,
+    after: known.find((x) => x > d && x <= today) || null,
     say:
       is === 'work'
         ? minutes
