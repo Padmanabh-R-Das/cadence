@@ -38,6 +38,7 @@ it('says where the rest went, and goes on with it today', () => {
   const now = open()[0];
   expect(now?.ref).toEqual(['kt']);
   expect(R.clock.value?.key).toBe(now.key); // its clock runs
+  expect(S.world.value.tasks.find((t) => t.id === 'kt')?.pd).toBeFalsy(); // started now, not pinned to a day
 });
 it('a finished task has no rest', () => {
   const r = open()[0];
@@ -45,4 +46,19 @@ it('a finished task has no rest', () => {
   go(20);
   close(r, 'alone');
   expect(restOf(plan.value.days[0].rows.find((x) => x.done)!)).toBeNull();
+});
+
+it('goes on with the rest even when today has no room left for it', () => {
+  S.change([{ b: 'setup', id: 'me', f: { win: ['06:00-20:45'], winOff: ['06:00-20:45'] } }]);
+  const r = open()[0];
+  R.start(r);
+  go(38);
+  close(r, 'not');
+  const kept = plan.value.days[0].rows.find((x) => x.done && x.key === r.key)!;
+  expect(open()).toEqual([]); // no hour of today is left for it
+  goOn(kept);
+  expect(R.clock.value?.key).toMatch(/^task:kt:/); // its clock runs all the same
+  const now = open()[0];
+  expect(now?.ref).toEqual(['kt']); // and the plan holds it now
+  expect(S.world.value.tasks.find((t) => t.id === 'kt')?.pd).toBeFalsy(); // nothing else was moved
 });

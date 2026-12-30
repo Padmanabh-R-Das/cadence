@@ -17,8 +17,7 @@ import {
   type View,
 } from '../data/session';
 import { say } from './kit';
-import { moveTo } from '../data/actions';
-import { ready, toast, today, world } from '../data/store';
+import { ready, toast, world } from '../data/store';
 import { clock as at, near } from '../model/dates';
 import type { Row } from '../model/planner';
 import type { Word } from '../model/show';
@@ -95,15 +94,34 @@ export function restOf(r: Row) {
   }
   return { t, row: null, today: false, when: 'later' };
 }
-/** Go on with the rest of a task now, whatever day the plan had put it on: it is put on today, and its clock starts. */
+/**
+ * Go on with the rest of a task now. Its clock starts at once, on the row the plan has for it today, or else on a row made
+ * for it here: the plan may have put the rest on another day, or have no room left today, and the student still wants to
+ * work on it now. A running clock always has its place in the plan, so the rest of today moves around it.
+ */
 export function goOn(r: Row) {
   const rest = restOf(r);
   if (!rest) return;
-  if (!rest.today) moveTo({ ...r, kind: 'task', ref: [rest.t.id] }, today.value);
-  const row = plan.value.days[0].rows.find(
-    (y) => y.type === 'session' && !y.done && y.kind === 'task' && y.ref?.[0] === rest.t.id,
-  );
-  if (row) begin(row);
+  const t = rest.t,
+    planned = rest.today ? rest.row : null;
+  if (planned) return begin(planned);
+  const done = Math.max(0, Math.round(t.x || 0)),
+    left = Math.max(5, t.m - done),
+    m = Math.min(left, world.value.me.len || 45),
+    now = new Date(),
+    a = now.getHours() * 60 + now.getMinutes();
+  begin({
+    key: `task:${t.id}:${done}`,
+    type: 'session',
+    a,
+    b: a + m,
+    n: t.n,
+    s: t.s || null,
+    kind: 'task',
+    ref: [t.id],
+    how: t.note || t.steps?.[0] || '',
+    url: t.url,
+  });
 }
 /** The questions for today's and tomorrow's topics are fetched while there is a connection. */
 effect(() => {
