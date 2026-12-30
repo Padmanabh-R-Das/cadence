@@ -104,3 +104,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Try it:** start a task at 8:00, stop at 8:40, start again at 9:00, stop at 10:14. Which two entries stand in that day's `sw`, and what does `sp` say?
 
 - Add time without the clock now asks which work the minutes go on. A button under one row looked like it belonged to the day, so 107 minutes landed on the wrong task. A task ticked off with no record of its own (by hand or by an AI) gets a finished record from those minutes, so Today shows it again.
+
+## 14. "Not yet" leaves a way back to the work
+
+- **What was wrong:** a task stopped with "Not yet" was kept as unfinished, but the plan gives a task with no due date one share a day, so its rest went to tomorrow. Today showed only the finished-looking row, the message said just "The rest is planned", and its sheet even said "Finished." There was no way to go on with it.
+- **Where:** `restOf` and `goOn` in `src/ui/live.ts` (and `close`, which now says where the rest went), `Finished` in `src/ui/today.tsx`, the centre of the wheel in `src/ui/stage.tsx`.
+- **Why the fix works:** the open task is found from the row's key, since a finished row has no `ref`. Its rest is looked up in the plan, and "Go on with the rest now" puts the task on today with `moveTo` (a pinned day is planned even past the day's usual share) and starts its clock.
+- **The idea to keep:** every state the user can put something in needs a visible way out of it. Here, "kept, not finished" needed a "go on".
+- **Try it:** why does `restOf` refuse a task with `rep` (one that repeats each week)? Find what `closeSession` in `src/model/show.ts` does with those.

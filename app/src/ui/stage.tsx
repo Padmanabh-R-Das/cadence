@@ -5,7 +5,7 @@ import { minute, plan } from '../data/plan';
 import { clock, dayName, long, near } from '../model/dates';
 import { Btn, buzz, Icon, subName } from './kit';
 import { Act, asking, Counts, Did, Ending, Face, Middle } from './hour';
-import { begin, large, planned, running, spent, stepsOf } from './live';
+import { begin, goOn, large, planned, restOf, running, spent, stepsOf } from './live';
 import { knows, atTop, backToNow, dayWord, DAY, Labels, top, turn, turnBy, Wheel } from './wheel';
 import { DayPanel, notToday, openRow } from './today';
 import { offerTour } from './tour';
@@ -267,6 +267,18 @@ function Centre({ pad, phone }: { pad: number; phone: boolean }) {
             </Btn>
             {(here || !phone) && <Btn onClick={() => notToday(r!)}>Not today</Btn>}
           </>
+        ) : r?.done && x!.day === 0 && restOf(r) ? (
+          // turned back to a task stopped with "Not yet": its rest can be gone on with from here
+          <Btn
+            kind="main"
+            onClick={() => {
+              buzz();
+              backToNow();
+              goOn(r);
+            }}
+          >
+            Go on with the rest
+          </Btn>
         ) : null}
         {!here && <Btn onClick={backToNow}>Back to now</Btn>}
       </div>

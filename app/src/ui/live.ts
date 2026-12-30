@@ -17,7 +17,9 @@ import {
   type View,
 } from '../data/session';
 import { say } from './kit';
-import { ready, toast, world } from '../data/store';
+import { moveTo } from '../data/actions';
+import { ready, toast, today, world } from '../data/store';
+import { clock as at, near } from '../model/dates';
 import type { Row } from '../model/planner';
 import type { Word } from '../model/show';
 import type { Step } from '../model/steps';
@@ -62,9 +64,46 @@ export const begin = (r: Row) => {
 };
 /** The one question at the end. With what was shown, it decides when this comes back, and the student is told. */
 export function close(r: Row, w: Word, minutes?: number) {
-  const c = end(r, { word: w, whole: r.kind === 'task' && w !== 'not', minutes });
-  if (c.say) toast.value = toast.value ? { ...toast.value, text: c.say } : null;
-  if (c.say && !toast.value) say(c.say);
+  const c = end(r, { word: w, whole: r.kind === 'task' && w !== 'not', minutes }),
+    rest = r.kind === 'task' && !c.closed ? restOf(r) : null,
+    // "The rest is planned" alone leaves the student looking for it: say where it went
+    text = rest ? `Not finished. The rest is planned ${rest.when}.` : c.say;
+  if (text) toast.value = toast.value ? { ...toast.value, text } : null;
+  if (text && !toast.value) say(text);
+}
+
+/** The task a row of today belongs to. A finished row keeps only its key ("task:<id>:<part>"), not the task's id. */
+const taskOf = (r: Row) => {
+  if (r.kind !== 'task') return null;
+  const id = r.ref?.[0] || r.key.split(':')[1];
+  return world.value.tasks.find((t) => t.id === id) || null;
+};
+/** What is left of a task that was worked on and isn't finished: where the plan has put the rest, if anywhere. */
+export function restOf(r: Row) {
+  const t = taskOf(r);
+  if (!t || t.d || t.rep?.length) return null;
+  const days = plan.value.days;
+  for (let i = 0; i < days.length; i++) {
+    const x = days[i].rows.find((y) => y.type === 'session' && !y.done && y.kind === 'task' && y.ref?.[0] === t.id);
+    if (x)
+      return {
+        t,
+        row: x,
+        today: i === 0,
+        when: i === 0 ? `today at ${at(x.a)}` : `${near(days[i].d, days[0].d)}${x.a >= 0 ? ` at ${at(x.a)}` : ''}`,
+      };
+  }
+  return { t, row: null, today: false, when: 'later' };
+}
+/** Go on with the rest of a task now, whatever day the plan had put it on: it is put on today, and its clock starts. */
+export function goOn(r: Row) {
+  const rest = restOf(r);
+  if (!rest) return;
+  if (!rest.today) moveTo({ ...r, kind: 'task', ref: [rest.t.id] }, today.value);
+  const row = plan.value.days[0].rows.find(
+    (y) => y.type === 'session' && !y.done && y.kind === 'task' && y.ref?.[0] === rest.t.id,
+  );
+  if (row) begin(row);
 }
 /** The questions for today's and tomorrow's topics are fetched while there is a connection. */
 effect(() => {

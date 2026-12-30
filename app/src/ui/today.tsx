@@ -10,7 +10,7 @@ import { openExam, openTask } from './forms';
 import type { Word } from '../model/show';
 import { Book, opened } from './book';
 import { PageSwitch, partOf, phone } from './phone';
-import { begin, close, large, stepsOf } from './live';
+import { begin, close, goOn, large, restOf, stepsOf } from './live';
 import { backToNow, colourOf } from './wheel';
 import { DESK, view } from './size';
 import { Stage } from './stage';
@@ -182,7 +182,28 @@ function RowSheet({ r, day }: { r: Row; day: string }) {
   );
 }
 function Finished({ r }: { r: Row }) {
-  const step = history.value.find((x) => x.label === `Done: ${r.n}` && !x.undone);
+  const step = history.value.find((x) => x.label === `Done: ${r.n}` && !x.undone),
+    // a task stopped with "Not yet" is kept, not finished, and its rest can be gone on with at any time
+    rest = restOf(r);
+  if (rest)
+    return (
+      <>
+        <p>
+          <b>Not finished yet.</b> The rest is planned {rest.when}.
+        </p>
+        <Btn
+          kind="main"
+          wide
+          onClick={() => {
+            closeSheet(true);
+            backToNow();
+            goOn(r);
+          }}
+        >
+          Go on with the rest now
+        </Btn>
+      </>
+    );
   return (
     <>
       <p class="soft">Finished.</p>
@@ -240,6 +261,7 @@ function Line({ r, now }: { r: Row; now: boolean }) {
           <i />
           {what}
           {r.a >= 0 && r.b > r.a && `, ${long(r.b - r.a)}${r.sp && !r.done ? ` left, ${long(r.sp)} done` : ''}`}
+          {r.done && r.kind === 'task' && !!restOf(r) && ', not finished yet'}
         </small>
         {why && !r.done && (now || !phone.value) && <em>{why}</em>}
       </button>
