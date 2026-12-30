@@ -94,3 +94,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why the fix works:** what the student wrote is better evidence than any guess from keywords, so the parts of the name come first, and steps written for the task win over the ones kept when it began. `partsOf` sits in its own file because both `steps.ts` and `show.ts` need it, and `steps.ts` already imports `show.ts`: two files that import each other is a circle.
 - **The idea to keep:** a keyword rule is a guess. Look for what the user already told you before guessing.
 - **Try it:** what does `partsOf('read chapter 3 and solve the exercises')` give, and why does `partsOf('salt and pepper')` give nothing? Find the line that decides it.
+
+## 13. The wheel shows time where it was spent
+
+- **What was wrong:** a student worked almost two hours on a task, stopped it for now, and Today counted the time, but the wheel drew nothing there: it drew only the plan, and the plan holds just what is left of open work, at the hour it is planned for. Work finished in two sittings was drawn as one block, as if it had all happened right before it was marked done.
+- **Where:** `sittingsOn` in `src/model/parts/log.ts`, the new `sw` record written by `stop` in `src/model/run.ts`, and `all` in `src/ui/wheel.tsx`.
+- **Why the fix works:** every stop now keeps its sitting with its own hours ("key|began|stopped"). The wheel adds those sittings to today, faded like finished work, and a finished row with known sittings is split into them. Minutes without hours (told afterwards, or kept before this change) still show, ending where the work last stopped, so older records are drawn too.
+- **The idea to keep:** a total ("114 minutes") can't be drawn on a clock; keep the events (each start and stop) and the totals can always be worked out from them, not the other way round.
+- **Try it:** start a task at 8:00, stop at 8:40, start again at 9:00, stop at 10:14. Which two entries stand in that day's `sw`, and what does `sp` say?

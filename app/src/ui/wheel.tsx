@@ -1,11 +1,12 @@
 // The day as one great wheel, with the student always at its top.
-// It turns: by dragging, by a sideways swipe or a sideways scroll, by the mouse wheel over its rim, or with the arrow keys.
+// It turns by dragging, by a sideways swipe, or with its arrows and the arrow keys. Work already done today stands where it was spent.
 // Past midnight it simply goes on into tomorrow, so the whole week can be reached by turning.
 import { computed, signal } from '@preact/signals';
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { plan, minute } from '../data/plan';
 import { today, world } from '../data/store';
 import { addDays, clock, dayName, near, shortDate } from '../model/dates';
+import { sittingsOn } from '../model/parts/log';
 import type { Row } from '../model/planner';
 import { at, block, calm, softOf } from './round';
 import { ticking } from './sound';
@@ -27,14 +28,45 @@ export interface Block {
 export const sample = signal<{ now: number; l: Block[] } | null>(null);
 const all = computed<Block[]>(() => {
   if (sample.value) return sample.value.l;
-  return plan.value.days
-    .slice(0, 8)
-    .flatMap((d, day) =>
-      d.rows
-        .filter((r) => r.a >= 0 && r.b > r.a)
-        .map((r) => ({ a: day * DAY + r.a, b: day * DAY + r.b, r, d: d.d, day })),
-    );
+  return plan.value.days.slice(0, 8).flatMap((d, day) => {
+    // The time really worked today stands where it was spent: each sitting of work stopped for now, and of work finished
+    // in more than one sitting. The plan alone would show only what is left, at the hour it is planned for.
+    const sat = day === 0 ? sittingsOn(world.value, d.d) : [],
+      split = new Set(sat.filter((x) => x.done).map((x) => x.key)),
+      own = (key: string) => d.rows.find((r) => r.key === key && r.type === 'session');
+    return [
+      ...d.rows.filter((r) => r.a >= 0 && r.b > r.a && !(r.done && split.has(r.key))),
+      ...sat.map((x): Row => {
+        const r = own(x.key);
+        return {
+          key: `${x.key}@${x.a}`,
+          type: 'session',
+          a: x.a,
+          b: x.b,
+          n: x.n,
+          s: x.s ?? r?.s ?? null,
+          kind: r?.kind ?? kindOf(x.key),
+          done: true,
+          sat: !x.done,
+        };
+      }),
+    ]
+      .sort((x, y) => x.a - y.a)
+      .map((r) => ({ a: day * DAY + r.a, b: day * DAY + r.b, r, d: d.d, day }));
+  });
 });
+const kindOf = (key: string): Row['kind'] =>
+  key.startsWith('top:')
+    ? 'learn'
+    : key.startsWith('rec')
+      ? 'recall'
+      : key.startsWith('code:')
+        ? 'code'
+        : key.startsWith('again:')
+          ? 'again'
+          : key.startsWith('paper:')
+            ? 'paper'
+            : 'task';
 export const blocks = () => all.value;
 /** Work without a subject: what belongs together ("C++ basics, part 1" and "part 2") has one colour, on every page and every day. */
 const HUES = [0, 1, 4, 5, 2, 7, 3];
@@ -252,7 +284,7 @@ export function Wheel({ size, band }: { size: number; band: number }) {
         b = blocks().find((k) => k.a <= m && m < k.b),
         time = (k: number) => clock(((Math.round(k) % DAY) + DAY) % DAY);
       return b
-        ? `${b.r.n}. ${time(b.a)} to ${time(b.b)}${b.r.done ? ', done' : ''}`
+        ? `${b.r.n}. ${time(b.a)} to ${time(b.b)}${b.r.sat ? ', worked on, still open' : b.r.done ? ', done' : ''}`
         : `${dayWord(m)}, ${time(Math.round(m / 5) * 5)}: free. Tap to bring this hour to the top.`;
     };
     let lastX = 0,

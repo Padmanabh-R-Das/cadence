@@ -108,7 +108,15 @@ function stop(h: Here, c: Clock, minutes: number, an: number): Change[] {
       `${c.key}|${v}`,
     ],
     // the minutes, and the time it was stopped, so that the Log can show it while the work is still open
-    line = (d: string) => ({ sp: put(d, 'sp', whole), sa: put(d, 'sa', hhmm(at.getHours() * 60 + at.getMinutes())) }),
+    began = new Date(c.since),
+    ended = new Date(Math.min(h.ms, c.since + minutes * 6e4)),
+    hm = (t: Date) => hhmm(t.getHours() * 60 + t.getMinutes()),
+    line = (d: string) => ({
+      sp: put(d, 'sp', whole),
+      sa: put(d, 'sa', hm(at)),
+      // every sitting is kept with its own hours, not only the last one, so the wheel can draw each where it was
+      sw: [...(h.w.days.get(d)?.sw || []), `${c.key}|${hm(began)}|${hm(ended)}`].slice(-60),
+    }),
     ses = sessionOf(h.all, c.key, h.today);
   return [
     ...(c.d === h.today

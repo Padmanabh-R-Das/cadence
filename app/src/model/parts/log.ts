@@ -1,7 +1,7 @@
 // What the days became: time, the part of it that was shown, and the student's own words.
 // A day without a record is a day Cadence knows nothing about. It is never called missed, failed or zero.
 
-import { addDays, dayName, gap, long, monthShort, shortDate, toDate } from '../dates';
+import { addDays, dayName, gap, isTime, long, mins, monthShort, shortDate, toDate } from '../dates';
 import type { Did, World } from '../types';
 import { markOf } from './practice';
 import { act, byText, count, listed, logOf, nothing, restDays, words, type Act } from './shared';
@@ -344,4 +344,53 @@ export function oneThing(w: World, parts: Parts, from: string, to: string): stri
     return 'Most of it was on one day. The same time spread over three days stays in memory better.';
   if (!sure && r.minutes >= 120) return 'Nothing was shown yet. Explaining one topic in your own words would do it.';
   return null;
+}
+
+/** A stretch of the day that was really worked, as the wheel draws it, in minutes of that day (past midnight goes on above 1440). */
+export interface Sitting {
+  key: string;
+  n: string;
+  s: string | null;
+  a: number;
+  b: number;
+  /** the work was finished that day; otherwise it is still open and the rest of it is planned */
+  done: boolean;
+}
+/**
+ * The hours of the day that went into work, sitting by sitting: work stopped for now as well as work finished, so the wheel
+ * shows time where it was spent and not only what is planned. Each sitting kept with its own hours stands where it was; the
+ * minutes known without hours (told afterwards, or kept before sittings had hours) end where the work last stopped or ended.
+ */
+export function sittingsOn(w: World, d: string): Sitting[] {
+  const day = w.days.get(d),
+    flip = mins(w.me.flip || '03:00'),
+    at = (t: string) => mins(t) + (mins(t) < flip ? 1440 : 0),
+    out: Sitting[] = [];
+  const spans = (key: string) =>
+    (day?.sw || [])
+      .filter((x) => x.startsWith(key + '|'))
+      .map((x) => {
+        const [p, q] = x.slice(key.length + 1).split('|');
+        if (!isTime(p) || !isTime(q)) return null;
+        const a = at(p);
+        let b = at(q);
+        if (b < a) b += 1440;
+        return [a, b] as [number, number];
+      })
+      .filter((x): x is [number, number] => !!x && x[1] > x[0])
+      .sort((x, y) => x[0] - y[0]);
+  const put = (key: string, n: string, s: string | null, m: number, end: string, done: boolean) => {
+    const l = spans(key),
+      known = l.reduce((k, [a, b]) => k + b - a, 0);
+    for (const [a, b] of l) out.push({ key, n, s, a, b, done });
+    const rest = Math.round(m - known);
+    if (rest >= 1 && isTime(end)) {
+      // finished: the last sitting ended when it was marked done. Still open: what has no hours came before the kept sittings
+      const b = done || !l.length ? at(end) : l[0][0];
+      out.push({ key, n, s, a: b - rest, b, done });
+    }
+  };
+  for (const x of worked(w)) if (x.d === d && x.t === 'open') put(x.key, x.n, x.s || null, x.m, x.a, false);
+  for (const x of w.did) if (x.d === d && spans(x.key).length) put(x.key, x.n, x.s || null, x.m, x.a, true);
+  return out.sort((x, y) => x.a - y.a);
 }

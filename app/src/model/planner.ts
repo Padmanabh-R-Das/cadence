@@ -47,6 +47,8 @@ export interface Row {
   running?: boolean;
   /** minutes already worked on it in sittings that were stopped, while it is still open */
   sp?: number;
+  /** drawn on the wheel only: a sitting already worked on this piece of work, which is still open */
+  sat?: boolean;
   /** true for the one session that makes the day count */
   key1?: boolean;
   ev?: Dated;

@@ -176,6 +176,8 @@ export interface Day extends Item {
   sp?: string[] | null;
   /** when each of those was last stopped, as "key|HH:MM" */
   sa?: string[] | null;
+  /** each sitting of work that was stopped before its end, as "key|HH:MM|HH:MM" (began, stopped), so the wheel draws it where it happened */
+  sw?: string[] | null;
 }
 
 export interface Did extends Item {
