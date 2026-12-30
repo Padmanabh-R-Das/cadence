@@ -84,3 +84,25 @@ it('the row says how much was done, today and on the next day, until it is finis
   const next = plan.value.days[0].rows.find((x) => x.key === r.key);
   expect(next?.sp).toBe(45);
 });
+it('lets the student pick the work the minutes go on, also work the clock never saw, and from when', () => {
+  const d = S.today.value,
+    [a, b] = plan.value.days[0].rows.filter((r) => r.type === 'session' && !r.done);
+  R.start(a);
+  go(20);
+  R.pause();
+  expect(R.targetsOn(d).map((x) => x.key)).toEqual(expect.arrayContaining([a.key, b.key]));
+  R.addTime(d, b.key, 30, 6 * 60);
+  const x = log(d).items.find((y) => y.key === b.key)!;
+  expect(x).toMatchObject({ m: 30, open: true, at: '06:30' });
+  expect(log(d).items.find((y) => y.key === a.key)!.m).toBe(20); // the open one keeps its own minutes
+});
+it('gives time to a task ticked off without the clock, and Today then shows it as done', () => {
+  const d = S.today.value;
+  S.change([{ b: 'tasks', id: 'tk1', f: { k: 'task', n: 'Read the paper', m: 30, d } }]);
+  expect(R.targetsOn(d).some((x) => x.n === 'Read the paper')).toBe(true);
+  const key = R.targetsOn(d).find((x) => x.n === 'Read the paper')!.key;
+  R.addTime(d, key, 60, 6 * 60);
+  expect(plan.value.days[0].rows.some((r) => r.done && r.n === 'Read the paper')).toBe(true);
+  expect(log(d).items.find((y) => y.key === key)).toMatchObject({ m: 60, open: false, at: '07:00' });
+  expect(R.targetsOn(d).some((x) => x.key === key)).toBe(false);
+});

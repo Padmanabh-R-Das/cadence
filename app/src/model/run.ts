@@ -141,20 +141,79 @@ export function pauseRun(h: Here, an: number, minutes?: number): Change[] {
   return c ? stop(h, c, minutes ?? fair(c), an) : [];
 }
 /**
- * Minutes worked on stopped work after the clock was stopped, told afterwards. Only work that is still open on that day takes
- * them: finished work has its own record. The rest of the plan shrinks by the same minutes.
+ * Minutes worked without the clock, told afterwards, on the work the student picks: work stopped earlier that is still open,
+ * or work planned for that day that the clock never saw. Finished work has its own record and takes none. `from` is the
+ * minute of the day it began, when the student knows it: then the sitting is drawn where it was. The rest of the plan
+ * shrinks by the same minutes.
  */
-export function addTime(h: Here, d: string, key: string, m: number): Change[] {
+export function addTime(h: Here, d: string, key: string, m: number, from?: number | null): Change[] {
   const day = h.w.days.get(d),
-    had = spentOn(day, key);
-  if (!day || !had || !(m >= 1) || h.w.did.some((x) => x.key === key && x.d === d)) return [];
-  const whole = had + Math.min(600, Math.round(m)),
-    ses = sessionOf(h.all, key, h.today);
+    had = spentOn(day, key),
+    planned = !!day?.pl?.some((x) => x.startsWith(key + '|')),
+    ticked = tickedOn(h.w, d).find((x) => x.key === key);
+  if (!(m >= 1) || h.w.did.some((x) => x.key === key && x.d === d)) return [];
+  const add = Math.min(600, Math.round(m)),
+    at = from != null && from >= 0 && from < 1440 ? Math.round(from) : null;
+  // ticked off without the clock (by hand or by the student's AI): the minutes become its finished record, so Today shows it
+  if (ticked) {
+    const t = h.w.tasks.find((x) => x.id === ticked.id),
+      now = new Date(h.ms);
+    return [
+      {
+        b: 'log-' + d.slice(0, 7),
+        id: `${d}:${key}`,
+        f: { k: 'did', d, key, n: ticked.n, s: t?.s || null, m: had + add, a: hhmm(at == null ? (d === h.today ? now.getHours() * 60 + now.getMinutes() : 1439) : Math.min(1439, at + add)), t: 'task', ...(at == null && d !== h.today ? { lt: h.today } : {}) },
+      },
+    ];
+  }
+  if (!day || !(had || planned)) return [];
+  const whole = had + add,
+    ses = sessionOf(h.all, key, h.today),
+    keep = (f: 'sp' | 'sa', v: string) => [...(day[f] || []).filter((x) => !x.startsWith(key + '|')), `${key}|${v}`],
+    end = at == null ? 0 : Math.min(1439, at + add),
+    was = day.sa?.find((x) => x.startsWith(key + '|'))?.slice(key.length + 1) || '';
   return [
-    dayChange(d, { sp: [...(day.sp || []).filter((x) => !x.startsWith(key + '|')), `${key}|${whole}`] }),
+    dayChange(d, {
+      sp: keep('sp', String(whole)),
+      ...(at == null
+        ? {}
+        : {
+            sa: was && was > hhmm(end) ? day.sa! : keep('sa', hhmm(end)),
+            sw: [...(day.sw || []), `${key}|${hhmm(at)}|${hhmm(end)}`].slice(-60),
+          }),
+    }),
     ...(ses ? [{ b: 'log-' + ses.d.slice(0, 7), id: ses.id, f: { m: Math.max(ses.m || 0, whole) } }] : []),
   ];
 }
+/** What minutes worked without the clock can go on, on day `d`: open work first, then what was planned and not yet begun. */
+export function timeTargets(w: World, d: string): { key: string; n: string }[] {
+  const day = w.days.get(d),
+    done = new Set(w.did.filter((x) => x.d === d).map((x) => x.key)),
+    out = new Map<string, string>();
+  for (const e of day?.sp || []) {
+    const key = e.slice(0, e.lastIndexOf('|'));
+    if (key && !done.has(key)) out.set(key, '');
+  }
+  for (const e of day?.pl || []) {
+    const i = e.indexOf('|'),
+      key = e.slice(0, i);
+    if (key && !done.has(key) && !ticked(w, key, d)) out.set(key, e.slice(i + 1));
+  }
+  const l = [...out].map(([key, n]) => ({ key, n }));
+  return [...l, ...tickedOn(w, d).filter((x) => !done.has(x.key) && !out.has(x.key)).map(({ key, n }) => ({ key, n }))];
+}
+/** Tasks ticked off on day `d` that have no finished record: they took no time that Cadence knows of. */
+function tickedOn(w: World, d: string): { id: string; key: string; n: string }[] {
+  const pl = w.days.get(d)?.pl || [];
+  return w.tasks
+    .filter((t) => t.d === d && !w.did.some((x) => x.d === d && taskOf(x.key) === t.id))
+    .map((t) => {
+      const e = pl.find((x) => taskOf(x.slice(0, x.indexOf('|'))) === t.id);
+      return { id: t.id, key: e ? e.slice(0, e.indexOf('|')) : 'task:' + t.id, n: t.n };
+    });
+}
+const taskOf = (key: string) => (key.startsWith('task:') ? key.slice(5).split(/[:#]/)[0] : '');
+const ticked = (w: World, key: string, d: string) => !!taskOf(key) && w.tasks.some((t) => t.id === taskOf(key) && t.d === d);
 export function moreTime(h: Here, m = 10): Change[] {
   const c = clockOf(h);
   // over time already: the extra minutes count from now. A forgotten clock is asked about first.

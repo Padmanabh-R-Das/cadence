@@ -102,3 +102,5 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why the fix works:** every stop now keeps its sitting with its own hours ("key|began|stopped"). The wheel adds those sittings to today, faded like finished work, and a finished row with known sittings is split into them. Minutes without hours (told afterwards, or kept before this change) still show, ending where the work last stopped, so older records are drawn too.
 - **The idea to keep:** a total ("114 minutes") can't be drawn on a clock; keep the events (each start and stop) and the totals can always be worked out from them, not the other way round.
 - **Try it:** start a task at 8:00, stop at 8:40, start again at 9:00, stop at 10:14. Which two entries stand in that day's `sw`, and what does `sp` say?
+
+- Add time without the clock now asks which work the minutes go on. A button under one row looked like it belonged to the day, so 107 minutes landed on the wrong task. A task ticked off with no record of its own (by hand or by an AI) gets a finished record from those minutes, so Today shows it again.

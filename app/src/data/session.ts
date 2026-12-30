@@ -16,6 +16,7 @@ import {
   pauseRun,
   startRun,
   stepsNow,
+  timeTargets,
   type End,
   type Here,
   type Proof,
@@ -101,9 +102,11 @@ export function start(r: Row) {
 /** Stops the clock and keeps the minutes. `minutes` is the student's answer when the clock was forgotten. */
 export const pause = (minutes?: number) => change(pauseRun(here(), anchor(), minutes));
 export const more = (m = 10) => change(moreTime(here(), m));
-/** Minutes worked on stopped work without the clock, told afterwards. */
-export const addTime = (d: string, key: string, m: number) =>
-  change(addMinutes(here(), d, key, m), `${Math.round(m)} min added. The rest of the plan moves with it`);
+/** Minutes worked without the clock, told afterwards, on the work the student picks, and from when if known. */
+export const addTime = (d: string, key: string, m: number, from?: number | null) =>
+  change(addMinutes(here(), d, key, m, from), `${Math.round(m)} min added. The rest of the plan moves with it`);
+/** What such minutes can go on that day. */
+export const targetsOn = (d: string) => timeTargets(world.value, d);
 
 const SAID: Partial<Record<Edit['do'], string>> = { remove: 'Step left out', rename: 'Step changed' };
 /** Marks, renames, moves, removes or brings back a step. */

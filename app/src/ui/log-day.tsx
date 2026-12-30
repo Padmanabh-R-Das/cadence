@@ -2,7 +2,7 @@
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { parts, run } from '../data/parts';
-import { addTime } from '../data/session';
+import { addTime, targetsOn } from '../data/session';
 import { today, world } from '../data/store';
 import { addDays, clock, isDate, long, longDate, mins, monthShort, shortDate } from '../model/dates';
 import { lookUp, ownLines, writeLine } from '../model/parts/log';
@@ -104,7 +104,6 @@ export function DayPage({ d, onPick, field }: { d: string; onPick: (d: string) =
                 long(y.m) + (y.at ? `, until ${clock(mins(y.at))}` : y.open ? '' : ', filled in later') + (y.open ? ', stopped for now, still open' : ''),
                 y.mk ? `${y.mk.replace('/', ' of ')} marks` : y.shown >= y.m && y.m ? 'all of it shown' : y.shown ? `${long(y.shown)} of it shown` : y.open ? '' : 'on your word',
               ].filter(Boolean).join(', ')}
-              children={y.open && <AddTime d={d} k={y.key} />}
               act={y.key.startsWith('own:') && <button type="button" class="icon" aria-label={`Remove ${y.n}`} title="Remove" onClick={() => run(dropPast(d, y))}><Icon n="close" size={18} /></button>}
             />
           ))}
@@ -113,6 +112,7 @@ export function DayPage({ d, onPick, field }: { d: string; onPick: (d: string) =
           ))}
         </ul>
       )}
+      <AddTime key={'add' + d} d={d} names={new Map(x.items.map((y) => [y.key, y.n]))} />
       {d < t && <OwnLine key={'line' + d} d={d} label="One line about this day" />}
       {d < t &&
         (add ? (
@@ -128,20 +128,53 @@ export function DayPage({ d, onPick, field }: { d: string; onPick: (d: string) =
   );
 } // prettier-ignore
 
-/** Stopped work that went on without the clock: its minutes can be added afterwards. */
-function AddTime({ d, k }: { d: string; k: string }) {
-  const [on, setOn] = useState(false),
-    [m, setM] = useState('');
-  if (!on) return <Btn tight kind="bare" onClick={() => setOn(true)}>Worked on without the clock? Add time</Btn>;
-  const n = Number(m);
+/**
+ * Work that went on without the clock: the student picks which work the minutes go on (open work, or work planned that day
+ * and not yet begun), how long, and, if known, from when.
+ */
+function AddTime({ d, names }: { d: string; names: Map<string, string> }) {
+  const l = targetsOn(d).map((x) => ({ key: x.key, n: names.get(x.key) || x.n || 'Work stopped for now' })),
+    [on, setOn] = useState(false),
+    [k, setK] = useState(''),
+    [m, setM] = useState(''),
+    [from, setFrom] = useState('');
+  if (!l.length) return null;
+  if (!on) return <div class="row"><Btn tight kind="bare" onClick={() => { setK(l[0].key); setOn(true); }}>Worked on without the clock? Add time</Btn></div>;
+  const n = Number(m),
+    key = l.some((x) => x.key === k) ? k : l[0].key,
+    at = from ? mins(from) : null,
+    late = at != null && d === today.value && at + n > nowMin(),
+    ok = n >= 1 && n <= 600 && !late;
   return (
-    <form class="row" onSubmit={(e) => { e.preventDefault(); if (n >= 1) { addTime(d, k, n); setOn(false); setM(''); } }}>
-      <input class="in" type="number" inputMode="numeric" min={1} max={600} aria-label="Minutes to add" placeholder="Minutes" value={m} onInput={(e) => setM(val(e))} style={{ maxWidth: '8em' }} />
-      <Btn tight kind="main" type="submit" disabled={!(n >= 1)}>Add</Btn>
-      <Btn tight kind="bare" onClick={() => setOn(false)}>Cancel</Btn>
+    <form class="lg-form" aria-label="Add time worked without the clock" onSubmit={(e) => {
+      e.preventDefault();
+      if (ok) { addTime(d, key, n, at); setOn(false); setM(''); setFrom(''); }
+    }}>
+      <label class="field">
+        <span>Which work</span>
+        <select class="in" value={key} onChange={(e) => setK(val(e))}>
+          {l.map((x) => <option key={x.key} value={x.key}>{x.n}</option>)}
+        </select>
+      </label>
+      <div class="row">
+        <label class="field">
+          <span>Minutes</span>
+          <input class="in" type="number" inputMode="numeric" min={1} max={600} placeholder="45" value={m} onInput={(e) => setM(val(e))} style={{ maxWidth: '8em' }} />
+        </label>
+        <label class="field">
+          <span>Started at, if you know</span>
+          <input class="in" type="time" value={from} onInput={(e) => setFrom(val(e))} style={{ maxWidth: '9em' }} />
+        </label>
+      </div>
+      {late && <p class="soft">That would end after now. Check the start time or the minutes.</p>}
+      <div class="row">
+        <Btn tight kind="main" type="submit" disabled={!ok}>Add</Btn>
+        <Btn tight kind="bare" onClick={() => setOn(false)}>Cancel</Btn>
+      </div>
     </form>
   );
 } // prettier-ignore
+const nowMin = () => { const x = new Date(); return x.getHours() * 60 + x.getMinutes(); };
 
 // ── the small diary ──────────────────────────────────────────────────────
 const DiaryLine = ({ x, onPick }: { x: { d: string; n: string; reason: boolean }; onPick: (d: string) => void }) => (
