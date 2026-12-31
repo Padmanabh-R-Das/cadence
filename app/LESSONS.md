@@ -214,3 +214,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why it is safe:** before locking, everything is brought to the server and a full copy is kept on the device. Each part is then written sealed, read back from the server, and opened with a key made fresh from the code; the lock stays only if every item comes back exactly. If not, the copy is written back and that too is read back and compared. A sealed item is always written whole, because the server can't merge fields it can't read. A locked part is version 2, so an older app can't write plain text into it.
 - **The idea to keep:** a change you can't easily undo needs three things first: a copy, a check that reads back what was written, and a tested way back. Test the way back on purpose (here, a switch that makes the check fail).
 - **Try it:** lock a test plan, open it on a second browser with a wrong code, then the right one. What does the database show for one task before and after?
+
+## 28. Reminders without a paid server
+
+- **What it is:** two kinds of reminder. "Ring on this device" (Phone reminders) rings when a planned session starts and when the clock runs out, from the page itself, while Cadence is open or installed. "A nudge every morning" reaches a closed app: the browser makes a push address for the device, and a GitHub Action (`.github/workflows/nudge.yml`, `scripts/nudge.mjs`) sends to the addresses due every half hour.
+- **Where:** `src/model/remind.ts` (what rings next, which nudges are due; no imports, so the job uses the same file), `src/data/ping.ts`, `src/ui/menu/remind.tsx`, the `push` and `notificationclick` handlers in the service worker (`vite.config.ts`), `match /push/{uid}` in `firestore.rules`.
+- **The bug the browser test found:** a session the student hasn't started slides later with the clock, so a ring set for its start time never came. The fix rings a session once, by its key, even after its start time has passed by a few minutes.
+- **The idea to keep:** a time-based feature needs a test with a fake clock that runs through every minute (`page.clock.runFor`), not one that jumps; jumps hide races between timers.
+- **Try it:** why does the nudge's text say nothing from the plan? What would leak if it said the first session's name, for a student whose plan is locked?

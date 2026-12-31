@@ -5,7 +5,13 @@ export const firebaseConfig = {
   authDomain: 'cadence-today.firebaseapp.com',
   projectId: 'cadence-today',
   appId: '1:459053019442:web:aaf96d3ebfc6a011e3272b',
+  messagingSenderId: '459053019442',
 };
+/**
+ * The public half of the key that lets Cadence's scheduled job send a morning nudge to a closed app. Set as the repository
+ * variable VAPID_PUBLIC_KEY; until then the nudge is not offered and only reminders while Cadence is open work.
+ */
+export const VAPID = (import.meta.env.VITE_VAPID_KEY as string | undefined) || '';
 /** Tests run against a local copy of the database. */
 export const emulator = import.meta.env.VITE_EMULATOR === '1';
 if (emulator)

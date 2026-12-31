@@ -32,6 +32,7 @@ import {
   doc,
   getDocsFromServer,
   getDocFromServer,
+  getDoc,
   collection,
   initializeFirestore,
   onSnapshot,
@@ -581,6 +582,7 @@ export async function deleteAccount() {
           await tx.get(ref2(who, 'setup'));
           if (over) throw new Error('too late');
           for (const r of rows) tx.delete(r);
+          tx.delete(doc(db, 'push', who)); // the morning nudge's address, if there is one
         },
         { maxAttempts: 1 },
       ),
@@ -841,3 +843,29 @@ export async function removeLock(): Promise<void> {
     push(true);
   }
 }
+
+// ── the morning nudge, for a closed app ──────────────────────────────────
+/** Where this device's nudge is kept. The scheduled job reads it and sends nothing from the plan. */
+const pushRef = () => doc(db, 'push', current!);
+/** Asks the browser for an address to reach this device, and keeps it with the half hour (in UTC) to send at. */
+export async function nudgeOn(slot: number, reg: ServiceWorkerRegistration, vapidKey: string) {
+  if (!current) throw new Error('signed out');
+  const { getMessaging, getToken } = await import('firebase/messaging'),
+    t = await getToken(getMessaging(app), { vapidKey, serviceWorkerRegistration: reg });
+  await setDoc(pushRef(), { t, s: slot, at: serverTimestamp() });
+}
+export async function nudgeOff() {
+  if (!current) return;
+  await deleteDoc(pushRef());
+  try {
+    const { getMessaging, deleteToken } = await import('firebase/messaging');
+    await deleteToken(getMessaging(app));
+  } catch {
+    /* the address was never made on this device */
+  }
+}
+export const nudgeSlot = async () => {
+  if (!current) return null;
+  const x = await getDoc(pushRef()).catch(() => null);
+  return x?.exists() ? (x.data().s as number) : null;
+};

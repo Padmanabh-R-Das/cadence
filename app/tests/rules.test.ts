@@ -34,6 +34,24 @@ const plan = (items: Record<string, unknown> = { me: { k: 'me' } }, v = 1) => ({
 const KEY = 'A'.repeat(43),
   SHARE = 'a'.repeat(22);
 
+describe('the morning nudge address', () => {
+  it('is written and removed only by its owner, holds only an address and a half hour, and nobody else reads it', async () => {
+    const r = (u?: string) => doc(as(u), 'push/asha'),
+      good = { t: 'x'.repeat(150), s: 5, at: serverTimestamp() };
+    await assertSucceeds(setDoc(r('asha'), good));
+    await assertSucceeds(getDoc(r('asha')));
+    for (const u of ['ravi', undefined]) {
+      await assertFails(getDoc(r(u)));
+      await assertFails(setDoc(r(u), good));
+      await assertFails(deleteDoc(r(u)));
+    }
+    await assertFails(getDocs(collection(as('asha'), 'push')));
+    await assertFails(setDoc(r('asha'), { ...good, plan: 'Lab record' }));
+    await assertFails(setDoc(r('asha'), { ...good, s: 48 }));
+    await assertFails(setDoc(r('asha'), { ...good, sent: 1 }));
+    await assertSucceeds(deleteDoc(r('asha')));
+  });
+});
 describe('a plan belongs to one person', () => {
   it('takes a locked plan whole, sealed, and an older app can no longer write plain text into it', async () => {
     const r = doc(as('asha'), 'users/asha/b/tasks');

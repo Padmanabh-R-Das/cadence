@@ -1,8 +1,13 @@
 // Reminders, through the calendar everyone already has.
+import { signal } from '@preact/signals';
+import { VAPID } from '../../config';
+import { cloud, loadCloud, user } from '../../data/account';
 import { setMe } from '../../data/actions';
+import { canPing, pingOn, ring, setPing } from '../../data/ping';
+import { slotOf } from '../../model/remind';
 import { today, world } from '../../data/store';
 import { addDays, clock, mins } from '../../model/dates';
-import { Btn, download, openSheet, say } from '../kit';
+import { Btn, download, openSheet, say, Switch } from '../kit';
 
 export const openRemind = () => {
   if (!world.value.me.rem) setMe({ rem: 1 });
@@ -77,7 +82,10 @@ function Remind() {
   const daily = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Study: open Cadence')}&details=${encodeURIComponent(location.origin + location.pathname)}&dates=${first}${a.replace(':', '')}00/${first}${end.replace(':', '')}00&recur=${encodeURIComponent('RRULE:FREQ=DAILY')}`;
   return (
     <div class="stack">
-      <p>Cadence can't ring your phone by itself yet. Your calendar can.</p>
+      <Ring />
+      <Nudge first={a} />
+      <h3>In your calendar</h3>
+      <p>Your calendar can remind you too, even with Cadence closed.</p>
       <a class="btn main wide" href={daily} target="_blank" rel="noopener">
         Every day at {clock(mins(a))}, in Google Calendar
       </a>
@@ -91,3 +99,103 @@ function Remind() {
     </div>
   );
 }
+
+const why = signal('');
+/** Rings on this device while Cadence is open or installed: when a session starts, and when the clock runs out. */
+function Ring() {
+  if (!canPing) return <p class="soft">This browser can't show reminders.</p>;
+  const blocked = Notification.permission === 'denied';
+  return (
+    <div class="stack">
+      <div class="row apart keep">
+        <span class="grow">
+          <b>Ring on this device</b>
+          <br />
+          <small class="soft">When a session starts and when the clock runs out, while Cadence is open or installed.</small>
+        </span>
+        <Switch
+          label="Ring on this device"
+          on={pingOn.value}
+          onFlip={async () => {
+            const r = await setPing(!pingOn.value);
+            why.value = r === 'denied' ? 'blocked' : '';
+            if (r === 'granted') void ring({ title: 'Cadence', body: 'Reminders are on. This is how they look.', tag: 'cad-test' });
+          }}
+        />
+      </div>
+      {(blocked || why.value === 'blocked') && (
+        <p class="field-err">Notifications are blocked for Cadence in this browser's settings. Allow them there, then try again.</p>
+      )}
+    </div>
+  );
+}
+const nudge = signal<{ s: number | null; busy: boolean; err: string; at: string }>({ s: null, busy: false, err: '', at: '' }),
+  local = (s: number) => {
+    const m = (((s * 30 - new Date().getTimezoneOffset()) % 1440) + 1440) % 1440;
+    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  };
+let looked = false;
+/** A short nudge every morning, sent by Cadence's scheduled job, so it reaches a closed app. It holds nothing from the plan. */
+function Nudge({ first }: { first: string }) {
+  const n = nudge.value,
+    ios = /iPhone|iPad/.test(navigator.userAgent),
+    home = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone;
+  if (!VAPID) return null;
+  if (!user.value) return <p class="soft">Sign in to get a nudge every morning, even when Cadence is closed.</p>;
+  if (ios && !home) return <p class="soft">On an iPhone, add Cadence to the Home Screen first. Then it can nudge you every morning, even when it is closed.</p>;
+  if (!looked) {
+    looked = true;
+    void loadCloud().then((c) => c.nudgeSlot()).then((s) => (nudge.value = { ...nudge.value, s }));
+  }
+  const at = n.at || (n.s != null ? local(n.s) : first.slice(0, 2) < '10' ? first : '08:00');
+  const on = async () => {
+    nudge.value = { ...n, busy: true, err: '' };
+    try {
+      if ((await setPing(true)) !== 'granted') throw new Error('blocked');
+      const c = await loadCloud(),
+        s = slotOf(at, -new Date().getTimezoneOffset());
+      // a phone with a weak connection, or a browser without a push service, may never answer: stop after 20 s
+      await Promise.race([
+        (async () => c.nudgeOn(s, await navigator.serviceWorker.ready, VAPID))(),
+        new Promise((_, no) => setTimeout(() => no(new Error('slow')), 20000)),
+      ]);
+      nudge.value = { s, busy: false, err: '', at };
+      say(`You'll get a nudge every morning at ${at}.`);
+    } catch (e) {
+      nudge.value = {
+        ...n,
+        busy: false,
+        err: (e as Error).message === 'blocked' ? "Notifications are blocked for Cadence in this browser's settings." : "That didn't work on this device. Nothing was changed.",
+      };
+    }
+  };
+  return (
+    <div class="stack">
+      <b>A nudge every morning</b>
+      <small class="soft">Even when Cadence is closed. It says only that today's plan is ready, nothing from your plan.</small>
+      <label class="field">
+        <span>At</span>
+        <input type="time" step={1800} value={at} onInput={(e) => (nudge.value = { ...n, at: e.currentTarget.value })} />
+      </label>
+      {n.err && <p class="field-err">{n.err}</p>}
+      <div class="row">
+        <Btn kind="main" disabled={n.busy} onClick={on}>
+          {n.s == null ? 'Nudge me every morning' : 'Change the time'}
+        </Btn>
+        {n.s != null && (
+          <Btn
+            disabled={n.busy}
+            onClick={async () => {
+              await cloud.value?.nudgeOff();
+              nudge.value = { s: null, busy: false, err: '', at: '' };
+              say('No more morning nudges on this device.');
+            }}
+          >
+            Stop the nudges
+          </Btn>
+        )}
+      </div>
+    </div>
+  );
+}
+

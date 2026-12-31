@@ -23,6 +23,7 @@ jobs:
       - run: npm test
       - run: npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-cadence 'npx vitest run --config vitest.rules.config.ts'
       - run: npm run build
+        env: { VITE_VAPID_KEY: '${{ vars.VAPID_PUBLIC_KEY }}' }
       - uses: actions/upload-artifact@v4
         with: { name: site, path: app/dist, retention-days: 7 }
   publish:

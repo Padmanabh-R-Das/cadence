@@ -1,0 +1,34 @@
+name: Morning nudges
+# Sends each student who asked for it a short nudge at their chosen half hour, even when Cadence is closed. It reads only the
+# push collection and sends the same words to everyone, nothing from a plan. Free: it runs on GitHub, not on paid servers.
+# Switched on by either: the repository variable PUSH_SERVICE_ACCOUNT (a service account Google trusts this repository to
+# use, no key stored), or the secret FCM_SERVICE_ACCOUNT (that account's JSON key). With neither, it does nothing.
+on:
+  schedule: [{ cron: '7,37 * * * *' }]
+  workflow_dispatch: {}
+permissions: { contents: read, id-token: write }
+concurrency: { group: nudge, cancel-in-progress: false }
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SA_KEY: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+      SA_NAME: ${{ vars.PUSH_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "app/scripts\napp/src/model" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - id: google
+        if: env.SA_NAME != ''
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/459053019442/locations/global/workloadIdentityPools/github/providers/cadence
+          service_account: ${{ vars.PUSH_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/datastore,https://www.googleapis.com/auth/firebase.messaging
+      - run: node app/scripts/nudge.mjs
+        env:
+          ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}

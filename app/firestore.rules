@@ -94,6 +94,15 @@ service cloud.firestore {
     }
 
     // Anonymous count of active days. It holds a random number, never who it belongs to, and nobody can read it from the app.
+    // A device's address for the morning nudge. Only its owner writes it; the scheduled job reads it with its own account.
+    match /push/{uid} {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid)
+        && d().keys().hasOnly(['t', 's', 'at'])
+        && d().t is string && d().t.size() > 20 && d().t.size() <= 400
+        && d().s is int && d().s >= 0 && d().s < 48
+        && d().at == request.time;
+    }
     match /pulse/{id} {
       function good() {
         return id.matches('^[a-z0-9]{22}$')
