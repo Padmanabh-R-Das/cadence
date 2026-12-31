@@ -82,16 +82,34 @@ export const shortOf = (name: string) =>
 export const allSubjects = NAMES;
 
 /** The subjects of one semester. A year's list is split in two, and the student corrects it with taps. */
-export function subjectsFor(id: string, sem: number): { likely: string[]; rest: string[] } {
+/**
+ * Where the usual lists come from, said where they are shown. Colleges split a year's subjects over its two semesters in
+ * different ways: the AICTE model curriculum for CSE (Jan 2018) puts Programming and Probability in semester 2 and Data
+ * Structures in semester 3, while IIT Jodhpur's AI and Data Science curriculum (2020-21) teaches Data Structures in
+ * semester 3 and Programming in semester 1. So without a college, the whole year's usual subjects are offered for either
+ * semester, and the student ticks what is on their timetable.
+ */
+export const USUAL_SOURCE =
+  'AICTE model curriculum for CSE (2018), checked against IIT Jodhpur AI and Data Science (2020-21) and the colleges Cadence knows';
+export function subjectsFor(id: string, sem: number): { likely: string[]; rest: string[]; whole: boolean } {
   const b = branch(id),
-    year = b?.years[Math.min(b.years.length, Math.ceil(sem / 2)) - 1] || [];
+    y = Math.min(b?.years.length || 1, Math.ceil(sem / 2)) - 1,
+    year = b?.years[y] || [],
+    next = b?.years[y + 1] || [];
+  const teach = (l: string[]) => {
+    const t = l.filter((n) => !/^(Project|Final Year Project|Major Project|Seminar|Thesis|Elective)$/.test(n));
+    return t.length ? t : l; // a year that is only a thesis and a seminar (as an MTech's second): those are its work
+  };
+  // the first year: the same common core everywhere, but split differently, so all of it, and for a second semester the
+  // usual first subjects of the next year as "maybe also"
+  if (y === 0)
+    return { likely: teach(year).slice(0, 12), rest: sem % 2 === 0 ? teach(next).slice(0, 4) : [], whole: true };
   const half = Math.ceil(year.length / 2),
     odd = sem % 2 === 1;
-  const teach = (l: string[]) =>
-    l.filter((n) => !/^(Project|Final Year Project|Major Project|Seminar|Thesis|Elective)$/.test(n));
   return {
     likely: teach(odd ? year.slice(0, half) : year.slice(half)),
     rest: teach(odd ? year.slice(half) : year.slice(0, half)),
+    whole: false,
   };
 }
 

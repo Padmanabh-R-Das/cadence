@@ -198,3 +198,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why the fix works:** a task can say which tasks it needs (`nd`), and in a series sharing a first word, the one that says basics or an introduction comes first. A task waits until what it needs has begun (unless it is due now), and on one day the needed one takes the earlier hour.
 - **The idea to keep:** order is data. When the plan can't see why one thing comes first, it will guess, so give it a way to be told.
 - **Try it:** add "Python basics" after "Python projects". Which one does Today put first, and what happens if "Python projects" is due today?
+
+## 26. One college's first semester shown as everyone's second
+
+- **What was wrong:** for AI and Data Science, semester 2, set-up ticked Probability, Digital Design and Communication Skills, and put Programming, Calculus and Linear Algebra under "maybe also". It had cut the first year in half and guessed which half was which.
+- **Where:** `subjectsFor` and `USUAL_SOURCE` in `src/content/index.ts`.
+- **Why the fix works:** the AICTE model curriculum puts Programming in semester 2 and Data Structures in semester 3, while IIT Jodhpur teaches Programming in semester 1. With no college chosen, the honest offer is the whole first year, with the next year's first subjects under "maybe also" for semester 2, and a line saying where the list comes from. An MTech's thesis year also got an empty list. It now offers the thesis and the seminar.
+- **The idea to keep:** when sources disagree, show the choice and its source, not one guess dressed as a fact.
+- **Try it:** pick a college Cadence knows for semester 2. Which list wins, and why?

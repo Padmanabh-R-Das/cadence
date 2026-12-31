@@ -2,7 +2,7 @@
 import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useEffect } from 'preact/hooks';
-import { allSubjects, branch, findBranch, subjectsFor, topicsOf as usualTopics } from '../content';
+import { allSubjects, branch, findBranch, subjectsFor, topicsOf as usualTopics, USUAL_SOURCE } from '../content';
 import { colleges, semester, type Semester, type TopicRow } from '../content/colleges';
 import { freeColour, subjectChanges } from '../data/actions';
 import { bringOld } from '../data/old';
@@ -408,10 +408,15 @@ function Pick() {
       <div class="stack">
         <h1>Your subjects this semester</h1>
         <p class="lead">
-          {list.value?.college ? list.value.say : "Tap to remove any you don't have. Each one comes with its topics."}
+          {list.value?.college
+            ? list.value.say
+            : x.sem <= 2
+              ? 'Not sure? Tick what is on your timetable. Colleges split the first year differently, so all of its usual subjects are here. Each one comes with its topics.'
+              : "Tap to remove any you don't have. Each one comes with its topics."}
         </p>
         <Chips label="Subjects" options={[...likely, ...extra].map((n) => [n, n])} value={x.subs} onPick={flip} />
         <Err at="subs" />
+        {!list.value?.college && <small class="soft">The usual subjects come from the {USUAL_SOURCE}.</small>}
       </div>
       <div class="stack">
         <b>Maybe also</b>
