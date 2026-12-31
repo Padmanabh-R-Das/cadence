@@ -1,6 +1,7 @@
 // "My plan as text": to copy, to send, or for an AI that may look at the student's own browser. Also opened by the address #text.
 import { signal } from '@preact/signals';
 import { parts } from '../data/parts';
+import { more } from '../data/more';
 import { minute, plan } from '../data/plan';
 import { today, world } from '../data/store';
 import { planText, type Reach } from '../model/parts/plantext';
@@ -14,7 +15,7 @@ export function openPlanText(r: Reach = reach.value, forAI = ai.value) {
   openSheet('My plan as text', () => <PlanText />);
 }
 function PlanText() {
-  const text = planText(world.value, plan.value, parts.value, minute.value, { reach: reach.value, ai: ai.value });
+  const text = planText(world.value, plan.value, parts.value, minute.value, { reach: reach.value, ai: ai.value, finds: more.value.finds });
   const save = () => {
     const a = document.createElement('a'),
       url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));

@@ -366,8 +366,8 @@ export function Wheel({ size, band }: { size: number; band: number }) {
     // Scrolling up and down belongs to the page. A clearly sideways swipe on a touchpad turns the wheel, as dragging does.
     let rest = 0;
     const side = (e: WheelEvent) => {
-      if (stage.classList.contains('on') || e.ctrlKey) return;
-      const m = sideways(e.deltaX, e.deltaY, e.deltaMode);
+      if (stage.classList.contains('on')) return;
+      const m = sideways(e.deltaX, e.deltaY, e.deltaMode, e.ctrlKey);
       if (!m) return;
       e.preventDefault(); // also keeps the browser from going back a page on a sideways swipe
       turnBy(m);

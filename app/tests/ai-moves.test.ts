@@ -1,0 +1,71 @@
+// An AI can give a task a new hour without losing it (A6), rename a goal and remove a finding (A7). Each is one change with an Undo.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import * as A from '../src/data/actions';
+import { more } from '../src/data/more';
+import { parts } from '../src/data/parts';
+import { plan } from '../src/data/plan';
+import * as R from '../src/data/session';
+import * as S from '../src/data/store';
+import { readOps } from '../src/model/ops';
+import { planText } from '../src/model/parts/plantext';
+
+const START = new Date(2027, 0, 18, 8, 0).getTime();
+const go = (min: number) => {
+  vi.setSystemTime(Date.now() + min * 6e4);
+  S.tick.value = Date.now();
+};
+const apply = (ops: unknown[]) => {
+  const r = readOps(ops);
+  expect(r.bad).toEqual([]);
+  return S.change(r.ok.flatMap((x) => x.changes), r.ok.map((x) => x.say).join('; '));
+};
+beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(START);
+  S.buckets.value = {};
+  S.history.value = [];
+  if (!S.ready.value) await S.open('guest');
+  S.tick.value = Date.now();
+  S.change([{ b: 'setup', id: 'me', f: { k: 'me', made: S.today.value, win: ['06:00-23:00'], winOff: ['06:00-23:00'], cap: 300, capOff: 300, practice: 'off' } }]); // prettier-ignore
+  S.change([{ b: 'tasks', id: 'tk3', f: { k: 'task', n: 'Lab record', m: 60, pd: S.today.value, steps: ['Write the aim', 'Draw the circuit', 'Write the result'] } }]); // prettier-ignore
+  A.beginDay(plan.value);
+});
+afterEach(() => vi.useRealTimers());
+const row = () => plan.value.days[0].rows.find((r) => r.type === 'session' && r.ref?.[0] === 'tk3')!;
+
+it('move_task with "at" keeps the task, its steps and its worked time, and plans it at that hour', () => {
+  R.start(row());
+  go(20);
+  R.pause();
+  const before = row().sp;
+  apply([{ do: 'move_task', id: 'tk3', at: '16:30' }]);
+  const t = S.world.value.tasks.find((x) => x.id === 'tk3')!;
+  expect(t.pt).toBe('16:30');
+  expect(t.steps).toEqual(['Write the aim', 'Draw the circuit', 'Write the result']);
+  expect(row().sp).toBe(before);
+  expect(row().a).toBe(16 * 60 + 30);
+  // "at": "" takes the fixed time away again
+  apply([{ do: 'move_task', id: 'tk3', at: '' }]);
+  expect(S.world.value.tasks.find((x) => x.id === 'tk3')!.pt).toBeFalsy();
+});
+it('refuses a time that is not HH:MM', () => {
+  expect(readOps([{ do: 'move_task', id: 'tk3', at: '4 pm' }]).bad.length).toBe(1);
+});
+it('rename_goal and remove_finding are one change each, and Undo brings them back', () => {
+  const d = S.today.value;
+  S.change([
+    { b: 'setup', id: 'g1', f: { k: 'goal', n: 'Internship by summer', by: '2027-05-01', o: 0 } },
+    { b: 'log-' + d.slice(0, 7), id: 'fd1', f: { k: 'find', d, n: 'A wrong finding' } },
+  ]);
+  const text = planText(S.world.value, plan.value, parts.value, 8 * 60, { reach: 'all', ai: true, finds: more.value.finds });
+  expect(text).toContain('[id g1]');
+  expect(text).toContain('[id fd1]');
+  const a = apply([{ do: 'rename_goal', id: 'g1', title: 'Paid internship by May' }]);
+  expect(S.world.value.goals.find((g) => g.id === 'g1')!.n).toBe('Paid internship by May');
+  const b = apply([{ do: 'remove_finding', id: 'fd1' }]);
+  expect(more.value.finds.some((x) => x.id === 'fd1')).toBe(false);
+  S.undo(b);
+  expect(more.value.finds.some((x) => x.id === 'fd1')).toBe(true);
+  S.undo(a);
+  expect(S.world.value.goals.find((g) => g.id === 'g1')!.n).toBe('Internship by summer');
+});

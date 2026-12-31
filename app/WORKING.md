@@ -25,7 +25,7 @@ Decided by Prince on 26 December 2026, after he put it beside his old Cadence: c
 - Three layers, always told apart: the ground, the column and the panels on it, and what is raised on a panel (`--ground`, `--frame`, `--card`, `--raise`, with `--line`, `--sheen` and `--lift`). On a laptop (`DESK`, 1120 px) the column on the left never moves; it folds while the large clock runs.
 - A row says what it is, what it belongs to, and why it stands there.
 - Sizes come from `--t1` to `--t9` and weights from 400, 500, 600, 700 (`tests/type.test.ts`). Fraunces is for titles and large numbers, Inter for everything else, and nothing is set in capitals. Amber is the only accent: what is now, and what can be tapped. The other colours belong to subjects and to what is known.
-- Scrolling up and down belongs to the page. The wheel turns by dragging it, by its arrows, by the keys, and by a clearly sideways swipe on a touchpad; never by an up-and-down mouse wheel.
+- Scrolling belongs to the page. The wheel turns by dragging it, by its arrows and by the keys, never by a vertical scroll; a sideways touchpad swipe turns it.
 - The first page (`welcome.tsx`, also at `#about`) promises nothing that isn't there, and names no price before one is decided.
 
 ## The star map (Roadmap)

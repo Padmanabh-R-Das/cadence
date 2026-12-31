@@ -20,7 +20,24 @@ async function main() {
   const who = await lastUser();
   await open(who || GUEST); // the last person's copy opens at once, even without a connection
   render(<App />, document.getElementById('root')!);
-  document.getElementById('wait')?.remove();
+  // The opening picture: the C comes in from the left, its dot from the right, then it fades over the app, which is already
+  // there and takes taps and keys at once. Any tap or key ends it; it is gone by about 0.9 s. With reduced motion: a fade.
+  const wait = document.getElementById('wait');
+  if (wait) {
+    wait.style.pointerEvents = 'none';
+    let done = false;
+    const gone = () => {
+      if (done) return;
+      done = true;
+      removeEventListener('pointerdown', gone, true);
+      removeEventListener('keydown', gone, true);
+      wait.style.opacity = '0';
+      setTimeout(() => wait.remove(), 260);
+    };
+    addEventListener('pointerdown', gone, true);
+    addEventListener('keydown', gone, true);
+    setTimeout(gone, matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : Math.max(0, 640 - performance.now()));
+  }
   keepTime();
   void readLink();
   watchAddress();

@@ -112,3 +112,41 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why the fix works:** the open task is found from the row's key, since a finished row has no `ref`. Its rest is looked up in the plan, and "Go on with the rest now" starts its clock at once: on the row the plan has for it today, or else on a row made for it right there. A first version put the task on today with `moveTo` and waited for the plan to place it, but on a full evening the plan found no hour for it, so nothing started. A running clock always gets its place in the plan, so starting it is what works whether or not the day has room.
 - **The idea to keep:** every state the user can put something in needs a visible way out of it. Here, "kept, not finished" needed a "go on".
 - **Try it:** why does `restOf` refuse a task with `rep` (one that repeats each week)? Find what `closeSession` in `src/model/show.ts` does with those.
+
+## 15. A panel's title was a darker band in the dark look
+
+- **What was wrong:** panels (`.sheet`) had a faint sheen gradient over the card colour, but their sticky title was painted with the flat card colour, so in the dark look the title sat on the panel as a darker strip (5 points darker per colour channel).
+- **Where:** `.sheet` in `src/styles.css`, and the phone's open part page in `src/ui/phone.css` (its sticky `.part-nav` sat on a sheen too).
+- **Why the fix works:** a surface with a sticky header is now flat, so header and body are the same colour; cards without a sticky header keep the sheen.
+- **The idea to keep:** anything that stays put while its surface scrolls must be painted exactly like that surface, or it shows as a block.
+- **Try it:** sample one pixel just above and one just below a panel title's bottom edge in the dark look. Why did the phone never show the band?
+
+## 16. The wheel jumped when the side column folded
+
+- **What was wrong:** the page's left edge slides for 0.3 s, but the wheel's size was worked out from the final width at once, so it grew 220 px in the first frame and then slid.
+- **Where:** `sideW` and `along` in `src/ui/size.ts`.
+- **Why the fix works:** the width the column takes up now slides frame by frame on the same curve as the CSS (`cubic-bezier(.3, .7, .2, 1)`), and the wheel is drawn from it.
+- **The idea to keep:** when CSS animates one thing and code measures another, both must follow the same clock and the same curve.
+- **Try it:** what does `along(0.5)` return, and why is it far more than 0.5?
+
+## 17. A sideways swipe turns the wheel; up and down still scroll
+
+- **What was wrong:** a touchpad swipe did nothing to the wheel.
+- **Where:** `sideways` in `src/ui/sideways.ts`, used by the `wheel` listener in `src/ui/wheel.tsx`.
+- **Why the fix works:** only a swipe that is clearly sideways (more than 1.5 times its up-down part), in pixels (`deltaMode` 0, so not a mouse wheel) and not a pinch, is taken; everything else passes to the page.
+- **The idea to keep:** take only the gesture you are sure about, and leave the rest to the browser.
+- **Try it:** why does a mouse wheel's `deltaMode` differ from a touchpad's?
+
+## 18. The opening picture
+
+- **What it does:** the C comes in from the left and the amber dot from the right, over the app, which is already drawn and takes taps at once. Any tap or key ends it; it is gone by about 0.9 s; with reduced motion it only fades.
+- **Where:** `#wait` in `index.html` (it must exist before any script runs), and its ending in `src/main.tsx`.
+- **The idea to keep:** a splash must never stand between the student and the first tap: draw the app first, and let the picture fade over it.
+
+## 19. An AI could move a task to a day, but not to an hour; and it couldn't fix goals or findings
+
+- **What was wrong:** to give a task a new hour, an AI had to remove it and add it again, which lost its id, its steps and the time already worked on it. Goals and findings could only be corrected by hand. And a task ticked off by an AI kept no finished record, so it vanished from Today and the Log.
+- **Where:** `move_task` (now with `at`), `rename_goal`, `remove_finding` and `doneRecord` in `src/model/ops.ts`; goal and finding ids in `src/model/parts/plantext.ts`.
+- **Why the fix works:** each is a change to the same item, so nothing else about it is lost, and each is one change with an Undo. An hour needs a day, so a task without one is fixed to today.
+- **The idea to keep:** change the thing itself; never delete and re-create what has a history.
+- **Try it:** move a task that was stopped after 20 minutes to 16:30 with an `#ai=` link. Does its row still say how much was done?

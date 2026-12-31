@@ -145,7 +145,7 @@ export function fromLink(s: string): string {
 
 export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"name or empty","due":"YYYY-MM-DD","on":"YYYY-MM-DD to fix it to a day","at":"HH:MM","repeat":["mon","wed"],"note":"one line","url":"https://..."}
 {"do":"done_task","id":"task id from the plan","title":"its name","minutes":"how long it took, if the student said"}
-{"do":"move_task","id":"...","on":"YYYY-MM-DD","due":"YYYY-MM-DD to change its due date"}  (on, due or both)
+{"do":"move_task","id":"...","on":"YYYY-MM-DD","at":"HH:MM, or empty to clear the fixed time","due":"YYYY-MM-DD to change its due date"}  (any of the three; the task keeps its steps and the time already worked)
 {"do":"remove_task","id":"..."}
 {"do":"task_steps","id":"task id","steps":["one concrete piece of work, starting with a verb"],"done":["those of the steps already done"]}  (2 to 8 steps that replace the ones Cadence guessed)
 {"do":"add_exam","title":"...","subject":"...","date":"YYYY-MM-DD","from":"HH:MM","to":"HH:MM","covers_up_to":"last topic it covers, or empty"}
@@ -164,6 +164,8 @@ export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"
 {"do":"answer","id":"doubt id","text":"the answer, with - points, **bold** and \`\`\` around code"}  (an answer to one of my open doubts; I settle it myself)
 {"do":"message","text":"one short line shown on Today"}
 {"do":"brief","date":"YYYY-MM-DD","text":"where things stand, in short lines"}  (one for each day, shown on Briefing)
+{"do":"rename_goal","id":"goal id from the plan","title":"its new name"}
+{"do":"remove_finding","id":"finding id from the plan"}
 {"do":"finding","title":"what was found out","text":"why it matters","action":"what to do with it","effort":"30 min","when":"this week","area":"an area of life, or empty","url":"https://..."}
 {"do":"page","area":"an area of life","title":"...","text":"## a heading, - a point, **bold**"}  (writes or replaces that page in Cadence-Anchor)
 {"do":"screen_time","date":"YYYY-MM-DD","minutes":400,"by_kind":{"Study":120},"by_subject":{"DSA":60},"by_site":{"youtube.com":40},"noticed":["one sentence"]}`;
@@ -299,17 +301,27 @@ export function readOps(list: unknown[], by = 'ai'): Read {
       }
       ok.push({ say: `Tick off "${task.n}"`, changes: [{ b: 'tasks', id: task.id, f: { d: t0 } }, ...doneRecord(w, task, t0, o.minutes)] });
     } else if (what === 'move_task') {
-      if (!task || (!o.on && !o.due)) {
-        no('no such task, or no day and no due date');
+      const hasAt = o.at !== undefined && o.at !== null;
+      if (!task || (!o.on && !o.due && !hasAt)) {
+        no('no such task, or no day, time or due date');
         continue;
       }
+      if (hasAt && o.at !== '' && !isTime(o.at)) {
+        no('the time must be HH:MM, or empty to clear it');
+        continue;
+      }
+      // a new hour keeps the task itself: its id, its steps and the time already worked on it
       const f: Record<string, Flat> = {};
       if (o.on) f.pd = String(o.on);
       if (o.due) f.due = String(o.due);
+      if (hasAt) f.pt = o.at === '' ? null : String(o.at);
+      // an hour needs a day: a task without one is fixed to today, unless it repeats
+      if (f.pt && !o.on && !task.pd && !task.rep?.length) f.pd = t0;
       ok.push({
         say: [
           o.on ? `Move "${task.n}" to ${near(String(o.on), t0)}` : '',
-          o.due ? `${o.on ? 'and make it' : `Make "${task.n}"`} due ${near(String(o.due), t0)}` : '',
+          hasAt ? (o.at === '' ? `${o.on ? 'with' : `Give "${task.n}"`} no fixed time` : `${o.on ? 'at' : `Put "${task.n}" at`} ${o.at}${f.pd === t0 && !o.on ? ' today' : ''}`) : '',
+          o.due ? `${o.on || hasAt ? 'and make it' : `Make "${task.n}"`} due ${near(String(o.due), t0)}` : '',
         ]
           .filter(Boolean)
           .join(', '),
@@ -626,6 +638,20 @@ export function readOps(list: unknown[], by = 'ai'): Read {
         ); // prettier-ignore
         ok.push({ say: `New finding: ${title}`, changes: l });
       }
+    } else if (what === 'rename_goal') {
+      const g = w.goals.find((x) => x.id === o.id);
+      if (!g || title.length < 3) {
+        no('no such goal, or no new name');
+        continue;
+      }
+      ok.push({ say: `Rename the goal "${g.n}" to "${title}"`, changes: [{ b: 'setup', id: g.id, f: { n: str(o.title, 90) } }] });
+    } else if (what === 'remove_finding') {
+      const x = known.finds.find((y) => y.id === o.id);
+      if (!x) {
+        no('no such finding');
+        continue;
+      }
+      ok.push({ say: `Remove the finding "${x.n}"`, changes: [{ b: 'log-' + x.d.slice(0, 7), id: x.id, f: { del: 1 } }] });
     } else if (what === 'screen_time') {
       const m = num(o.minutes, 1, 1440);
       if (!o.date || !m) {

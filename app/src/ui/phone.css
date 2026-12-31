@@ -176,6 +176,8 @@ html:has(.app.ph) {
   overflow-wrap: anywhere;
 }
 .app.ph .book > .page:not(.home-page) {
+  /* flat, so that its sticky part-nav is not a darker band on a sheen (dark look) */
+  background: var(--card);
   min-height: calc(100dvh - 150px);
   border-radius: 16px;
   padding: 6px 18px 28px;
@@ -419,9 +421,6 @@ html:has(.app.ph) {
 
 body:has(.app.ph) .sheet {
   background: var(--card);
-}
-body:has(.app.ph) .sheet::after {
-  display: none;
 }
 
 /* columns of dates and numbers, and drawings with words in them, keep their size: only text to be read grows with the phone's letters */

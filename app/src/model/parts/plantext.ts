@@ -9,7 +9,13 @@ const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const hour = (t: string) => clock(Number(t.slice(0, 2)) * 60 + Number(t.slice(3)));
 
 /** ai: the ids stand behind each thing, so that an answer can name what it means. */
-export function planText(w: World, p: Plan, parts: Parts, minute: number, o: { reach: Reach; ai: boolean }): string {
+export function planText(
+  w: World,
+  p: Plan,
+  parts: Parts,
+  minute: number,
+  o: { reach: Reach; ai: boolean; finds?: { id: string; n: string }[] },
+): string {
   const sub = (id?: string | null) => w.subs.find((s) => s.id === id)?.n || '',
     one = (s: string) => s.replace(/\s+/g, ' ').trim(),
     id = (x?: string | null) => (o.ai && x ? ` [id ${x}]` : ''),
@@ -78,7 +84,8 @@ export function planText(w: World, p: Plan, parts: Parts, minute: number, o: { r
       `On a day off (${w.me.offDays.map((d) => DAY[d]).join(', ') || 'none'}) or a holiday: ${span(w.me.winOff)}, about ${long(w.me.capOff)}`,
     ]);
     part('Every week I am not free', w.busy.map((b) => `${b.days.map((d) => DAY[d]).join(', ')}, ${hour(b.a)} to ${hour(b.b)}: ${one(b.n)}`)); // prettier-ignore
-    part('Goals', w.goals.map((g) => `${one(String(g.n))}${g.by ? `, by ${shortDate(String(g.by))} ${String(g.by).slice(0, 4)}` : ''}`)); // prettier-ignore
+    part('Goals', w.goals.map((g) => `${one(String(g.n))}${g.by ? `, by ${shortDate(String(g.by))} ${String(g.by).slice(0, 4)}` : ''}${id(g.id)}`)); // prettier-ignore
+    part('Findings in Research', (o.finds || []).slice(0, 60).map((x) => `${one(x.n)}${id(x.id)}`)); // prettier-ignore
     part('Open doubts', parts.doubts.filter((x) => !x.ad).map((x) => `${one(x.n)}${sub(x.s) ? ` (${sub(x.s)})` : ''}${id(x.id)}`)); // prettier-ignore
   }
   return out.join('\n').replace(/\u00a0/g, ' ');
