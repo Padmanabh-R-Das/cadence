@@ -230,3 +230,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **The idea to keep:** the planner moves the *plan*, not the stored date. The date the student typed stays as they typed it, so nothing changes without their tap, and the plan can still say honestly where the work now lands.
 - **Also:** "Copy for my AI" (Change the plan with AI, then "My AI should know how to do this by itself") puts the instructions and the whole plan, with ids and the time it was copied, in one paste.
 - **Try it:** give a 10-hour task a real deadline two days away, then make it your own target. What changes in Week, and what stays the same in the task itself?
+
+## 30. Free time in a break, and a break after real work
+
+- **What it is:** during a planned break, Today shows "A break, until 8:00 PM" with at most three things: one for the body (away from the screen), one that teaches from the student's own lists (an answer from their AI to read, a finding they kept, a doubt to think over, a slip to look at again), and one thought from the inbox if there is time. It goes away when the break ends, so it can't become a feed.
+- **Where:** `src/model/breaks.ts` (`breakNow`, `breakPicks`), `BreakCard` in `src/ui/today.tsx`.
+- **The bug it found:** after the student stopped a sitting with the clock, the next session was planned to start at once, with no break, because the planner only put breaks between blocks it planned itself. Now the last sitting the clock kept (`sw` on the day) earns the same break (`lastSitting` and `gapAfter` in `src/model/planner.ts`).
+- **The idea to keep:** an unstarted session slides later with the clock, so anything timed off "the next session's start" keeps moving. Tie it to a fixed point instead: here the end of the last sitting plus the chosen break.
+- **Try it:** why is the body pick always first, and why do the other picks come only from the student's own lists, never from the internet?

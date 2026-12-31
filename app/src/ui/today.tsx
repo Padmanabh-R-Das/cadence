@@ -21,6 +21,12 @@ import { openMove } from './move';
 import { openPlanText } from './plan-text';
 import { openDay } from './weekday';
 import { Btn, buzz, Chips, closeSheet, glide, Icon, openSheet, say, subName, tint } from './kit';
+import { breakNow, breakPicks } from '../model/breaks';
+import { breakLen, lastSitting } from '../model/planner';
+import { more } from '../data/more';
+import { parts } from '../data/parts';
+import { clock as running } from '../data/session';
+import { openPart } from './book';
 
 const act = (f: () => void) => {
   buzz();
@@ -342,6 +348,7 @@ export function Today() {
     <div class="today-page">
       <Stage />
       <div class="notes">
+        <BreakCard />
         {msg && (
           <div class="notice">
             <span>
@@ -588,5 +595,55 @@ function Overdue({ t }: { t: Task }) {
         </Btn>
       </span>
     </div>
+  );
+}
+
+/** Free time in a planned break: three small things from the student's own lists, gone when the break ends. */
+function BreakCard() {
+  const p = plan.value,
+    b = breakNow(
+      p.days[0].rows,
+      minute.value,
+      !!running.value && running.value.state !== 'forgotten',
+      lastSitting(world.value.days.get(p.today)),
+      breakLen(world.value.me.brk, world.value.days.get(p.today)?.sw?.length || 1),
+    );
+  if (!b) return null;
+  const pt = parts.value,
+    l = breakPicks(b, {
+      finds: more.value.finds,
+      doubts: pt.doubts,
+      thoughts: pt.thoughts,
+      slips: pt.wrongs,
+      seed: Number(p.today.replace(/-/g, '')) + b.from,
+    });
+  return (
+    <section class="notice break-card" aria-label="Your break">
+      <span>
+        <b>A break, until {clock(b.to)}</b>
+        <br />
+        <small class="soft">{b.m} min. Pick one, or just rest.</small>
+      </span>
+      <ul class="stack tight">
+        {l.map((x) => (
+          <li key={x.kind + (x.id || '')} class="row apart keep">
+            <span class="grow">
+              <b>{x.n}</b>
+              <br />
+              <small class="soft">{x.say}</small>
+            </span>
+            {x.part === 'research' ? (
+              <Btn tight kind="bare" onClick={() => (location.hash = '#research')}>
+                Open
+              </Btn>
+            ) : x.part ? (
+              <Btn tight kind="bare" onClick={() => openPart(x.part!)}>
+                Open
+              </Btn>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

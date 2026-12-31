@@ -125,6 +125,15 @@ export interface Now {
 }
 
 const RECALL_GAPS = [2, 5, 14, 30];
+/** The break after one block, as the student chose it. */
+const gapAfter = (brk: unknown) => (brk === 'none' ? 0 : brk === 'short' ? 5 : 10);
+/** The break after the `n`th block of a day, as the planner plans it: longer after every third. */
+export const breakLen = (brk: unknown, n: number) => (brk === 'none' ? 0 : brk === 'short' ? (n % 3 === 0 ? 15 : 5) : n % 3 === 0 ? 30 : 10);
+/** When the last sitting of a day ended, in minutes from midnight, from the sittings the clock kept. */
+export function lastSitting(day?: { sw?: string[] | null } | null): number | null {
+  const e = day?.sw?.length ? day.sw[day.sw.length - 1].split('|')[2] : '';
+  return e && /^\d\d:\d\d$/.test(e) ? Number(e.slice(0, 2)) * 60 + Number(e.slice(3)) : null;
+}
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 
 /** Days until the next recall: never longer than about a third of the time left to the exam. */
@@ -648,6 +657,9 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
         ? { key: day.ri, a: up5(now.minute - (now.ms - day.ra) / 6e4 - 4.9), m: day.rm || LEN }
         : null;
     if (running) start = Math.max(now.minute, running.a + running.m) + 10;
+    // a sitting that just ended earns its break too, as a planned one would: the next one doesn't start at once
+    const sat = isToday && !running ? lastSitting(day) : null;
+    if (sat != null && sat <= now.minute + 1 && now.minute - sat < 60) start = Math.max(start, up5(sat + gapAfter(me.brk)));
     const spans = isToday ? freeSpans(w, d, start) : spansOf[i];
     const chosen = holdsOf[i];
     let n = reduced ? lighter(i, chosen) : chosen;
