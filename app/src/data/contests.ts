@@ -74,8 +74,9 @@ export const rounds = computed<Round[]>(() => {
     t = today.value,
     mine = w.dated.filter((e) => e.k === 'contest' && e.d >= t && gap(t, e.d) <= DAYS),
     used = new Set<string>();
-  const list = (raw.value || [])
-    .filter((c) => Date.parse(c.start) + c.dur * 6e4 > tick.value)
+  const sites = Array.isArray(w.me.sites) ? (w.me.sites as string[]) : [],
+    list = (raw.value || [])
+    .filter((c) => (!sites.length || sites.includes(c.p)) && Date.parse(c.start) + c.dur * 6e4 > tick.value)
     .map((c): Round => {
       const s = new Date(c.start),
         e = new Date(s.getTime() + c.dur * 6e4),

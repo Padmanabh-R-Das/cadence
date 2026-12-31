@@ -62,6 +62,18 @@ export function nextPing(
   return out.sort((a, b) => a.at - b.at)[0] || null;
 }
 
+/** A ring 30 minutes before a contest in the plan today, so there is time to register and sit down. */
+export function contestPing(l: { id: string; n: string; a?: string | null }[], dayStart: number, now: number, rung: ReadonlySet<string> = new Set()): Ping | null {
+  const out = l
+    .filter((e) => e.a && /^\d\d:\d\d$/.test(e.a))
+    .map((e) => {
+      const m = Number(e.a!.slice(0, 2)) * 60 + Number(e.a!.slice(3));
+      return { at: dayStart + (m - 30) * 6e4, id: `contest:${e.id}`, title: `${e.n} at ${hm(m)}`, body: 'It starts in 30 minutes. Register now if the site asks for it.', tag: 'cad-contest' };
+    })
+    .filter((p) => p.at > now - 5 * 6e4 && !rung.has(p.id))
+    .sort((a, b) => a.at - b.at);
+  return out[0] || null;
+}
 /** Morning nudges are sent in half hours. The slot is counted in UTC, so the sender needs no time zones. */
 export const SLOTS = 48;
 /** The UTC half hour of a local time, for a device whose clock is `offset` minutes ahead of UTC (India: 330). */

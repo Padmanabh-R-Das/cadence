@@ -8,7 +8,9 @@ import { clock, inDays, long, mins, near, shortDate } from '../model/dates';
 import { stepList, trackView } from '../model/parts/practice';
 import { Dates } from './dials';
 import { openAdd, openExam } from './forms';
-import { Btn } from './kit';
+import { Btn, Chips } from './kit';
+import { setMe } from '../data/actions';
+import { SITES } from '../data/contests';
 import { DaysLeft, many, Out } from './practice-bits';
 
 const longer = signal(false);
@@ -54,8 +56,22 @@ export function Contests() {
     cut = longer.value ? l : l.slice(0, 4),
     next = booked()[0] || l[0],
     try2 = next ? warmUp(next) : [];
+  const sites = Array.isArray(world.value.me.sites) ? (world.value.me.sites as string[]) : [];
   return (
     <>
+      <div class="field">
+        <span>Sites you use</span>
+        <Chips
+          label="Sites you use"
+          options={Object.entries(SITES).filter(([k]) => k !== 'hr') as [string, string][]}
+          value={sites.length ? sites : []}
+          onPick={(k: string) => {
+            const next = sites.includes(k) ? sites.filter((x) => x !== k) : [...sites, k];
+            setMe({ sites: next.length ? next : null }, next.length ? `Rounds from ${next.map((x) => SITES[x]).join(', ')}` : 'Rounds from every site');
+          }}
+        />
+        <small class="soft">{sites.length ? 'Only these sites. Rounds you add yourself always stay.' : 'Every site, until you pick yours.'}</small>
+      </div>
       <ul class="pr-rows">
         {cut.map((x) => (
           <li class="prob round" key={x.id}>

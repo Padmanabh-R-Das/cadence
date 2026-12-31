@@ -238,3 +238,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **The bug it found:** after the student stopped a sitting with the clock, the next session was planned to start at once, with no break, because the planner only put breaks between blocks it planned itself. Now the last sitting the clock kept (`sw` on the day) earns the same break (`lastSitting` and `gapAfter` in `src/model/planner.ts`).
 - **The idea to keep:** an unstarted session slides later with the clock, so anything timed off "the next session's start" keeps moving. Tie it to a fixed point instead: here the end of the last sitting plus the chosen break.
 - **Try it:** why is the body pick always first, and why do the other picks come only from the student's own lists, never from the internet?
+
+## 31. Contests and code notes for every student (the B6 audit)
+
+- **What was already the same for everyone:** the contest list (a GitHub job fetches Codeforces, LeetCode, CodeChef, AtCoder and HackerRank rounds every six hours; HackerRank is left out on screen), the warm-up problems before a round (from the student's own practice track), and the code check (each student names their own public repository). Nothing in them is tied to one person.
+- **What was missing:** a student who uses only CodeChef saw every site's rounds, and nothing reminded anyone before a round.
+- **Change:** "Sites you use" chips on Contests (`me.sites`; none picked means every site, and rounds the student added stay), and, with "Ring on this device" on, a ring 30 minutes before a contest that is in today's plan: "It starts in 30 minutes. Register now if the site asks for it" (`contestPing` in `src/model/remind.ts`).
+- **The idea to keep:** audit before building. Most of B6 turned out to be already general; the real gap was small and specific.
+- **Try it:** pick only CodeChef, then add a CodeChef round. What does Today show 30 minutes before it, with the ring on?

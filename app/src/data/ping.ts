@@ -1,7 +1,8 @@
 // Rings on this device when a planned session starts and when the clock runs out. It works while Cadence is open, or
 // installed and in the background; a closed app is reached only by the morning nudge.
 import { effect, signal } from '@preact/signals';
-import { nextPing, type Ping } from '../model/remind';
+import { contestPing, nextPing, type Ping } from '../model/remind';
+import { world } from './store';
 import { plan } from './plan';
 import { clock } from './session';
 
@@ -39,7 +40,18 @@ export function startPings() {
     const c = clock.value;
     // a session that was started may come back later as a new sitting, which rings again at its own time
     if (c) rung.delete(`next:${c.key}`);
-    const p = nextPing(plan.value.days[0]?.rows || [], d.getTime(), now, c, rung);
+    const today = plan.value.today,
+      p = [
+        nextPing(plan.value.days[0]?.rows || [], d.getTime(), now, c, rung),
+        contestPing(
+          world.value.dated.filter((e) => e.k === 'contest' && e.d === today && e.st !== 'skip'),
+          d.getTime(),
+          now,
+          rung,
+        ),
+      ]
+        .filter((x): x is Ping => !!x)
+        .sort((x, y) => x.at - y.at)[0];
     if (!p || p.at - now > 864e5) return;
     timer = setTimeout(
       () => {

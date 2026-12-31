@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dueNudges, NUDGE, nextPing, slotOf, slotsFor } from '../src/model/remind';
+import { contestPing, dueNudges, NUDGE, nextPing, slotOf, slotsFor } from '../src/model/remind';
 
 const day = Date.UTC(2027, 0, 4); // a made-up Monday, counted from midnight
 const rows = [
@@ -44,4 +44,15 @@ describe('morning nudges', () => {
     expect(dueNudges(all, ms).map((x) => x.id)).toEqual(['on time', 'missed run', 'sent yesterday']);
   });
   it('hold nothing from the plan', () => expect(Object.keys(NUDGE)).toEqual(['title', 'body', 'tag']));
+});
+
+describe('a contest in the plan', () => {
+  const l = [{ id: 'c1', n: 'Codeforces Round 999 (Div. 3)', a: '20:05' }, { id: 'c2', n: 'No time', a: null }];
+  it('rings 30 minutes before, once, and says to register', () => {
+    const p = contestPing(l, day, day + 1100 * 6e4)!;
+    expect(p).toMatchObject({ at: day + 1175 * 6e4, title: 'Codeforces Round 999 (Div. 3) at 8:05 PM', tag: 'cad-contest' });
+    expect(p.body).toMatch(/Register/);
+    expect(contestPing(l, day, day + 1100 * 6e4, new Set([p.id]))).toBeNull();
+    expect(contestPing(l, day, day + 1190 * 6e4)).toBeNull(); // too late to be useful
+  });
 });
