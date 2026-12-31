@@ -246,3 +246,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Change:** "Sites you use" chips on Contests (`me.sites`; none picked means every site, and rounds the student added stay), and, with "Ring on this device" on, a ring 30 minutes before a contest that is in today's plan: "It starts in 30 minutes. Register now if the site asks for it" (`contestPing` in `src/model/remind.ts`).
 - **The idea to keep:** audit before building. Most of B6 turned out to be already general; the real gap was small and specific.
 - **Try it:** pick only CodeChef, then add a CodeChef round. What does Today show 30 minutes before it, with the ring on?
+
+## 32. Areas on the star map (C2, phase 1)
+
+- **What it is:** above the star map, "Areas" chips (DSA and contests, AI and data, Building software, Systems, Maths, Career, Other), each with stars lit and in all. Tapping one fades every star outside it, on the laptop map and the phone map, and the phone's rails list only its stops. Tapping it again shows everything.
+- **Where:** `src/model/parts/domains.ts` (`domainOf`, `layers`), the `keep` set in `StarMap` and `Tree` in `src/ui/roadmap-map.tsx`.
+- **How a star gets its area:** from the words of its own name first, then its line, then its goal. A star whose words match nothing is "Other"; nothing is guessed.
+- **Later phases (not built):** 2. each area its own sector of the ring, with how much of it is lit; 3. for an area with no stars, a few first stars to add, from the curriculum of the student's branch; 4. areas for ECE, IT and AI and Data Science, not only CSE; 5. an AI or the student can set a star's area by hand when the words get it wrong.
+- **Try it:** why does "35 problems solved" count as DSA even though its goal is an internship?

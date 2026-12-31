@@ -1365,3 +1365,10 @@ dialog .sm-say {
 .phone .sm-top { flex-wrap: wrap; }
 .phone .sm-roads .chips { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
 .phone .sm-roads { width: 100%; }
+/* C2: the areas of the map. A star outside the chosen area fades, but stays where it is. */
+.sm-layers { display: grid; gap: 6px; } .sm-layers > b { font-size: var(--t2); color: var(--soft); font-weight: 600; }
+.sm-layers .chip small { opacity: 0.7; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.tr-n.dim { opacity: 0.16; transition: opacity 0.2s; }
+.phone .sm-layers { width: 100%; }
+.phone .sm-layers .chips { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+.phone .sm-top .sm-layers .chips { display: flex; }

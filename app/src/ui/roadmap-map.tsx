@@ -12,6 +12,7 @@ import { aimDay, aimPlan, AIMS, takeAim } from '../model/parts/aims';
 import { grow, plant, type Grown } from '../model/parts/grow';
 import { act } from '../model/parts/shared';
 import { ahead, behind, tree, type Branch, type Dot, type Star } from '../model/parts/stars';
+import { domainOf, layers } from '../model/parts/domains';
 import { openExam } from './forms';
 import { Btn, closeSheet, Field, openSheet, say, val } from './kit';
 import { openAI } from './menu/ai';
@@ -22,7 +23,9 @@ const HUES = [0, 4, 2, 1, 5, 7, 3, 6];
 const ink = (c: number) => `var(--s${HUES[c % HUES.length]})`;
 const chosen = signal(''),
   only = signal(''),
-  ideas = signal(false);
+  ideas = signal(false),
+  /** the area of computer science the map shows clearly; the other stars fade */
+  layer = signal('');
 const KIND = { goal: 'A goal', mile: 'A milestone', rung: 'A step', exam: 'An exam' };
 const LIT: Record<Star['is'], string> = {
   done: 'Reached',
@@ -268,7 +271,7 @@ function spots(all: Dot[], lines: boolean, pos: Map<string, [number, number]>, m
 
 // ── the tree, for a laptop ───────────────────────────────────────────────
 const f = (n: number) => n.toFixed(1);
-function Tree({ l, one, all, at, pick, over, setOver, size, small }: { l: Branch[]; one: boolean; all: Star[]; at: string; pick: (id: string) => void; over: string; setOver: (id: string) => void; size: number; small?: boolean }) {
+function Tree({ l, one, all, at, pick, over, setOver, size, small, keep }: { l: Branch[]; one: boolean; all: Star[]; at: string; pick: (id: string) => void; over: string; setOver: (id: string) => void; size: number; small?: boolean; keep?: Set<string> | null }) {
   const dots = useMemo(() => tree(l, one), [l, one]),
     // with many lines on the map their names wait until one goal is chosen
     crowd = dots.filter((d) => d.k === 'line').length > 8,
@@ -310,7 +313,7 @@ function Tree({ l, one, all, at, pick, over, setOver, size, small }: { l: Branch
           hit = !!id && d.k !== 'line';
         return (
           <g key={d.id} transform={`translate(${f(X)} ${f(Y)})`} style={{ '--c': d.k === 'root' ? 'var(--sun-mark)' : ink(d.c) }}
-            class={`tr-n n-${d.k} s-${s?.is || 'none'} ${d.seed ? 'seed' : ''} ${way(id) || next.has(id) ? 'near' : ''} ${id && id === at ? 'at' : ''}`}
+            class={`tr-n n-${d.k} s-${s?.is || 'none'} ${d.seed ? 'seed' : ''} ${way(id) || next.has(id) ? 'near' : ''} ${id && id === at ? 'at' : ''} ${keep && d.star && !keep.has(d.id) ? 'dim' : ''}`}
             {...(hit ? { tabIndex: 0, role: 'button', 'aria-label': s ? say1({ ...d, star: s }) : d.n, onClick: () => pick(id), onKeyDown: (e: KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(id)) } : {})}
             {...(hit && !small ? { 'data-tip': s ? say1({ ...d, star: s }) : '', onPointerEnter: (e: PointerEvent) => e.pointerType === 'mouse' && setOver(id), onPointerLeave: () => setOver(''), onFocus: (e: FocusEvent) => (e.target as Element).matches(':focus-visible') && setOver(id), onBlur: () => setOver('') } : {})}>
             {hit && <circle r={r + (small ? 8 : 10)} fill="transparent" />}
@@ -427,7 +430,10 @@ export function StarMap() {
     first = (fresh && all.find((s) => s.seed && s.k === 'goal')) || open.find((s) => s.is === 'missed') || open.find((s) => s.by && s.by >= t) || open[0] || all[0],
     at = all.find((s) => s.id === chosen.value) || (focus?.star && all.find((s) => s.id === focus.id)) || first,
     lit = all.filter((x) => !x.seed && x.is === 'done').length,
-    own = all.filter((x) => !x.seed).length;
+    own = all.filter((x) => !x.seed).length,
+    goalName = (id: string) => every.find((b) => b.id === all.find((x) => x.id === id)?.g)?.n || '',
+    areas = layers(all, goalName),
+    keep = layer.value && areas.some((a) => a.id === layer.value) ? new Set(all.filter((x) => domainOf(x, goalName(x.id)) === layer.value).map((x) => x.id)) : null;
   const pickW = (id: string) => (chosen.value = id),
     pickP = (id: string) => {
       const s = all.find((x) => x.id === id);
@@ -464,6 +470,19 @@ export function StarMap() {
               <button type="button" key={g.id} class={`chip ${(focus?.id || '') === g.id ? 'on' : ''}`} aria-pressed={(focus?.id || '') === g.id} onClick={() => { only.value = g.id; chosen.value = ''; }}>{g.n}</button>
             ))}
           </div>
+          {areas.length > 1 && (
+            <div class="sm-layers">
+              <b>Areas</b>
+              <div class="chips" role="group" aria-label="Areas of your map">
+                {areas.map((a) => (
+                  <button type="button" key={a.id} class={`chip ${layer.value === a.id ? 'on' : ''}`} aria-pressed={layer.value === a.id}
+                    aria-label={`${a.n}: ${a.lit} of ${a.all} stars lit`} onClick={() => (layer.value = layer.value === a.id ? '' : a.id)}>
+                    {a.n} <small>{a.lit}/{a.all}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {roads.length > 0 && (
             <div class="sm-roads">
               <b>Roads you could take</b>
@@ -482,14 +501,14 @@ export function StarMap() {
         <p class="none">Your map begins with one goal.</p>
       ) : phone ? (
         <div class="rl-all">
-          <div class="rl-map"><Tree l={l} one={!!focus} all={all} at={at?.id || ''} pick={pickMap} over="" setOver={() => {}} size={Math.min(330, w - 32)} small /></div>
+          <div class="rl-map"><Tree l={l} one={!!focus} all={all} at={at?.id || ''} pick={pickMap} over="" setOver={() => {}} size={Math.min(330, w - 32)} small keep={keep} /></div>
           {own > 0 && <p class="soft rl-sum">{lit} of {own} stars lit. Tap a star or a stop to see what comes first.</p>}
-          {l.map((b, i) => <Rail key={b.id} b={b} c={i} pick={pickP} at={at?.id || ''} />)}
+          {l.map((b, i) => ({ b: keep ? { ...b, all: b.all.filter((x) => keep.has(x.id)), lines: b.lines.map((y) => ({ ...y, l: y.l.filter((x) => keep.has(x.id)) })).filter((y) => y.l.length) } : b, i })).filter(({ b }) => !keep || b.all.length).map(({ b, i }) => <Rail key={b.id} b={b} c={i} pick={pickP} at={at?.id || ''} />)}
         </div>
       ) : (
         w > 0 && (
           <div class="sm-two">
-            <div class="sm-sky"><Tree l={l} one={!!focus} all={all} at={at?.id || ''} pick={pickW} over={over} setOver={setOver} size={size} /></div>
+            <div class="sm-sky"><Tree l={l} one={!!focus} all={all} at={at?.id || ''} pick={pickW} over={over} setOver={setOver} size={size} keep={keep} /></div>
             {at && <About s={at} all={all} pick={pickW} over={setOver} />}
           </div>
         )
