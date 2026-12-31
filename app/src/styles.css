@@ -124,6 +124,9 @@ main { padding: 0 16px; }
 .look svg { position: relative; }
 .look[aria-checked='true'] svg:last-child, .look[aria-checked='false'] svg:first-child { color: var(--on-sun); }
 .me { flex: none; border-radius: 50%; }
+/* the logo and the face look small, but a thumb gets 44 px around each (F sweep: 34 and 38 px were too small to tap) */
+.home, .me { position: relative; } .home::after, .me::after { content: ''; position: absolute; inset: -5px; }
+.me::after { inset: -3px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 4px; color: var(--on); }
 .face { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: var(--text); font-weight: 700; overflow: hidden; box-shadow: 0 0 0 1px var(--rim); }
 .face img { width: 100%; height: 100%; object-fit: cover; }
