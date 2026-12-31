@@ -49,3 +49,34 @@ describe('a task that cannot be finished by its date', () => {
     expect(r.why).not.toMatch(/doesn't fit/);
   });
 });
+
+describe('a date that is only my own target', () => {
+  const plan = (t: Task[], today = MON) => sayTight(makePlan(world(t), { today, minute: 6 * 60, ms: 0 }));
+  it('moves when it does not fit, says to when, and is not flagged as tight', () => {
+    const p = plan([task('c', 'C++ basics', { m: 300, due: TUE, own: 1 })]);
+    expect(p.short).toEqual([]);
+    expect(p.eased).toHaveLength(1);
+    expect(p.eased[0].to! > TUE).toBe(true);
+    const r = p.days[0].rows.find((x) => x.ref?.[0] === 'c')!;
+    expect(r.why).toMatch(/Your own target/);
+    expect(r.why).toMatch(/moved to/);
+    expect(r.why).not.toMatch(/move its date/);
+  });
+  it('a real deadline of the same size never moves: it is flagged, as before', () => {
+    const p = plan([task('c', 'C++ basics', { m: 300, due: TUE })]);
+    expect(p.eased).toEqual([]);
+    expect(p.short.map((x) => x.t.id)).toEqual(['c']);
+  });
+  it('once its own date has gone by, it does not jump ahead of other work as overdue', () => {
+    const own = task('o', 'My own reading', { m: 40, due: MON, own: 1 }),
+      real = task('r', 'Lab record', { m: 40, due: MON });
+    const l = plan([own, real], TUE).days[0].rows.filter((x) => x.type === 'session');
+    const ro = l.find((x) => x.ref?.[0] === 'r')!,
+      oo = l.find((x) => x.ref?.[0] === 'o');
+    expect(ro.why).toMatch(/goes first now/);
+    if (oo) {
+      expect(oo.why ?? '').not.toMatch(/goes first now/);
+      expect(oo.a).toBeGreaterThan(ro.a);
+    }
+  });
+});

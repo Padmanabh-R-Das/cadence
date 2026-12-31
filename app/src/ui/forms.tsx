@@ -64,6 +64,7 @@ function TaskForm({ t }: { t: Task }) {
           m,
           s: d.s ?? null,
           due: d.due || null,
+          own: (d.due && d.own) || null,
           dt: (d.due && d.dt) || null,
           pd: d.pd || null,
           pt: d.pt || null,
@@ -96,6 +97,25 @@ function TaskForm({ t }: { t: Task }) {
               <input class="in" type="time" value={String(d.dt || '')} onChange={(e) => put({ dt: val(e) })} />
             </Field>
           )}
+        </div>
+      )}
+      {!(d.rep as number[])?.length && d.due && (
+        <div class="field">
+          <span>What kind of date</span>
+          <Chips
+            label="What kind of date"
+            options={[
+              [0, 'A real deadline'],
+              [1, 'My own target'],
+            ]}
+            value={d.own ? 1 : 0}
+            onPick={(v: number) => put({ own: v || null })}
+          />
+          <small class="soft">
+            {d.own
+              ? "If it doesn't fit, Cadence moves it later and tells you. It never moves a real deadline."
+              : "Cadence never moves it. If it doesn't fit, it tells you what to change."}
+          </small>
         </div>
       )}
       <div class="field">

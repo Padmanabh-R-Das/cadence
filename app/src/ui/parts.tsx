@@ -346,6 +346,7 @@ const why: Part = {
           {p.locks.map((x) => <LockLine key={x.id} x={x} />)}
           {p.waits.length > 0 && <Fact k="Waits" t={p.waits.slice(0, 6).join(', ')} s={p.waits.length > 6 ? `and ${p.waits.length - 6} more, until ${p.locks.find((x) => !x.ready)?.n || 'the exam'} is over` : 'Until the exam is over.'} />}
           {p.short.map((x) => <Fact key={x.t.id} k="Tight" c="var(--late)" t={x.t.n} s={`${long(x.m)} are missing before its day. Give it more time, or make it smaller.`} act={<Btn tight onClick={() => openTask(x.t)}>Open</Btn>} />)}
+          {p.eased.map((x) => <Fact key={x.t.id} k="Moved" t={x.t.n} s={`Your own target was ${shortDate(x.t.due!)}. It is now planned ${x.to ? `by ${shortDate(x.to)}` : 'later'}.`} act={<Btn tight onClick={() => openTask(x.t)}>Open</Btn>} />)}
         </ul>
         <details class="rules">
           <summary>The rules, in their order</summary>

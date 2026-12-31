@@ -222,3 +222,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **The bug the browser test found:** a session the student hasn't started slides later with the clock, so a ring set for its start time never came. The fix rings a session once, by its key, even after its start time has passed by a few minutes.
 - **The idea to keep:** a time-based feature needs a test with a fake clock that runs through every minute (`page.clock.runFor`), not one that jumps; jumps hide races between timers.
 - **Try it:** why does the nudge's text say nothing from the plan? What would leak if it said the first session's name, for a student whose plan is locked?
+
+## 29. A date that may move, and one that may not
+
+- **What it is:** a task's due date can be "My own target" (task sheet, or `"own": true` from an AI). If such a task doesn't fit before its date, Cadence moves it and says where to ("Your own target Tue doesn't fit, so it moved to Thu"), and it never jumps the queue as overdue. A real deadline still never moves: it is flagged with what to change.
+- **Where:** `own` in `Task` (`src/model/types.ts`); `fresh`, `eased` and `sayTight` in `src/model/planner.ts`; the chips in `src/ui/forms.tsx`; Week, "How Today decides" and the plan as text show the moved ones.
+- **The idea to keep:** the planner moves the *plan*, not the stored date. The date the student typed stays as they typed it, so nothing changes without their tap, and the plan can still say honestly where the work now lands.
+- **Also:** "Copy for my AI" (Change the plan with AI, then "My AI should know how to do this by itself") puts the instructions and the whole plan, with ids and the time it was copied, in one paste.
+- **Try it:** give a 10-hour task a real deadline two days away, then make it your own target. What changes in Week, and what stays the same in the task itself?

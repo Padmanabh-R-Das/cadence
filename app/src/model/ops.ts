@@ -143,9 +143,9 @@ export function fromLink(s: string): string {
   return '';
 }
 
-export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"name or empty","due":"YYYY-MM-DD","on":"YYYY-MM-DD to fix it to a day","at":"HH:MM","repeat":["mon","wed"],"note":"one line","url":"https://...","needs":["ids of tasks that must come first"]}
+export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"name or empty","due":"YYYY-MM-DD","own":true if the due date is only my own target, not a real deadline,"on":"YYYY-MM-DD to fix it to a day","at":"HH:MM","repeat":["mon","wed"],"note":"one line","url":"https://...","needs":["ids of tasks that must come first"]}
 {"do":"done_task","id":"task id from the plan","title":"its name","minutes":"how long it took, if the student said"}
-{"do":"move_task","id":"...","on":"YYYY-MM-DD","at":"HH:MM, or empty to clear the fixed time","due":"YYYY-MM-DD to change its due date","needs":["ids of tasks that must come first, or [] to clear"]}  (any of these; the task keeps its steps and the time already worked)
+{"do":"move_task","id":"...","on":"YYYY-MM-DD","at":"HH:MM, or empty to clear the fixed time","due":"YYYY-MM-DD to change its due date","own":true or false, whether that date is only my own target,"needs":["ids of tasks that must come first, or [] to clear"]}  (any of these; the task keeps its steps and the time already worked)
 {"do":"remove_task","id":"..."}
 {"do":"task_steps","id":"task id","steps":["one concrete piece of work, starting with a verb"],"done":["those of the steps already done"]}  (2 to 8 steps that replace the ones Cadence guessed)
 {"do":"add_exam","title":"...","subject":"...","date":"YYYY-MM-DD","from":"HH:MM","to":"HH:MM","covers_up_to":"last topic it covers, or empty"}
@@ -274,6 +274,7 @@ export function readOps(list: unknown[], by = 'ai'): Read {
         m: num(o.minutes, 5, 600) || 45,
         s: sub(o.subject)?.id || null,
         due: (o.due as string) || null,
+        own: o.due && o.own === true ? 1 : null,
         pd: (o.on as string) || null,
         pt: isTime(o.at) ? o.at : null,
         rep: rep?.length ? rep : null,
@@ -308,7 +309,8 @@ export function readOps(list: unknown[], by = 'ai'): Read {
     } else if (what === 'move_task') {
       const hasAt = o.at !== undefined && o.at !== null,
         nd = task ? needsIn(o.needs, task.id) : null;
-      if (!task || (!o.on && !o.due && !hasAt && !nd)) {
+      const own = typeof o.own === 'boolean' ? o.own : null;
+      if (!task || (!o.on && !o.due && !hasAt && !nd && own === null)) {
         no('no such task, or no day, time, due date or needs');
         continue;
       }
@@ -320,6 +322,7 @@ export function readOps(list: unknown[], by = 'ai'): Read {
       const f: Record<string, Flat> = {};
       if (o.on) f.pd = String(o.on);
       if (o.due) f.due = String(o.due);
+      if (own !== null) f.own = own ? 1 : null;
       if (hasAt) f.pt = o.at === '' ? null : String(o.at);
       // an hour needs a day: a task without one is fixed to today, unless it repeats
       if (f.pt && !o.on && !task.pd && !task.rep?.length) f.pd = t0;
@@ -334,6 +337,7 @@ export function readOps(list: unknown[], by = 'ai'): Read {
           o.on ? `Move "${task.n}" to ${near(String(o.on), t0)}` : '',
           hasAt ? (o.at === '' ? `${o.on ? 'with' : `Give "${task.n}"`} no fixed time` : `${o.on ? 'at' : `Put "${task.n}" at`} ${o.at}${f.pd === t0 && !o.on ? ' today' : ''}`) : '',
           o.due ? `${o.on || hasAt ? 'and make it' : `Make "${task.n}"`} due ${near(String(o.due), t0)}` : '',
+          own === null ? '' : `${o.on || hasAt || o.due ? 'and call' : 'Call'} its date ${own ? 'your own target' : 'a real deadline'}`,
           after,
         ]
           .filter(Boolean)
@@ -809,6 +813,13 @@ Use only these changes, and leave out fields you don't need. The ids stand in my
 ${COMMANDS}
 
 Never guess a date. If something you need is missing, ask me first.`;
+
+/** One paste for the student's own AI: how to work with Cadence, and the plan as it stands now, with when it was copied. */
+export const forMyAI = (home: string, planNow: string, at: string) => `${guideFor(home)}
+
+MY PLAN NOW
+Copied on ${at}. If I ask about a later day, or this copy is not from today, ask me for a fresh one or open ${home}#text.
+${planNow}`;
 
 /** The open doubts, with what an answer needs. */
 export const doubtsFor = (

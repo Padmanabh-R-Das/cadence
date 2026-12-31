@@ -311,6 +311,19 @@ function Fits({ v }: { v: WeekView }) {
             }
           />
         ))}
+        {p.eased.map((x) => (
+          <Fact
+            key={x.t.id}
+            k="Moved"
+            t={x.t.n}
+            s={`Your own target was ${shortDate(x.t.due!)}. It doesn't fit, so it is now planned ${x.to ? `by ${shortDate(x.to)}` : 'later'}.`}
+            act={
+              <Btn tight onClick={() => openTask(x.t)}>
+                Open
+              </Btn>
+            }
+          />
+        ))}
       </ul>
       {!l.length && !p.short.length && (
         <div class="row">

@@ -1,7 +1,7 @@
 // Working with the student's own AI without a key: the plan as text, a link with changes, and answers to doubts.
 import { describe, expect, it } from 'vitest';
 import { parts } from '../src/data/parts';
-import { doubtsFor, extract, fromLink, guideFor, promptFor, readOps, snapshot } from '../src/model/ops';
+import { doubtsFor, extract, forMyAI, fromLink, guideFor, promptFor, readOps, snapshot } from '../src/model/ops';
 import { blocks } from '../src/model/more';
 import { planText } from '../src/model/parts/plantext';
 import { begin, change, keep, minute, task, world } from './live';
@@ -66,6 +66,16 @@ describe('changes in a link', () => {
     const g = guideFor('https://cadence-today.web.app/');
     expect(g).toContain('https://cadence-today.web.app/#ai=');
     expect(g).not.toMatch(/curl|bridge|firestore|Asha/);
+  });
+  it('one paste carries the instructions and the plan with its ids, its date, and no name', () => {
+    start();
+    const text = planText(world.value, keep(), parts.value, minute(), { reach: 'all', ai: true }),
+      x = forMyAI('https://cadence-today.web.app/', text, '4 Jan 2027, 3:00 pm');
+    expect(x.indexOf('TO CHANGE IT')).toBeLessThan(x.indexOf('MY PLAN NOW'));
+    expect(x).toContain('Copied on 4 Jan 2027, 3:00 pm');
+    expect(x).toContain('Lab record');
+    expect(x).toMatch(/k1/); // the ids, so the AI can name what to change
+    expect(x).not.toMatch(/Asha/);
   });
 });
 

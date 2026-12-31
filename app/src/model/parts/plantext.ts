@@ -42,6 +42,10 @@ export function planText(
     "Can't be finished by its date",
     p.short.map((x) => `${one(x.t.n)}, due ${shortDate(x.t.due!)}: ${long(x.m)} doesn't fit before then${id(x.t.id)}`),
   );
+  part(
+    'Own targets that moved',
+    p.eased.map((x) => `${one(x.t.n)}: my own target was ${shortDate(x.t.due!)}, now ${x.to ? shortDate(x.to) : 'later'}${id(x.t.id)}`),
+  );
   if (o.reach !== 'today') {
     const end = days[days.length - 1].d;
     part(

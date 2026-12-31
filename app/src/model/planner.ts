@@ -102,6 +102,8 @@ export interface Plan {
   waits: string[];
   /** tasks that can't be finished by their date in the chosen hours, with the minutes that are missing */
   short: { t: Task; m: number }[];
+  /** tasks whose own target doesn't fit: the day they are now planned to be done by, or null beyond the plan */
+  eased: { t: Task; to: string | null }[];
   /** the exam for which coding practice waits, or null */
   codeWaits: Dated | null;
   /** minutes a study session really takes this student */
@@ -864,7 +866,8 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
         const R = Math.ceil(x.left / LEN),
           D = taskDays(t),
           over = t.due < d,
-          fresh = over && gap(t.due, d) <= 7, // a week later it is ordinary work again
+          // a week later it is ordinary work again; a target the student set for themselves never jumps the queue
+          fresh = over && !t.own && gap(t.due, d) <= 7,
           // two dates close together: the nearer one goes first
           exam = focus || look().tight?.e || null,
           behind = !!exam && exam.d <= t.due,
@@ -872,11 +875,12 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
           urgent = !over && !isReady(t) && R >= Math.max(1, D);
         if (!(fresh || lock || urgent)) continue;
         const left = `${long(x.left)} of work left`;
+        const due = t.own ? 'Your own target is' : 'It is due';
         const why = over
           ? `It was due ${onDay(t.due, d)}, so it goes first now.`
           : t.due === d
-            ? `It is due today, with ${left}.`
-            : `It is due ${until(d, t.due)}, with ${left}.`;
+            ? `${due} today, with ${left}.`
+            : `${due} ${until(d, t.due)}, with ${left}.`;
         // a long task whose days are only just enough takes its share of each of them: the first day isn't filled with it alone
         const most = over
           ? focus
@@ -1667,7 +1671,27 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       : tasks
           .filter((x) => x.t.due && x.t.due >= today && gap(today, x.t.due) <= far && x.late + x.left >= 5)
           .map((x) => ({ t: x.t, m: Math.round(x.late + x.left) }));
-  return { today, days: out, fits, focus: out[0].focus, locks, waits, short, codeWaits, pace: PACE, missed, reduced };
+  // an own target that doesn't fit is moved, not flagged: to the last day the plan has work for it, if it lies in the plan
+  const eased = short
+    .filter((x) => x.t.own)
+    .map((x) => {
+      const on = out.filter((o) => o.rows.some((r) => r.type === 'session' && r.ref?.[0] === x.t.id)).pop()?.d;
+      return { t: x.t, to: on && on > x.t.due! ? on : null };
+    });
+  return {
+    today,
+    days: out,
+    fits,
+    focus: out[0].focus,
+    locks,
+    waits,
+    short: short.filter((x) => !x.t.own),
+    eased,
+    codeWaits,
+    pace: PACE,
+    missed,
+    reduced,
+  };
 }
 /** A task that can't be finished by its date says so where it stands, not only in a part that may never be opened.
  *  Only a plan that looked far enough ahead knows this, so it is added afterwards: today's plan stays the same however far it looks. */
@@ -1676,8 +1700,15 @@ export function sayTight(p: Plan): Plan {
     const r = p.days.flatMap((o) => o.rows).find((y) => y.type === 'session' && !y.done && y.ref?.[0] === x.t.id);
     if (r && !r.why?.includes("doesn't fit")) r.why = `${r.why ? r.why + ' ' : ''}${tight(x.m, x.t.due!, p.today)}`;
   }
+  for (const x of p.eased) {
+    const r = p.days.flatMap((o) => o.rows).find((y) => y.type === 'session' && !y.done && y.ref?.[0] === x.t.id);
+    if (r && !r.why?.includes('so it moved')) r.why = eased(x.t.due!, x.to, p.today);
+  }
   return p;
 }
+/** What a task says whose own target doesn't fit: where it moved, and that the date was the student's own. */
+export const eased = (due: string, to: string | null, today: string) =>
+  `Your own target ${due === today ? 'today' : onDay(due, today)} doesn't fit, so it moved${to ? ` to ${onDay(to, today).replace(/^on /, '')}` : ' later'}.`;
 /** What a task that can't be finished by its date says, with what can be done about it. */
 export const tight = (m: number, due: string, today: string) =>
   `${long(m)} of it doesn't fit before ${due === today ? 'the end of today' : onDay(due, today).replace(/^on /, '')}: give it more study time, move its date, or make it smaller.`;

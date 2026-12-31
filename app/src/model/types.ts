@@ -101,6 +101,8 @@ export interface Task extends Item {
   /** minutes already spent */
   x?: number | null;
   due?: string | null;
+  /** 1: the due date is the student's own target, not a real deadline, so Cadence may move it when it doesn't fit */
+  own?: 1 | null;
   /** the time it is due, "HH:MM" */
   dt?: string | null;
   /** not before this day */

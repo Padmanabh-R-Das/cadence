@@ -74,7 +74,7 @@ function Menu() {
           onClick={() => openAI()}
         />
         <Item t="My plan as text" s="To copy, to send, or for your AI to read" onClick={() => openPlanText()} />
-        <Item t="Phone reminders" s="Put exams and study times in your calendar" onClick={openRemind} />
+        <Item t="Phone reminders" s="A ring on this device, or in your calendar" onClick={openRemind} />
         <Item t="History" s="See what changed, and take it back" onClick={() => openSheet('History', () => <Hist />)} />
         <Item
           t="Look and sound"

@@ -93,3 +93,17 @@ it('add_task and move_task take "needs", and the plan keeps that order', () => {
   S.undo(b);
   expect(S.world.value.tasks.find((t) => t.id === rep.id)!.nd).toEqual(['tk-exp']);
 });
+
+it('an AI can say a date is only an own target, and take that back, each with an Undo', () => {
+  const r = readOps([{ do: 'add_task', title: 'Read chapter 4', minutes: 40, due: '2027-01-22', own: true }]);
+  expect(r.ok[0].changes[0].f).toMatchObject({ due: '2027-01-22', own: 1 });
+  expect(readOps([{ do: 'add_task', title: 'Read chapter 5', due: '2027-01-22' }]).ok[0].changes[0].f.own).toBeNull();
+  apply([{ do: 'move_task', id: 'tk3', due: '2027-01-21', own: true }]);
+  expect(S.world.value.tasks.find((t) => t.id === 'tk3')).toMatchObject({ due: '2027-01-21', own: 1 });
+  const m = readOps([{ do: 'move_task', id: 'tk3', own: false }]);
+  expect(m.ok[0].say).toBe('Call its date a real deadline');
+  const id = apply([{ do: 'move_task', id: 'tk3', own: false }]);
+  expect(S.world.value.tasks.find((t) => t.id === 'tk3')!.own ?? null).toBeNull();
+  S.undo(id);
+  expect(S.world.value.tasks.find((t) => t.id === 'tk3')!.own).toBe(1);
+});

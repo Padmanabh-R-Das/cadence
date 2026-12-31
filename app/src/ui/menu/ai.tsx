@@ -3,10 +3,13 @@ import { signal } from '@preact/signals';
 import { bridge, cloud, loadCloud, user } from '../../data/account';
 import { accountsOn, REST } from '../../config';
 import { fromAI } from '../../data/changes';
-import { plan } from '../../data/plan';
+import { more } from '../../data/more';
+import { parts } from '../../data/parts';
+import { minute, plan } from '../../data/plan';
+import { planText } from '../../model/parts/plantext';
 import { change, newId, today, world } from '../../data/store';
 import { iso, shortDate } from '../../model/dates';
-import { COMMANDS, doubtsFor, extract, guideFor, promptFor, readOps, snapshot, type Read } from '../../model/ops';
+import { COMMANDS, doubtsFor, extract, forMyAI, guideFor, promptFor, readOps, snapshot, type Read } from '../../model/ops';
 import type { DoubtLine } from '../../model/parts/small';
 import { openSignIn } from '../account';
 import { openPlanText } from '../plan-text';
@@ -201,9 +204,28 @@ function Agent() {
       <Btn
         kind="main"
         wide
+        onClick={async () =>
+          say(
+            (await copy(
+              forMyAI(
+                home,
+                planText(world.value, plan.value, parts.value, minute.value, { reach: 'all', ai: true, finds: more.value.finds }),
+                new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
+              ),
+            ))
+              ? 'Copied: the instructions and your plan. Paste them into your AI.'
+              : 'Copying was blocked by your browser.',
+          )
+        }
+      >
+        Copy for my AI
+      </Btn>
+      <p class="soft small">The instructions and your whole plan in one paste, with its ids, so it can name what to change.</p>
+      <Btn
+        wide
         onClick={async () => say((await copy(guideFor(home))) ? 'Copied. Give it to your AI' : 'Copying was blocked by your browser.')}
       >
-        Copy the instructions
+        Only the instructions
       </Btn>
       <ul class="stack tight">
         <li class="say">
