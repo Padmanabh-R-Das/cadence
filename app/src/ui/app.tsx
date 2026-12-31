@@ -20,7 +20,7 @@ import { phone } from './phone';
 import './phone.css';
 import { flipSound, soundOn } from './sound';
 import { Today } from './today';
-import { Tour } from './tour';
+import { offerTour, Tour } from './tour';
 import { Welcome } from './welcome';
 import { minute } from '../data/plan';
 
@@ -144,6 +144,14 @@ export function App() {
     dark.addEventListener('change', set);
     return () => dark.removeEventListener('change', set);
   }, [theme]);
+  // the first visit to each part: two or three cards about it, once (Today has its own, from the wheel)
+  const at = tab.value,
+    planned = hasPlan.value;
+  useEffect(() => {
+    if (!planned || at === 'today') return;
+    const t = setTimeout(() => offerTour(at), 900);
+    return () => clearTimeout(t);
+  }, [at, planned]);
   if (!ready.value) return null;
   const over = (
     <>

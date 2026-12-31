@@ -25,7 +25,7 @@ let ctx: AudioContext | null = null,
   noise: AudioBuffer | null = null;
 export function ticking(hour = false) {
   try {
-    navigator.vibrate?.(hour ? 9 : 4);
+    if (navigator.userActivation?.hasBeenActive ?? true) navigator.vibrate?.(hour ? 9 : 4); // before the first tap Chrome refuses, with an error
   } catch {
     /* fine */
   }

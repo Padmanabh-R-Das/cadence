@@ -3,7 +3,8 @@
 import { signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { setMe } from '../data/actions';
-import { world } from '../data/store';
+import { today, world } from '../data/store';
+import { partsOn } from '../model/parts/settle';
 import { Btn, closeSheet, openSheet, Switch } from './kit';
 import { GROUPS, PARTS, type Part } from './parts';
 import { innerPage, phone, showPart } from './phone';
@@ -13,7 +14,32 @@ export const opened = signal('');
 /** The part whose page is still in sight while the leaf turns back. */
 const seen = signal('');
 const hidden = () => new Set(((world.value.me as unknown as { hid?: string[] | null }).hid || []) as string[]);
-const shown = () => PARTS.filter((p) => !hidden().has(p.id));
+const shown = () => {
+  const first = partsOn(world.value, today.value);
+  return PARTS.filter((p) => !hidden().has(p.id) && (!first || first.has(p.id)));
+};
+/** In the first week: the parts still to come, each with one line on what it does. One tap opens any of them now. */
+const Later = () => {
+  const first = partsOn(world.value, today.value);
+  const l = first ? PARTS.filter((p) => !first.has(p.id) && !hidden().has(p.id)) : [];
+  if (!l.length) return null;
+  return (
+    <details class="later-parts">
+      <summary>More parts, and what each does ({l.length})</summary>
+      <p class="soft">They arrive one by one this week. Open any of them now if you like.</p>
+      <ul class="list">
+        {l.map((p) => (
+          <li key={p.id}>
+            <button type="button" class="later-part" onClick={() => openPart(p.id)}>
+              <b>{p.n}</b>
+              <small class="soft">{p.what}</small>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+};
 export function openPart(id: string) {
   if (phone.value && id) showPart('today', 'parts');
   opened.value = id;
@@ -43,6 +69,7 @@ const Groups = ({ of }: { of: number[] }) => (
           {l.map((p) => (
             <Entry key={p.id} p={p} />
           ))}
+          {g === 3 && <Later />}
           {g === 3 && (
             <button
               type="button"

@@ -158,3 +158,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why the fix works:** a sticky element sticks at the top of the scrolling box's content area, below its top padding, so whatever scrolls passes through that padding above it. The box now has no top padding; the title holds that space as its own padding, so it starts at the very top and covers everything under it. Only the title is sticky now.
 - **The idea to keep:** a sticky header must start at the very edge of its scrolling box, or the box's padding becomes a window above it.
 - **Try it:** give `.in-sheet` a top padding of 20 px again and scroll History. Where does the text appear?
+
+## 21. A tour card on a phone pointed at something nobody could see
+
+- **What was wrong:** on a phone the first-steps card "Add one real thing" was passed over without being shown, and most part tours (Week, Subjects, Practice, Star map) showed no cards at all. A tall target, like the whole Star map, left the card no place to sit except on top of it.
+- **Where:** `src/ui/tour.tsx` and the new `src/ui/pick.ts`.
+- **Why the fix works:** `document.querySelector` returns the first match in the page, even one with no size: on a phone that is the hidden sidebar's Add, or a part of the page the phone is not showing. `pick()` tries each selector in the order written and takes the first one on screen. A stop can now name the phone part it needs (`page`, `part`), and a stop that waits for the student looks again for a few seconds, because the clock is still drawing just after Start. A target taller than half the screen is pointed at by its top only.
+- **The idea to keep:** "it exists in the page" and "the student can see it" are different questions. Ask the second.
+- **Try it:** in `pick()`, drop the size check and open the app at 360 px wide. Which card goes missing first?

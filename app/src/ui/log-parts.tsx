@@ -220,7 +220,7 @@ const youDial = (big?: boolean) => {
 export const you: Part = {
   id: 'you', g: 3, n: 'Only you can do',
   what: 'Small things no planner can do for you: pay a fee, ask a teacher, sign a form. With a day, and a word on why.',
-  line: () => { const l = mine(), x = l[0]; return !x ? 'Nothing waits' : x.left != null && x.left < 0 ? 'One asks: is it done?' : x.left != null ? `${cut(x.n, 20)}, ${x.left ? near(x.by!, today.value) : 'today'}` : many(l.length, 'thing'); },
+  line: () => { const l = mine(), x = l[0]; return !x ? 'Fees, forms, a word with a teacher' : x.left != null && x.left < 0 ? 'One asks: is it done?' : x.left != null ? `${cut(x.n, 20)}, ${x.left ? near(x.by!, today.value) : 'today'}` : many(l.length, 'thing'); },
   key: () => (mine().some((x) => x.left != null) ? 'The bar is the next 30 days, today at its left end. The number in a dot is the days left, and 0 is a day that is here or has passed.' : 'One mark for each thing that waits for you. With a day it becomes a dot that shows the days left.'),
   small: () => <Small>{youDial()}</Small>,
   big: () => { const n = mine().length; return <Big label="Only you can do" a={n ? String(n) : 'None'} b={n === 1 ? 'waits for you' : n ? 'wait for you' : 'waiting'}>{youDial(true)}</Big>; },
@@ -364,7 +364,7 @@ function PocPage(): JSX.Element {
 export const poc: Part = {
   id: 'poc', g: 1, n: 'POC, your planner',
   what: 'POC means point of contact: the one who knows your whole plan. Each day it says the one thing that matters most. It works by fixed rules, and your own AI can speak here too.',
-  line: () => { const c = call(), r = open()[0]; return c.about === 'exam' ? 'Exam day. Keep it light' : c.about === 'off' ? 'A day off' : c.about === 'start' ? 'Add your first subject' : r ? `First: ${cut(r.n, 24)}` : 'Nothing more for today'; },
+  line: () => { const c = call(), r = open()[0]; return c.about === 'exam' ? 'Exam day. Keep it light' : c.about === 'off' ? 'A day off' : c.about === 'start' ? 'Add your first subject' : r ? `Your planner: first, ${cut(r.n, 18)}` : 'Nothing more for today'; },
   key: () => (work().length ? 'One piece for each thing it planned today. A full green piece is finished.' : 'When something is planned for today, each thing is one piece.'),
   small: () => <Small><Pieces l={pieces()} /><Dot a={0} r={0} s={9} c="var(--sun)" /></Small>,
   big: () => { const n = open().length; return <Big label="Today's planned work" a={n ? String(n) : work().length ? 'Done' : 'Free'} b={n ? (n === 1 ? 'thing left' : 'things left') : 'for today'}><Pieces big l={pieces()} /></Big>; },

@@ -288,8 +288,9 @@ body.float { background: var(--card); margin: 0; overflow: hidden; } .mini.out {
 }
 
 /* the first look around */
+.later-parts { margin: 8px 0 4px; } .later-parts summary { cursor: pointer; color: var(--act); font-weight: 600; padding: 6px 0; } .later-part { display: grid; gap: 2px; padding: 8px 0; text-align: left; width: 100%; }
 .settle { margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); } .settle p { margin: 0 0 6px; } .settle .row { gap: 6px; flex-wrap: wrap; }
-.tour { position: fixed; inset: 0; z-index: 20; } .spot { position: absolute; border-radius: 16px; box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--shade) 76%, transparent), 0 0 0 2px var(--sun); transition: all .3s cubic-bezier(.3, .8, .2, 1); } .spot.round { border-radius: 50%; }
+.tour { position: fixed; inset: 0; z-index: 20; } .tour.doing, .tour.doing .spot { pointer-events: none; } .tour.doing .tour-card { pointer-events: auto; } .spot { position: absolute; border-radius: 16px; box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--shade) 76%, transparent), 0 0 0 2px var(--sun); transition: all .3s cubic-bezier(.3, .8, .2, 1); } .spot.round { border-radius: 50%; }
 .tour-card { position: absolute; width: min(340px, calc(100vw - 24px)); padding: 16px 16px 12px 20px; border-radius: 16px; background: var(--hi), var(--card); box-shadow: 0 0 0 1px var(--rim), var(--lift-big); } .tour-card p { margin: 5px 0 12px; line-height: 1.42; }
 .tour-dots { display: flex; gap: 6px; } .tour-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--rim); transition: width .2s; } .tour-dots i.at { width: 22px; background: var(--sun); }
 

@@ -302,7 +302,7 @@ export function glide(f: () => void) {
 }
 export const buzz = () => {
   try {
-    navigator.vibrate?.(12);
+    if (navigator.userActivation?.hasBeenActive ?? true) navigator.vibrate?.(12); // before the first tap Chrome refuses, with an error
   } catch {
     /* fine */
   }

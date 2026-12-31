@@ -13,6 +13,7 @@ import { PageSwitch, partOf, phone } from './phone';
 import { begin, close, goOn, large, restOf, stepsOf } from './live';
 import { backToNow, colourOf } from './wheel';
 import { DESK, view } from './size';
+import { SettleRow } from './settle';
 import { Stage } from './stage';
 import { openMove } from './move';
 import { openPlanText } from './plan-text';
@@ -435,6 +436,7 @@ export function HourList() {
           can change this in Study times.
         </p>
       )}
+      <SettleRow />
       <div class="row">
         <Btn tight onClick={() => openDay(p.today)}>
           Change today

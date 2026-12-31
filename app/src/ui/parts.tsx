@@ -82,7 +82,7 @@ const floorDial = (big?: boolean) => {
 const floor: Part = {
   id: 'floor', g: 0, n: 'Floor',
   what: 'The least that counts. On a bad day do only this, and the day is kept.',
-  line: () => { const f = least(); return f.done ? 'Kept for today' : f.row ? `${long(f.m)} keep the day` : 'Nothing is asked today'; },
+  line: () => { const f = least(); return f.done ? 'Kept for today' : f.row ? `The least that keeps the day: ${long(f.m)}` : 'Nothing is asked today'; },
   key: () => 'One piece for each day of this week. Full: the day counted. Grey is an exam or a day off, and is never held against you.',
   small: () => <Small>{floorDial()}</Small>,
   big: () => { const f = least(); return <Big label="The floor this week" a={f.done ? 'Kept' : f.row ? long(f.m) : 'Free'} b={f.done ? 'today counts' : f.row ? 'keep today' : 'today'}>{floorDial(true)}</Big>; },

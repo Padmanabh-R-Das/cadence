@@ -39,7 +39,7 @@ export const results: Part = {
   what: 'What really moved: problems you solved alone, a rating, marks, a milestone reached. Never ticks, and never hours.',
   line: () => {
     const x = moves.value[0];
-    return !x ? 'The first one comes' : x.n.length > 27 ? `${x.n.slice(0, 26).trimEnd()}…` : x.n;
+    return !x ? 'Your first marks will show here' : x.n.length > 27 ? `${x.n.slice(0, 26).trimEnd()}…` : x.n;
   },
   key: () =>
     'The bar is the last thirty days, today at its right end. Each dot is a result, in the colour of its line.',
