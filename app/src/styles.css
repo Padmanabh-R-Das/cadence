@@ -288,6 +288,7 @@ body.float { background: var(--card); margin: 0; overflow: hidden; } .mini.out {
 }
 
 /* the first look around */
+.settle { margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); } .settle p { margin: 0 0 6px; } .settle .row { gap: 6px; flex-wrap: wrap; }
 .tour { position: fixed; inset: 0; z-index: 20; } .spot { position: absolute; border-radius: 16px; box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--shade) 76%, transparent), 0 0 0 2px var(--sun); transition: all .3s cubic-bezier(.3, .8, .2, 1); } .spot.round { border-radius: 50%; }
 .tour-card { position: absolute; width: min(340px, calc(100vw - 24px)); padding: 16px 16px 12px 20px; border-radius: 16px; background: var(--hi), var(--card); box-shadow: 0 0 0 1px var(--rim), var(--lift-big); } .tour-card p { margin: 5px 0 12px; line-height: 1.42; }
 .tour-dots { display: flex; gap: 6px; } .tour-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--rim); transition: width .2s; } .tour-dots i.at { width: 22px; background: var(--sun); }
@@ -383,14 +384,17 @@ audio { width: 100%; } .code-in { font: var(--t2)/1.5 ui-monospace, monospace; }
 dialog { color: inherit; }
 .sheet { border: 0; padding: 0; background: var(--card); width: 100%; max-width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: 16px 16px 0 0; overflow: hidden; box-shadow: 0 0 0 1px var(--line), var(--lift-big); }
 .sheet > .in-sheet { max-height: 92dvh; overflow: auto; overscroll-behavior: contain; scroll-padding: 70px 0 20px; }
-.sheet > .in-sheet::before { content: ''; display: block; width: 38px; height: 4px; border-radius: 2px; background: var(--rim); margin: 2px auto 0; }
+.sheet > .in-sheet::before { content: ''; display: block; width: 38px; height: 4px; border-radius: 2px; background: var(--rim); margin: 10px auto 0; }
 .sheet::backdrop { background: var(--shade); animation: fade .2s; }
 @keyframes fade { from { opacity: 0; } }
 .sheet[open] { animation: up .28s cubic-bezier(.2, .85, .25, 1); }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
 .sheet > .in-sheet > header + * { padding-top: 3px; }
-.sheet > .in-sheet { padding: 8px 20px calc(env(safe-area-inset-bottom) + 24px); }
-.sheet header { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; background: var(--card); z-index: 2; padding: 10px 0 8px; }
+.sheet > .in-sheet { padding: 0 20px calc(env(safe-area-inset-bottom) + 24px); }
+.sheet header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0 8px; }
+/* Only the panel's own title stays put. It starts at the very top of the scrolling box (the box has no top padding; the title
+   holds that space itself), so nothing that scrolls can show above it. */
+.sheet > .in-sheet > header { position: sticky; top: 0; background: var(--card); z-index: 2; }
 .sheet header .icon { margin-right: -10px; }
 .menu > li > button { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; width: 100%; min-height: 58px; padding: 9px 0; border-top: 1px solid var(--line); font-weight: 600; }
 .menu > li > button:has(> svg:first-child) { grid-template-columns: 26px minmax(0, 1fr) auto; } .menu > li > button > svg:first-child { color: var(--soft); }
@@ -496,7 +500,7 @@ dialog { color: inherit; }
   .card { padding-inline: 24px; }
   .sheet { margin: 12px 12px 12px auto; width: 468px; max-width: 94vw; border-radius: 16px; height: calc(100dvh - 24px); max-height: none; } .sheet > .in-sheet { height: 100%; max-height: none; }
   .sheet::backdrop { background: color-mix(in srgb, var(--shade) 55%, transparent); }
-  .sheet > .in-sheet { padding: 14px 28px 30px; }
+  .sheet > .in-sheet { padding: 0 28px 30px; } .sheet > .in-sheet > header { padding-top: 24px; }
   .sheet > .in-sheet::before { display: none; }
   @keyframes up { from { transform: translateX(40px); opacity: 0; } }
   .tiles { grid-template-columns: 1fr 1fr; gap: 16px; }
