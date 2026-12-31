@@ -129,11 +129,12 @@ export function likeOf<T extends { n: string }>(title: string, l: T[]): T | null
 }
 
 /** An AI can send its changes as a link: the changes stand behind "#ai=" and never leave the browser that opens it. */
-const LINK = /#ai=([^\s"'<>`]+)/;
+// an apostrophe stays in: encodeURIComponent leaves it as it is, so "It's" in a title must not cut the link short
+const LINK = /#ai=([^\s"<>`]+)/;
 export function fromLink(s: string): string {
   const m = s.match(LINK);
   if (!m || m[1].length > 60000) return '';
-  for (const x of [m[1], m[1].replace(/[).,\]]+$/, '')])
+  for (const x of [m[1], m[1].replace(/[).,\]']+$/, ''), m[1].replace(/'.*$/, '')])
     try {
       const t = decodeURIComponent(x);
       if (/^\s*[[{]/.test(t) && /[\]}]\s*$/.test(t)) return t;
@@ -804,7 +805,7 @@ ${DATA}
 TO CHANGE IT
 You never change it yourself. Tell me in 2 to 4 short lines what you would change and why. Then give me one link, on a line of its own:
 ${home}#ai=CHANGES
-CHANGES is this JSON, percent-encoded as encodeURIComponent does it:
+CHANGES is this JSON, percent-encoded as encodeURIComponent does it, with each ' written as %27:
 {"cadence":1,"changes":[ ... ]}
 I open the link, Cadence shows me every change, and nothing happens until I tap Apply. I can undo it afterwards.
 If the link would be longer than 6000 characters, or you can't encode it, give me the JSON in one code block instead.

@@ -51,6 +51,14 @@ describe('changes in a link', () => {
     for (const s of [url(list), `Here you go: ${url(list)}.`, `[Open](${url(list)})`, url(list.changes)])
       expect(readOps(extract(s)!).ok[0].say).toBe('Add "Read “OS” 50% & more, (ch 2)"');
   });
+  it("an apostrophe in a title or a step doesn't break it, encoded or not (D13)", () => {
+    start();
+    const l = { cadence: 1, changes: [{ do: 'add_task', title: "It's my lab", minutes: 30 }, { do: 'task_steps', id: 'k1', steps: ["Write the aim, it's short", 'Draw the circuit'] }] };
+    for (const s of [url(l), url(l).replace(/'/g, '%27'), `Open this: ${url(l)}.`, `<a href='${url(l).replace(/'/g, '%27')}'>open</a>`]) {
+      const r = readOps(extract(s)!);
+      expect(r.ok.map((x) => x.say)).toEqual(['Add "It\'s my lab"', 'Steps of "Lab record": 1. Write the aim, it\'s short 2. Draw the circuit']);
+    }
+  });
   it('a damaged link gives nothing', () => {
     for (const s of ['#ai=', '#ai=%7B%22do', '#ai=%', '#ai=hello', 'https://x.y/#text', '#ai=' + 'a'.repeat(70000)])
       expect([fromLink(s), extract(s)]).toEqual(['', null]);

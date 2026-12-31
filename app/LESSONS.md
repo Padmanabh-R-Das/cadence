@@ -254,3 +254,9 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **How a star gets its area:** from the words of its own name first, then its line, then its goal. A star whose words match nothing is "Other"; nothing is guessed.
 - **Later phases (not built):** 2. each area its own sector of the ring, with how much of it is lit; 3. for an area with no stars, a few first stars to add, from the curriculum of the student's branch; 4. areas for ECE, IT and AI and Data Science, not only CSE; 5. an AI or the student can set a star's area by hand when the words get it wrong.
 - **Try it:** why does "35 problems solved" count as DSA even though its goal is an internship?
+
+## 33. The apostrophe that cut a link (D13)
+
+- **What was wrong:** a change link from an AI (`#ai=…`) with "It's" in a task title or a step opened nothing. `encodeURIComponent` leaves an apostrophe as it is, and the pattern that finds the link stopped at the first apostrophe. The D list said this was fixed on 29 Dec; the regression check showed it wasn't.
+- **Where:** `LINK` and `fromLink` in `src/model/ops.ts`; the instructions for the AI now also ask for `'` as `%27`.
+- **The idea to keep:** a check list of old fixes is only worth something if each line is an automatic test. This one now is (`withai.test.ts`, "an apostrophe in a title or a step").
