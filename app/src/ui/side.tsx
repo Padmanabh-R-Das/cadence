@@ -19,6 +19,7 @@ export const SAVED = {
   saving: 'Saving…',
   offline: 'Offline, saved here',
   refused: 'Not saved online',
+  locked: 'Locked: type your code',
 };
 const left = (n: number) => (n === 0 ? 'Today' : `${n} d`);
 export function Side({ tabs, at, small, add }: { tabs: readonly (readonly [string, string])[]; at: string; small: boolean; add: () => void }) {

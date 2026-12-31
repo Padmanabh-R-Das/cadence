@@ -1,6 +1,6 @@
 // Backup, account and deletion.
 import { signal } from '@preact/signals';
-import { cloud, user } from '../../data/account';
+import { cloud, lockOn, user } from '../../data/account';
 import { setMe } from '../../data/actions';
 import { durable } from '../../data/local';
 import { fromBackup } from '../../data/merge';
@@ -23,7 +23,7 @@ export async function restore(e: Event) {
         b,
         Object.fromEntries(
           Object.values(items)
-            .filter((x) => x && x.id && x.k)
+            .filter((x) => x && x.id && x.k && x.k !== 'lock') // a lock comes from the account, never from a file
             .map((x) => [x.id, x.url && !/^https:\/\//.test(String(x.url)) ? { ...x, url: undefined } : x]),
         ),
       ]);
@@ -50,7 +50,7 @@ export function Data() {
         buckets: Object.fromEntries(
           Object.entries(buckets.value).map(([k, v]) => [
             k,
-            Object.fromEntries(Object.entries(v).filter(([id, x]) => id !== 'bridge' && !x.del)),
+            Object.fromEntries(Object.entries(v).filter(([id, x]) => id !== 'bridge' && id !== 'lock' && !x.del)),
           ]),
         ),
       }),
@@ -99,6 +99,7 @@ export function Data() {
           />
         </div>
       )}
+      {u && <Lock />}
       <a class="btn wide" href="privacy.html" target="_blank" rel="noopener">
         What is stored, and who can see it
       </a>
@@ -192,5 +193,99 @@ export function Data() {
         </div>
       )}
     </div>
+  );
+}
+
+// ── locking the plan ─────────────────────────────────────────────────────
+const lk = signal<{ busy: boolean; code: string; copied: string; err: string }>({ busy: false, code: '', copied: '', err: '' });
+/**
+ * Lock my plan: everything is sealed on this device with a code only the student keeps, so the database holds no readable
+ * plan, and nobody who runs Cadence can read it. Off unless the student turns it on.
+ */
+function Lock() {
+  const x = lk.value,
+    c = cloud.value,
+    on = lockOn.value;
+  const run = async (f: () => Promise<unknown>) => {
+    lk.value = { ...x, busy: true, err: '' };
+    try {
+      await f();
+    } catch (e) {
+      lk.value = { ...lk.value, busy: false, err: (e as Error).message };
+      return;
+    }
+    lk.value = { ...lk.value, busy: false };
+  };
+  if (x.code)
+    return (
+      <div class="stack tight lock-code">
+        <b>Your plan is locked. This is its code:</b>
+        <p class="code-big">{x.code}</p>
+        <small class="soft">
+          Write it on paper or keep it in a password manager. A new phone or laptop asks for it once. Without it, a new device
+          can't open your plan, and nobody, not even Cadence, can bring it back. This device keeps working without it.
+        </small>
+        <label class="field">
+          <span>Type its last four letters, to show it is kept</span>
+          <input class="in" maxLength={4} value={x.copied} onInput={(e) => (lk.value = { ...x, copied: (e.target as HTMLInputElement).value.toUpperCase() })} />
+        </label>
+        <Btn kind="main" disabled={x.copied !== x.code.slice(-4)} onClick={() => (lk.value = { busy: false, code: '', copied: '', err: '' })}>
+          I have kept it
+        </Btn>
+      </div>
+    );
+  return (
+    <div class="stack tight">
+      <div class="row apart keep">
+        <span class="grow">
+          <b>Lock my plan</b>
+          <br />
+          <small class="soft">
+            {on
+              ? 'Locked. Your plan is sealed on your devices before it is saved, so nobody who runs Cadence can read it.'
+              : 'Seal your plan on your own devices before it is saved, with a code only you keep. Then nobody who runs Cadence can read it. A full copy is kept here first, and the lock stays only if every item comes back exactly.'}
+          </small>
+        </span>
+      </div>
+      {x.err && <p class="field-err" role="alert">{x.err}</p>}
+      {!on ? (
+        <Btn wide disabled={x.busy} onClick={() => run(async () => { const code = await c!.lockPlan(); lk.value = { busy: false, code, copied: '', err: '' }; })}>
+          {x.busy ? 'Locking, and checking every item…' : 'Lock my plan'}
+        </Btn>
+      ) : (
+        <Btn wide kind="bare" disabled={x.busy} onClick={() => run(async () => { await c!.removeLock(); say('The lock is off. Your plan is saved as plain text again.'); })}>
+          {x.busy ? 'Taking the lock off…' : 'Take the lock off'}
+        </Btn>
+      )}
+    </div>
+  );
+} // prettier-ignore
+
+/** A device that doesn't have the code yet: it asks once. */
+const code = signal(''),
+  bad = signal('');
+export function Unlock() {
+  return (
+    <form
+      class="stack tight"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const ok = await cloud.value!.unlockPlan(code.value);
+        if (ok) {
+          closeSheet(true);
+          say('Opened. This device keeps the key now.');
+        } else bad.value = "That code doesn't open this plan. Check each group of four.";
+      }}
+    >
+      <p>Your plan is locked. Type its code once, and this device opens it from now on.</p>
+      <label class="field">
+        <span>The code</span>
+        <input class="in" autocomplete="off" spellcheck={false} placeholder="ABCD-EFGH-…" onInput={(e) => (code.value = (e.target as HTMLInputElement).value)} />
+      </label>
+      {bad.value && <p class="field-err" role="alert">{bad.value}</p>}
+      <Btn kind="main" type="submit">
+        Open my plan
+      </Btn>
+    </form>
   );
 }

@@ -31,6 +31,7 @@ import {
   deleteField,
   doc,
   getDocsFromServer,
+  getDocFromServer,
   collection,
   initializeFirestore,
   onSnapshot,
@@ -48,9 +49,10 @@ import {
 import { emulator, firebaseConfig, SCHEMA } from '../config';
 import { addDays, dayOf } from '../model/dates';
 import type { Buckets, Item } from '../model/types';
-import { bridge, checked, rememberSignedIn, state, user } from './account';
-import { read, write } from './local';
+import { bridge, checked, lockOn, rememberSignedIn, state, user } from './account';
+import { read, remove, write } from './local';
 import { joinGuest, keepable } from './merge';
+import { isSealed, keepKey, keyFrom, LOCK_ID, lockItem, newCode, newSalt, openAll, opens, same, seal, sealAll, takeKey, type LockItem } from './lock';
 import * as store from './store';
 import { forget } from './store';
 
@@ -179,7 +181,16 @@ let stops: Unsubscribe[] = [],
   timer = 0,
   refused = false,
   current = '',
-  known = false;
+  known = false,
+  /** the plan's lock, as the server holds it (setup's "lock" item), and this device's key for it */
+  lockSeen: LockItem | null = null,
+  key: CryptoKey | null = null,
+  lockedOut = false,
+  /** the buckets' answers are taken one after another, since opening a sealed one takes a moment */
+  chain: Promise<void> = Promise.resolve();
+const KEYNAME = () => `${current}:lock-key`;
+/** Sealing applies once the plan is locked and this device holds the key. */
+const sealing = () => !!(key && lockSeen);
 /** Remembers that this account had a plan online, so that its disappearance means it was deleted. */
 const KNOWN = () => `${current}:known`;
 const ref2 = (who: string, b: string) => doc(db, 'users', who, 'b', b);
@@ -213,6 +224,16 @@ function listen(b: string) {
       (s) => {
         if (s.metadata.fromCache && !s.exists()) return;
         if (s.metadata.hasPendingWrites) return;
+        const who = current;
+        chain = chain.then(() => (current === who ? got(b, s) : undefined)).catch(() => {});
+      },
+      () => {
+        state.value = navigator.onLine ? 'refused' : 'offline';
+      },
+    ),
+  );
+}
+async function got(b: string, s: { exists: () => boolean; data: () => unknown }) {
         const v = s.data() as { v?: number; items?: unknown } | undefined;
         if (v?.v && v.v > SCHEMA) {
           state.value = 'refused';
@@ -229,17 +250,25 @@ function listen(b: string) {
             return;
           }
         }
-        cloud[b] = clean(v?.items);
+        const raw = (v?.items || {}) as Record<string, unknown>;
+        if (b === 'setup') {
+          lockSeen = (raw[LOCK_ID] as LockItem | undefined)?.check ? (raw[LOCK_ID] as LockItem) : null;
+          lockOn.value = !!lockSeen;
+        }
+        let items: Record<string, unknown>;
+        try {
+          items = await openAll(key, raw);
+        } catch {
+          // a locked plan, and this device has no key for it yet (or an old one): it waits for the code, and sends nothing
+          lockedOut = true;
+          state.value = 'locked';
+          return;
+        }
+        cloud[b] = clean(items);
         arrived.add(b);
         if (!holding) store.receive(b, cloud[b]);
         settle();
         push();
-      },
-      () => {
-        state.value = navigator.onLine ? 'refused' : 'offline';
-      },
-    ),
-  );
 }
 /**
  * The account's first row has vanished. Only if the account itself is gone does this device let go of the plan.
@@ -278,6 +307,10 @@ async function gone() {
 }
 function settle() {
   if (refused) return;
+  if (lockedOut) {
+    state.value = 'locked';
+    return;
+  }
   const left = store.waiting().length;
   state.value = !navigator.onLine
     ? 'offline'
@@ -293,7 +326,7 @@ function push(soon = false) {
   timer = window.setTimeout(send, soon ? 0 : 900);
 }
 async function send() {
-  if (sending || !current || refused || holding || doubting) return;
+  if (sending || !current || refused || holding || doubting || lockedOut) return;
   for (const p of store.waiting()) listen(p.b); // an older or a later month than the usual ones
   const all = store.waiting().filter((p) => arrived.has(p.b));
   if (!all.length) {
@@ -318,23 +351,42 @@ async function send() {
         // a plan that was deleted elsewhere is never started again by what this device still had to say
         if (known && !restoring && !(b === 'setup' ? s : await tx.get(ref('setup'))).exists())
           throw Object.assign(new Error('gone'), { code: 'gone' });
-        const now = clean(s.data()?.items),
+        const raw = (s.data()?.items || {}) as Record<string, unknown>,
+          now = clean(await openAll(key, raw)),
+          seals = sealing() && !(b === 'setup' && mine.every((p) => p.id === LOCK_ID)),
           items: Record<string, Record<string, unknown>> = {};
         if (Number(s.data()?.v || 0) > SCHEMA) throw Object.assign(new Error('newer'), { code: 'permission-denied' });
+        const whole = new Map<string, Record<string, unknown>>();
         for (const p of mine) {
           const f = keepable(p, now[p.id]);
           if (!Object.keys(f).length) continue;
           if (now[p.id]) now[p.id] = { ...now[p.id], ...f } as Item; // the next edit of the same field builds on this one
+          if (seals && !(b === 'setup' && p.id === LOCK_ID)) {
+            // a sealed item is written whole: the server can't merge fields it can't read
+            const x = { ...(whole.get(p.id) || now[p.id] || {}), ...f } as Record<string, unknown>;
+            for (const k of Object.keys(x)) if (x[k] == null) delete x[k];
+            x.u = Math.max(Number(x.u) || 0, p.at);
+            whole.set(p.id, x);
+            continue;
+          }
           const at = (items[p.id] ||= {});
           for (const [k, v] of Object.entries(f)) at[k] = v == null ? deleteField() : v;
           at.u = Math.max(Number(at.u) || 0, p.at);
+        }
+        for (const [id, x] of whole) {
+          const sealed = await seal(key!, x);
+          // every field is named: the old ones of a plain item go, and a deletion that was taken back goes too
+          const old = raw[id] && typeof raw[id] === 'object' ? Object.keys(raw[id] as object) : [];
+          items[id] = { ...Object.fromEntries(old.map((k) => [k, deleteField()])), ...sealed, ...(sealed.del ? {} : { del: deleteField() }) };
         }
         // things deleted more than a month ago leave for good, a few at a time
         for (const x of Object.values(now)
           .filter((y) => y.del && (y.u || 0) < Date.now() - 30 * 864e5 && !items[y.id])
           .slice(0, 40))
           items[x.id] = deleteField() as never;
-        if (Object.keys(items).length) tx.set(ref(b), { v: SCHEMA, at: serverTimestamp(), items }, { merge: true });
+        // a bucket stays at 2 once it held sealed items, so an older app can't write plain text into it
+        const v = Math.max(Number(s.data()?.v || 1), seals || Object.values(raw).some(isSealed) ? 2 : 1);
+        if (Object.keys(items).length) tx.set(ref(b), { v, at: serverTimestamp(), items }, { merge: true });
       },
       { maxAttempts: 4 },
     );
@@ -395,6 +447,11 @@ function stop() {
   holding = false;
   refused = false;
   current = '';
+  lockSeen = null;
+  lockOn.value = false;
+  key = null;
+  lockedOut = false;
+  chain = Promise.resolve();
   store.whenChanged(null);
   clearTimeout(timer);
 }
@@ -407,6 +464,8 @@ async function begin(u: User) {
   restoring = false;
   state.value = 'starting';
   known = !!(await read(KNOWN()));
+  const kept = await read<string>(KEYNAME());
+  key = kept ? await takeKey(kept).catch(() => null) : null;
   const made = (g: Buckets) => Object.values(g).some((b) => Object.values(b).some((x) => !x.del));
   const guest = made(await store.guestCopy());
   // With a plan made here, that plan stays on the screen until the account's own has arrived. Without a connection nothing changes.
@@ -671,5 +730,114 @@ export async function pulse(x: {
     await setDoc(doc(db, 'pulse', id), f);
   } catch {
     /* it doesn't matter */
+  }
+}
+
+// ── locking the plan (Privacy, B1) ──────────────────────────────────────
+type Plan = Record<string, Record<string, Record<string, unknown>>>;
+/** Every bucket of this account as the server holds it now, opened with this device's key. */
+async function serverCopy(k: CryptoKey | null): Promise<{ plan: Plan; v: Record<string, number> }> {
+  const docs = (await getDocsFromServer(collection(db, 'users', current, 'b'))).docs,
+    plan: Plan = {},
+    v: Record<string, number> = {};
+  for (const d of docs) {
+    plan[d.id] = await openAll(k, (d.data().items || {}) as Record<string, unknown>);
+    v[d.id] = Number(d.data().v || 1);
+  }
+  return { plan, v };
+}
+/** Writes each bucket whole: the setup bucket last, since its lock item says how the others are to be read. */
+async function writeAll(items: Record<string, Record<string, unknown>>, v: Record<string, number>) {
+  for (const b of Object.keys(items).sort((x, y) => Number(x === 'setup') - Number(y === 'setup')))
+    await setDoc(ref(b), { v: Math.max(2, v[b] || 1), at: serverTimestamp(), items: items[b] });
+}
+export const isLocked = () => !!lockSeen;
+/**
+ * Locks the plan. First everything is brought to the server and a full copy is kept on this device; then each bucket is
+ * sealed, read back from the server and opened again with a key made fresh from the code. Only if every item comes back
+ * exactly is the lock kept. Otherwise the copy is written back, and that too is read back and compared.
+ */
+export async function lockPlan(): Promise<string> {
+  if (!current || lockSeen || lockedOut) throw new Error('This plan is locked already.');
+  await drain(8000);
+  if (store.waiting().length) throw new Error('Some changes have not reached your account yet. Try again with a connection.');
+  const who = current,
+    { plan: backup, v } = await serverCopy(null);
+  if (!Object.keys(backup).length) throw new Error('There is no plan in your account yet.');
+  await write(`${who}:lock-backup`, { at: Date.now(), plan: backup });
+  const code = newCode(),
+    salt = newSalt(),
+    k = await keyFrom(code, salt),
+    lock = await lockItem(k, salt);
+  holding = true;
+  key = k; // the buckets that come back sealed while this runs can be opened
+  try {
+    const sealed: Record<string, Record<string, unknown>> = {};
+    for (const [b, items] of Object.entries(backup)) sealed[b] = await sealAll(k, b, items);
+    sealed.setup = { ...(sealed.setup || {}), [LOCK_ID]: lock as never };
+    await writeAll(sealed, v);
+    const { plan: back } = await serverCopy(await keyFrom(code, salt)),
+      bad = same(backup, back);
+    // tests against the local emulator can make the check fail on purpose, to prove that the copy is put back
+    if (emulator && (globalThis as { __cadFailLock?: boolean }).__cadFailLock) bad.push('test');
+    if (bad.length) throw Object.assign(new Error('changed'), { bad });
+    lockSeen = lock;
+    lockOn.value = true;
+    await write(KEYNAME(), await keepKey(k));
+    return code;
+  } catch (e) {
+    key = null;
+    await writeAll(backup, { ...v, ...Object.fromEntries(Object.keys(backup).map((b) => [b, 2])) });
+    const { plan: back } = await serverCopy(null);
+    const bad = same(backup, back);
+    throw new Error(
+      bad.length
+        ? `Locking failed, and putting your plan back left ${bad.length} items unlike before. Your full copy is kept on this device.`
+        : 'Locking failed, so your plan was put back as it was. Nothing is lost.',
+      { cause: e },
+    );
+  } finally {
+    holding = false;
+    push(true);
+  }
+}
+/** On a device that doesn't have the key yet: the code opens the plan, and the key is kept here. */
+export async function unlockPlan(code: string): Promise<boolean> {
+  if (!lockSeen) return false;
+  const k = await keyFrom(code, lockSeen.salt);
+  if (!(await opens(k, lockSeen))) return false;
+  key = k;
+  await write(KEYNAME(), await keepKey(k));
+  lockedOut = false;
+  for (const b of [...asked]) {
+    const s = await getDocFromServer(ref(b)).catch(() => null);
+    if (s) await got(b, s);
+  }
+  settle();
+  push(true);
+  return true;
+}
+/** Takes the lock off: every item is opened, written plain, read back and compared, and the key leaves this device. */
+export async function removeLock(): Promise<void> {
+  if (!current || !lockSeen || !key) throw new Error('This plan is not locked here.');
+  await drain(8000);
+  if (store.waiting().length) throw new Error('Some changes have not reached your account yet. Try again with a connection.');
+  const who = current,
+    { plan, v } = await serverCopy(key);
+  await write(`${who}:lock-backup`, { at: Date.now(), plan });
+  holding = true;
+  try {
+    const plain = Object.fromEntries(Object.entries(plan).map(([b, items]) => [b, b === 'setup' ? Object.fromEntries(Object.entries(items).filter(([id]) => id !== LOCK_ID)) : items]));
+    await writeAll(plain, v);
+    const { plan: back } = await serverCopy(null);
+    const bad = same(plan, back);
+    if (bad.length) throw new Error(`Taking the lock off left ${bad.length} items unlike before. Your full copy is kept on this device.`);
+    lockSeen = null;
+    lockOn.value = false;
+    key = null;
+    await remove(KEYNAME());
+  } finally {
+    holding = false;
+    push(true);
   }
 }

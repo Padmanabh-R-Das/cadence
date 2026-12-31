@@ -17,8 +17,11 @@ if (emulator)
   });
 export const accountsOn = !!firebaseConfig.projectId;
 export const REST = `${emulator ? 'http://127.0.0.1:8180' : 'https://firestore.googleapis.com'}/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
-/** Raised only when the stored shape changes. Older apps then refuse to write. */
-export const SCHEMA = 1;
+/**
+ * Raised only when the stored shape changes. Older apps then refuse to write. 2: a bucket may hold sealed items (a locked
+ * plan). A bucket is written as 1 until it is locked once; then it stays 2, so an older app can't write plain text into it.
+ */
+export const SCHEMA = 2;
 /** Refreshed every six hours by a job in the repository, which publishes it there. */
 export const CONTESTS = emulator
   ? 'data/contests.json'

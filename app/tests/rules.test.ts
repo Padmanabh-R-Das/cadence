@@ -35,6 +35,17 @@ const KEY = 'A'.repeat(43),
   SHARE = 'a'.repeat(22);
 
 describe('a plan belongs to one person', () => {
+  it('takes a locked plan whole, sealed, and an older app can no longer write plain text into it', async () => {
+    const r = doc(as('asha'), 'users/asha/b/tasks');
+    await assertSucceeds(setDoc(r, plan({ k1: { k: 'task', n: 'Lab record' } }, 1)));
+    // locking: the bucket is written whole, each item sealed, at version 2
+    await assertSucceeds(setDoc(r, plan({ k1: { e: 'c2VhbGVk', u: 1 } }, 2)));
+    expect(JSON.stringify((await getDoc(r)).data())).not.toMatch(/Lab record/);
+    // an app from before locks (version 1) is refused
+    await assertFails(setDoc(r, { v: 1, at: serverTimestamp(), items: { k1: { n: 'plain again' } } }, { merge: true }));
+    // and nobody else reads the sealed text either
+    await assertFails(getDoc(doc(as('ravi'), 'users/asha/b/tasks')));
+  });
   it('lets the owner write and read, and nobody else', async () => {
     const r = (u?: string) => doc(as(u), 'users/asha/b/setup');
     await assertSucceeds(setDoc(r('asha'), plan()));

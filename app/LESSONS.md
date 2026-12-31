@@ -206,3 +206,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why the fix works:** the AICTE model curriculum puts Programming in semester 2 and Data Structures in semester 3, while IIT Jodhpur teaches Programming in semester 1. With no college chosen, the honest offer is the whole first year, with the next year's first subjects under "maybe also" for semester 2, and a line saying where the list comes from. An MTech's thesis year also got an empty list. It now offers the thesis and the seminar.
 - **The idea to keep:** when sources disagree, show the choice and its source, not one guess dressed as a fact.
 - **Try it:** pick a college Cadence knows for semester 2. Which list wins, and why?
+
+## 27. Locking a plan without losing it
+
+- **What it is:** Lock my plan (Your data) seals each item of a signed-in student's plan on their own device (AES-GCM, with a key made from a code only they keep), so the database and whoever runs it hold only sealed text.
+- **Where:** `src/data/lock.ts` (the sealing, testable on its own), `lockPlan`, `unlockPlan`, `removeLock` and the sealed path of `send` and `got` in `src/data/cloud.ts`, the Lock part of `src/ui/menu/data.tsx`.
+- **Why it is safe:** before locking, everything is brought to the server and a full copy is kept on the device. Each part is then written sealed, read back from the server, and opened with a key made fresh from the code; the lock stays only if every item comes back exactly. If not, the copy is written back and that too is read back and compared. A sealed item is always written whole, because the server can't merge fields it can't read. A locked part is version 2, so an older app can't write plain text into it.
+- **The idea to keep:** a change you can't easily undo needs three things first: a copy, a check that reads back what was written, and a tested way back. Test the way back on purpose (here, a switch that makes the check fail).
+- **Try it:** lock a test plan, open it on a second browser with a wrong code, then the right one. What does the database show for one task before and after?

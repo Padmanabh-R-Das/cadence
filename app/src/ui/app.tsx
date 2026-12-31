@@ -153,6 +153,10 @@ export function App() {
     const t = setTimeout(() => offerTour(at), 900);
     return () => clearTimeout(t);
   }, [at, planned]);
+  // a locked plan on a device without its code: it asks once, and nothing is sent meanwhile
+  useEffect(() => {
+    if (state.value === 'locked') import('./menu/data').then(({ Unlock }) => openSheet('Open your locked plan', () => <Unlock />));
+  }, [state.value === 'locked']);
   // each part has its own title, so a tab, a bookmark and a screen reader say where you are
   useEffect(() => {
     const n = NAMES.find(([k]) => k === at)?.[1];
