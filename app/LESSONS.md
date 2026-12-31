@@ -260,3 +260,9 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **What was wrong:** a change link from an AI (`#ai=…`) with "It's" in a task title or a step opened nothing. `encodeURIComponent` leaves an apostrophe as it is, and the pattern that finds the link stopped at the first apostrophe. The D list said this was fixed on 29 Dec; the regression check showed it wasn't.
 - **Where:** `LINK` and `fromLink` in `src/model/ops.ts`; the instructions for the AI now also ask for `'` as `%27`.
 - **The idea to keep:** a check list of old fixes is only worth something if each line is an automatic test. This one now is (`withai.test.ts`, "an apostrophe in a title or a step").
+
+## 34. Eight kinds of student, many days each
+
+- **What it is:** `tests/personas.sim.test.ts` lets eight invented students live 6 to 21 days each with the real store, actions and planner on a running clock: a fresher, one far behind (8 overdue tasks), one five days before an exam, one who skips every other day, one with 7 hours a day, one with 45 minutes, one whose fixed hours clash, and a night owl past midnight. Every plan, after every session, is checked against what must always be true (`wrong` in `tests/live.ts`), and each student against what they need most.
+- **The bug it found:** after a session finished with Done, the next one was planned to start at once, with no break, on every day of every student. (Lesson 30 fixed this only for "Stop for now".) The planner now takes the end of the last work today from both the clock's sittings and the finished sessions.
+- **The idea to keep:** a simulation is worth most when it checks a rule on every step, not only at the end: the break rule failed for 7 of 8 students before the fix.

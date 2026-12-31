@@ -658,7 +658,9 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
         : null;
     if (running) start = Math.max(now.minute, running.a + running.m) + 10;
     // a sitting that just ended earns its break too, as a planned one would: the next one doesn't start at once
-    const sat = isToday && !running ? lastSitting(day) : null;
+    // the end of the last work today: a sitting the clock kept, or a session finished with Done
+    const ends = [lastSitting(day), ...did.map((x) => clockOf(x)[1])].filter((x): x is number => x != null && x <= now.minute + 1),
+      sat = isToday && !running && ends.length ? Math.max(...ends) : null;
     if (sat != null && sat <= now.minute + 1 && now.minute - sat < 60) start = Math.max(start, up5(sat + gapAfter(me.brk)));
     const spans = isToday ? freeSpans(w, d, start) : spansOf[i];
     const chosen = holdsOf[i];
