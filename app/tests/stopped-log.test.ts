@@ -106,3 +106,14 @@ it('gives time to a task ticked off without the clock, and Today then shows it a
   expect(log(d).items.find((y) => y.key === key)).toMatchObject({ m: 60, open: false, at: '07:00' });
   expect(R.targetsOn(d).some((x) => x.key === key)).toBe(false);
 });
+it('a task your AI ticks off stays in Today and in the Log as done', async () => {
+  const { readOps } = await import('../src/model/ops');
+  const d = S.today.value;
+  S.change([{ b: 'tasks', id: 'tk2', f: { k: 'task', n: 'Write the lab record', m: 40, pd: d } }]);
+  A.beginDay(plan.value);
+  const r = readOps([{ do: 'done_task', id: 'tk2' }]);
+  expect(r.ok.length).toBe(1);
+  S.change(r.ok.flatMap((x) => x.changes));
+  expect(plan.value.days[0].rows.some((x) => x.done && x.n === 'Write the lab record')).toBe(true);
+  expect(log(d).items.some((y) => y.n === 'Write the lab record' && !y.open)).toBe(true);
+});

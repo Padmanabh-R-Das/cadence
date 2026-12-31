@@ -97,6 +97,22 @@ const wordsOf = (n: string) =>
       .filter((x) => x.length > 1 && !SMALL.has(x) && !/^\d+$/.test(x)),
   );
 /** An open task that is very likely the same work under another name: almost all the words of the shorter name are in the other. */
+/**
+ * A task ticked off by an AI is finished like one ticked off in Today: it keeps a record, so Today and the Log show it as
+ * done. Its minutes are the AI's, if it gave them, or else what was planned for it today (or what was left of it), on the
+ * student's word.
+ */
+function doneRecord(w: World, task: { id: string; n: string; s?: string | null; m?: number; x?: number | null }, d: string, said: unknown): Change[] {
+  const day = w.days.get(d),
+    pa = (day?.pa || []).find((x) => x.startsWith('task:') && x.slice(5).split(/[:#|]/)[0] === task.id),
+    key = pa ? pa.split('|')[0] : 'task:' + task.id,
+    planned = pa ? Number(pa.split('|')[2]) - Number(pa.split('|')[1]) : Math.max(0, (task.m || 0) - (task.x || 0)),
+    m = Math.round(Number(said) >= 1 ? Math.min(600, Number(said)) : planned);
+  if (!(m >= 1) || w.did.some((x) => x.d === d && x.key === key)) return [];
+  const at = new Date(),
+    a = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  return [{ b: 'log-' + d.slice(0, 7), id: `${d}:${key}`, f: { k: 'did', d, key, n: task.n, s: task.s || null, m, a, t: 'task' } }];
+}
 export function likeOf<T extends { n: string }>(title: string, l: T[]): T | null {
   const a = wordsOf(title);
   if (a.size < 2) return null;
@@ -128,7 +144,7 @@ export function fromLink(s: string): string {
 }
 
 export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"name or empty","due":"YYYY-MM-DD","on":"YYYY-MM-DD to fix it to a day","at":"HH:MM","repeat":["mon","wed"],"note":"one line","url":"https://..."}
-{"do":"done_task","id":"task id from the plan","title":"its name"}
+{"do":"done_task","id":"task id from the plan","title":"its name","minutes":"how long it took, if the student said"}
 {"do":"move_task","id":"...","on":"YYYY-MM-DD","due":"YYYY-MM-DD to change its due date"}  (on, due or both)
 {"do":"remove_task","id":"..."}
 {"do":"task_steps","id":"task id","steps":["one concrete piece of work, starting with a verb"],"done":["those of the steps already done"]}  (2 to 8 steps that replace the ones Cadence guessed)
@@ -281,7 +297,7 @@ export function readOps(list: unknown[], by = 'ai'): Read {
         if (title) lost.push(title);
         continue;
       }
-      ok.push({ say: `Tick off "${task.n}"`, changes: [{ b: 'tasks', id: task.id, f: { d: t0 } }] });
+      ok.push({ say: `Tick off "${task.n}"`, changes: [{ b: 'tasks', id: task.id, f: { d: t0 } }, ...doneRecord(w, task, t0, o.minutes)] });
     } else if (what === 'move_task') {
       if (!task || (!o.on && !o.due)) {
         no('no such task, or no day and no due date');
