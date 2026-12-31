@@ -31,8 +31,9 @@ export const inkAt = (i: number) => `var(${INKS[Math.max(0, i) % INKS.length]})`
 export const inkOf = (id: string) => inkAt(parts.value.phases.findIndex((p) => p.id === id));
 
 /** The year is said only where a day and a month alone could be misread. */
-export const other = (d: string) => Math.abs(gap(today.value, d)) > 300;
-/** "5 Jan", with its year when it is far away. */
+/** Another year than this one: then a date carries its year, so "10 Jul" is never read as the wrong July. */
+export const other = (d: string) => d.slice(0, 4) !== today.value.slice(0, 4);
+/** "5 Jan", with its year when it is not this year's. */
 export const dayWord = (d: string) =>
   `${toDate(d).getDate()}\u00a0${monthShort(d)}${other(d) ? ` ${d.slice(0, 4)}` : ''}`;
 export const monthWord = (d: string) => `${monthShort(d)}\u00a0${d.slice(0, 4)}`;

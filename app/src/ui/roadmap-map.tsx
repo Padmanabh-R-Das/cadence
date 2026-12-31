@@ -401,7 +401,8 @@ const Head = ({ children, fresh }: { children?: ComponentChildren; fresh: boolea
 export function StarMap() {
   const box = useRef<HTMLDivElement>(null),
     [w, setW] = useState(0),
-    [over, setOver] = useState('');
+    [over, setOver] = useState(''),
+    [peekRoad, setPeekRoad] = useState('');
   useEffect(() => {
     const read = () => box.current && setW(box.current.clientWidth),
       see = new ResizeObserver(read);
@@ -411,7 +412,13 @@ export function StarMap() {
   }, []);
   const every = shown(),
     focus = every.find((b) => b.id === only.value && b.all.length > 2),
-    l = useMemo(() => (focus ? [focus] : every), [focus, map.value, seeds.value, ideas.value]),
+    // the student's own goals and exams are drawn; a ready-made road only when it is picked, or pointed at in its list
+    mine = every.filter((b) => !b.seed),
+    roads = every.filter((b) => b.seed && b.all.length > 2),
+    l = useMemo(
+      () => (focus ? [focus] : [...mine, ...roads.filter((b) => b.id === peekRoad)]),
+      [focus, map.value, seeds.value, ideas.value, peekRoad],
+    ),
     all = useMemo(() => every.flatMap((b) => [...(b.star ? [{ ...b.star, seed: b.seed }] : []), ...b.all]), [map.value, seeds.value, ideas.value]),
     phone = w > 0 && w < 760,
     t = today.value,
@@ -439,7 +446,7 @@ export function StarMap() {
   const hello = fresh && (
     <div class="sm-hello">
       <h2>Where should it lead?</h2>
-      <p>Say it in your own words and Cadence draws the steps, or take one of the roads that are drawn here for your year.</p>
+      <p>Say it in your own words and Cadence draws the steps, or pick one of the roads below, made for your year.</p>
       <form onSubmit={(e) => { e.preventDefault(); openGrow(wish.value); }}>
         <input class="in" aria-label="Your goal" maxLength={140} placeholder="An internship by June 2028" value={wish.value} onInput={(e) => (wish.value = val(e))} />
         <Btn kind="main" type="submit">Draw it</Btn>
@@ -450,13 +457,25 @@ export function StarMap() {
   return (
     <section class={`page sm ${phone ? 'phone' : ''}`} aria-label="Star map of your goals" ref={box}>
       {hello}
-      {(!fresh || !phone) && (
+      {(!fresh || !phone || roads.length > 0) && (
         <Head fresh={fresh}>
           <div class="chips" role="group" aria-label="Which goal">
-            {every.filter((b) => b.all.length > 2 && b.id).length > 1 && [{ id: '', n: 'Everything' }, ...every.filter((b) => b.all.length > 2 && b.id)].map((g) => (
+            {mine.filter((b) => b.all.length > 2 && b.id).length > 0 && (roads.length || mine.filter((b) => b.all.length > 2 && b.id).length > 1) && [{ id: '', n: 'Mine' }, ...mine.filter((b) => b.all.length > 2 && b.id)].map((g) => (
               <button type="button" key={g.id} class={`chip ${(focus?.id || '') === g.id ? 'on' : ''}`} aria-pressed={(focus?.id || '') === g.id} onClick={() => { only.value = g.id; chosen.value = ''; }}>{g.n}</button>
             ))}
           </div>
+          {roads.length > 0 && (
+            <div class="sm-roads">
+              <b>Roads you could take</b>
+              <div class="chips" role="group" aria-label="Roads you could take" onPointerLeave={() => setPeekRoad('')}>
+                {roads.map((g) => (
+                  <button type="button" key={g.id} class={`chip seed ${focus?.id === g.id ? 'on' : ''}`} aria-pressed={focus?.id === g.id}
+                    onPointerEnter={(e) => e.pointerType === 'mouse' && setPeekRoad(g.id)} onFocus={() => setPeekRoad(g.id)} onBlur={() => setPeekRoad('')}
+                    onClick={() => { only.value = focus?.id === g.id ? '' : g.id; chosen.value = ''; }}>{g.n}</button>
+                ))}
+              </div>
+            </div>
+          )}
         </Head>
       )}
       {!all.length ? (

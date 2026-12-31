@@ -143,9 +143,9 @@ export function fromLink(s: string): string {
   return '';
 }
 
-export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"name or empty","due":"YYYY-MM-DD","on":"YYYY-MM-DD to fix it to a day","at":"HH:MM","repeat":["mon","wed"],"note":"one line","url":"https://..."}
+export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"name or empty","due":"YYYY-MM-DD","on":"YYYY-MM-DD to fix it to a day","at":"HH:MM","repeat":["mon","wed"],"note":"one line","url":"https://...","needs":["ids of tasks that must come first"]}
 {"do":"done_task","id":"task id from the plan","title":"its name","minutes":"how long it took, if the student said"}
-{"do":"move_task","id":"...","on":"YYYY-MM-DD","at":"HH:MM, or empty to clear the fixed time","due":"YYYY-MM-DD to change its due date"}  (any of the three; the task keeps its steps and the time already worked)
+{"do":"move_task","id":"...","on":"YYYY-MM-DD","at":"HH:MM, or empty to clear the fixed time","due":"YYYY-MM-DD to change its due date","needs":["ids of tasks that must come first, or [] to clear"]}  (any of these; the task keeps its steps and the time already worked)
 {"do":"remove_task","id":"..."}
 {"do":"task_steps","id":"task id","steps":["one concrete piece of work, starting with a verb"],"done":["those of the steps already done"]}  (2 to 8 steps that replace the ones Cadence guessed)
 {"do":"add_exam","title":"...","subject":"...","date":"YYYY-MM-DD","from":"HH:MM","to":"HH:MM","covers_up_to":"last topic it covers, or empty"}
@@ -258,6 +258,9 @@ export function readOps(list: unknown[], by = 'ai'): Read {
       b = isTime(o.to) ? o.to : null;
     const task = w.tasks.find((x) => x.id === o.id),
       ev = w.dated.find((x) => x.id === o.id);
+    // the tasks that must come first: only ids of open tasks are taken
+    const needsIn = (v: unknown, self = '') =>
+      Array.isArray(v) ? [...new Set(v.map((x) => str(x, 40)).filter((id) => id !== self && w.tasks.some((t) => t.id === id && !t.d)))] : null;
     if (what === 'add_task') {
       if (title.length < 2) {
         no('it has no title');
@@ -277,6 +280,7 @@ export function readOps(list: unknown[], by = 'ai'): Read {
         note: str(o.note, 300) || null,
         url: link(o.url),
         by,
+        ...(needsIn(o.needs)?.length ? { nd: needsIn(o.needs) } : {}),
       };
       const to = f.url ? `, with a link to ${new URL(String(f.url)).host}` : '',
         same = w.tasks.find((x) => !x.d && x.n.toLowerCase() === title.toLowerCase()),
@@ -302,9 +306,10 @@ export function readOps(list: unknown[], by = 'ai'): Read {
       }
       ok.push({ say: `Tick off "${task.n}"`, changes: [{ b: 'tasks', id: task.id, f: { d: t0 } }, ...doneRecord(w, task, t0, o.minutes)] });
     } else if (what === 'move_task') {
-      const hasAt = o.at !== undefined && o.at !== null;
-      if (!task || (!o.on && !o.due && !hasAt)) {
-        no('no such task, or no day, time or due date');
+      const hasAt = o.at !== undefined && o.at !== null,
+        nd = task ? needsIn(o.needs, task.id) : null;
+      if (!task || (!o.on && !o.due && !hasAt && !nd)) {
+        no('no such task, or no day, time, due date or needs');
         continue;
       }
       if (hasAt && o.at !== '' && !isTime(o.at)) {
@@ -318,11 +323,18 @@ export function readOps(list: unknown[], by = 'ai'): Read {
       if (hasAt) f.pt = o.at === '' ? null : String(o.at);
       // an hour needs a day: a task without one is fixed to today, unless it repeats
       if (f.pt && !o.on && !task.pd && !task.rep?.length) f.pd = t0;
+      if (nd) f.nd = nd.length ? nd : null;
+      const after = !nd
+        ? ''
+        : nd.length
+          ? `${o.on || hasAt || o.due ? 'and ' : `Put "${task.n}" `}after ${nd.map((id) => `"${w.tasks.find((t) => t.id === id)!.n}"`).join(' and ')}`
+          : `${o.on || hasAt || o.due ? 'and let it' : `Let "${task.n}"`} come in any order`;
       ok.push({
         say: [
           o.on ? `Move "${task.n}" to ${near(String(o.on), t0)}` : '',
           hasAt ? (o.at === '' ? `${o.on ? 'with' : `Give "${task.n}"`} no fixed time` : `${o.on ? 'at' : `Put "${task.n}" at`} ${o.at}${f.pd === t0 && !o.on ? ' today' : ''}`) : '',
           o.due ? `${o.on || hasAt ? 'and make it' : `Make "${task.n}"`} due ${near(String(o.due), t0)}` : '',
+          after,
         ]
           .filter(Boolean)
           .join(', '),

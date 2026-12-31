@@ -14,6 +14,7 @@ import {
   weakSteps,
   type How,
   type Prob,
+  practiceMinutes,
 } from '../model/parts/practice';
 import { logOf } from '../model/parts/shared';
 import type { Change } from '../model/types';
@@ -24,7 +25,7 @@ import { end, mistakes } from './session';
 import { change, today, world } from './store';
 
 /** Minutes a day the student wants to fill with problems. */
-export const minutesADay = computed(() => Number(world.value.me.ptime) || 60);
+export const minutesADay = computed(() => practiceMinutes(world.value.me));
 export const setMinutes = (m: number) => setMe({ ptime: m }, 'Changed');
 export const views = computed(() => trackViews(tracks.value, world.value, parts.value, today.value));
 export const todays = computed(() =>

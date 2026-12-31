@@ -18,6 +18,7 @@ export const problems = computed(() =>
     key: x.key,
     n: x.n,
     url: openUrl(x),
+    m: x.m,
   })),
 );
 /** The student with cancelled classes left out and a lighter or fuller week taken in. Every plan is made from this. */

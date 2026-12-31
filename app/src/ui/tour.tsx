@@ -86,6 +86,11 @@ const read = () => {
   }
 };
 const on = signal<{ id: string; i: number } | null>(null);
+/** Leaving a part closes its cards (they would point at nothing), without counting them as seen: they come back next visit. */
+export function leftFor(tab: string) {
+  const x = on.value;
+  if (x && x.id !== tab && !['day', 'hour', 'first'].includes(x.id)) on.value = null;
+}
 export function offerTour(id: string) {
   if (!TOURS[id] || on.value || read().includes(id)) return;
   if (id === 'first') tasksAtStart = world.value.tasks.length;

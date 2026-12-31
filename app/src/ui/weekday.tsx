@@ -35,10 +35,10 @@ export function openDay(d: string) {
   openSheet(longDate(d), () => <DayPage d={d} />);
 }
 
-const form = signal({ d: '', a: '16:00', b: '18:00', n: '', to: '' }),
+const form = signal({ d: '', a: '', b: '', n: '', to: '' }), // empty: a filled time would look like a setting already made
   every = signal<{ line: string; days: number[] } | null>(null);
 const reset = (d: string) => {
-  form.value = { d, a: '16:00', b: '18:00', n: '', to: '' };
+  form.value = { d, a: '', b: '', n: '', to: '' };
   every.value = null;
 };
 
@@ -229,6 +229,7 @@ export function DayPage({ d, head }: { d: string; head?: boolean }) {
           class="stack tight"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!f.a || !f.b) return say('Write from when to when you are busy.');
             const a = takeTime(w, d, f.a, f.b, f.n, T, anchor());
             if (!a.changes.length || (mins(f.b) < mins(f.a) && mins(f.b) > 300))
               return say('It has to end after it starts.');
@@ -239,10 +240,10 @@ export function DayPage({ d, head }: { d: string; head?: boolean }) {
           <h3>Busy for some hours?</h3>
           <div class="two">
             <Field label="From">
-              <input class="in" type="time" value={f.a} onChange={(e) => val(e) && set({ a: val(e) })} />
+              <input class="in" type="time" required value={f.a} onChange={(e) => val(e) && set({ a: val(e) })} />
             </Field>
             <Field label="To">
-              <input class="in" type="time" value={f.b} onChange={(e) => val(e) && set({ b: val(e) })} />
+              <input class="in" type="time" required value={f.b} onChange={(e) => val(e) && set({ b: val(e) })} />
             </Field>
           </div>
           <Field label="With what (optional)">

@@ -5,6 +5,8 @@ import { change, newId, today, world } from '../data/store';
 import { clock, isDate, long, mins, shortDate, weekday } from '../model/dates';
 import { readTimetable } from '../model/parts/timetable';
 import type { Busy, Flat } from '../model/types';
+import { clashes, merged, pairId } from '../model/clash';
+import { setMe } from '../data/actions';
 import { DayPick } from './forms';
 import { Btn, Chips, closeSheet, Field, openSheet, say, val } from './kit';
 
@@ -98,10 +100,50 @@ export function WeekGrid() {
 }
 
 /** Everything that repeats, each with one tap to change it. */
+/** Two fixed blocks on top of each other: said gently, with the three ways out. Nothing is changed without a tap. */
+function Clashes({ l }: { l: Busy[] }) {
+  const kept = (world.value.me.okClash as string[] | null) || [],
+    c = clashes(l, kept)[0];
+  if (!c) return null;
+  const both = merged(c),
+    when = `${clock(c.from % 1440)} to ${clock(c.to % 1440)}`;
+  return (
+    <div class="notice tt-clash" role="status">
+      <span>
+        <b>{c.a.n}</b> and <b>{c.b.n}</b> overlap on {daysSay(c.days)}, {when}. Study is kept out of both either way.
+      </span>
+      <div class="row keep">
+        <Btn tight onClick={() => setMe({ okClash: [...kept, pairId(c.a, c.b)] }, 'Both kept')}>
+          Keep both
+        </Btn>
+        {both && (
+          <Btn
+            tight
+            onClick={() =>
+              change(
+                [
+                  { b: 'setup', id: c.a.id, f: { a: both.a, b: both.b } },
+                  { b: 'setup', id: c.b.id, f: { del: 1 } },
+                ],
+                `Merged into ${c.a.n}, ${clock(mins(both.a))} to ${clock(mins(both.b))}`,
+              )
+            }
+          >
+            Merge
+          </Btn>
+        )}
+        <Btn tight onClick={() => openFixed(c.b)}>
+          Change one
+        </Btn>
+      </div>
+    </div>
+  );
+}
 export function FixedList() {
   const l = live().sort((x, y) => mins(x.a) - mins(y.a));
   return (
     <>
+      <Clashes l={l} />
       {l.length > 0 && (
         <ul class="tt-list">
           {l.map((x) => (

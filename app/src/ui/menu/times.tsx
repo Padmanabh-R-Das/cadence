@@ -45,6 +45,20 @@ export function Times() {
         <Windows title="On class days" k="win" />
         <Windows title="On days without classes" k="winOff" />
         <div class="field">
+          <span>Breaks between blocks</span>
+          <Chips
+            label="Breaks between blocks"
+            options={[
+              ['std', '10 min, 30 every 2 h'],
+              ['short', '5 min, 15 every 2 h'],
+              ['none', 'None'],
+            ]}
+            value={(me.brk as string) || 'std'}
+            onPick={(brk) => setMe({ brk: brk === 'std' ? null : brk }, 'Saved')}
+          />
+          <small class="soft">Cadence keeps these minutes free after each block, and the wheel shows them as gaps.</small>
+        </div>
+        <div class="field">
           <span>Which days have no classes?</span>
           <DayPick value={me.offDays} onPick={(offDays) => setMe({ offDays }, 'Saved')} />
         </div>

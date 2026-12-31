@@ -7,7 +7,8 @@ import { colleges, semester, type Semester, type TopicRow } from '../content/col
 import { freeColour, subjectChanges } from '../data/actions';
 import { bringOld } from '../data/old';
 import { change, newId, today } from '../data/store';
-import { addDays, mins, shortDate, weekday } from '../model/dates';
+import { addDays, clock, long, mins, shortDate, weekday } from '../model/dates';
+import { practiceMinutes } from '../model/parts/practice';
 import { isJunk } from '../model/parse';
 import { revisionDays } from '../model/planner';
 import type { Change } from '../model/types';
@@ -31,6 +32,8 @@ const blank = () => ({
   each: false,
   win: ['evening'] as string[],
   cap: 120,
+  /** hours on a free day (Saturday, Sunday); 0 until the student picks: then it is the guess from a class day */
+  capOff: 0,
   code: true,
   q: '',
   /** how many topics of each subject are studied already */
@@ -129,6 +132,13 @@ const HOURS: [number, string][] = [
   [240, '4 h'],
   [360, '6 h'],
 ];
+/** A free day's hours, guessed from a class day's, as the nearest choice offered. */
+const offGuess = (cap: number) =>
+  HOURS.map(([m]) => m).reduce((b, m) => (Math.abs(m - cap * 1.5) < Math.abs(b - cap * 1.5) ? m : b), HOURS[0][0]);
+const offWindows = (win: string[]) => [
+  ...new Set(['10:00-13:00', '16:00-19:00', ...win.filter((w) => !['11:00-14:00', '16:00-19:00'].includes(w))]),
+];
+const spanWords = (w: string) => `${clock(mins(w.slice(0, 5)))} to ${clock(mins(w.slice(6, 11)))}`;
 const COMMON = ['cse', 'aiml', 'ai', 'it', 'bca', 'mca'];
 const LAST = 5;
 const ord = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
@@ -218,6 +228,9 @@ function Setup() {
     </>
   );
 }
+/** The square a finger, mouse or key is on, before it is tapped: its topic is named first, so nobody taps blind. */
+const peek = signal<{ n: string; i: number } | null>(null),
+  names = signal(false);
 /** For a student in the middle of the semester: one tap on the last topic they have studied, for each subject. */
 function Far() {
   const x = a.value;
@@ -229,6 +242,9 @@ function Far() {
           Tap the last topic you have studied. What lies before it is not planned as new: it comes back as short
           recalls.
         </p>
+        <button type="button" class="mini-btn far-names" aria-pressed={names.value} onClick={() => (names.value = !names.value)}>
+          {names.value ? 'Show the squares' : 'Show topic names'}
+        </button>
       </div>
       <ul class="far">
         {x.subs.map((n) => {
@@ -239,9 +255,17 @@ function Far() {
             <li key={n}>
               <p class="row apart keep">
                 <b>{n}</b>
-                <span class="soft">{at ? (at === l.length ? 'All of it' : `Until ${l[at - 1][0]}`) : 'Not begun'}</span>
+                <span class="soft" aria-live="polite">
+                  {peek.value?.n === n
+                    ? `${peek.value.i + 1}. ${l[peek.value.i][0]}`
+                    : at
+                      ? at === l.length
+                        ? 'All of it'
+                        : `Until ${l[at - 1][0]}`
+                      : 'Not begun'}
+                </span>
               </p>
-              <div class="far-cells" role="group" aria-label={n}>
+              <div class={`far-cells ${names.value ? 'off' : ''}`} role="group" aria-label={n} onPointerLeave={() => (peek.value = null)}>
                 {l.map(([t], i) => (
                   <button
                     key={t}
@@ -250,11 +274,15 @@ function Far() {
                     aria-pressed={i < at}
                     aria-label={t}
                     title={t}
+                    onPointerEnter={() => (peek.value = { n, i })}
+                    onPointerDown={() => (peek.value = { n, i })}
+                    onFocus={() => (peek.value = { n, i })}
+                    onBlur={() => (peek.value = null)}
                     onClick={() => put(i + 1)}
                   />
                 ))}
               </div>
-              <label class="far-pick">
+              <label class={`far-pick ${names.value ? 'on' : ''}`}>
                 <span class="vh">{n}: the last topic studied</span>
                 <select
                   class="in"
@@ -495,12 +523,18 @@ function When() {
         <h2>For how long?</h2>
         <Chips label="How long" options={HOURS} value={x.cap} onPick={(cap) => set({ cap })} />
       </div>
+      <div class="stack">
+        <h2>And on a free day?</h2>
+        <p class="soft">Saturday and Sunday, from {offWindows(WINDOWS.filter(([k]) => x.win.includes(k)).map(([, , w]) => w)).map(spanWords).join(', ')}.</p>
+        <Chips label="How long on a free day" options={HOURS} value={x.capOff || offGuess(x.cap)} onPick={(capOff) => set({ capOff })} />
+      </div>
       <div class="row apart keep">
         <span class="grow">
           <b>Coding practice</b>
           <br />
           <small class="soft">
-            Up to one problem a day, in the order of Striver's A2Z sheet. For placements and internships.
+            About one problem a day, up to {long(practiceMinutes({ len: 45 }))}, in the order of Striver's A2Z sheet. For
+            placements and internships. You can change the time in Practice.
           </small>
         </span>
         <Switch label="Coding practice" on={x.code} onFlip={() => set({ code: !x.code })} />
@@ -523,12 +557,10 @@ function build() {
       branch: x.branch,
       sem: x.sem,
       cap: x.cap,
-      capOff: Math.min(420, Math.round((x.cap * 1.5) / 15) * 15),
+      capOff: x.capOff || offGuess(x.cap),
       len: 45,
       win,
-      winOff: [
-        ...new Set(['10:00-13:00', '16:00-19:00', ...win.filter((w) => !['11:00-14:00', '16:00-19:00'].includes(w))]),
-      ],
+      winOff: offWindows(win),
       offDays: [0, 6],
       flip: '03:00',
       practice: x.code ? 'a2z' : 'off',
@@ -595,7 +627,11 @@ function build() {
   a.value = blank();
   list.value = null;
   scrollTo(0, 0);
-  say(x.first ? `Your plan is ready, up to ${shortDate(day)}.` : 'Your plan is ready.');
+  // say what was assumed, so nothing is decided silently
+  const wins = offWindows(WINDOWS.filter(([k]) => x.win.includes(k)).map(([, , w]) => w)).map(spanWords);
+  say(
+    `${x.first ? `Your plan is ready, up to ${shortDate(day)}.` : 'Your plan is ready.'} Saturday and Sunday: ${long(x.capOff || offGuess(x.cap))}, ${wins.join(', ')}. Change it in Study times.`,
+  );
 }
 export const First = () =>
   incoming.value && !step.value ? (

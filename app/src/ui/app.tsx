@@ -20,7 +20,7 @@ import { phone } from './phone';
 import './phone.css';
 import { flipSound, soundOn } from './sound';
 import { Today } from './today';
-import { offerTour, Tour } from './tour';
+import { leftFor, offerTour, Tour } from './tour';
 import { Welcome } from './welcome';
 import { minute } from '../data/plan';
 
@@ -148,6 +148,7 @@ export function App() {
   const at = tab.value,
     planned = hasPlan.value;
   useEffect(() => {
+    leftFor(at);
     if (!planned || at === 'today') return;
     const t = setTimeout(() => offerTour(at), 900);
     return () => clearTimeout(t);

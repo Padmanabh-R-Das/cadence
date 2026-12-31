@@ -52,6 +52,12 @@ export const markOf = (p: Problem | undefined): Mark => (p ? MARK[p.st] || 'new'
 const isTried = (m: Mark): m is How => m !== 'new' && m !== 'skip';
 
 /** Minutes one problem usually takes. Solving it again takes about half. */
+/**
+ * How long practice takes on a day: one source for the set-up's words, the Practice page and Today's block. The student's own
+ * choice, otherwise one study session.
+ */
+export const practiceMinutes = (me: { ptime?: unknown; len?: unknown }) => Number(me.ptime) || Number(me.len) || 45;
+
 export function minutesFor(lv: string, again = false): number {
   const r = Number(lv) || 0,
     m = r ? (r <= 900 ? 30 : r <= 1300 ? 45 : 60) : lv === 'Easy' ? 25 : lv === 'Hard' ? 60 : 45;

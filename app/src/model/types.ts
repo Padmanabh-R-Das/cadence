@@ -113,6 +113,8 @@ export interface Task extends Item {
   until?: string | null;
   d?: string | null;
   steps?: string[] | null;
+  /** the tasks that must be done (or begun) before this one */
+  nd?: string[] | null;
   note?: string | null;
   url?: string | null;
   /** "Ready": the due date it had when the student said so. If the date moves, the word no longer counts. */

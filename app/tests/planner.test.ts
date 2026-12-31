@@ -13,6 +13,7 @@ import {
 } from '../src/model/planner';
 import type { Dated, World } from '../src/model/types';
 import { mk, sub } from './small';
+import { practiceMinutes } from '../src/model/parts/practice';
 
 const T = '2027-01-18'; // a Monday
 const at = (minute = 6 * 60, today = T) => ({ today, minute, ms: 0 });
@@ -157,6 +158,17 @@ describe('choosing', () => {
         .map((r) => r.kind),
     ).toEqual(['again']);
     expect(sess(p, 1).filter((r) => r.kind === 'code').length).toBe(1); // no recall is due yet, so coding takes the second place
+  });
+  it("Today's practice block, Practice and set-up agree: the problem's own minutes, within the day's practice time", () => {
+    const w = mk({ ...sub('ds', 30), dated: [exam('ds', addDays(T, 60))] }, { cap: 180 });
+    const own = [{ key: 'p1', n: 'Star pattern 1', url: 'https://example.org/p1', m: 25 }];
+    const r = makePlan(w, at(), own).days.flatMap((d) => d.rows).find((x) => x.kind === 'code')!;
+    expect(r.b - r.a).toBe(25); // as Practice lists it, not a whole session
+    expect(practiceMinutes(w.me)).toBe(w.me.len); // nothing chosen: one study session, the words the set-up uses
+    expect(practiceMinutes({ ...w.me, ptime: 20 })).toBe(20);
+    const short = makePlan(mk({ ...sub('ds', 30), dated: [exam('ds', addDays(T, 60))] }, { cap: 180, ptime: 20 }), at(), own)
+      .days.flatMap((d) => d.rows).find((x) => x.kind === 'code')!;
+    expect(short.b - short.a).toBe(20); // never more than the student's own practice time
   });
 });
 

@@ -6,6 +6,8 @@
 
 import { addDays, clock, dateSaid, dayName, gap, long, mins, monthShort, near, toDate, up5, weekday } from './dates';
 import type { Busy, Change, Dated, Did, Subject, Task, Topic, World } from './types';
+import { practiceMinutes } from './parts/practice';
+import { needsOf } from './series';
 
 export type Kind = 'learn' | 'recall' | 'revise' | 'paper' | 'task' | 'code' | 'again';
 /** What put a session into the plan. `why` says the same in one sentence. */
@@ -111,6 +113,8 @@ export interface Problem {
   key: string;
   n: string;
   url: string;
+  /** its own minutes, as Practice shows them */
+  m?: number;
 }
 export interface Now {
   today: string;
@@ -390,6 +394,8 @@ interface SimTopic {
 interface SimTask {
   t: Task;
   left: number;
+  /** some of it is placed or done already: what needs it may follow */
+  began?: boolean;
   /** minutes placed after its date */
   late: number;
 }
@@ -485,7 +491,15 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       if (s && (touched.get(s) || '') < x.d) touched.set(s, x.d);
   const tasks: SimTask[] = w.tasks
     .filter((t) => !t.d && !t.rep?.length)
-    .map((t) => ({ t, left: Math.max(5, t.m - (t.x || 0)), late: 0 }));
+    .map((t) => ({ t, left: Math.max(5, t.m - (t.x || 0)), late: 0, began: (t.x || 0) > 0 }));
+  // work that comes in order: what a task needs first is placed first (Lesson 25)
+  const needs = needsOf(w.tasks),
+    simOf = new Map(tasks.map((x) => [x.t.id, x]));
+  const waitsFor = (x: SimTask) =>
+    [...(needs.get(x.t.id) || [])].some((id) => {
+      const pre = simOf.get(id);
+      return !!pre && !pre.began && pre.left > 0;
+    });
   const revised = new Map<string, number>();
   for (const x of w.did)
     if (x.t === 'revise') {
@@ -794,7 +808,8 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       const m = x.left <= LEN * 1.4 ? x.left : LEN,
         done = Math.max(0, Math.round(x.t.m - x.left)),
         key = `task:${x.t.id}:${done}`;
-      if (blocked(key) || tooMuch(m, cause)) return false;
+      if (blocked(key) || tooMuch(m, cause) || (waitsFor(x) && !(x.t.due && x.t.due <= d))) return false; // due now: it can't wait
+      x.began = true;
       put({
         key,
         n: taskName(x.t, done, LEN),
@@ -1144,7 +1159,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
         kind: 'code',
         ref: [p.key],
         url: p.url,
-        m: LEN,
+        m: Math.min(practiceMinutes(me), p.m || LEN), // the problem's own minutes, as Practice says, within the day's practice time
       });
       nextProblem++;
       return true;
@@ -1338,12 +1353,25 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       placed.push(r);
       since3 = (since3 + 1) % 3;
       const rest = open[at][1];
-      open[at][0] = r.b + (since3 === 0 ? 30 : 10);
+      // the break after a block, as chosen in Study times: 10 min, and 30 after every third (about every 2 h); or 5; or none
+      open[at][0] = r.b + (me.brk === 'none' ? 0 : me.brk === 'short' ? (since3 === 0 ? 15 : 5) : since3 === 0 ? 30 : 10);
       if (open[at][0] >= rest) open.splice(at, 1); // full
     }
     // no clock time left for it: hand it back so that a later day takes it
     for (const r of noPlace) giveBack(r);
     placed.sort((a, b) => a.a - b.a);
+    // on the same day, what is needed first takes the earlier hour (both are the same length, so they trade places)
+    for (let i = 0; i < placed.length; i++)
+      for (let j = i + 1; j < placed.length; j++) {
+        const x = placed[i],
+          y = placed[j];
+        if (x.kind !== 'task' || y.kind !== 'task' || x.b - x.a !== y.b - y.a) continue;
+        if (needs.get(x.ref?.[0] || '')?.has(y.ref?.[0] || '')) {
+          [x.a, y.a] = [y.a, x.a];
+          [x.b, y.b] = [y.b, x.b];
+          [placed[i], placed[j]] = [y, x];
+        }
+      }
     if (running && runRow) placed.unshift({ ...runRow, a: running.a, b: running.a + running.m, running: true });
     for (const x of did) {
       const [a, b] = clockOf(x);

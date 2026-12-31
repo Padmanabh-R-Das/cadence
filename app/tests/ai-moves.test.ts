@@ -83,3 +83,13 @@ it('replace_finding greys the old finding under the new one, and Undo takes it b
   S.undo(a);
   expect(more.value.finds.find((x) => x.id === 'fd8')!.rb ?? null).toBe(null);
 });
+it('add_task and move_task take "needs", and the plan keeps that order', () => {
+  S.change([{ b: 'tasks', id: 'tk-exp', f: { k: 'task', n: 'Run the experiment', m: 40 } }]);
+  apply([{ do: 'add_task', title: 'Write the lab report', minutes: 40, needs: ['tk-exp', 'nope'] }]);
+  const rep = S.world.value.tasks.find((t) => t.n === 'Write the lab report')!;
+  expect(rep.nd).toEqual(['tk-exp']); // an id that is no open task is left out
+  const b = apply([{ do: 'move_task', id: rep.id, needs: [] }]);
+  expect(S.world.value.tasks.find((t) => t.id === rep.id)!.nd ?? null).toBe(null);
+  S.undo(b);
+  expect(S.world.value.tasks.find((t) => t.id === rep.id)!.nd).toEqual(['tk-exp']);
+});

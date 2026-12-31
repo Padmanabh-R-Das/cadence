@@ -190,3 +190,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why the fix works:** each sitting is kept under its own key ("task:k:0", then "task:k:20" for the rest), so the list showed one row per sitting. The list now joins rows of the same work and adds up the minutes ("2 min in 2 sittings"). Work stopped with a rest still planned gets its own outlined mark, never the done tick. The wheel still gets every sitting where it happened.
 - **The idea to keep:** the record can keep events, but the list should show things. What the student did and what they only said are never shown with the same mark.
 - **Try it:** stop the same task three times. What do Today's row and the wheel each show?
+
+## 25. Work that comes in order
+
+- **What was wrong:** "C++ Basics whiteboard" was planned after the STL videos that build on it. Nothing told the planner that one comes first.
+- **Where:** `needsOf` in `src/model/series.ts`, `waitsFor` and the same-day swap in `src/model/planner.ts`, and `needs` on `add_task` and `move_task` in `src/model/ops.ts`.
+- **Why the fix works:** a task can say which tasks it needs (`nd`), and in a series sharing a first word, the one that says basics or an introduction comes first. A task waits until what it needs has begun (unless it is due now), and on one day the needed one takes the earlier hour.
+- **The idea to keep:** order is data. When the plan can't see why one thing comes first, it will guess, so give it a way to be told.
+- **Try it:** add "Python basics" after "Python projects". Which one does Today put first, and what happens if "Python projects" is due today?

@@ -1361,3 +1361,7 @@ dialog .sm-say {
   inset: 0;
   overflow: visible;
 }
+/* the ready-made roads stay a list on a phone too: they are the way to pick one */
+.phone .sm-top { flex-wrap: wrap; }
+.phone .sm-roads .chips { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+.phone .sm-roads { width: 100%; }
