@@ -10,6 +10,7 @@ import { sittingsOn } from '../model/parts/log';
 import type { Row } from '../model/planner';
 import { at, block, calm, softOf } from './round';
 import { ticking } from './sound';
+import { sideways } from './sideways';
 
 export const DAY = 1440;
 /** Minutes that the wheel is turned away from now. 0: it follows the time. */
@@ -362,7 +363,18 @@ export function Wheel({ size, band }: { size: number; band: number }) {
         }
       }
     };
-    // Scrolling belongs to the page alone, in every direction: the wheel turns only by dragging it, by its arrows and by the keys.
+    // Scrolling up and down belongs to the page. A clearly sideways swipe on a touchpad turns the wheel, as dragging does.
+    let rest = 0;
+    const side = (e: WheelEvent) => {
+      if (stage.classList.contains('on') || e.ctrlKey) return;
+      const m = sideways(e.deltaX, e.deltaY, e.deltaMode);
+      if (!m) return;
+      e.preventDefault(); // also keeps the browser from going back a page on a sideways swipe
+      turnBy(m);
+      clearTimeout(rest);
+      rest = window.setTimeout(settle, 180);
+    };
+    stage.addEventListener('wheel', side, { passive: false });
     stage.addEventListener('pointerdown', down);
     stage.addEventListener('pointermove', move);
     stage.addEventListener('pointerup', up);
@@ -370,6 +382,8 @@ export function Wheel({ size, band }: { size: number; band: number }) {
     stage.addEventListener('click', click, true);
     return () => {
       onRim = null;
+      clearTimeout(rest);
+      stage.removeEventListener('wheel', side);
       stage.removeEventListener('pointerdown', down);
       stage.removeEventListener('pointermove', move);
       stage.removeEventListener('pointerup', up);

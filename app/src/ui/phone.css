@@ -420,6 +420,9 @@ html:has(.app.ph) {
 body:has(.app.ph) .sheet {
   background: var(--card);
 }
+body:has(.app.ph) .sheet::after {
+  display: none;
+}
 
 /* columns of dates and numbers, and drawings with words in them, keep their size: only text to be read grows with the phone's letters */
 .app.ph
