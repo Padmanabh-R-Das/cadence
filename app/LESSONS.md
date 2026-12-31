@@ -266,3 +266,9 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **What it is:** `tests/personas.sim.test.ts` lets eight invented students live 6 to 21 days each with the real store, actions and planner on a running clock: a fresher, one far behind (8 overdue tasks), one five days before an exam, one who skips every other day, one with 7 hours a day, one with 45 minutes, one whose fixed hours clash, and a night owl past midnight. Every plan, after every session, is checked against what must always be true (`wrong` in `tests/live.ts`), and each student against what they need most.
 - **The bug it found:** after a session finished with Done, the next one was planned to start at once, with no break, on every day of every student. (Lesson 30 fixed this only for "Stop for now".) The planner now takes the end of the last work today from both the clock's sittings and the finished sessions.
 - **The idea to keep:** a simulation is worth most when it checks a rule on every step, not only at the end: the break rule failed for 7 of 8 students before the fix.
+
+## 35. Shift + scroll turns the wheel
+
+- **What it is:** with a mouse, holding Shift and scrolling over the wheel turns it half an hour a notch, either way. Plain scrolling still moves the page, and a sideways touchpad swipe works as before. The hint under the wheel says so on a laptop.
+- **Where:** `sideways` in `src/ui/sideways.ts`, called from the wheel's listener in `src/ui/wheel.tsx`.
+- **Why Shift:** it is the usual way to scroll sideways, so it costs the page nothing. Some browsers already turn Shift + wheel into a sideways delta and others don't, so both are read; Firefox counts in lines, which always means a mouse.

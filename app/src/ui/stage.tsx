@@ -286,7 +286,7 @@ function Centre({ pad, phone }: { pad: number; phone: boolean }) {
         {!here && <Btn onClick={backToNow}>Back to now</Btn>}
       </div>
       {here && mine && !knows.value && (
-        <p class="turn-hint">{phone ? 'Swipe the wheel to look ahead' : 'Drag the wheel to look ahead'}</p>
+        <p class="turn-hint">{phone ? 'Swipe the wheel to look ahead' : 'Drag the wheel, or Shift + scroll, to look ahead'}</p>
       )}
     </div>
   );
