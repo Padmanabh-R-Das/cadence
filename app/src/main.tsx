@@ -8,6 +8,7 @@ import { fromAI } from './data/changes';
 import { askToKeep } from './data/local';
 import { takeOld } from './data/old';
 import { keepTime, plan } from './data/plan';
+import { prepare } from './data/session';
 import { buckets, change, GUEST, hasPlan, lastUser, open, ready, today, uid, world } from './data/store';
 import { gap } from './model/dates';
 import { extract, readOps, snapshot } from './model/ops';
@@ -19,6 +20,14 @@ async function main() {
   takeOld();
   const who = await lastUser();
   await open(who || GUEST); // the last person's copy opens at once, even without a connection
+  // The steps of today's work are written from the question bank, which comes in its own files. Wait a moment for them
+  // (kept on the device after the first time), so the steps don't change under the reader's eyes; the opening picture
+  // covers this wait. Never longer than 450 ms: without a connection the plain steps are shown and nothing waits.
+  if (hasPlan.value)
+    await Promise.race([
+      prepare(plan.value.days[0]?.rows || []).catch(() => {}),
+      new Promise((r) => setTimeout(r, 450)),
+    ]);
   render(<App />, document.getElementById('root')!);
   // The opening picture: the C comes in from the left, its dot from the right, then it fades over the app, which is already
   // there and takes taps and keys at once. Any tap or key ends it; it is gone by about 0.9 s. With reduced motion: a fade.

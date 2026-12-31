@@ -198,7 +198,13 @@ describe('the reasons', () => {
       world.value.dated.find((e) => e.id === 'e1')!,
       { gs: 1 },
     );
-    expect(plain(open(plan())[0].why)).toMatch(/^Your OS exam is in about 40 days, /);
+    expect(plain(open(plan())[0].why)).toMatch(/^Your OS exam is in about 40 days, if the guessed date holds, /);
+  });
+  it('a date the student set is said plainly, with no guess wording', () => {
+    two(20);
+    const why = plain(open(plan())[0].why);
+    expect(why).toMatch(/^Your OS exam is in 40 days, /);
+    expect(why).not.toMatch(/guess|about/);
   });
   it('is empty when nothing is left', () => {
     begin(`${T}T15:00`, { subs: [], me: { practice: 'off' } });

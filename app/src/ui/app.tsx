@@ -152,6 +152,11 @@ export function App() {
     const t = setTimeout(() => offerTour(at), 900);
     return () => clearTimeout(t);
   }, [at, planned]);
+  // each part has its own title, so a tab, a bookmark and a screen reader say where you are
+  useEffect(() => {
+    const n = NAMES.find(([k]) => k === at)?.[1];
+    document.title = !planned || at === 'today' || !n ? 'Cadence: know what to study today' : `${n} · Cadence`;
+  }, [at, planned]);
   if (!ready.value) return null;
   const over = (
     <>
@@ -224,11 +229,11 @@ export function App() {
                 aria-current={THUMB.includes(t) ? undefined : 'page'}
                 onClick={() => openSheet('More of Cadence', () => <Further at={t} />)}
               >
-                <Icon n={THUMB.includes(t) ? 'more' : t} />
-                {THUMB.includes(t) ? 'More' : NAMES.find(([k]) => k === t)![1].replace('Cadence-', '')}
+                <Icon n="more" />
+                More
               </button>
             </nav>
-            {phone.value && t !== 'today' && <b class="bar-n">{NAMES.find(([k]) => k === t)![1]}</b>}
+            {(phone.value ? t !== 'today' : !THUMB.includes(t)) && <b class="bar-n">{NAMES.find(([k]) => k === t)![1]}</b>}
             <span class="space" />
             <button type="button" class="tool add-btn" onClick={() => openSheet('Add anything', () => <Adding />)}>
               <Icon n="plus" size={20} />

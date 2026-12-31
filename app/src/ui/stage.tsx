@@ -1,4 +1,5 @@
 // The top of Today: the great wheel, what stands at its top, and the clock it turns into.
+import { Inline } from './inline';
 import { DESK, room, view } from './size';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { minute, plan } from '../data/plan';
@@ -233,7 +234,9 @@ function Centre({ pad, phone }: { pad: number; phone: boolean }) {
                 .map(({ s, i }) => (
                   <li key={s.id}>
                     <b>{i + 1}</b>
-                    <span>{s.n}</span>
+                    <span>
+                      <Inline t={s.n} />
+                    </span>
                   </li>
                 ))}
               {steps.filter((s) => !s.st).length > 3 && (

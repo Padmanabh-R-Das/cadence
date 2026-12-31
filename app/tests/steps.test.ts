@@ -178,19 +178,19 @@ describe('steps of a topic', () => {
   it('come from the bank, the student’s own source and the time there is', () => {
     const l = on('learn', ['db1']);
     expect(ids(l)).toBe('src do say quiz');
-    expect(l[0].n).toMatch(/^Watch Relational algebra in Gate Smashers DBMS playlist/);
+    expect(l[0].n).toMatch(/^Watch “Relational algebra” in Gate Smashers DBMS playlist/);
     expect(l[1].n).toMatch(/student and enrol tables/);
     expect(ids(on('learn', ['db1'], 25))).toBe('src say quiz');
     expect(on('learn', ['db1'], 90)[4].n).toBe(
       'Solve 3 questions on Relational algebra from an old paper for DBMS mid sem',
     );
-    expect(on('learn', ['pr1'])[0].n).toMatch(/^Read Bayes theorem in Ross/);
-    expect(on('learn', ['ph1'])[0].n).toMatch(/class notes or book/);
+    expect(on('learn', ['pr1'])[0].n).toMatch(/^Read “Bayes theorem” in Ross/);
+    expect(on('learn', ['ph1'])[0].n).toMatch(/^Go through “[^”]+” in your class notes or book/); // the topic reads as a name mid-sentence
   });
   it('know which part of a long topic it is, and begin with what was left open', () => {
     const one = on('learn', ['db2']),
       two = on('learn', ['db3']);
-    expect(text(one)).toMatch(/the first half of Normalization/);
+    expect(text(one)).toMatch(/the first half of “Normalization \(/);
     expect(one.some((s) => s.kind === 'quiz')).toBe(false); // the questions are about the whole topic
     expect(two[0].n).toBe('Begin with what you left open: “why isolation needs locks”');
     expect(two.some((s) => s.kind === 'quiz')).toBe(true);

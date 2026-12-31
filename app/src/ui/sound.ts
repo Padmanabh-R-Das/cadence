@@ -5,9 +5,9 @@ const KEY = 'cadence-sound';
 export const soundOn = signal(
   (() => {
     try {
-      return localStorage.getItem(KEY) !== '0';
+      return localStorage.getItem(KEY) === '1'; // off until the student turns it on: a class or a hostel room is quiet
     } catch {
-      return true;
+      return false;
     }
   })(),
 );

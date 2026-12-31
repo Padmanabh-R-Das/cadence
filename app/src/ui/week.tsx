@@ -382,7 +382,9 @@ function Aim({ v }: { v: WeekView }) {
         v.aim
           ? v.aim.own
             ? 'In your own words.'
-            : 'Worked out from your nearest date. You can write your own.'
+            : v.aim.from === 'most'
+              ? 'The subject with the most sessions in these days. You can write your own.'
+              : 'Worked out from your nearest exam. You can write your own.'
           : 'One line that says what matters most in these days.'
       }
       dial={

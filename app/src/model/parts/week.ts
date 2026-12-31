@@ -364,7 +364,8 @@ export function makeRoom(w: World, now: Now, problems: Problem[], id: string): R
 export interface WeekView {
   days: DayView[];
   /** what this week is for, in one line. "own" when the student wrote it. */
-  aim: { say: string; own: boolean } | null;
+  /** from: the student's own words, the nearest exam, or the subject with the most sessions */
+  aim: { say: string; own: boolean; from?: 'own' | 'date' | 'most' } | null;
   load: Load;
   fits: FitLine[];
   /** the days kept for one exam only, if they begin within 14 days */
@@ -386,14 +387,15 @@ export function weekView(plan: Plan, w: World, from = plan.today): WeekView {
   const most = [...count_].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0],
     sub = most && w.subs.find((s) => s.id === most[0]);
   const aim = own
-    ? { say: own, own: true }
+    ? { say: own, own: true, from: 'own' as const }
     : next
       ? {
           say: `${next.n} ${onDay(next.d, today)}${of && of.need ? `: ${long(of.need)} of new topics are left` : ''}.`,
           own: false,
+          from: 'date' as const,
         }
       : sub
-        ? { say: `${sub.n}: ${count(most[1], 'session')} in these seven days.`, own: false }
+        ? { say: `${sub.n}: ${count(most[1], 'session')} in these seven days.`, own: false, from: 'most' as const }
         : null;
   // the planner may name the days it keeps itself, for a large task too
   const locks = (plan as { locks?: { n: string; d: string; from: string; ready: boolean }[] }).locks,

@@ -119,7 +119,7 @@ const TAIL: Record<Taste, [string, string]> = {
   words: ['Stop after each idea and write it in your own words', 'Mark every line you could be asked about'],
 };
 function studyLine(t: Topic, src: Source | null, taste: Taste, part = ''): string {
-  const what = part ? `${part} of ${t.n}` : t.n;
+  const what = part ? `${part} of \u201c${t.n}\u201d` : `\u201c${t.n}\u201d`; // quoted, so a long topic name reads as a name mid-sentence
   if (!src) return `Go through ${what} in your class notes or book. ${TAIL[taste][1]}`;
   return src.way === 'watch'
     ? `Watch ${what} in ${src.n}. ${TAIL[taste][0]}`

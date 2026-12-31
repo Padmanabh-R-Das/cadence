@@ -4,7 +4,7 @@
 //
 // Time is counted in "places": one place is one session of the length the student chose.
 
-import { addDays, clock, dayName, gap, long, mins, monthShort, near, toDate, up5, weekday } from './dates';
+import { addDays, clock, dateSaid, dayName, gap, long, mins, monthShort, near, toDate, up5, weekday } from './dates';
 import type { Busy, Change, Dated, Did, Subject, Task, Topic, World } from './types';
 
 export type Kind = 'learn' | 'recall' | 'revise' | 'paper' | 'task' | 'code' | 'again';
@@ -1656,8 +1656,7 @@ export const tight = (m: number, due: string, today: string) =>
 
 const your = (e: Dated) => `Your ${e.n}`;
 /** "Your DBMS exam is in 3 days". A date that Cadence only guessed is said as a guess. */
-const comes = (e: Dated, d: string) =>
-  `${your(e)} is ${e.gs ? until(d, e.d).replace(/^in/, 'in about') : until(d, e.d)}`;
+const comes = (e: Dated, d: string) => `${your(e)} is ${dateSaid(d, e.d, e.gs)}`;
 /** "yesterday" or "12 Jan", after the word "since" */
 const since = (old: string, d: string) =>
   gap(old, d) === 1 ? 'yesterday' : `${toDate(old).getDate()}\u00a0${monthShort(old)}`;

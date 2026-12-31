@@ -69,3 +69,17 @@ it('rename_goal and remove_finding are one change each, and Undo brings them bac
   S.undo(a);
   expect(S.world.value.goals.find((g) => g.id === 'g1')!.n).toBe('Internship by summer');
 });
+it('replace_finding greys the old finding under the new one, and Undo takes it back', () => {
+  const d = S.today.value;
+  S.change([
+    { b: 'log-' + d.slice(0, 7), id: 'fd8', f: { k: 'find', d, n: 'Applications close 10 Jan' } },
+    { b: 'log-' + d.slice(0, 7), id: 'fd9', f: { k: 'find', d, n: 'Applications close 20 Jan, corrected' } },
+  ]);
+  expect(readOps([{ do: 'replace_finding', id: 'fd8', by: 'fd8' }]).bad.length).toBe(1);
+  const a = apply([{ do: 'replace_finding', id: 'fd8', by: 'fd9' }]);
+  expect(more.value.finds.find((x) => x.id === 'fd8')!.rb).toBe('fd9');
+  const text = planText(S.world.value, plan.value, parts.value, 8 * 60, { reach: 'all', ai: true, finds: more.value.finds });
+  expect(text).toContain('(replaced by fd9)');
+  S.undo(a);
+  expect(more.value.finds.find((x) => x.id === 'fd8')!.rb ?? null).toBe(null);
+});

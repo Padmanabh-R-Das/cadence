@@ -96,3 +96,27 @@ export const long = (m: number) => {
   return h && r ? `${h}\u00a0h ${r}\u00a0min` : h ? `${h}\u00a0h` : `${r}\u00a0min`;
 };
 export const up5 = (m: number) => Math.ceil(m / 5) * 5;
+
+/**
+ * How far away a date is, in words, and honest about where it came from: "in 58 days" for a date the student set, and
+ * "in about 58 days, if the guessed date holds" for one Cadence only guessed. Every sentence that names a guessed date
+ * goes through here, so a guess is never said as a fact (WORKING.md: nothing is said that the data doesn't hold).
+ */
+export function dateSaid(today: string, d: string, guessed?: unknown): string {
+  const w = inDays(gap(today, d));
+  return guessed ? `${w.replace(/^in\u00a0/, 'in about\u00a0')}, if the guessed date holds` : w;
+}
+/** The short mark beside a date shown in a list. */
+export const guessMark = (guessed?: unknown) => (guessed ? ', a guess' : '');
+
+/** How far a day is from today, either way: "30 days ago", "yesterday", "today", "tomorrow", "in 53 days". */
+export function howFar(today: string, d: string): string {
+  const n = gap(today, d);
+  return n < -1 ? `${-n}\u00a0days ago` : n === -1 ? 'yesterday' : inDays(n);
+}
+/**
+ * The day chosen in a date field, in words, beside the field: "Mon 22 Feb 2027, in 53 days". The browser shows the field in
+ * its own order (often mm/dd/yyyy, foreign to most students here), so the words say which day it really is.
+ */
+export const dateWords = (today: string, d: string) =>
+  `${shortDate(d)}\u00a0${toDate(d).getFullYear()}, ${howFar(today, d)}`;

@@ -3,7 +3,7 @@ import { signal } from '@preact/signals';
 import type { ComponentChildren, JSX } from 'preact';
 import { change, today, world } from '../data/store';
 import { plan } from '../data/plan';
-import { addDays, clock, dayShort, gap, inDays, long, near, shortDate, weekday } from '../model/dates';
+import { addDays, clock, dayShort, gap, guessMark, inDays, long, near, shortDate, weekday } from '../model/dates';
 import { floorOf, floorWeek, whyFirst } from '../model/day';
 import { readyChange, type Lock } from '../model/planner';
 import { stateOf, sureOf, type Known } from '../model/show';
@@ -120,7 +120,7 @@ export function datesAhead(): Date1[] {
 const dates: Part = {
   id: 'dates', g: 0, n: 'Dates',
   what: 'What is coming, and whether you will be ready. A few days before an exam, that exam gets the whole day.',
-  line: () => { const x = datesAhead()[0]; return x ? `${x.name.length > 22 ? 'The nearest' : x.name} ${inDays(x.n)}` : 'No dates yet'; },
+  line: () => { const x = datesAhead()[0]; return x ? `${x.name.length > 22 ? 'The nearest' : x.name} ${inDays(x.n)}${x.e?.gs ? ' (a guess)' : ''}` : 'No dates yet'; },
   key: () => (datesAhead().length ? 'The bar is the next 30 days, today at its left end. The number is the days left, and the same number stands beside its name.' : 'The bar is the next 30 days. Add a date and it appears here.'),
   small: () => <Small><Dates l={datesAhead()} /></Small>,
   big: () => { const x = datesAhead()[0]; return <Big label="The next thirty days" a={x ? (x.n === 0 ? 'Today' : many(x.n, 'day')) : 'Free'} b={x ? (x.n ? 'to the nearest' : 'is the nearest date') : 'no dates yet'}><Dates big l={datesAhead()} /></Big>; },
@@ -174,11 +174,12 @@ function DatesPage() {
               s={
                 <>
                   {near(x.d, p.today) === 'today' || x.n < 2 ? near(x.d, p.today).replace(/^t/, 'T') : shortDate(x.d)}
+                  {guessMark(x.e?.gs)}
                   {tops.length ? `. ${known} of ${tops.length} topics studied` : ''}
                   {fit && !fit.fits ? <b class="late">. {many(fit.left.length, 'topic')} may not fit</b> : fit ? '. The rest fits' : ''}
                 </>
               }
-              act={<Btn tight onClick={() => (x.e ? openExam(x.e) : openTask(x.t!))}>Open</Btn>}
+              act={<Btn tight onClick={() => (x.e ? openExam(x.e) : openTask(x.t!))}>{x.e?.gs ? 'Set it' : 'Open'}</Btn>}
             >
               {tops.length > 0 && <span class="cells" aria-hidden="true">{tops.slice(0, 24).map((t) => <i key={t.id} class={t.d ? 'x' : ''} />)}</span>}
             </Fact>

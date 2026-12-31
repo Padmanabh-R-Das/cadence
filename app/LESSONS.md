@@ -166,3 +166,27 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why the fix works:** `document.querySelector` returns the first match in the page, even one with no size: on a phone that is the hidden sidebar's Add, or a part of the page the phone is not showing. `pick()` tries each selector in the order written and takes the first one on screen. A stop can now name the phone part it needs (`page`, `part`), and a stop that waits for the student looks again for a few seconds, because the clock is still drawing just after Start. A target taller than half the screen is pointed at by its top only.
 - **The idea to keep:** "it exists in the page" and "the student can see it" are different questions. Ask the second.
 - **Try it:** in `pick()`, drop the size check and open the app at 360 px wide. Which card goes missing first?
+
+## 22. A guess said as a fact
+
+- **What was wrong:** set-up asks for one exam date and Cadence guesses the others. Week said "4 exam dates are guesses", but Today said "Your Programming exam is in about 58 days", and "about" doesn't tell a student the date itself was invented.
+- **Where:** `dateSaid` and `guessMark` in `src/model/dates.ts`, used by the planner's reasons, the Dates part and the Briefing.
+- **Why the fix works:** every sentence that names a date now goes through one helper that knows whether the date was set or guessed, so one place decides the wording and no screen can forget it.
+- **The idea to keep:** when data can be a guess, carry "guessed" with it all the way to the words, and let one function write those words.
+- **Try it:** find another place that prints an exam date. Does it say whether the date is a guess?
+
+## 23. Steps that changed under the reader's eyes
+
+- **What was wrong:** about two seconds after Today opened, its steps switched from plain ones to better ones.
+- **Where:** `subjects()` in `src/content/checks.ts`, and the short wait before the first draw in `src/main.tsx`.
+- **Why the fix works:** the better steps come from question files kept on the device, but the list of those files was always asked from the network first, so every visit waited on it. Now the copy on the device is used at once and the network's copy replaces it in the background, and the app waits up to 450 ms (under the opening picture) for today's files before it draws.
+- **The idea to keep:** "fresh from the network first" costs the student a wait on every visit. Show what you kept, and refresh quietly.
+- **Try it:** in the browser's DevTools, slow the network to "Slow 3G" and reload. When do the steps appear, and do they change?
+
+## 24. One piece of work, two done rows
+
+- **What was wrong:** a task stopped twice with "Not yet" showed as two rows on Today, each with the green done tick next to "not finished yet".
+- **Where:** `oneRowEach` and `doneState` in `src/model/todaylist.ts`, used by Today's list.
+- **Why the fix works:** each sitting is kept under its own key ("task:k:0", then "task:k:20" for the rest), so the list showed one row per sitting. The list now joins rows of the same work and adds up the minutes ("2 min in 2 sittings"). Work stopped with a rest still planned gets its own outlined mark, never the done tick. The wheel still gets every sitting where it happened.
+- **The idea to keep:** the record can keep events, but the list should show things. What the student did and what they only said are never shown with the same mark.
+- **Try it:** stop the same task three times. What do Today's row and the wheel each show?

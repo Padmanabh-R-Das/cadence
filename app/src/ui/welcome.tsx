@@ -333,7 +333,7 @@ export function Welcome({
             <Plan n="Free" price="Everything, now">
               <ul>
                 {[
-                  'All six parts, without a limit',
+                  'Every part, without a limit',
                   'Laptop, phone and offline',
                   'Works with the AI you already use',
                   'Your data as a file, any time',

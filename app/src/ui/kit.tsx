@@ -2,7 +2,8 @@
 import { signal } from '@preact/signals';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { toast, undo, world } from '../data/store';
+import { today, toast, undo, world } from '../data/store';
+import { dateWords } from '../model/dates';
 
 const P = {
   fill: 'none',
@@ -137,19 +138,32 @@ export function Chips<T extends string | number>({
           aria-pressed={on(v)}
           onClick={() => onPick(v)}
         >
+          {Array.isArray(value) && on(v) && <span class="chip-x" aria-hidden="true">✓</span>}
           {n}
         </button>
       ))}
     </div>
   );
 }
-export const Field = ({ label, hint, children }: { label: string; hint?: string; children: ComponentChildren }) => (
-  <label class="field">
-    <span>{label}</span>
-    {children}
-    {hint && <small class="soft">{hint}</small>}
-  </label>
-);
+/** The value of a date field among a Field's children, so that the Field can say that day in words. */
+function dateIn(children: ComponentChildren): string {
+  for (const c of ([] as unknown[]).concat(children)) {
+    const p = (c as { props?: { type?: string; value?: unknown } } | null)?.props;
+    if (p?.type === 'date' && typeof p.value === 'string' && /^\d{4}-\d\d-\d\d$/.test(p.value)) return p.value;
+  }
+  return '';
+}
+export const Field = ({ label, hint, children }: { label: string; hint?: string; children: ComponentChildren }) => {
+  const d = dateIn(children),
+    words = d ? dateWords(today.value, d) : '';
+  return (
+    <label class="field">
+      <span>{label}</span>
+      {children}
+      {(words || hint) && <small class="soft">{[words, hint].filter(Boolean).join('. ')}</small>}
+    </label>
+  );
+};
 export const Switch = ({ on, onFlip, label }: { on: boolean; onFlip: () => void; label: string }) => (
   <button type="button" role="switch" class="switch" aria-checked={on} aria-label={label} onClick={onFlip} />
 );

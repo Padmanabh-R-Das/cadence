@@ -53,6 +53,8 @@ describe('seven days', () => {
     expect(v.days[0].blocks.some((b) => b.kind === 'class' && b.n === 'OS class')).toBe(true);
     expect(v.aim!.own).toBe(false);
     plain(v.aim!.say.replace(/\u00a0/g, ' '));
+    // the line under the aim says where it came from: here no exam is near, so it is the subject with the most sessions
+    expect(v.aim!.from).toBe(/exam/.test(v.aim!.say) ? 'date' : 'most');
   });
   it('says why: day off, light day, exam, kept days, classes', () => {
     const s = study(new Student());
@@ -90,7 +92,7 @@ describe('seven days', () => {
   it("keeps the student's own aim for that week only", () => {
     const s = study(new Student());
     s.do(setAim('Finish trees', T));
-    expect(view(s).aim).toEqual({ say: 'Finish trees', own: true });
+    expect(view(s).aim).toEqual({ say: 'Finish trees', own: true, from: 'own' });
     expect(view(s, addDays(T, 7)).aim?.own).toBe(false);
     s.do(setAim('', T));
     expect(view(s).aim!.own).toBe(false);

@@ -166,6 +166,7 @@ export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"
 {"do":"brief","date":"YYYY-MM-DD","text":"where things stand, in short lines"}  (one for each day, shown on Briefing)
 {"do":"rename_goal","id":"goal id from the plan","title":"its new name"}
 {"do":"remove_finding","id":"finding id from the plan"}
+{"do":"replace_finding","id":"id of the finding that turned out wrong or old","by":"id of the finding that replaces it"}
 {"do":"finding","title":"what was found out","text":"why it matters","action":"what to do with it","effort":"30 min","when":"this week","area":"an area of life, or empty","url":"https://..."}
 {"do":"page","area":"an area of life","title":"...","text":"## a heading, - a point, **bold**"}  (writes or replaces that page in Cadence-Anchor)
 {"do":"screen_time","date":"YYYY-MM-DD","minutes":400,"by_kind":{"Study":120},"by_subject":{"DSA":60},"by_site":{"youtube.com":40},"noticed":["one sentence"]}`;
@@ -652,6 +653,14 @@ export function readOps(list: unknown[], by = 'ai'): Read {
         continue;
       }
       ok.push({ say: `Remove the finding "${x.n}"`, changes: [{ b: 'log-' + x.d.slice(0, 7), id: x.id, f: { del: 1 } }] });
+    } else if (what === 'replace_finding') {
+      const x = known.finds.find((y) => y.id === o.id),
+        by = known.finds.find((y) => y.id === o.by);
+      if (!x || !by || x.id === by.id) {
+        no('it needs two different findings: the old one and the one that replaces it');
+        continue;
+      }
+      ok.push({ say: `Mark "${x.n}" as replaced by "${by.n}"`, changes: [{ b: 'log-' + x.d.slice(0, 7), id: x.id, f: { rb: by.id } }] });
     } else if (what === 'screen_time') {
       const m = num(o.minutes, 1, 1440);
       if (!o.date || !m) {

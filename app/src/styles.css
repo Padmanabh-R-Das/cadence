@@ -566,6 +566,8 @@ dialog { color: inherit; }
 .dl .t b { display: block; font-size: var(--t3); font-weight: 600; line-height: 1.32; overflow-wrap: break-word; } .dl .t small { display: flex; align-items: center; gap: 7px; color: var(--soft); font-size: var(--t2); line-height: 1.35; margin-top: 2px; } .dl .t small i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--c, var(--edge)); } .dl .t em { display: block; font-style: normal; font-size: var(--t2); line-height: 1.38; color: var(--faint); margin-top: 3px; }
 .dl-tick { display: grid; place-items: center; width: 40px; height: 40px; margin-top: 2px; color: transparent; } .dl-tick::before { content: ''; grid-area: 1 / 1; width: 20px; height: 20px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--edge); transition: background .14s, box-shadow .14s; } .dl-tick svg { grid-area: 1 / 1; position: relative; }
 .dl.done .dl-tick { color: var(--card); } .dl.done .dl-tick::before { background: var(--ok); box-shadow: none; } .dl.done .t b { color: var(--soft); font-weight: 500; }
+/* stopped for now, with a rest still planned: its own mark, never the done tick */
+.dl.part .dl-tick { color: var(--sun); } .dl.part .dl-tick::before { background: transparent; box-shadow: inset 0 0 0 2px var(--sun); } .dl.part .dl-tick svg { opacity: .55; }
 .dl.now { background: var(--now-low); box-shadow: inset 3px 0 0 var(--sun); } .dl.now > .w { color: var(--now); font-weight: 600; } .dl.now::before, .dl.now + .dl::before { display: none; }
 .dl.quiet > .t, .dl.quiet > .w { padding: 8px 0; font-size: var(--t2); color: var(--faint); }
 @media (hover: hover) { .side-tab:not([aria-current]):hover, .side-dates button:hover, .side-me:hover { background: var(--press); }  button.did:hover { color: var(--ok); } button.did:hover::before { box-shadow: inset 0 0 0 1.5px var(--ok); } .dl > button.t:hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } }
@@ -659,3 +661,8 @@ h1, .logo, .side-home b, .centre h2, .sheet > header h2, .day-panel h1, .bigbar 
 .ai-said > summary { cursor: pointer; padding: 10px 0; font-weight: 600; color: var(--act); }
 .ai-said pre { margin: 8px 0; padding: 10px 12px; border-radius: 8px; background: var(--hole); font: 400 var(--t2)/1.5 ui-monospace, Consolas, monospace; overflow-x: auto; white-space: pre; }
 .ai-said .small { margin-top: 10px; }
+.plan-steps code, .did-row code { background: var(--hi); padding: 0 .25em; border-radius: 4px; }
+/* a chosen chip of a list that takes several: a tick, and a cross where a mouse points, so "tap to remove" is plain */
+.chip-x { display: inline-block; width: 1.1em; margin-right: 2px; font-weight: 700; }
+@media (hover: hover) { .chip.on:hover .chip-x { font-size: 0; } .chip.on:hover .chip-x::after { content: '×'; font-size: 1rem; } }
+.field-err { color: var(--late); font-weight: 600; margin: 6px 0 0; outline: none; }

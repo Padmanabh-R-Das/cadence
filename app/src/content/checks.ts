@@ -210,7 +210,16 @@ async function open(file: string, fresh: boolean): Promise<unknown> {
 }
 /** The subjects that have questions, with their files. Null while there is no connection and nothing was kept. */
 async function subjects() {
-  if (!list) list = (await open('list.json', true).catch(() => null)) as typeof list;
+  if (list) return list;
+  // The copy on the device first, so the steps of today's work are written at once and don't change a second later when
+  // the network answers; the network's copy replaces it in the background, for the next files and the next visit.
+  const box = 'caches' in globalThis ? await caches.open(KEEP).catch(() => null) : null,
+    kept = await box?.match('checks/list.json').catch(() => undefined);
+  if (!kept) return (list = (await open('list.json', true).catch(() => null)) as typeof list);
+  list = (await kept.json().catch(() => null)) as typeof list;
+  void open('list.json', true)
+    .then((x) => (list = x as typeof list))
+    .catch(() => {});
   return list;
 }
 export function load(subject: string): Promise<BankTopic[] | null> {

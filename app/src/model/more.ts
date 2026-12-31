@@ -41,6 +41,8 @@ export interface Finding extends Item {
   gl?: string | null;
   l?: string[] | null;
   url?: string | null;
+  /** the newer finding that replaces this one: it greys out under that one */
+  rb?: string | null;
   /** how sure it is: "verified", "likely" */
   cf?: string | null;
   /** "keep", "done" or "no". Nothing: not decided yet. */

@@ -1,4 +1,5 @@
 // The clock of the hour, and the two panels beside it: what you did, and how this hour counts.
+import { Inline } from './inline';
 import { signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { change, tick, world } from '../data/store';
@@ -310,7 +311,9 @@ export function Did({ r }: { r: Row }) {
                     <Icon n="tick" size={16} />
                   </i>
                   <span>
-                    <b>{s.n}</b>
+                    <b>
+                      <Inline t={s.n} />
+                    </b>
                     <small>{said(s)}</small>
                   </span>
                 </button>

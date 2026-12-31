@@ -5,7 +5,7 @@ import { more } from '../data/more';
 import { parts } from '../data/parts';
 import { plan } from '../data/plan';
 import { today, world } from '../data/store';
-import { addDays, dayName, long, monthName, near, shortDate } from '../model/dates';
+import { addDays, dayName, guessMark, long, monthName, near, shortDate } from '../model/dates';
 import { todaysCall } from '../model/parts/call';
 import { results } from '../model/parts/results';
 import { openPart } from './book';
@@ -89,7 +89,7 @@ export function Briefing() {
                   <button type="button" onClick={() => (x.e ? openExam(x.e) : openTask(x.t!))}>
                     <b class={x.n <= 3 ? 'soon' : ''}>{x.n ? `T–${x.n}` : 'Today'}</b>
                     <span>{x.name}</span>
-                    <small>{shortDate(x.d)}</small>
+                    <small>{shortDate(x.d)}{guessMark(x.e?.gs)}</small>
                   </button>
                 </li>
               ))}

@@ -7,7 +7,7 @@ import { colleges, semester, type Semester, type TopicRow } from '../content/col
 import { freeColour, subjectChanges } from '../data/actions';
 import { bringOld } from '../data/old';
 import { change, newId, today } from '../data/store';
-import { addDays, gap, inDays, mins, shortDate, weekday } from '../model/dates';
+import { addDays, mins, shortDate, weekday } from '../model/dates';
 import { isJunk } from '../model/parse';
 import { revisionDays } from '../model/planner';
 import type { Change } from '../model/types';
@@ -64,7 +64,24 @@ async function loadList() {
 }
 const set = (f: Partial<ReturnType<typeof blank>>) => {
   a.value = { ...a.value, ...f };
+  bad.value = null; // an answer clears what was missing
 };
+/** What is missing on this question, shown under the field it belongs to (not as a toast over the wheel). */
+const bad = signal<{ at: string; t: string } | null>(null);
+function fail(at: string, t: string) {
+  bad.value = { at, t };
+  requestAnimationFrame(() => {
+    const el = document.getElementById('err-' + at);
+    el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el?.focus({ preventScroll: true });
+  });
+}
+const Err = ({ at }: { at: string }) =>
+  bad.value?.at === at ? (
+    <p id={'err-' + at} class="field-err" role="alert" tabIndex={-1}>
+      {bad.value.t}
+    </p>
+  ) : null;
 
 /** While the student answers, the wheel already fills with their own hours and subjects. */
 function preview() {
@@ -122,16 +139,17 @@ function Setup() {
     b = branch(x.branch);
   const next = () => {
     if (s === 1) {
-      if (!b) return say('Choose your branch. The closest one is fine.');
-      if (!x.sem) return say('Choose your semester.');
+      if (!b) return fail('branch', 'Choose your branch. The closest one is fine.');
+      if (!x.sem) return fail('sem', 'Choose your semester.');
       if (!x.subs.length) set({ subs: choice().likely.slice(0, 12) });
     }
-    if (s === 2 && !x.subs.length) return say('Choose at least one subject.');
-    if (s === 4 && x.first && x.first <= today.value) return say('The first exam has to be after today.');
+    if (s === 2 && !x.subs.length) return fail('subs', 'Choose at least one subject.');
+    if (s === 4 && x.first && x.first <= today.value) return fail('first', 'The first exam has to be after today.');
     if (s === LAST) {
-      if (!x.win.length) return say('Choose at least one time.');
+      if (!x.win.length) return fail('win', 'Choose at least one time.');
       return build();
     }
+    bad.value = null;
     step.value = s + 1;
     scrollTo(0, 0);
   };
@@ -279,6 +297,7 @@ function Branch() {
             void loadList();
           }}
         />
+        <Err at="branch" />
         <Field label="Search all branches">
           <input
             class="in"
@@ -310,6 +329,7 @@ function Branch() {
               void loadList();
             }}
           />
+          <Err at="sem" />
         </div>
       )}
       {b && near.length > 0 && (
@@ -363,6 +383,7 @@ function Pick() {
           {list.value?.college ? list.value.say : "Tap to remove any you don't have. Each one comes with its topics."}
         </p>
         <Chips label="Subjects" options={[...likely, ...extra].map((n) => [n, n])} value={x.subs} onPick={flip} />
+        <Err at="subs" />
       </div>
       <div class="stack">
         <b>Maybe also</b>
@@ -407,7 +428,7 @@ function Exams() {
       <div class="stack">
         <h1>When is your first exam?</h1>
         <p class="lead">The next mid-semester, end-semester or quiz that matters. A rough date is fine.</p>
-        <Field label="First exam day" hint={x.first ? inDays(gap(today.value, x.first)) : undefined}>
+        <Field label="First exam day">
           <input
             class="in"
             type="date"
@@ -417,6 +438,7 @@ function Exams() {
             onChange={(e) => set({ first: val(e) })}
           />
         </Field>
+        <Err at="first" />
         <div class="field">
           <span>How much of the syllabus does it cover?</span>
           <Chips
@@ -467,6 +489,7 @@ function When() {
           value={x.win}
           onPick={(k) => set({ win: x.win.includes(k) ? x.win.filter((y) => y !== k) : [...x.win, k] })}
         />
+        <Err at="win" />
       </div>
       <div class="stack">
         <h2>For how long?</h2>

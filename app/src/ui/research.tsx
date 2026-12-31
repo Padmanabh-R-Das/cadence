@@ -46,12 +46,39 @@ function Whole({ x }: { x: Finding }) {
         {x.st !== 'keep' && <Btn onClick={() => { mark(x, 'keep', 'Kept'); closeSheet(true); }}>Keep it</Btn>}
         <Btn onClick={() => { mark(x, x.st === 'no' ? null : 'no', x.st === 'no' ? 'It is back' : 'Put away'); closeSheet(true); }}>{x.st === 'no' ? 'Bring it back' : 'Not for me'}</Btn>
       </div>
+      <ReplacedBy x={x} />
       {x.url && <a href={x.url} target="_blank" rel="noopener noreferrer">Where it was found</a>}
     </div>
   );
 } // prettier-ignore
+/** A finding that turned out wrong or old points at the one that replaces it, and greys out under it. */
+function ReplacedBy({ x }: { x: Finding }) {
+  const others = more.value.finds.filter((y) => y.id !== x.id && !y.rb && y.rb !== x.id);
+  if (!others.length && !x.rb) return null;
+  return (
+    <Field label="Replaced by a newer finding">
+      <select
+        class="in"
+        value={x.rb || ''}
+        onChange={(e) => {
+          const by = val(e) || null;
+          change([put('find', x.id, x.d, { rb: by })], by ? 'Marked as replaced' : 'Not replaced any more');
+          closeSheet(true);
+        }}
+      >
+        <option value="">Not replaced</option>
+        {others.map((y) => (
+          <option key={y.id} value={y.id}>
+            {y.n.slice(0, 80)}
+          </option>
+        ))}
+      </select>
+    </Field>
+  );
+}
 export const FindLine = ({ x }: { x: Finding }) => {
-  const ar = more.value.areas.find((a) => a.id === x.ar);
+  const ar = more.value.areas.find((a) => a.id === x.ar),
+    old = more.value.finds.filter((y) => y.rb === x.id);
   return (
     <li>
       <button type="button" onClick={() => openSheet(x.n, () => <Whole x={x} />)}>
@@ -72,6 +99,11 @@ export const FindLine = ({ x }: { x: Finding }) => {
         <small>{x.wh || near(x.d, today.value)}</small>
         {x.ef && <small>{x.ef}</small>}
       </span>
+      {old.map((y) => (
+        <button type="button" key={y.id} class="fd-old" onClick={() => openSheet(y.n, () => <Whole x={y} />)}>
+          <small>Replaced by the finding above:</small> <s>{y.n}</s>
+        </button>
+      ))}
     </li>
   );
 };
@@ -111,7 +143,8 @@ export function Research() {
     q = find.value.trim().toLowerCase(),
     is = (x: Finding) =>
       show.value === 'all' ? true : show.value === 'keep' ? x.st === 'keep' : show.value === 'done' ? x.st === 'done' || x.st === 'no' : !x.st,
-    l = finds.filter((x) => is(x) && (!area.value || x.ar === area.value) && (!q || `${x.n} ${x.t} ${x.act} ${x.gl}`.toLowerCase().includes(q))),
+    standing = (x: Finding) => !x.rb || !finds.some((y) => y.id === x.rb), // a replaced one is shown under its replacement
+    l = finds.filter((x) => standing(x) && is(x) && (!area.value || x.ar === area.value) && (!q || `${x.n} ${x.t} ${x.act} ${x.gl}`.toLowerCase().includes(q))),
     used = areas.filter((a) => finds.some((x) => x.ar === a.id)),
     cut = l.slice(0, upTo.value),
     days = [...new Set(cut.map((x) => x.d))],

@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
+import { doneState, oneRowEach, type ListRow } from '../model/todaylist';
+import { Inline } from './inline';
 import { cantToday, dayOff, oneMore, removeItem, saveTask, tickTopic } from '../data/actions';
 import { away, minute, moved, movedNews, plan, readMoves } from '../data/plan';
 import { lateNews, sayMoved, semesterOver } from '../model/day';
@@ -106,7 +108,9 @@ function RowSheet({ r, day }: { r: Row; day: string }) {
           {stepsOf(r).map((x, i) => (
             <li key={x.id} class={x.st ? 'did' : ''}>
               <b>{x.st ? <Icon n="tick" size={14} /> : i + 1}</b>
-              <span>{x.n}</span>
+              <span>
+                <Inline t={x.n} />
+              </span>
             </li>
           ))}
         </ol>
@@ -235,7 +239,7 @@ export function notToday(r: Row) {
 }
 
 /** One thing of today: tick it, or open it. The second line says what it belongs to, the third why it stands here. */
-function Line({ r, now }: { r: Row; now: boolean }) {
+function Line({ r, now }: { r: ListRow; now: boolean }) {
   if (r.type === 'busy')
     return (
       <li class={`dl quiet ${r.b <= minute.value ? 'past' : ''}`}>
@@ -252,22 +256,28 @@ function Line({ r, now }: { r: Row; now: boolean }) {
             : 'Event'
         : subName(r.s) ||
           (r.kind === 'code' || r.kind === 'again' ? 'Practice' : r.kind === 'recall' ? 'Recall' : 'Task'),
-    why = r.why || (r.kind === 'task' ? r.how : '');
+    why = r.why || (r.kind === 'task' ? r.how : ''),
+    state = doneState(r, !!r.done && r.kind === 'task' && !!restOf(r)),
+    spent = r.dm ?? r.b - r.a;
   return (
-    <li class={`dl ${r.done ? 'done' : ''} ${now ? 'now' : ''}`} style={{ '--c': colourOf(r) }}>
+    <li class={`dl ${r.done ? 'done' : ''} ${state === 'part' ? 'part' : ''} ${now ? 'now' : ''}`} style={{ '--c': colourOf(r) }}>
       <span class="w">{r.a < 0 ? 'All day' : clock(r.a)}</span>
       <button type="button" class="t" onClick={() => openRow(r)}>
         <b>{r.n}</b>
         <small>
           <i />
           {what}
-          {r.a >= 0 && r.b > r.a && `, ${long(r.b - r.a)}${r.sp && !r.done ? ` left, ${long(r.sp)} done` : ''}`}
-          {r.done && r.kind === 'task' && !!restOf(r) && ', not finished yet'}
+          {r.a >= 0 && r.b > r.a && `, ${long(spent)}${(r.sits || 1) > 1 ? ` in ${r.sits} sittings` : ''}${r.sp && !r.done ? ` left, ${long(r.sp)} done` : ''}`}
+          {state === 'part' && ', not finished yet'}
         </small>
         {why && !r.done && (now || !phone.value) && <em>{why}</em>}
       </button>
       {r.type === 'session' &&
-        (r.done ? (
+        (state === 'part' ? (
+          <span class="dl-tick part" role="img" aria-label="Stopped for now, not finished">
+            <Icon n="tick" size={16} />
+          </span>
+        ) : r.done ? (
           <span class="dl-tick" role="img" aria-label="Done">
             <Icon n="tick" size={16} />
           </span>
@@ -419,7 +429,7 @@ export function HourList() {
   return (
     <>
       <ol class="dls" aria-label="Today">
-        {d.rows.map((r) => (
+        {oneRowEach(d.rows).map((r) => (
           <Line key={r.key + r.a} r={r} now={r === open[0]} />
         ))}
       </ol>

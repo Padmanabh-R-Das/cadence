@@ -7,6 +7,7 @@ import { face, openSignIn } from '../account';
 import { Btn, Chips, closeSheet, Icon, openSheet, Switch } from '../kit';
 import { replayTours } from '../tour';
 import { flipSound, soundOn } from '../sound';
+import { phone } from '../phone';
 import { Times } from './times';
 import { openAI } from './ai';
 import { openPlanText } from '../plan-text';
@@ -147,7 +148,7 @@ const Look = () => (
       value={world.value.me.theme === 'paper' ? 'light' : world.value.me.theme}
       onPick={(theme) => setMe({ theme })}
     />
-    <p class="soft">The small switch above every page changes between light and dark too.</p>
+    {!phone.value && <p class="soft">The switch with the moon, beside the pages, changes between light and dark too.</p>}
     <div class="row apart keep">
       <span class="grow">
         <b>Sound of the wheel</b>
