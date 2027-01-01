@@ -38,6 +38,8 @@ The areas of the map and their paths come from `content/catalog.json`, which is 
 
 A map for somebody new comes from three places: their exams, the seven ready roads worked out with their own dates (`seeds` in `data/road.ts`, dashed, stored nowhere until taken), and `model/parts/grow.ts`, which turns a goal in plain words into five joined steps without any AI. A connected AI can draw a better one with the `road` change in `model/ops.ts`.
 
+Where a road will not get the student there, `model/parts/verdicts.ts` says so (pace in `pace.ts`), on the map and in one line of the Briefing. A fact in a check carries its source and the day it was checked; a check without one says it is the student's own data, and no fix happens without a tap.
+
 ## The phone
 
 A phone (below 760 px) is not the laptop page made narrow. `ui/phone.tsx` and `ui/phone.css` hold what is different:

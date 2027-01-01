@@ -5,6 +5,7 @@ import { more } from '../data/more';
 import { parts } from '../data/parts';
 import { plan } from '../data/plan';
 import { today, world } from '../data/store';
+import { checks } from '../data/road';
 import { addDays, dayName, guessMark, long, monthName, near, shortDate } from '../model/dates';
 import { todaysCall } from '../model/parts/call';
 import { results } from '../model/parts/results';
@@ -27,6 +28,7 @@ export function Briefing() {
     mine = briefs[0] && briefs[0].d >= addDays(t, -1) ? briefs[0] : null,
     older = briefs.filter((x) => x !== mine),
     call = todaysCall(w, p),
+    road = checks.value[0],
     day = p.days[0],
     open = day.rows.filter((r) => r.type === 'session' && !r.done),
     tight = p.fits.filter((f) => !f.fits),
@@ -60,6 +62,11 @@ export function Briefing() {
               <p class="br-say">
                 {call.say} {open.length > 1 && `${long(open.reduce((a, r) => a + r.b - r.a, 0))} of study in ${open.length} sessions are planned.`}{' '}
                 {dates[0] && `The nearest date is ${dates[0].name}, ${near(dates[0].d, t)}.`}
+              </p>
+            )}
+            {road && (
+              <p class="br-road">
+                On your road: {road.say} <a href="#roadmap">Open the Roadmap</a>
               </p>
             )}
           </section>

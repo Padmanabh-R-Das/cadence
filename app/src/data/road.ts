@@ -1,5 +1,7 @@
 // Everything the Roadmap reads, worked out once and kept current. The rules are in src/model/parts.
-import { computed } from '@preact/signals';
+import { computed, signal } from '@preact/signals';
+import type { Catalog } from '../content/catalog';
+import { verdicts } from '../model/parts/verdicts';
 import { branch } from '../content';
 import { results } from '../model/parts/results';
 import { aimDay, aimPlan, AIMS, takeAim } from '../model/parts/aims';
@@ -44,6 +46,10 @@ export const stars = computed((): Star[] => {
       }),
   ];
 });
+/** The catalog, once a screen has loaded it: a check may name one of its sources. The checks don't wait for it. */
+export const catalogNow = signal<Catalog | undefined>(undefined);
+/** Where a road will not get the student there, the most serious first. */
+export const checks = computed(() => verdicts(world.value, parts.value, stars.value, today.value, catalogNow.value));
 const SITES: Record<string, string> = { a2z: 'Striver A2Z', cf: 'Codeforces', lc: 'LeetCode', cses: 'CSES', usaco: 'USACO', nc: 'NeetCode 150' }; // prettier-ignore
 const lineName = (phases: { id: string; n: string }[]) => (line: string, l: Star[]) => {
   const k = line.slice(line.indexOf('|') + 1),

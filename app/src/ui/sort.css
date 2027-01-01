@@ -26,3 +26,19 @@
 .tr-n.clash .body { stroke: var(--late); stroke-width: 2.5; }
 .rl li.clash i { border: 4px solid var(--late); }
 .app.ph .sort-card { margin: 0 0 4px; padding: 12px; }
+/* checks on the roads: where one will not get there, what would, and from where that is known */
+.tr-n.n-branch.clash .body { stroke: var(--late); stroke-width: 2.5; }
+.rl.clash > header b::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; border: 3px solid var(--late); }
+.rl > header small.late, .sm-say .pace.late { color: var(--late); }
+.check-list p { margin: 0; font-size: var(--t3); }
+.check-list .check-say { font-weight: 600; font-size: var(--t4); }
+.check-list .src { color: var(--soft); font-size: var(--t2); }
+.check-list a { color: var(--act); }
+.check-why { display: grid; gap: 12px; overflow-wrap: anywhere; }
+.check-why p { margin: 0; }
+.sm-say .check-list { margin-top: 10px; padding: 0; list-style: none; }
+.sm-say .check-list .row { margin-top: 6px; }
+.sm-say .check-list > li > .row > button { width: auto; }
+.sm-say .pace { font-size: var(--t3); margin: 0; }
+/* D: on a phone a check shows its verdict and buttons; "Explain" holds the reasons, what leads there and the sources */
+.app.ph .check-more, .phone .check-more { display: none; }

@@ -27,6 +27,8 @@ export interface Goal extends Item {
   st?: string | null;
   /** the day the student said it was reached */
   done?: string | null;
+  /** verdicts on this road that the student put off, as "verdictId|day". Each is quiet for 14 days (see verdicts.ts). */
+  vz?: string[] | null;
   /** the stars that have to come first, when the student said so (see stars.ts) */
   pq?: string[] | null;
   /** the area of the star map it belongs to, when the student or their AI set it (see domains.ts) */

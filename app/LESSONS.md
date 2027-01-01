@@ -333,3 +333,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** rules in `src/model/parts/explain.ts`, screens in `src/ui/roadmap-explain.tsx`.
 - **Also found:** the steps without a goal are a branch with the id `""`, which matched "nothing picked": with three such steps, "Whole map" showed only them. Check what an empty id or name equals.
 - **Try it:** why does the matching ask for two shared words and 60 % of them, and not just one?
+
+## 45. A road that won't get there is said so, with what would
+
+- **What changed:** each goal has a forecast from the steps reached in the last six weeks (none is said with fewer than two), and "Check on your roads" says where a road will not get there: a step dated after its goal, a pace that arrives late, missed steps piling up, hours going to areas no goal needs, a goal with no steps, and three checks for one kind of goal (GSoC, a pay, an internship) that name the page they rest on. One line of it stands in the Briefing. Each fix is one tap with an undo; "Not now" is quiet for 14 days.
+- **Where:** `src/model/parts/pace.ts` and `verdicts.ts`, screens in `src/ui/roadmap-checks.tsx`.
+- **Why the facts are dated:** deadlines and medians change each year. They carry the day they were checked, and a later GSoC year says that its dates are from the 2027 timeline.
+- **Try it:** why does the pay check stay quiet for "Earn my first ₹5,000"?

@@ -14,6 +14,8 @@ export interface Star {
   is: Lit;
   /** 0 to 1 */
   part: number;
+  /** the day it was reached, when that is known: the pace of a goal is counted from these */
+  on?: string | null;
   /** the line it belongs to, and the name of that line */
   line: string;
   /** the branch it grows on: a goal, a ladder, or "" for a step without either */
@@ -63,7 +65,7 @@ export function starsOf(goals: GoalView[], miles: MileView[], ladders: LadderVie
       for (const [k] of last) if (k.startsWith(`${m.goal || ''}|stage:`)) last.delete(k);
       road.set(m.goal || '', m.id);
     }
-    out.set(m.id, { id: m.id, k: 'mile', n: m.n, by: m.by, is: m.state === 'done' ? 'done' : m.state === 'missed' ? 'missed' : 'later', part: m.state === 'done' ? 1 : m.part || 0, line, g: m.goal || '', needs: before ? [before] : [], own: false }); // prettier-ignore
+    out.set(m.id, { id: m.id, k: 'mile', n: m.n, by: m.by, is: m.state === 'done' ? 'done' : m.state === 'missed' ? 'missed' : 'later', part: m.state === 'done' ? 1 : m.part || 0, on: m.on, line, g: m.goal || '', needs: before ? [before] : [], own: false }); // prettier-ignore
     last.set(line, m.id);
   }
   // a step of a ladder that is also a milestone ("USACO Bronze", "USACO Bronze done") is one star, and joins the two lines
@@ -87,7 +89,7 @@ export function starsOf(goals: GoalView[], miles: MileView[], ladders: LadderVie
         if (before && !twin.needs.includes(before)) twin.needs.push(before);
         return;
       }
-      out.set(r.id, { id: r.id, k: 'rung', n: r.n, by: r.by, is: r.is === 'done' ? 'done' : 'later', part: r.is === 'done' ? 1 : 0, line: 'ladder|' + l.id, g: l.id, needs: before ? [before] : [], own: false });
+      out.set(r.id, { id: r.id, k: 'rung', n: r.n, by: r.by, is: r.is === 'done' ? 'done' : 'later', part: r.is === 'done' ? 1 : 0, on: r.d, line: 'ladder|' + l.id, g: l.id, needs: before ? [before] : [], own: false });
     }); // prettier-ignore
   for (const g of goals)
     out.set(g.id, { id: g.id, k: 'goal', n: g.n, by: g.by, is: g.reached ? 'done' : 'later', part: g.reached ? 1 : g.part || 0, line: 'goal|' + g.id, g: g.id, needs: [...last].filter(([k]) => k.startsWith(g.id + '|')).map(([, v]) => v), own: false }); // prettier-ignore

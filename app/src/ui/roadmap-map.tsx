@@ -7,7 +7,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { CatalogPath } from '../content/catalog';
 import { CATALOG_INDEX } from '../content/catalog-index';
 import { parts, run } from '../data/parts';
-import { bare, map, seeds, stars, years } from '../data/road';
+import { bare, checks, map, seeds, stars, years } from '../data/road';
+import { fitDays, forecast } from '../model/parts/pace';
 import { newId, today, world } from '../data/store';
 import { addDays, gap, isDate } from '../model/dates';
 import { aimDay, aimPlan, AIMS, takeAim } from '../model/parts/aims';
@@ -20,6 +21,7 @@ import { openExam } from './forms';
 import { Btn, closeSheet, Field, openSheet, say, sheets, val } from './kit';
 import { openAI } from './menu/ai';
 import { Linked, lateStars, SortCard } from './roadmap-sort';
+import { CheckCard, GoalChecks, MilePace } from './roadmap-checks';
 import { chosen, isWhole, layer, only, resetAll, tap, undoFilter } from './roadmap-filter';
 import { dayWord, go, inFar } from './roadmap-bits';
 import { startAim } from './roadmap-start';
@@ -165,7 +167,12 @@ function AreaOf({ s }: { s: Star }) {
 } // prettier-ignore
 /** Steps of one area offered for the map; the student ticks which go on it. */
 /** from: the catalog path the steps are of, as "areaId/pathId"; each step added remembers its place in it. */
-function TakeSteps({ id, steps, intro, from }: { id: string; steps: [string, number][]; intro: string; from?: string }) {
+/** goal: put under it. before: the steps end before this day. last: later steps of the path don't belong before it. */
+export function TakeSteps({ id, steps: all, intro, from, goal, before, last }: { id: string; steps: [string, number][]; intro: string; from?: string; goal?: string; before?: string; last?: string }) {
+  const end = last ? all.findIndex(([n]) => n === last) + 1 : 0,
+    steps = fitDays(end ? all.slice(0, end) : all, today.value, before),
+    goals = parts.value.goals.filter((g) => !g.done),
+    [to, setTo] = useState(goal || '');
   // a step already on the map (the same words) is shown, not added twice
   const have = new Set(parts.value.miles.filter((m) => m.st !== 'parked').map((m) => plainName(m.n))),
     there = steps.map(([n]) => have.has(plainName(n))),
@@ -175,15 +182,25 @@ function TakeSteps({ id, steps, intro, from }: { id: string; steps: [string, num
     const l = steps.map(([n, days]) => ({ n, days, cat: from && `${from}/${stepKey(n)}` })).filter((_, i) => on[i]);
     if (!l.length) return say('Tick one first.');
     const ids = l.map(() => newId('m'));
-    run(act(l.map(({ n, days, cat }, i) => ({ b: 'setup', id: ids[i], f: { k: 'mile', n, g: '', src: 'yes', to: 1, from: t, by: addDays(t, days), area: id, cat, pq: i ? [ids[i - 1]] : [] } })), `Added ${l.length} ${l.length === 1 ? 'step' : 'steps'} in ${areaName(id)}`));
+    run(act(l.map(({ n, days, cat }, i) => ({ b: 'setup', id: ids[i], f: { k: 'mile', n, g: to, src: 'yes', to: 1, from: t, by: addDays(t, days), area: id, cat, pq: i ? [ids[i - 1]] : [] } })), `Added ${l.length} ${l.length === 1 ? 'step' : 'steps'} in ${areaName(id)}`));
     closeSheet(true);
     // a goal or road that is picked would hide the new steps
     if (only.value) tap('only', only.value);
-    if (layer.value !== id) tap('layer', id);
+    // a road added for a goal is seen on the whole map, beside that goal
+    if (!goal && layer.value !== id) tap('layer', id);
+    if (goal && layer.value) tap('layer', layer.value);
   };
   return (
     <div class="stack">
       <p class="soft">{intro}</p>
+      {goals.length > 0 && (
+        <Field label="Leads to">
+          <select class="in" value={to} onChange={(e) => setTo(val(e))}>
+            <option value="">No goal</option>
+            {goals.map((g) => <option key={g.id} value={g.id}>{g.n}</option>)}
+          </select>
+        </Field>
+      )}
       <ul class="sm-first">
         {steps.map(([n, days], i) => (
           <li key={i}>
@@ -206,12 +223,12 @@ const firstSteps = (id: string) => {
   ));
 }; // prettier-ignore
 /** Each step of a path with the day it would fall on, counted from today. */
-const dated = (p: CatalogPath): [string, number][] => {
+export const dated = (p: CatalogPath): [string, number][] => {
   let days = 0;
   return p.steps.map((s) => [s.n, (days += s.days)]);
 };
 /** Every area and every path of the catalog, whether or not the map has anything in it. */
-function AllAreas() {
+export function AllAreas() {
   const { cat, failed, load } = useCatalog(),
     [seen, setSeen] = useState<string[]>([]),
     t = today.value;
@@ -337,6 +354,8 @@ function About({ s, all, pick, over }: { s: Star; all: Star[]; pick: (id: string
           {s.by && s.is !== 'done' && gap(t, s.by) > 0 ? `, ${s.k === 'goal' || s.k === 'exam' ? '' : 'due '}${inFar(gap(t, s.by))}` : ''}
         </p>
       )}
+      {!s.seed && s.k === 'goal' && s.is !== 'done' && <GoalChecks id={s.id} />}
+      {!s.seed && s.k === 'mile' && <MilePace id={s.id} />}
       {!s.seed && (s.k === 'mile' || s.k === 'rung') && <Linked id={s.id} by={s.is === 'done' ? null : s.by} />}
       {s.k !== 'exam' && (needs.length ? <List n="Comes first" l={needs} /> : !s.seed && s.k !== 'goal' && s.is !== 'done' && <h3>Nothing has to come first. Begin here.</h3>)}
       <List n="Opens the way to" l={opens} />
@@ -440,7 +459,9 @@ function Tree({ l, one, all, at, pick, over, setOver, size, small, keep }: { l: 
     way = (id: string) => id === seen || back.has(id),
     by = new Map(dots.map((d) => [d.id, d])),
     root = one ? l[0] : null;
-  const late = lateStars.value;
+  // a goal with a check on it carries the same mark as a step in trouble
+  const flagged = new Set(checks.value.map((v) => v.goal)),
+    late = new Set([...lateStars.value, ...flagged]);
   const calm = by.get(seen)?.k === 'branch'; // a whole goal lights up softly, a single step clearly
   const goalHere = (id: string) => (root && id === root.id ? 'root' : id);
   const ties = dots.flatMap((d) =>
@@ -455,7 +476,7 @@ function Tree({ l, one, all, at, pick, over, setOver, size, small, keep }: { l: 
     const [x0, y0] = pos.get(a)!, [x1, y1] = pos.get(b)!, turn = Math.abs(Math.atan2(Math.sin(by.get(b)!.a - by.get(a)!.a), Math.cos(by.get(b)!.a - by.get(a)!.a))), k = by.get(a)!.r === 1 && by.get(b)!.r === 1 && turn < 1.45 ? 0.87 / Math.cos(turn / 2) ** 2 : 0.16;
     return `M${f(x0)} ${f(y0)}Q${f(((x0 + x1) / 2) * k)} ${f(((y0 + y1) / 2) * k)} ${f(x1)} ${f(y1)}`;
   };
-  const say1 = (d: Dot) => (d.star ? `${d.star.n}. ${d.seed ? 'A road you could take' : LIT[d.star.is]}${d.star.by ? `, ${dayWord(d.star.by)}` : ''}${late.has(d.id) ? '. A task is planned after its date' : ''}` : d.n);
+  const say1 = (d: Dot) => (d.star ? `${d.star.n}. ${d.seed ? 'A road you could take' : LIT[d.star.is]}${d.star.by ? `, ${dayWord(d.star.by)}` : ''}${late.has(d.id) ? (flagged.has(d.id) ? '. Check on this road' : '. A task is planned after its date') : ''}` : d.n);
   return (
     <svg class={`tr ${small ? 'small' : ''} ${over ? 'hot' : ''} ${calm ? 'calm' : ''}`} width={size} height={size} viewBox={`${-half} ${-half} ${size} ${size}`} role="group" aria-label="Map of your goals and their steps">
       {dots.filter((d) => d.up).map((d) => <path key={'t' + d.id} d={curve(d)} class={`tr-e ${d.seed ? 'seed' : ''} ${way(d.id) || (d.k !== 'star' && dots.some((y) => y.up === d.id && way(y.id))) ? 'way' : ''}`} style={{ '--c': ink(d.c) }} />)}
@@ -488,7 +509,10 @@ function Tree({ l, one, all, at, pick, over, setOver, size, small, keep }: { l: 
 const unfolded = signal<string[]>([]);
 function Rail({ b, c, pick, at }: { b: Branch; c: number; pick: (id: string) => void; at: string }) {
   const lit = b.all.filter((x) => x.is === 'done').length,
-    full = unfolded.value.includes(b.id);
+    full = unfolded.value.includes(b.id),
+    goal = !b.seed && b.star && b.star.is !== 'done' ? b.star : null,
+    pace = goal && forecast(goal, stars.value, today.value),
+    off = !!goal && checks.value.some((v) => v.goal === goal.id);
   const Stop = ({ s }: { s: Star }) => (
     <li class={`${s.is} ${s.id === at ? 'at' : ''} ${lateStars.value.has(s.id) ? 'clash' : ''}`}>
       <button type="button" onClick={() => pick(s.id)}>
@@ -505,11 +529,13 @@ function Rail({ b, c, pick, at }: { b: Branch; c: number; pick: (id: string) => 
     few = [...b.all].sort((p, q) => rank[p.is] - rank[q.is] || (p.by || '9').localeCompare(q.by || '9')).slice(0, b.seed ? 3 : 2),
     hid = b.all.length - few.length;
   return (
-    <section class={`rl ${b.seed ? 'seed' : ''}`} style={{ '--c': ink(c) }} id={`rl-${b.id}`}>
+    <section class={`rl ${b.seed ? 'seed' : ''} ${off ? 'clash' : ''}`} style={{ '--c': ink(c) }} id={`rl-${b.id}`}>
       <header>
         <button type="button" onClick={() => (b.star ? pick(b.id) : b.id && b.id !== 'exams' && go('ladder', b.id))}>
           <b>{b.n}</b>
           <small>{b.seed ? `A road you could take${b.star?.by ? `, until ${dayWord(b.star.by)}` : ''}` : [b.star?.by && `by ${dayWord(b.star.by)}`, b.all.length ? `${lit} of ${b.all.length} lit` : 'no step yet'].filter(Boolean).join(', ')}</small>
+          {pace?.basis && <small class={pace.late ? 'late' : ''}>{pace.basis}</small>}
+          {off && <small class="late">A check on this road: tap to read it.</small>}
         </button>
       </header>
       {(!full ? [{ id: 'few', n: '', l: few }] : b.lines).map((x) => {
@@ -688,6 +714,7 @@ export function StarMap() {
           )}
         </Head>
       )}
+      <CheckCard />
       <SortCard />
       {!all.length ? (
         <p class="none">Your map begins with one goal.</p>

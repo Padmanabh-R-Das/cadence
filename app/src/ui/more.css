@@ -314,6 +314,8 @@
   gap: 16px;
   align-content: start;
 }
+.br-road { font-size: var(--t3); margin: 0; padding-top: 8px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.br-road a { color: var(--act); display: inline-block; }
 .br-say {
   font-size: var(--t5);
   line-height: 1.55;
