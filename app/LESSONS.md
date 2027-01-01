@@ -272,3 +272,9 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **What it is:** with a mouse, holding Shift and scrolling over the wheel turns it half an hour a notch, either way. Plain scrolling still moves the page, and a sideways touchpad swipe works as before. The hint under the wheel says so on a laptop.
 - **Where:** `sideways` in `src/ui/sideways.ts`, called from the wheel's listener in `src/ui/wheel.tsx`.
 - **Why Shift:** it is the usual way to scroll sideways, so it costs the page nothing. Some browsers already turn Shift + wheel into a sideways delta and others don't, so both are read; Firefox counts in lines, which always means a mouse.
+
+## 36. The break default you first asked for
+
+- **What changed:** the default break is now 5 min after each block, and 15 once two hours of work have gone by since the last long break (S10's first option). The old default, 10 min and 30 after every third block, stays as a choice ("10 min, 30 every 2 h"); "None" stays. Anyone who chose "None" or the old 5-and-15 keeps a working choice.
+- **Where:** `breakAfter`, `gapAfter` and `breakLen` in `src/model/planner.ts`; the chips in `src/ui/menu/times.tsx`.
+- **Why count minutes, not blocks:** "every two hours" is about time worked. With 40-min blocks it falls after the third; with 60-min blocks after the second.

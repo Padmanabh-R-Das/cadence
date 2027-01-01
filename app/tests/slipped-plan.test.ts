@@ -86,7 +86,7 @@ describe('a sitting that just ended', () => {
     const w = mk({ tasks: [task('a', 'Lab record', { m: 90 }), task('b', 'Read notes', { m: 40 })] }, { win: ['18:00-23:00'], len: 45, cap: 240 });
     w.days.set(MON, { id: MON, k: 'day', d: MON, sw: ['task:a:0|20:00|20:46'] } as never);
     const first = sayTight(makePlan(w, { today: MON, minute: 20 * 60 + 47, ms: 0 })).days[0].rows.find((r) => r.type === 'session' && !r.done)!;
-    expect(first.a).toBeGreaterThanOrEqual(20 * 60 + 56);
+    expect(first.a).toBeGreaterThanOrEqual(20 * 60 + 51); // 20:46 and the default 5-min break
   });
   it('an hour later it changes nothing', () => {
     const w = mk({ tasks: [task('b', 'Read notes', { m: 40 })] }, { win: ['18:00-23:00'], len: 45, cap: 240 });

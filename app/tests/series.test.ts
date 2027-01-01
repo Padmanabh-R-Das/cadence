@@ -37,7 +37,17 @@ it('the break between blocks follows the setting in Study times', () => {
     const r = makePlan(w, { today: T, minute: 6 * 60, ms: 0 }).days[0].rows.filter((x) => x.type === 'session');
     return r.slice(1).map((x, i) => x.a - r[i].b);
   };
-  expect(gaps()).toEqual([10, 10]);
-  expect(gaps('short')).toEqual([5, 5]);
+  expect(gaps()).toEqual([5, 5]);
+  expect(gaps('short')).toEqual([5, 5]); // an older choice, now the same as the default
+  expect(gaps('long')).toEqual([10, 10]);
   expect(gaps('none')).toEqual([0, 0]);
+});
+
+it('by default the break is 5 min after each block and 15 once two hours of work have gone by', () => {
+  const w = mk({ tasks: ['a', 'b', 'c', 'd', 'e'].map((k, i) => task(k, 'Part ' + (i + 1))) } as never, { cap: 400, capOff: 400, len: 40, winOff: ['09:00-14:00'], made: T, practice: 'off' } as never);
+  const r = makePlan(w, { today: T, minute: 6 * 60, ms: 0 }).days[0].rows.filter((x) => x.type === 'session');
+  const gaps = r.slice(1).map((x, i) => x.a - r[i].b);
+  expect(r.every((x) => x.b - x.a === 40)).toBe(true);
+  expect(gaps.slice(0, 3)).toEqual([5, 5, 15]); // after 40, 80, then 120 minutes of work
+  expect(gaps[3]).toBe(5);
 });

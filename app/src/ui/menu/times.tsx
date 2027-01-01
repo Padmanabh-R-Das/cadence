@@ -49,11 +49,11 @@ export function Times() {
           <Chips
             label="Breaks between blocks"
             options={[
-              ['std', '10 min, 30 every 2 h'],
-              ['short', '5 min, 15 every 2 h'],
+              ['std', '5 min, and 15 after 2 h of work'],
+              ['long', '10 min, 30 every 2 h'],
               ['none', 'None'],
             ]}
-            value={(me.brk as string) || 'std'}
+            value={me.brk === 'long' || me.brk === 'none' ? (me.brk as string) : 'std'}
             onPick={(brk) => setMe({ brk: brk === 'std' ? null : brk }, 'Saved')}
           />
           <small class="soft">Cadence keeps these minutes free after each block, and the wheel shows them as gaps.</small>

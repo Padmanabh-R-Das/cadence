@@ -125,10 +125,22 @@ export interface Now {
 }
 
 const RECALL_GAPS = [2, 5, 14, 30];
-/** The break after one block, as the student chose it. */
-const gapAfter = (brk: unknown) => (brk === 'none' ? 0 : brk === 'short' ? 5 : 10);
-/** The break after the `n`th block of a day, as the planner plans it: longer after every third. */
-export const breakLen = (brk: unknown, n: number) => (brk === 'none' ? 0 : brk === 'short' ? (n % 3 === 0 ? 15 : 5) : n % 3 === 0 ? 30 : 10);
+/**
+ * Breaks, as chosen in Study times. The default: 5 min after each block, and 15 once 2 h of work have gone by since the last
+ * long break ('short', an older choice, is the same). 'long' is 10 min and 30 after every third block; 'none' none.
+ */
+const gapAfter = (brk: unknown) => (brk === 'none' ? 0 : brk === 'long' ? 10 : 5);
+/** The break after the `n`th block of a day, as a break card shows it: longer after every third. */
+export const breakLen = (brk: unknown, n: number) => (brk === 'none' ? 0 : brk === 'long' ? (n % 3 === 0 ? 30 : 10) : n % 3 === 0 ? 15 : 5);
+/**
+ * The break the planner keeps after a block, with `worked` minutes of work since the last long break and `n` the block's
+ * place in threes. Returns the gap and whether it was a long one.
+ */
+export function breakAfter(brk: unknown, worked: number, n: number): { gap: number; long: boolean } {
+  if (brk === 'none') return { gap: 0, long: false };
+  if (brk === 'long') return n % 3 === 0 ? { gap: 30, long: true } : { gap: 10, long: false };
+  return worked >= 120 ? { gap: 15, long: true } : { gap: 5, long: false };
+}
 /** When the last sitting of a day ended, in minutes from midnight, from the sittings the clock kept. */
 export function lastSitting(day?: { sw?: string[] | null } | null): number | null {
   const e = day?.sw?.length ? day.sw[day.sw.length - 1].split('|')[2] : '';
@@ -1348,7 +1360,8 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
         [[s, s + 600]],
       );
     }
-    let since3 = did.length % 3;
+    let since3 = did.length % 3,
+      worked = 0;
     const noPlace: Row[] = [];
     // what has an hour it must be ready by goes first
     for (const r of [...picked].sort((x, y) => (before.get(x) ?? 9999) - (before.get(y) ?? 9999))) {
@@ -1370,9 +1383,12 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       r.b = Math.min(a + m, end);
       placed.push(r);
       since3 = (since3 + 1) % 3;
-      const rest = open[at][1];
-      // the break after a block, as chosen in Study times: 10 min, and 30 after every third (about every 2 h); or 5; or none
-      open[at][0] = r.b + (me.brk === 'none' ? 0 : me.brk === 'short' ? (since3 === 0 ? 15 : 5) : since3 === 0 ? 30 : 10);
+      worked += r.b - r.a;
+      const rest = open[at][1],
+        // the break after a block, as chosen in Study times (see breakAfter)
+        br = breakAfter(me.brk, worked, since3);
+      if (br.long) worked = 0;
+      open[at][0] = r.b + br.gap;
       if (open[at][0] >= rest) open.splice(at, 1); // full
     }
     // no clock time left for it: hand it back so that a later day takes it
