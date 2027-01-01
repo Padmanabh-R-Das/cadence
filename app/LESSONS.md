@@ -291,5 +291,5 @@ What was changed, why it works, and one small thing to try. Read one when there 
 ## 38. "My own target" was only in the task's own sheet
 
 - **What was wrong:** the live check of B4 on the test account found that the Add box, where most tasks are born, never asked what kind of date it was. Only the sheet of an existing task had the chips, so a student had to add a task and then open it again.
-- **Fix:** the Add box shows "What kind of date" (A real deadline / My own target) once a task has a due date, with the same line on what each means. The toast says "aimed for" a target and "due" a deadline. `own` travels in `Parsed` to `addParsed`.
+- **Fix:** the Add box shows "What kind of date" (A real deadline / My own target) once a task has a due date, with the same line on what each means. The toast says "aimed for" a target and "due" a deadline. `own` travels in `Parsed` to `addParsed`. Dates ahead on Week says "your own target" for such a task, not "due".
 - **Why the tests missed it:** the B4 tests checked the planner and the task sheet, not the way a student first adds a task. Check the first path a person takes, not only the one the code was written for.

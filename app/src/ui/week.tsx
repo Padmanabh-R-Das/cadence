@@ -538,7 +538,7 @@ function Later() {
             k={<span class="bead">{x.n}</span>}
             c={x.c}
             t={x.name}
-            s={`${x.n < 2 ? ['Today', 'Tomorrow'][x.n] : shortDate(x.d)}${x.t ? ', due' : x.e?.k === 'exam' ? (x.e.gs ? ', a guess' : ', exam') : x.e?.k === 'contest' ? ', contest' : ', event'}`}
+            s={`${x.n < 2 ? ['Today', 'Tomorrow'][x.n] : shortDate(x.d)}${x.t ? (x.t.own ? ', your own target' : ', due') : x.e?.k === 'exam' ? (x.e.gs ? ', a guess' : ', exam') : x.e?.k === 'contest' ? ', contest' : ', event'}`}
             act={
               <span class="row keep wk-two">
                 {x.t && (
