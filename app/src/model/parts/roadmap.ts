@@ -16,6 +16,13 @@ const one = (x: number) => Math.round(x * 10) / 10;
 /** Values that other parts know: the average of a subject's marks, for example. Null when nothing is known. */
 export type Readings = (m: Mile) => number | null;
 
+/** The tasks that serve one milestone or step, done or planned. */
+const serving = (w: World, id: string) => w.tasks.filter((t) => t.way === id && !t.del);
+/** The finished tasks that finished a step, the earliest first. Nothing is written: a task that is not done any more opens it again. */
+export const finishers = (w: World, id: string): Task[] =>
+  serving(w, id)
+    .filter((t) => t.fin && t.d)
+    .sort((a, b) => a.d!.localeCompare(b.d!));
 /** The value now. Null when nobody has said it yet, which is not the same as zero. */
 export function valueOf(
   m: Mile,
@@ -25,7 +32,7 @@ export function valueOf(
   today: string,
   read?: Readings,
 ): number | null {
-  if (m.src === 'yes') return m.st === 'done' ? 1 : 0;
+  if (m.src === 'yes') return m.st === 'done' || finishers(w, m.id).length ? 1 : 0;
   if (m.src === 'typed') return typeof m.v === 'number' ? m.v : null;
   // where nothing was recorded, what the student typed holds
   if (m.src === 'marks') return read?.(m) ?? averageMarks(w, m.ref) ?? (typeof m.v === 'number' ? m.v : null);
@@ -125,6 +132,10 @@ export interface MileView {
   state: MileState;
   /** typed values: the day they were typed */
   at: string | null;
+  /** the day it was reached, when that is known */
+  on: string | null;
+  /** the task whose finishing reached it, when nothing else did */
+  won: string | null;
   /** what it needs from here in words, such as "3 a day" or "1 every 2 weeks". Empty when that would say nothing. */
   need: string;
   say: string;
@@ -162,13 +173,18 @@ export function mileView(
     behind = due == null || have == null ? null : Math.max(0, down ? have - due : due - have),
     days = openDays(rest, today, addDays(m.by, 1)),
     share = (x: number) => (m.to === v0 ? 1 : clamp((x - v0) / (m.to - v0), 0, 1));
+  const won = yes && m.st !== 'done' && !m.dn ? finishers(w, m.id)[0] : undefined,
+    on = m.dn || won?.d || null,
+    // how far its tasks have come, for a step without a number of its own. The numbers alone say when a number is reached.
+    mine = serving(w, m.id),
+    tasked = mine.length ? mine.filter((t) => t.d).length / mine.length : null;
   const unit = m.un || (m.src === 'practice' ? 'problems' : m.src === 'push' ? 'files' : m.src === 'marks' ? '%' : '');
   const perDay = yes || have == null || state !== 'open' || days <= 0 ? null : one(Math.abs(m.to - have) / days);
   const of = unit === '%' ? `${have}% now, ${m.to}% is the goal` : `${have} of ${m.to}${unit ? ' ' + unit : ''}`;
   const say =
     state === 'done'
-      ? m.dn
-        ? `Reached on ${shortDate(m.dn)}`
+      ? on
+        ? `Reached on ${shortDate(on)}`
         : 'Reached'
       : state === 'parked'
         ? 'Let go for now'
@@ -202,7 +218,9 @@ export function mileView(
     due,
     behind,
     perDay,
-    part: have == null ? null : reached ? 1 : share(have),
+    part: have == null ? tasked : reached ? 1 : yes ? (tasked ?? share(have)) : share(have),
+    on,
+    won: won?.n ?? null,
     duePart: due == null ? null : share(due),
     state,
     at: m.src === 'typed' || m.src === 'push' ? m.at || null : null,
@@ -435,10 +453,13 @@ export function taskName(m: {
   }
   return m.n;
 }
-/** A step of the road becomes an ordinary task on one day. It remembers where it came from; finishing it moves no milestone. */
+/**
+ * A step of the road becomes an ordinary task on one day. It remembers where it came from and counts toward it; one marked
+ * to finish its step ("fin") reaches it when it is done. A number is reached by its numbers only.
+ */
 export function stepTask(
   id: string,
-  x: { n: string; m: number; d: string; from: string; phase?: string | null },
+  x: { n: string; m: number; d: string; from: string; phase?: string | null; fin?: boolean },
   today: string,
 ): Act {
   if (!words(x.n) || !isDate(x.d) || x.d < today || !(x.m >= 5)) return nothing;
@@ -453,6 +474,7 @@ export function stepTask(
           m: Math.min(240, x.m),
           pd: x.d,
           way: x.from,
+          ...(x.fin ? { fin: 1 } : {}),
           ...(x.phase ? { ph: x.phase } : {}),
         },
       },
@@ -741,6 +763,8 @@ export interface RungView {
   late: boolean;
   d: string | null;
   url: string | null;
+  /** the task whose finishing closed it, when the student did not close it by hand */
+  won: string | null;
 }
 export interface LadderView {
   id: string;
@@ -752,9 +776,14 @@ export interface LadderView {
   due: number | null;
   now: RungView | null;
 }
-export const ladderViews = (parts: Parts, today: string): LadderView[] =>
+export const ladderViews = (parts: Parts, today: string, w?: World): LadderView[] =>
   parts.ladders.map((l) => {
-    const own = parts.rungs.filter((r) => r.l === l.id),
+    const own = parts.rungs
+        .filter((r) => r.l === l.id)
+        .map((r) => {
+          const t = !r.d && w ? finishers(w, r.id)[0] : undefined;
+          return t ? { ...r, d: t.d, won: t.n } : { ...r, won: null };
+        }),
       first = own.find((r) => !r.d);
     const rungs = own.map((r): RungView => ({
       id: r.id,
@@ -766,6 +795,7 @@ export const ladderViews = (parts: Parts, today: string): LadderView[] =>
       late: !r.d && isDate(r.by) && r.by < today,
       d: r.d || null,
       url: r.url || null,
+      won: r.won,
     }));
     return {
       id: l.id,

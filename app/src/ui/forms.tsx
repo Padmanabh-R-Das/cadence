@@ -7,6 +7,7 @@ import { addDays, isDate, long, mins, near, shortDate } from '../model/dates';
 import { isJunk, parse, type AddKind, type Parsed } from '../model/parse';
 import type { Dated, Flat, Task } from '../model/types';
 import { Btn, Chips, closeSheet, Field, openSheet, say, val } from './kit';
+import { PartOf } from './roadmap-sort';
 
 const DAYS: [number, string][] = [
   [1, 'Mon'],
@@ -70,6 +71,8 @@ function TaskForm({ t }: { t: Task }) {
           pt: d.pt || null,
           note: String(d.note || '').trim() || null,
           rep: (d.rep as number[])?.length ? d.rep : null,
+          // written only when changed, so that a link made on another device meanwhile is not lost
+          ...(d.way !== t.way || d.fin !== t.fin ? { way: d.way || null, fin: (d.way && d.fin) || null, nw: null } : {}),
         });
         closeSheet();
       }}
@@ -127,6 +130,12 @@ function TaskForm({ t }: { t: Task }) {
           <input class="in" type="time" value={String(d.pt || '')} onChange={(e) => put({ pt: val(e) })} />
         </Field>
       ) : null}
+      <PartOf
+        way={(d.way as string) || null}
+        fin={!!d.fin}
+        repeats={!!(d.rep as number[])?.length}
+        set={(way, fin) => put({ way, fin: fin ? 1 : null })}
+      />
       <Field label="Note">
         <textarea class="in" maxLength={600} value={String(d.note || '')} onInput={(e) => put({ note: val(e) })} />
       </Field>
@@ -459,6 +468,9 @@ function AddForm() {
           <span>Every week on</span>
           <DayPick value={p.rep} onPick={(rep) => set({ rep: rep.length ? rep : null })} />
         </div>
+      )}
+      {p.kind === 'task' && (
+        <PartOf way={p.way || null} fin={!!p.fin} repeats={!!p.rep} set={(way, fin) => set({ way, fin })} />
       )}
       {p.kind === 'task' ? (
         <div class="field">

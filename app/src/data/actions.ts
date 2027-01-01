@@ -460,6 +460,7 @@ export function addParsed(p: Parsed) {
         pd: p.pin ? p.d : null,
         rep: p.rep,
         pt: p.rep || p.pin ? p.a : null,
+        ...(p.way ? { way: p.way, fin: p.fin && !p.rep ? 1 : null } : {}),
       }),
     ],
     p.d ? `Added ${p.n}, ${p.pin ? '' : p.own ? 'aimed for ' : 'due '}${near(d, today.value)}` : `Added ${p.n}`,

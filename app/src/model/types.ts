@@ -121,6 +121,12 @@ export interface Task extends Item {
   url?: string | null;
   /** "Ready": the due date it had when the student said so. If the date moves, the word no longer counts. */
   rd?: string | null;
+  /** the milestone or ladder step this task serves. Set when the step is brought into a day, or by the student's own tap. */
+  way?: string | null;
+  /** 1: finishing this task finishes its step */
+  fin?: 1 | null;
+  /** 1: the student said it is part of no road, so it is never proposed again */
+  nw?: 1 | null;
 }
 
 /** Something with a date that study is planned around. k is exam, contest or event. */

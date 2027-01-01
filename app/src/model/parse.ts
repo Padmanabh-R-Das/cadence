@@ -22,6 +22,9 @@ export interface Parsed {
   pin?: boolean;
   /** the due date is only the student's own target, which the plan may move (B4) */
   own?: boolean;
+  /** the step it is part of, and whether finishing it completes that step */
+  way?: string | null;
+  fin?: boolean;
   sure: boolean;
 }
 

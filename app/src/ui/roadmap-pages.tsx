@@ -51,6 +51,8 @@ import {
   openStep,
 } from './roadmap-forms';
 import { yearName } from './roadmap-road';
+import { openByTask } from '../model/parts/sort';
+import { Clashes, Linked } from './roadmap-sort';
 
 export interface PageView {
   n: string;
@@ -358,7 +360,6 @@ function milePage(id: string): PageView | null {
   if (!v || !m) return null;
   const t = today.value,
     goal = goals.value.find((g) => g.id === v.goal),
-    tasks = tasksFrom(world.value, id),
     yes = v.src === 'yes',
     gone = goneOf(id, v.by),
     a =
@@ -371,8 +372,8 @@ function milePage(id: string): PageView | null {
           : `${v.have}${v.unit === '%' ? '%' : ''}`,
     b =
       v.state === 'done'
-        ? m.dn
-          ? dayWord(m.dn)
+        ? v.on
+          ? dayWord(v.on)
           : 'by the numbers'
         : yes || v.have == null
           ? v.left < 0
@@ -473,11 +474,7 @@ function milePage(id: string): PageView | null {
             <StepBtn m={v} main />
           </div>
         )}
-        {tasks.length > 0 && (
-          <Section n="In your days">
-            <Tasks l={tasks} />
-          </Section>
-        )}
+        <Linked id={id} by={v.state === 'done' || v.state === 'parked' ? null : v.by} won={v.won} />
         <div class="row road-foot">
           <Btn tight onClick={() => openMile(m)}>
             Change
@@ -487,8 +484,8 @@ function milePage(id: string): PageView | null {
               It is reached
             </Btn>
           )}
-          {m.st === 'done' && (
-            <Btn tight kind="bare" onClick={() => run(reopenMile(m))}>
+          {(m.st === 'done' || v.won) && (
+            <Btn tight kind="bare" onClick={() => run(v.won ? openByTask(world.value, m) : reopenMile(m))}>
               Open it again
             </Btn>
           )}
@@ -767,7 +764,8 @@ const RungRow = ({ r, i, l }: { r: RungView; i: number; l: LadderView }) => (
     </span>
     <div class="grow">
       <b>{r.n}</b>
-      {r.is === 'done' && r.d && <small>Closed on {shortDate(r.d)}</small>}
+      {r.is === 'done' && r.d && <small>{r.won ? `Reached when you finished “${r.won}”, on ${shortDate(r.d)}` : `Closed on ${shortDate(r.d)}`}</small>}
+      {r.is !== 'done' && <Clashes id={r.id} by={r.by} />}
       {r.is !== 'done' && r.by && (
         <small class={r.late ? 'amber' : ''}>
           {r.late
@@ -799,7 +797,7 @@ const RungRow = ({ r, i, l }: { r: RungView; i: number; l: LadderView }) => (
             Passed already
           </Btn>
         ) : (
-          <Btn tight kind="bare" label={`Open again: ${r.n}`} onClick={() => run(reopenRung(r))}>
+          <Btn tight kind="bare" label={`Open again: ${r.n}`} onClick={() => run(r.won ? openByTask(world.value, r) : reopenRung(r))}>
             Open again
           </Btn>
         )}

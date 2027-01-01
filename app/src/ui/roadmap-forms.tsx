@@ -44,6 +44,8 @@ import type { Task } from '../model/types';
 import { DayPick } from './forms';
 import { Btn, Chips, closeSheet, Field, Icon, openSheet, say, sheets, val } from './kit';
 import { back, dayWord, go } from './roadmap-bits';
+import { canFinish } from '../model/parts/sort';
+import { FinBox } from './roadmap-sort';
 
 /** Saves, closes, and says what is wrong when nothing could be saved. */
 function keep(a: Act, wrong = 'Something is missing.') {
@@ -382,6 +384,9 @@ function StepForm({ from, n0, m0 }: { from: string; n0: string; m0: number }) {
     [n, setN] = useState(n0),
     [m, setM] = useState(m0),
     [d, setD] = useState(t),
+    can = canFinish(from, parts.value),
+    // the only task of a yes-or-no step finishes it, unless the student says otherwise. A ladder step has its own test.
+    [fin, setFin] = useState(() => parts.value.miles.some((x) => x.id === from && x.src === 'yes') && !world.value.tasks.some((x) => x.way === from)),
     sat = addDays(t, (6 - weekday(t) + 7) % 7 || 7);
   const days: [string, string][] = [
     [t, 'Today'],
@@ -392,7 +397,7 @@ function StepForm({ from, n0, m0 }: { from: string; n0: string; m0: number }) {
   const phase = parts.value.phases.find((p) => p.a <= d && p.b >= d)?.id || null;
   return (
     <Form
-      save={() => keep(stepTask(newId('k'), { n, m, d, from, phase }, t), 'Give it a name, and a day from today on.')}
+      save={() => keep(stepTask(newId('k'), { n, m, d, from, phase, fin: can && fin }, t), 'Give it a name, and a day from today on.')}
       ok={isDate(d) ? `Plan it for ${near(d, t)}` : 'Plan it'}
     >
       <p class="soft">It becomes a normal task. Today plans it on that day, with the time it needs.</p>
@@ -403,6 +408,7 @@ function StepForm({ from, n0, m0 }: { from: string; n0: string; m0: number }) {
         max={140}
         hint="Small enough to finish in one sitting."
       />
+      {can && <FinBox on={fin} set={setFin} />}
       <div class="field">
         <span>On which day</span>
         <Chips label="On which day" options={days} value={d} onPick={setD} />

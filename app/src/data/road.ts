@@ -17,7 +17,7 @@ export const allMiles = computed(() => {
   return [...m.missed, ...m.open, ...m.done, ...m.parked];
 });
 export const goals = computed(() => goalViews(parts.value, miles.value));
-export const ladders = computed(() => ladderViews(parts.value, today.value));
+export const ladders = computed(() => ladderViews(parts.value, today.value, world.value));
 export const theRoad = computed(() => road(world.value, parts.value, years.value, today.value));
 export const phases = computed(() =>
   parts.value.phases.map((p) => phaseView(p, world.value, today.value, allMiles.value)),

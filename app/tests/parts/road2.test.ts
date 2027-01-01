@@ -130,7 +130,7 @@ describe('goals', () => {
     expect(a.changes).toHaveLength(2);
     expect(s.do(a).p.goals.map((g) => g.id)).toEqual(['b', 'a', 'c']);
   });
-  it('turns a step into a task on the chosen day, which moves no milestone', () => {
+  it('turns a step into a task on the chosen day, which moves no number', () => {
     const s = new Student();
     put(s, 'm', { src: 'practice', to: 100 });
     const v = mile(s, 'm');

@@ -2,7 +2,7 @@
 
 import { addDays, gap, shortDate } from '../dates';
 import type { World } from '../types';
-import { papersOf, valuesOf } from './roadmap';
+import { finishers, papersOf, valuesOf } from './roadmap';
 import { count } from './shared';
 import type { Parts } from './types';
 
@@ -67,17 +67,23 @@ export function results(w: World, parts: Parts, today: string, days = 30): Resul
         say: 'Reached',
         src: m.nt || 'A milestone of your road',
       });
+    // reached by a finished task: never also by hand, so it is said once
+    const t = m.src === 'yes' && m.st !== 'done' && !m.dn ? finishers(w, m.id)[0] : undefined;
+    if (t && fresh(t.d)) out.push({ id: `m-${m.id}`, d: t.d, from: 'step', n: m.n, say: 'Reached', src: 'A finished task' });
   }
-  for (const r of parts.rungs)
-    if (fresh(r.d))
+  for (const r of parts.rungs) {
+    const t = r.d ? undefined : finishers(w, r.id)[0],
+      d = r.d || t?.d;
+    if (fresh(d))
       out.push({
         id: `r-${r.id}`,
-        d: r.d,
+        d,
         from: 'step',
         n: r.n,
         say: 'Closed',
-        src: parts.ladders.find((l) => l.id === r.l)?.n || 'A step of a ladder',
+        src: t ? 'A finished task' : parts.ladders.find((l) => l.id === r.l)?.n || 'A step of a ladder',
       });
+  }
   for (const p of papersOf(w))
     if (fresh(p.d))
       out.push({

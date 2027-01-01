@@ -318,3 +318,11 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** the full catalog (`src/content/catalog.json`) loads late through `loadCatalog()` in `src/content/catalog.ts`, like the videos. A small index (`src/content/catalog-index.ts`) is generated from it by `npm run catalog` and loads with the page, so the chips never wait. `domains.ts` reads the areas from the index; the words that show an area stay in code (`KW`), narrow areas asked before broad ones. Stars saved with old ids (`dsa`, `sys`) are read as `algo` and `systems`.
 - **On the map:** "All areas" opens every area and path; a path can be put on the map with its steps dated from today, and a step already there is shown, not added twice.
 - **Try it:** why is the index generated from the catalog by a script, instead of written by hand beside it?
+
+## 43. Tasks move the road, and the student says which
+
+- **What changed:** a task can be part of a milestone or a ladder step (`way`). One marked "Finishing this completes it" (`fin`) reaches a yes-or-no step when it is done; the others fill it part of the way. Cadence proposes where each unsorted task belongs, with its reason, in "Sort your tasks" above the star map; only a tap links it, and "Not part of a road" (`nw`) ends the asking. A task planned after its step's date is flagged, with a button to move either one. A number (typed, practice, marks, pushes) is still reached by its numbers only.
+- **Why the reach is worked out and not written:** if the tick were saved on the milestone, taking back the task's tick would have to find and take back that too, on every device. Read from the task each time, there is nothing to get out of step.
+- **Where:** `finishers` in `src/model/parts/roadmap.ts`, the guessing in `src/model/parts/sort.ts`, the card and a step's task list in `src/ui/roadmap-sort.tsx`.
+- **Try it:** add a task with words from one of your milestones, say yes on the Roadmap, and finish it. Then undo the Done and look at the star again.
+

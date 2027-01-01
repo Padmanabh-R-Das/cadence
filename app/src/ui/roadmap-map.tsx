@@ -18,6 +18,7 @@ import { areaName, areasFor, DOMAINS, domainOf, layers, sectors, type Layer } fr
 import { openExam } from './forms';
 import { Btn, closeSheet, Field, openSheet, say, sheets, val } from './kit';
 import { openAI } from './menu/ai';
+import { Linked, lateStars, SortCard } from './roadmap-sort';
 import { chosen, isWhole, layer, only, resetAll, tap, undoFilter } from './roadmap-filter';
 import { dayWord, go, inFar } from './roadmap-bits';
 import { startAim } from './roadmap-start';
@@ -330,6 +331,7 @@ function About({ s, all, pick, over }: { s: Star; all: Star[]; pick: (id: string
           {s.by && s.is !== 'done' && gap(t, s.by) > 0 ? `, ${s.k === 'goal' || s.k === 'exam' ? '' : 'due '}${inFar(gap(t, s.by))}` : ''}
         </p>
       )}
+      {!s.seed && (s.k === 'mile' || s.k === 'rung') && <Linked id={s.id} by={s.is === 'done' ? null : s.by} />}
       {s.k !== 'exam' && (needs.length ? <List n="Comes first" l={needs} /> : !s.seed && s.k !== 'goal' && s.is !== 'done' && <h3>Nothing has to come first. Begin here.</h3>)}
       <List n="Opens the way to" l={opens} />
       <List n="Leads to" l={leads} />
@@ -426,6 +428,7 @@ function Tree({ l, one, all, at, pick, over, setOver, size, small, keep }: { l: 
     way = (id: string) => id === seen || back.has(id),
     by = new Map(dots.map((d) => [d.id, d])),
     root = one ? l[0] : null;
+  const late = lateStars.value;
   const calm = by.get(seen)?.k === 'branch'; // a whole goal lights up softly, a single step clearly
   const goalHere = (id: string) => (root && id === root.id ? 'root' : id);
   const ties = dots.flatMap((d) =>
@@ -440,7 +443,7 @@ function Tree({ l, one, all, at, pick, over, setOver, size, small, keep }: { l: 
     const [x0, y0] = pos.get(a)!, [x1, y1] = pos.get(b)!, turn = Math.abs(Math.atan2(Math.sin(by.get(b)!.a - by.get(a)!.a), Math.cos(by.get(b)!.a - by.get(a)!.a))), k = by.get(a)!.r === 1 && by.get(b)!.r === 1 && turn < 1.45 ? 0.87 / Math.cos(turn / 2) ** 2 : 0.16;
     return `M${f(x0)} ${f(y0)}Q${f(((x0 + x1) / 2) * k)} ${f(((y0 + y1) / 2) * k)} ${f(x1)} ${f(y1)}`;
   };
-  const say1 = (d: Dot) => (d.star ? `${d.star.n}. ${d.seed ? 'A road you could take' : LIT[d.star.is]}${d.star.by ? `, ${dayWord(d.star.by)}` : ''}` : d.n);
+  const say1 = (d: Dot) => (d.star ? `${d.star.n}. ${d.seed ? 'A road you could take' : LIT[d.star.is]}${d.star.by ? `, ${dayWord(d.star.by)}` : ''}${late.has(d.id) ? '. A task is planned after its date' : ''}` : d.n);
   return (
     <svg class={`tr ${small ? 'small' : ''} ${over ? 'hot' : ''} ${calm ? 'calm' : ''}`} width={size} height={size} viewBox={`${-half} ${-half} ${size} ${size}`} role="group" aria-label="Map of your goals and their steps">
       {dots.filter((d) => d.up).map((d) => <path key={'t' + d.id} d={curve(d)} class={`tr-e ${d.seed ? 'seed' : ''} ${way(d.id) || (d.k !== 'star' && dots.some((y) => y.up === d.id && way(y.id))) ? 'way' : ''}`} style={{ '--c': ink(d.c) }} />)}
@@ -453,7 +456,7 @@ function Tree({ l, one, all, at, pick, over, setOver, size, small, keep }: { l: 
           hit = !!id && d.k !== 'line';
         return (
           <g key={d.id} transform={`translate(${f(X)} ${f(Y)})`} style={{ '--c': d.k === 'root' ? 'var(--sun-mark)' : ink(d.c) }}
-            class={`tr-n n-${d.k} s-${s?.is || 'none'} ${d.seed ? 'seed' : ''} ${way(id) || next.has(id) ? 'near' : ''} ${id && id === at ? 'at' : ''} ${keep && d.star && !keep.has(d.id) ? 'dim' : ''}`}
+            class={`tr-n n-${d.k} s-${s?.is || 'none'} ${d.seed ? 'seed' : ''} ${way(id) || next.has(id) ? 'near' : ''} ${id && id === at ? 'at' : ''} ${keep && d.star && !keep.has(d.id) ? 'dim' : ''} ${late.has(id) ? 'clash' : ''}`}
             {...(hit ? { tabIndex: 0, role: 'button', 'aria-label': s ? say1({ ...d, star: s }) : d.n, onClick: () => pick(id), onKeyDown: (e: KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(id)) } : {})}
             {...(hit && !small ? { 'data-tip': s ? say1({ ...d, star: s }) : '', onPointerEnter: (e: PointerEvent) => e.pointerType === 'mouse' && setOver(id), onPointerLeave: () => setOver(''), onFocus: (e: FocusEvent) => (e.target as Element).matches(':focus-visible') && setOver(id), onBlur: () => setOver('') } : {})}>
             {hit && <circle r={r + (small ? 8 : 10)} fill="transparent" />}
@@ -475,12 +478,12 @@ function Rail({ b, c, pick, at }: { b: Branch; c: number; pick: (id: string) => 
   const lit = b.all.filter((x) => x.is === 'done').length,
     full = unfolded.value.includes(b.id);
   const Stop = ({ s }: { s: Star }) => (
-    <li class={`${s.is} ${s.id === at ? 'at' : ''}`}>
+    <li class={`${s.is} ${s.id === at ? 'at' : ''} ${lateStars.value.has(s.id) ? 'clash' : ''}`}>
       <button type="button" onClick={() => pick(s.id)}>
         <i>{s.is === 'done' ? '✓' : ''}</i>
         <span>
           <b>{s.n}</b>
-          <small>{s.is === 'done' ? 'Reached' : [s.by && dayWord(s.by), !b.seed && s.is !== 'later' && (s.k === 'exam' ? `${Math.round(s.part * 100)}% studied` : LIT[s.is].split('.')[0])].filter(Boolean).join(', ')}</small>
+          <small>{s.is === 'done' ? 'Reached' : [s.by && dayWord(s.by), !b.seed && s.is !== 'later' && (s.k === 'exam' ? `${Math.round(s.part * 100)}% studied` : LIT[s.is].split('.')[0]), lateStars.value.has(s.id) && 'a task is planned after its date'].filter(Boolean).join(', ')}</small>
         </span>
       </button>
     </li>
@@ -672,6 +675,7 @@ export function StarMap() {
           )}
         </Head>
       )}
+      <SortCard />
       {!all.length ? (
         <p class="none">Your map begins with one goal.</p>
       ) : none ? (
