@@ -14,18 +14,15 @@ import { act } from '../model/parts/shared';
 import { ahead, behind, tree, type Branch, type Dot, type Star } from '../model/parts/stars';
 import { areaName, areasFor, DOMAINS, domainOf, layers, sectors, type Layer } from '../model/parts/domains';
 import { openExam } from './forms';
-import { Btn, closeSheet, Field, openSheet, say, val } from './kit';
+import { Btn, closeSheet, Field, openSheet, say, sheets, val } from './kit';
 import { openAI } from './menu/ai';
+import { chosen, isWhole, layer, only, resetAll, tap, undoFilter } from './roadmap-filter';
 import { dayWord, go, inFar } from './roadmap-bits';
 import { startAim } from './roadmap-start';
 
 const HUES = [0, 4, 2, 1, 5, 7, 3, 6];
 const ink = (c: number) => `var(--s${HUES[c % HUES.length]})`;
-const chosen = signal(''),
-  only = signal(''),
-  ideas = signal(false),
-  /** the area of computer science the map shows clearly; the other stars fade */
-  layer = signal('');
+const ideas = signal(false);
 const KIND = { goal: 'A goal', mile: 'A milestone', rung: 'A step', exam: 'An exam' };
 const LIT: Record<Star['is'], string> = {
   done: 'Reached',
@@ -203,7 +200,7 @@ function AreaRing({ l }: { l: Layer[] }) {
       {sectors(l).map((x, i) => {
         const gapD = l.length > 1 ? 3 : 0, a = x.a + gapD / 2, b = x.b - gapD / 2;
         return (
-          <g key={x.id} class={`sr-${i % 8} ${layer.value && layer.value !== x.id ? 'dim' : ''}`} onClick={() => (layer.value = layer.value === x.id ? '' : x.id)}>
+          <g key={x.id} class={`sr-${i % 8} ${layer.value && layer.value !== x.id ? 'dim' : ''}`} onClick={() => tap('layer', x.id)}>
             <path d={arc(a, b, R)} class="sr-all" />
             {x.lit > 0 && <path d={arc(a, a + (b - a) * x.lit, R)} class="sr-lit" />}
           </g>
@@ -219,8 +216,8 @@ const aimOf = (g: string) => g.match(/^am-(.+)-goal$/)?.[1] || '';
 const take = (id: string) => {
   const w = world.value, t = today.value, by = aimDay(id, w, years.value, t), p = aimPlan(id, by, w, parts.value, t);
   if (p) run(takeAim(id, by, p.parts.map((x) => x.id), w, parts.value, t));
+  resetAll();
   chosen.value = `am-${id}-goal`;
-  only.value = '';
 }; // prettier-ignore
 function About({ s, all, pick, over }: { s: Star; all: Star[]; pick: (id: string) => void; over?: (id: string) => void }) {
   const t = today.value,
@@ -530,16 +527,38 @@ export function StarMap() {
       </form>
     </div>
   );
-  const size = Math.max(560, Math.min(860, w - 330));
+  const size = Math.max(560, Math.min(860, w - 330)),
+    // a goal or road and an area are both picked, and none of the shown stars is in that area
+    none = !!only.value && !!keep && !l.some((b) => (b.star && keep.has(b.star.id)) || b.all.some((x) => keep.has(x.id)));
+  // a goal or road that is no longer drawn (removed, or Ideas turned off) is no filter: forget it, so "Whole map" tells the truth
+  useEffect(() => {
+    if (only.value && !focus) only.value = '';
+    if (layer.value && !areas.some((a) => a.id === layer.value)) layer.value = '';
+  }, [only.value, focus?.id, layer.value, areas.map((a) => a.id).join()]);
+  // Escape takes off the last filter, when no sheet is open
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || sheets.value.length || isWhole()) return;
+      e.preventDefault();
+      undoFilter();
+    };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, []);
   return (
     <section class={`page sm ${phone ? 'phone' : ''}`} aria-label="Star map of your goals" ref={box}>
       {hello}
       {(!fresh || !phone || roads.length > 0) && (
         <Head fresh={fresh}>
           <div class="chips" role="group" aria-label="Which goal">
-            {mine.filter((b) => b.all.length > 2 && b.id).length > 0 && (roads.length || mine.filter((b) => b.all.length > 2 && b.id).length > 1) && [{ id: '', n: 'Mine' }, ...mine.filter((b) => b.all.length > 2 && b.id)].map((g) => (
-              <button type="button" key={g.id} class={`chip ${(focus?.id || '') === g.id ? 'on' : ''}`} aria-pressed={(focus?.id || '') === g.id} onClick={() => { only.value = g.id; chosen.value = ''; }}>{g.n}</button>
-            ))}
+            {!fresh && (mine.some((b) => b.all.length > 2 && b.id) || roads.length > 0 || areas.length > 1 || empty.length > 0) && (
+              <>
+                <button type="button" class={`chip ${isWhole() ? 'on' : ''}`} aria-pressed={isWhole()} onClick={resetAll}>Whole map</button>
+                {mine.filter((b) => b.all.length > 2 && b.id).map((g) => (
+                  <button type="button" key={g.id} class={`chip ${only.value === g.id ? 'on' : ''}`} aria-pressed={only.value === g.id} onClick={() => tap('only', g.id)}>{g.n}</button>
+                ))}
+              </>
+            )}
           </div>
           {!fresh && (areas.length > 1 || empty.length > 0) && (
             <div class="sm-layers">
@@ -549,7 +568,7 @@ export function StarMap() {
               <div class="chips" role="group" aria-label="Areas of your map">
                 {areas.map((a, i) => (
                   <button type="button" key={a.id} class={`chip ${layer.value === a.id ? 'on' : ''}`} aria-pressed={layer.value === a.id}
-                    aria-label={`${a.n}: ${a.lit} of ${a.all} stars lit`} onClick={() => (layer.value = layer.value === a.id ? '' : a.id)}>
+                    aria-label={`${a.n}: ${a.lit} of ${a.all} stars lit`} onClick={() => tap('layer', a.id)}>
                     {areas.length > 1 && <i class={`sm-dot sd-${i % 8}`} aria-hidden="true" />}{a.n} <small>{a.lit}/{a.all}</small>
                   </button>
                 ))}
@@ -569,7 +588,7 @@ export function StarMap() {
                 {roads.map((g) => (
                   <button type="button" key={g.id} class={`chip seed ${focus?.id === g.id ? 'on' : ''}`} aria-pressed={focus?.id === g.id}
                     onPointerEnter={(e) => e.pointerType === 'mouse' && setPeekRoad(g.id)} onFocus={() => setPeekRoad(g.id)} onBlur={() => setPeekRoad('')}
-                    onClick={() => { only.value = focus?.id === g.id ? '' : g.id; chosen.value = ''; }}>{g.n}</button>
+                    onClick={() => tap('only', g.id)}>{g.n}</button>
                 ))}
               </div>
             </div>
@@ -578,6 +597,8 @@ export function StarMap() {
       )}
       {!all.length ? (
         <p class="none">Your map begins with one goal.</p>
+      ) : none ? (
+        <p class="none">Nothing in {areaName(layer.value)} on this road yet. <button type="button" class="mini-btn" onClick={resetAll}>Show the whole map</button></p>
       ) : phone ? (
         <div class="rl-all">
           <div class="rl-map"><Tree l={l} one={!!focus} all={all} at={at?.id || ''} pick={pickMap} over="" setOver={() => {}} size={Math.min(330, w - 32)} small keep={keep} /></div>

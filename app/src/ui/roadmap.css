@@ -1389,3 +1389,8 @@ dialog .sm-say {
 .phone .sm-layers { width: 100%; }
 .phone .sm-layers .chips { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
 .phone .sm-top .sm-layers .chips { display: flex; }
+/* A1: the goal row ("Whole map" and each goal) is on a phone too, one line that scrolls sideways, like the roads */
+.phone .sm-top .chips[aria-label='Which goal'],
+.phone .sm-layers-row .chips { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; width: 100%; }
+.phone .sm-top .chips[aria-label='Which goal'] > .chip,
+.phone .sm-layers-row .chips > .chip { flex: none; }

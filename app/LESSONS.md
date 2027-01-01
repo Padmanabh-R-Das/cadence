@@ -305,3 +305,9 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **How a topic finds its videos:** `videosFor` in `src/content/videos.ts`. First a topic of the same name. Otherwise the closest topic by its words, only from lists of the same or a close subject, leaving out the words the subject's name already says; a topic like "Probability axioms and counting" may take two topics of the list, one for each part. It says which topic the videos were chosen for, so a near match never poses as an exact one. Nothing is stored in the student's plan.
 - **Why it loads late:** the list (93 KB) is its own file, fetched the first time a topic asks, so the first page stays fast; the service worker keeps it for offline use after that.
 - **Try it:** why do the words "operating" and "system" not count when matching a topic of Operating Systems?
+
+## 41. Every chip of the star map can be taken back
+
+- **What was wrong:** a goal chip set the filter but a second tap did not clear it; only "Mine" led back, and it was hidden in some cases. A goal and an area could stack into an empty map with no word of why, and on a phone the goal chips were hidden altogether.
+- **What changed:** the filters live in `src/ui/roadmap-filter.ts`: `tap` toggles a chip and keeps the filter before it, `undoFilter` goes back one step (Escape on a laptop, the back button on a phone through `innerPage`), and `resetAll` is the "Whole map" chip, which stands first in the goal row on every screen. A filter whose goal or area is no longer drawn (a goal removed, Ideas turned off) is forgotten, so "Whole map" never lies. A goal and an area with nothing in common say so and offer the whole map. On a phone the goal and area rows scroll sideways.
+- **Try it:** why does `undoFilter` keep a list of earlier filters instead of only clearing the last chip?
