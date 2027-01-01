@@ -23,6 +23,7 @@ import { calm } from './round';
 import { Btn, Chips, closeSheet, Field, openSheet, say, val } from './kit';
 import { view } from './size';
 import { openSource, sourceFor } from './source';
+import { FreeVideos } from './videos';
 
 /** The subject whose page is open. */
 export const inSight = signal('');
@@ -179,6 +180,7 @@ function OneTopic({ id }: { id: string }) {
           onPick={(m) => editTopic(id, { m }, 'Saved')}
         />
       </div>
+      <FreeVideos topic={t.n} subject={w.subs.find((x) => x.id === t.s)?.n} />
       <div class="sj-src">
         <span>
           <b>{src.n || 'No source yet'}</b>

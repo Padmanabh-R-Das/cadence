@@ -298,3 +298,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 
 - **What changed (Prince's answer to S7, 1 Jan 2027):** set-up no longer asks "Is yours one of these?" for a college. It asks the branch and the semester, and offers the usual subjects with their source. A college Cadence knows can still give its own list later, in Subjects, From my college, and set-up says so in one line.
 - **Where:** `Branch` and the subject page in `src/ui/first.tsx`. The code that loads a college's list stays, for Subjects.
+
+## 40. Free videos under each topic
+
+- **What it is:** 391 free videos for the topics of 18 common subjects (Programming, C, Python, Data Structures, Algorithms, OOP, Databases, Calculus, Linear Algebra, Discrete Maths, Probability, Statistics, Digital Logic, Operating Systems, Networks, Computer Organisation, Theory of Computation, Machine Learning), chosen by hand from trusted channels, each with where in the video the topic starts and why it was picked. A topic's sheet shows them under "Free videos", and so does the running clock; each opens YouTube at the topic's start. 61 topics say what the list still lacks.
+- **How a topic finds its videos:** `videosFor` in `src/content/videos.ts`. First a topic of the same name. Otherwise the closest topic by its words, only from lists of the same or a close subject, leaving out the words the subject's name already says; a topic like "Probability axioms and counting" may take two topics of the list, one for each part. It says which topic the videos were chosen for, so a near match never poses as an exact one. Nothing is stored in the student's plan.
+- **Why it loads late:** the list (93 KB) is its own file, fetched the first time a topic asks, so the first page stays fast; the service worker keeps it for offline use after that.
+- **Try it:** why do the words "operating" and "system" not count when matching a topic of Operating Systems?

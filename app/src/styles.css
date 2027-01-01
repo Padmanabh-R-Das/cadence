@@ -675,3 +675,8 @@ h1, .logo, .side-home b, .centre h2, .sheet > header h2, .day-panel h1, .bigbar 
 .field-err { color: var(--late); font-weight: 600; margin: 6px 0 0; outline: none; }
 .sm-roads { display: grid; gap: 6px; } .sm-roads > b { font-size: var(--t2); color: var(--soft); font-weight: 600; } .chip.seed { border-style: dashed; }
 .code-big { font: 700 1.25rem ui-monospace, monospace; letter-spacing: .06em; padding: 10px 12px; border-radius: 10px; background: var(--hi); word-break: break-all; }
+.free-vids { display: grid; gap: 6px; }
+.free-vids ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.free-vids li { display: grid; gap: 2px; }
+.free-vids li a { font-weight: 600; color: var(--text); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.free-vids small { font-size: var(--t2); }

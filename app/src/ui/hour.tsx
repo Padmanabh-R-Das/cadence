@@ -15,6 +15,7 @@ import {
 import { arc, at } from './round';
 import { openShow } from './showing';
 import { openSource, sourceFor } from './source';
+import { FreeVideos } from './videos';
 import { chime } from './sound';
 import { openMini, canFloat } from './mini';
 
@@ -410,6 +411,9 @@ export function Counts({ r }: { r: Row }) {
               </Btn>
             )}
           </div>
+          {learn && r.ref?.[0] && world.value.tops.some((x) => x.id === r.ref![0]) && (
+            <FreeVideos topic={world.value.tops.find((x) => x.id === r.ref![0])!.n} subject={world.value.subs.find((x) => x.id === r.s)?.n} max={2} />
+          )}
         </div>
       )}
       <form
