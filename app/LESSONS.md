@@ -326,3 +326,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `finishers` in `src/model/parts/roadmap.ts`, the guessing in `src/model/parts/sort.ts`, the card and a step's task list in `src/ui/roadmap-sort.tsx`.
 - **Try it:** add a task with words from one of your milestones, say yes on the Roadmap, and finish it. Then undo the Done and look at the star again.
 
+
+## 44. Every step can be explained, and every road says where it comes from
+
+- **What it is:** "Explain this step" on a star and on a milestone's page: what, why, how with a checkable "done", the usual time, free videos and the sources. A step added from the catalog remembers which one it is (`cat`); any other is matched by name only inside its own area, and says that it was. A step the catalog does not know gets a message for the student's own AI, and the answer can be kept beside it (`ex`). "Where this comes from" stands under each catalog path and ready road, with past years, now and forecast kept apart, and a source not checked for 180 days says so. A road with no source says "No source yet", and its tip is called Cadence's advice.
+- **Where:** rules in `src/model/parts/explain.ts`, screens in `src/ui/roadmap-explain.tsx`.
+- **Also found:** the steps without a goal are a branch with the id `""`, which matched "nothing picked": with three such steps, "Whole map" showed only them. Check what an empty id or name equals.
+- **Try it:** why does the matching ask for two shared words and 60 % of them, and not just one?

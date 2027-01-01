@@ -4,7 +4,7 @@
 import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { loadCatalog, type Catalog, type CatalogPath } from '../content/catalog';
+import type { CatalogPath } from '../content/catalog';
 import { CATALOG_INDEX } from '../content/catalog-index';
 import { parts, run } from '../data/parts';
 import { bare, map, seeds, stars, years } from '../data/road';
@@ -14,6 +14,7 @@ import { aimDay, aimPlan, AIMS, takeAim } from '../model/parts/aims';
 import { grow, plant, type Grown } from '../model/parts/grow';
 import { act } from '../model/parts/shared';
 import { ahead, behind, tree, type Branch, type Dot, type Star } from '../model/parts/stars';
+import { stepKey, plainName } from '../model/parts/explain';
 import { areaName, areasFor, DOMAINS, domainOf, layers, sectors, type Layer } from '../model/parts/domains';
 import { openExam } from './forms';
 import { Btn, closeSheet, Field, openSheet, say, sheets, val } from './kit';
@@ -22,6 +23,7 @@ import { Linked, lateStars, SortCard } from './roadmap-sort';
 import { chosen, isWhole, layer, only, resetAll, tap, undoFilter } from './roadmap-filter';
 import { dayWord, go, inFar } from './roadmap-bits';
 import { startAim } from './roadmap-start';
+import { inWords, NotLoaded, openExplain, SourcesToggle, useCatalog } from './roadmap-explain';
 
 const HUES = [0, 4, 2, 1, 5, 7, 3, 6];
 const ink = (c: number) => `var(--s${HUES[c % HUES.length]})`;
@@ -162,18 +164,18 @@ function AreaOf({ s }: { s: Star }) {
   );
 } // prettier-ignore
 /** Steps of one area offered for the map; the student ticks which go on it. */
-const plainName = (n: string) => n.toLowerCase().replace(/[^a-z0-9₹]+/g, ' ').trim();
-function TakeSteps({ id, steps, intro }: { id: string; steps: [string, number][]; intro: string }) {
+/** from: the catalog path the steps are of, as "areaId/pathId"; each step added remembers its place in it. */
+function TakeSteps({ id, steps, intro, from }: { id: string; steps: [string, number][]; intro: string; from?: string }) {
   // a step already on the map (the same words) is shown, not added twice
   const have = new Set(parts.value.miles.filter((m) => m.st !== 'parked').map((m) => plainName(m.n))),
     there = steps.map(([n]) => have.has(plainName(n))),
     [on, setOn] = useState<boolean[]>(there.map((x) => !x)),
     t = today.value;
   const put = () => {
-    const l = steps.filter((_, i) => on[i]);
+    const l = steps.map(([n, days]) => ({ n, days, cat: from && `${from}/${stepKey(n)}` })).filter((_, i) => on[i]);
     if (!l.length) return say('Tick one first.');
     const ids = l.map(() => newId('m'));
-    run(act(l.map(([n, days], i) => ({ b: 'setup', id: ids[i], f: { k: 'mile', n, g: '', src: 'yes', to: 1, from: t, by: addDays(t, days), area: id, pq: i ? [ids[i - 1]] : [] } })), `Added ${l.length} ${l.length === 1 ? 'step' : 'steps'} in ${areaName(id)}`));
+    run(act(l.map(({ n, days, cat }, i) => ({ b: 'setup', id: ids[i], f: { k: 'mile', n, g: '', src: 'yes', to: 1, from: t, by: addDays(t, days), area: id, cat, pq: i ? [ids[i - 1]] : [] } })), `Added ${l.length} ${l.length === 1 ? 'step' : 'steps'} in ${areaName(id)}`));
     closeSheet(true);
     // a goal or road that is picked would hide the new steps
     if (only.value) tap('only', only.value);
@@ -196,30 +198,26 @@ function TakeSteps({ id, steps, intro }: { id: string; steps: [string, number][]
     </div>
   );
 } // prettier-ignore
-const firstSteps = (id: string) =>
+const firstSteps = (id: string) => {
+  // an area of the catalog takes them from its first path; Electronics' are written by hand
+  const path = CATALOG_INDEX.find((a) => a.id === id)?.paths[0];
   openSheet(`First steps in ${areaName(id)}`, () => (
-    <TakeSteps id={id} steps={DOMAINS.find((d) => d.id === id)!.first} intro={`Your map has nothing in ${areaName(id)} yet. These are common first steps; tick the ones you want. Each gets a day you can change.`} />
-  )); // prettier-ignore
+    <TakeSteps id={id} from={path && `${id}/${path.id}`} steps={DOMAINS.find((d) => d.id === id)!.first} intro={`Your map has nothing in ${areaName(id)} yet. These are common first steps; tick the ones you want. Each gets a day you can change.`} />
+  ));
+}; // prettier-ignore
 /** Each step of a path with the day it would fall on, counted from today. */
 const dated = (p: CatalogPath): [string, number][] => {
   let days = 0;
   return p.steps.map((s) => [s.n, (days += s.days)]);
 };
-const inWords = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 /** Every area and every path of the catalog, whether or not the map has anything in it. */
 function AllAreas() {
-  const [cat, setCat] = useState<Catalog | null>(null),
-    [failed, setFailed] = useState(false),
+  const { cat, failed, load } = useCatalog(),
     [seen, setSeen] = useState<string[]>([]),
     t = today.value;
-  const load = () => {
-    setFailed(false);
-    loadCatalog().then(setCat, () => setFailed(true));
-  };
-  useEffect(load, []);
   return (
     <div class="stack sm-all">
-      {failed && <p class="soft">The steps could not be loaded. <button type="button" class="mini-btn" onClick={load}>Try again</button></p>}
+      {failed && <NotLoaded failed load={load} />}
       {areasFor(world.value.me.branch).map((id) => {
         const a = CATALOG_INDEX.find((x) => x.id === id);
         if (!a)
@@ -242,7 +240,7 @@ function AllAreas() {
                   <h4>{p.n}</h4>
                   <p class="soft">{p.for}</p>
                   <div class="row">
-                    <Btn tight disabled={!full} onClick={() => full && openSheet(p.n, () => <TakeSteps id={a.id} steps={dated(full)} intro="Untick what you don’t want. Each step gets a day you can change." />)}>Put this path on my map</Btn>
+                    <Btn tight disabled={!full} onClick={() => full && openSheet(p.n, () => <TakeSteps id={a.id} from={key} steps={dated(full)} intro="Untick what you don’t want. Each step gets a day you can change." />)}>Put this path on my map</Btn>
                     <button type="button" class="mini-btn" aria-expanded={open} onClick={() => setSeen(open ? seen.filter((x) => x !== key) : [...seen, key])}>{open ? 'Hide the steps' : 'See the steps'}</button>
                   </div>
                   {open && (full ? (
@@ -252,6 +250,7 @@ function AllAreas() {
                       ))}
                     </ol>
                   ) : !failed && <p class="soft">Loading…</p>)}
+                  {full && <SourcesToggle path={full} />}
                 </div>
               );
             })}
@@ -301,7 +300,14 @@ function About({ s, all, pick, over }: { s: Star; all: Star[]; pick: (id: string
     on = ahead(all, s.id),
     leads = all.filter((x) => x.k === 'goal' && on.has(x.id) && !opens.includes(x)),
     back = [...behind(all, s.id)].map((x) => by.get(x)!),
-    aim = s.seed ? AIMS.find((a) => a.id === aimOf(s.g)) : null;
+    aim = s.seed ? AIMS.find((a) => a.id === aimOf(s.g)) : null,
+    // the ready road behind this star: a seed's, or the goal of one that was taken
+    from = aim ? aim.id : s.k === 'goal' ? AIMS.find((a) => a.id === aimOf(s.id))?.id : undefined;
+  const explain = () => {
+    const goal = s.k === 'goal' ? '' : (all.find((x) => x.k === 'goal' && on.has(x.id)) || all.find((x) => x.k === 'goal' && x.id === s.g))?.n || '',
+      line = goal || parts.value.ladders.find((x) => x.id === s.g)?.n || (s.k === 'goal' ? s.n : '');
+    openExplain({ id: s.id, n: s.n, by: s.by, area: domainOf(s, line), goal });
+  };
   const List = ({ l, n }: { l: Star[]; n: string }) =>
     l.length ? (
       <>
@@ -335,6 +341,11 @@ function About({ s, all, pick, over }: { s: Star; all: Star[]; pick: (id: string
       {s.k !== 'exam' && (needs.length ? <List n="Comes first" l={needs} /> : !s.seed && s.k !== 'goal' && s.is !== 'done' && <h3>Nothing has to come first. Begin here.</h3>)}
       <List n="Opens the way to" l={opens} />
       <List n="Leads to" l={leads} />
+      {s.k !== 'exam' && (
+        <div class="row">
+          <Btn tight onClick={explain}>Explain this step</Btn>
+        </div>
+      )}
       <div class="row">
         {aim ? (
           <>
@@ -350,6 +361,7 @@ function About({ s, all, pick, over }: { s: Star; all: Star[]; pick: (id: string
           </>
         )}
       </div>
+      {from && <SourcesToggle key={from} aim={from} />}
       {!s.seed && s.k !== 'exam' && <AreaOf s={s} />}
     </div>
   );
@@ -557,7 +569,8 @@ export function StarMap() {
     return () => see.disconnect();
   }, []);
   const every = shown(),
-    focus = every.find((b) => b.id === only.value && b.all.length > 2),
+    // the steps without a goal are a branch with no id: with nothing picked, no branch is in focus
+    focus = every.find((b) => only.value && b.id === only.value && b.all.length > 2),
     // the student's own goals and exams are drawn; a ready-made road only when it is picked, or pointed at in its list
     mine = every.filter((b) => !b.seed),
     roads = every.filter((b) => b.seed && b.all.length > 2),

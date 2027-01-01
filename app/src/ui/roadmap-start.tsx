@@ -17,6 +17,7 @@ import { DayPick } from './forms';
 import { Btn, Chips, closeSheet, Field, openSheet, say, val } from './kit';
 import { Fact } from './parts';
 import { dayWord, far, go, home } from './roadmap-bits';
+import { AimSources } from './roadmap-explain';
 import { openGoal, openLadder, openMile, openPhase } from './roadmap-forms';
 import type { PageView } from './roadmap-pages';
 import type { Sketch } from './roadmap-road';
@@ -226,7 +227,7 @@ export function aimPage(id: string): PageView | null {
       </Big>
     ),
     what: x.what,
-    how: <>{x.tip} The bar is the time until then, each colour a phase, each gold dot a dated step.</>,
+    how: <>Cadence’s advice, not from a source: {x.tip} The bar is the time until then, each colour a phase, each gold dot a dated step.</>,
     body: () => (
       <>
         <div class="road-ask">
@@ -303,6 +304,12 @@ export function aimPage(id: string): PageView | null {
             </div>
           </>
         )}
+        <section class="road-part">
+          <header>
+            <h3>Where this comes from</h3>
+          </header>
+          <AimSources key={id} aim={id} />
+        </section>
       </>
     ),
   };

@@ -1391,6 +1391,19 @@ dialog .sm-say {
 .sm-path li > * { display: block; }
 .sm-all > section > .mini-btn { justify-self: start; margin-left: -8px; }
 .app.ph .sm-path .row { flex-wrap: wrap; gap: 10px 16px; }
+/* "Explain this step", and "Where this comes from" under a path or a road; long addresses and titles break, never widen */
+.sm-explain, .sm-src, .sm-from { overflow-wrap: anywhere; min-width: 0; }
+.sm-explain h3, .sm-explain h4, .sm-explain p, .sm-src h4, .sm-src p, .sm-src ul, .sm-explain ul { margin: 0; }
+.sm-explain section, .sm-said { display: grid; gap: 4px; }
+.sm-explain h4, .sm-src h4 { font-size: var(--t3); color: var(--soft); }
+.sm-explain ul, .sm-src ul { padding-left: 20px; display: grid; gap: 6px; }
+.sm-src { display: grid; gap: 12px; }
+.sm-src li > * { display: block; }
+.sm-src li small { white-space: normal; } /* not the one-line dates of the panel around it */
+.sm-src a, .sm-explain a { color: var(--act); }
+.sm-from { display: grid; gap: 6px; justify-items: start; }
+.sm-from > .mini-btn { margin-left: -8px; }
+.sm-from > .sm-src { justify-self: stretch; }
 .sm-area { display: grid; gap: 6px; margin-top: 12px; }
 .sm-area h3 { margin: 0; }
 .sm-area .chips { display: flex; flex-wrap: wrap; gap: 6px; }

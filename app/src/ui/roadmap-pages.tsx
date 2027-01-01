@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { today, world } from '../data/store';
 import { parts, run } from '../data/parts';
-import { allMiles, goals, ladders, phases, theRoad, years } from '../data/road';
+import { allMiles, goals, ladders, phases, stars, theRoad, years } from '../data/road';
 import { addDays, clock, dayShort, gap, inDays, isDate, long, mins, near, shortDate } from '../model/dates';
 import {
   closeRung,
@@ -28,6 +28,8 @@ import {
 } from '../model/parts/roadmap';
 import { count } from '../model/parts/shared';
 import type { Mile } from '../model/parts/types';
+import { domainOf } from '../model/parts/domains';
+import { openExplain } from './roadmap-explain';
 import type { Task } from '../model/types';
 import { Arc, Big, Dot, Pieces, Ray, Ring, Word } from './dials';
 import { openTask } from './forms';
@@ -469,11 +471,23 @@ function milePage(id: string): PageView | null {
           {m.nt && <Fact k="Your note" t={m.nt} />}
         </ul>
         {yes && ((v.state === 'open' && v.left <= 14) || v.state === 'missed') && <NotYet m={m} />}
-        {v.state === 'open' && (
-          <div class="row road-act">
-            <StepBtn m={v} main />
-          </div>
-        )}
+        <div class="row road-act">
+          {v.state === 'open' && <StepBtn m={v} main />}
+          <Btn
+            onClick={() =>
+              openExplain({
+                id,
+                n: v.n,
+                by: v.by,
+                // as the star map reads it; a milestone let go has no star
+                area: domainOf(stars.value.find((x) => x.id === id) || m, goal?.n),
+                goal: goal?.n || '',
+              })
+            }
+          >
+            Explain this step
+          </Btn>
+        </div>
         <Linked id={id} by={v.state === 'done' || v.state === 'parked' ? null : v.by} won={v.won} />
         <div class="row road-foot">
           <Btn tight onClick={() => openMile(m)}>

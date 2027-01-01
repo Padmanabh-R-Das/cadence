@@ -34,6 +34,8 @@ The areas of the map and their paths come from `content/catalog.json`, which is 
 
 `model/parts/stars.ts` joins goals, milestones and ladder steps by what has to come first. The student's own choice lives in `pq` (a list of ids) on that item; without it the order is worked out. A ladder step that is also a milestone is one star. `branches()` sorts the stars under their goals and `tree()` gives each its place on the ring. `ui/roadmap-map.tsx` draws that twice, on purpose: a tree with names for a laptop, and rails under a small picture for a phone (below 760 px of room). The timeline stays beside it for the question "when", and can be drawn closer. Tasks reach the map only by the student's tap (`model/parts/sort.ts` proposes, `ui/roadmap-sort.tsx` asks), and a step closed by a finished task is worked out from the task each time, never written.
 
+"Explain this step" and "Where this comes from" are in `model/parts/explain.ts` and `ui/roadmap-explain.tsx`: they say only what the catalog and its sources hold, a new ready road needs its paths in `AIM_PATHS` or it says "No source yet", and an AI's explanation is kept in `ex` and changes nothing else.
+
 A map for somebody new comes from three places: their exams, the seven ready roads worked out with their own dates (`seeds` in `data/road.ts`, dashed, stored nowhere until taken), and `model/parts/grow.ts`, which turns a goal in plain words into five joined steps without any AI. A connected AI can draw a better one with the `road` change in `model/ops.ts`.
 
 ## The phone

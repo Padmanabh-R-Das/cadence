@@ -18,6 +18,9 @@ export interface TrackSet extends Item {
 }
 /** A long goal, such as "An internship in the third year". */
 export interface Goal extends Item {
+  /** a kept explanation from the student's own AI, and its day (see Mile) */
+  ex?: string | null;
+  exd?: string | null;
   n: string;
   by?: string | null;
   o?: number;
@@ -59,6 +62,11 @@ export interface Mile extends Item {
   pq?: string[] | null;
   /** the area of the star map it belongs to, when the student or their AI set it (see domains.ts) */
   area?: string | null;
+  /** the catalog step it was added from, as "areaId/pathId/stepIndex", so that it can be explained without guessing by name */
+  cat?: string | null;
+  /** what the student's own AI answered when asked to explain it, and the day. It never changes the step. */
+  ex?: string | null;
+  exd?: string | null;
 }
 /** A stretch of the course with one aim. Its habits, tasks and events are ordinary tasks and events with "ph". */
 export interface Phase extends Item {
@@ -75,6 +83,9 @@ export interface Ladder extends Item {
   why?: string | null;
 }
 export interface Rung extends Item {
+  /** a kept explanation from the student's own AI, and its day (see Mile) */
+  ex?: string | null;
+  exd?: string | null;
   n: string;
   /** the ladder */
   l: string;
