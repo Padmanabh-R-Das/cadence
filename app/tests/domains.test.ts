@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { domainOf, layers } from '../src/model/parts/domains';
+import { areasFor, DOMAINS, domainOf, layers, sectors } from '../src/model/parts/domains';
 
 describe('the layers of the star map', () => {
   it('read the area from a star\'s name, then its line, then its goal', () => {
@@ -30,5 +30,35 @@ describe('the layers of the star map', () => {
       { id: 'career', n: 'Career', all: 1, lit: 0 },
       { id: 'other', n: 'Other', all: 1, lit: 0 },
     ]);
+  });
+
+  it('an area set by the student wins over the words; an unknown one is ignored', () => {
+    expect(domainOf({ n: 'Codeforces rating 1400', area: 'career' })).toBe('career');
+    expect(domainOf({ n: 'Learn the accordion', area: 'other' })).toBe('other');
+    expect(domainOf({ n: 'Codeforces rating 1400', area: 'made-up' })).toBe('dsa');
+  });
+  it('electronics and hardware for ECE, IoT and robotics; security under Systems', () => {
+    expect(domainOf({ n: 'VLSI design course' })).toBe('hw');
+    expect(domainOf({ n: 'Arduino line follower' })).toBe('hw');
+    expect(domainOf({ n: 'Digital Design end-sem' })).toBe('hw');
+    expect(domainOf({ n: 'First CTF solved' })).toBe('sys');
+    expect(areasFor('ecs')[0]).toBe('hw');
+    expect(areasFor('dsai')[0]).toBe('ai');
+    expect(areasFor('cy')[0]).toBe('sys');
+    expect(areasFor('cse')).not.toContain('hw');
+  });
+  it('every area has first steps to offer', () => {
+    for (const d of DOMAINS) expect(d.first.length).toBeGreaterThanOrEqual(3);
+  });
+  it('the ring: each area a slice the size of its share, filled as far as it is lit', () => {
+    const s = sectors([
+      { id: 'dsa', n: '', all: 3, lit: 3 },
+      { id: 'ai', n: '', all: 1, lit: 0 },
+    ]);
+    expect(s).toEqual([
+      { id: 'dsa', a: 0, b: 270, lit: 1 },
+      { id: 'ai', a: 270, b: 360, lit: 0 },
+    ]);
+    expect(sectors([])).toEqual([]);
   });
 });

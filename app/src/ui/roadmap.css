@@ -1369,6 +1369,23 @@ dialog .sm-say {
 .sm-layers { display: grid; gap: 6px; } .sm-layers > b { font-size: var(--t2); color: var(--soft); font-weight: 600; }
 .sm-layers .chip small { opacity: 0.7; margin-left: 4px; font-variant-numeric: tabular-nums; }
 .tr-n.dim { opacity: 0.16; transition: opacity 0.2s; }
+.sm-layers-row { display: flex; gap: 10px; align-items: center; min-width: 0; max-width: 100%; }
+.sm-layers > * { min-width: 0; }
+.sm-ring { flex: none; cursor: pointer; }
+.sm-ring path { fill: none; stroke-width: 7; stroke-linecap: butt; }
+.sm-ring .sr-all { stroke: var(--rim); }
+.sm-ring .dim { opacity: 0.35; }
+.sm-ring .sr-0 .sr-lit { stroke: var(--s1); } .sm-ring .sr-1 .sr-lit { stroke: var(--s2); } .sm-ring .sr-2 .sr-lit { stroke: var(--s3); } .sm-ring .sr-3 .sr-lit { stroke: var(--s4); }
+.sm-ring .sr-4 .sr-lit { stroke: var(--s5); } .sm-ring .sr-5 .sr-lit { stroke: var(--s6); } .sm-ring .sr-6 .sr-lit { stroke: var(--s7); } .sm-ring .sr-7 .sr-lit { stroke: var(--s0); }
+.sm-layers-row .chips { min-width: 0; }
+.sm-layers .chips > .chip { flex: none; white-space: nowrap; }
+.sm-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.sd-0 { background: var(--s1); } .sd-1 { background: var(--s2); } .sd-2 { background: var(--s3); } .sd-3 { background: var(--s4); }
+.sd-4 { background: var(--s5); } .sd-5 { background: var(--s6); } .sd-6 { background: var(--s7); } .sd-7 { background: var(--s0); }
+.sm-layers .chip.add { border-style: dashed; color: var(--soft); }
+.sm-area { display: grid; gap: 6px; margin-top: 12px; }
+.sm-area h3 { margin: 0; }
+.sm-area .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .phone .sm-layers { width: 100%; }
 .phone .sm-layers .chips { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
 .phone .sm-top .sm-layers .chips { display: flex; }

@@ -252,7 +252,7 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **What it is:** above the star map, "Areas" chips (DSA and contests, AI and data, Building software, Systems, Maths, Career, Other), each with stars lit and in all. Tapping one fades every star outside it, on the laptop map and the phone map, and the phone's rails list only its stops. Tapping it again shows everything.
 - **Where:** `src/model/parts/domains.ts` (`domainOf`, `layers`), the `keep` set in `StarMap` and `Tree` in `src/ui/roadmap-map.tsx`.
 - **How a star gets its area:** from the words of its own name first, then its line, then its goal. A star whose words match nothing is "Other"; nothing is guessed.
-- **Later phases (not built):** 2. each area its own sector of the ring, with how much of it is lit; 3. for an area with no stars, a few first stars to add, from the curriculum of the student's branch; 4. areas for ECE, IT and AI and Data Science, not only CSE; 5. an AI or the student can set a star's area by hand when the words get it wrong.
+- **Later phases:** built on 1 Jan 2027, see lesson 37.
 - **Try it:** why does "35 problems solved" count as DSA even though its goal is an internship?
 
 ## 33. The apostrophe that cut a link (D13)
@@ -278,3 +278,12 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **What changed:** the default break is now 5 min after each block, and 15 once two hours of work have gone by since the last long break (S10's first option). The old default, 10 min and 30 after every third block, stays as a choice ("10 min, 30 every 2 h"); "None" stays. Anyone who chose "None" or the old 5-and-15 keeps a working choice.
 - **Where:** `breakAfter`, `gapAfter` and `breakLen` in `src/model/planner.ts`; the chips in `src/ui/menu/times.tsx`.
 - **Why count minutes, not blocks:** "every two hours" is about time worked. With 40-min blocks it falls after the third; with 60-min blocks after the second.
+
+## 37. The star map's areas, phases 2 to 5
+
+- **Phase 2, the ring:** beside the Areas chips, a small ring with one slice per area, sized by its share of stars and filled as far as it is lit. A tap on a slice shows only that area, like its chip. Each chip carries the dot of its slice.
+- **Phase 3, first steps:** areas that matter for the student's branch but have no star yet appear as dashed "+ AI and data" chips. One opens three common first steps, all ticked; "Put them on my map" adds the ticked ones as dated steps in that area, in order, with an Undo.
+- **Phase 4, more branches:** a new area, Electronics and hardware (circuits, VLSI, Verilog, embedded, IoT, robotics, digital design), and security words under Systems. `areasFor(branch)` orders the areas for ECE-like, AI and data, and IT or security branches.
+- **Phase 5, by hand or by AI:** a star's panel has an Area row; picking one sets it ("Set by you"), and "Let Cadence read it" gives it back to its words. An AI can send `star_area`, or an `area` on a road's step; the plan it reads lists the star map's steps with their areas.
+- **Where:** `src/model/parts/domains.ts` (`areaOk`, `areasFor`, `sectors`, `first` steps), `starsOf` in `stars.ts` (reads `area`), `AreaOf`, `FirstSteps` and `AreaRing` in `src/ui/roadmap-map.tsx`, `star_area` in `src/model/ops.ts`.
+- **A bug found on the way:** on a phone the chips wrapped their names onto three lines and the row grew wider than the screen, because a grid child's minimum width is its content. `min-width: 0` on the row and `flex: none` on each chip fixed it.

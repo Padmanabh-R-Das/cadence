@@ -7,12 +7,12 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { parts, run } from '../data/parts';
 import { bare, map, seeds, stars, years } from '../data/road';
 import { newId, today, world } from '../data/store';
-import { gap, isDate } from '../model/dates';
+import { addDays, gap, isDate } from '../model/dates';
 import { aimDay, aimPlan, AIMS, takeAim } from '../model/parts/aims';
 import { grow, plant, type Grown } from '../model/parts/grow';
 import { act } from '../model/parts/shared';
 import { ahead, behind, tree, type Branch, type Dot, type Star } from '../model/parts/stars';
-import { domainOf, layers } from '../model/parts/domains';
+import { areaName, areasFor, DOMAINS, domainOf, layers, sectors, type Layer } from '../model/parts/domains';
 import { openExam } from './forms';
 import { Btn, closeSheet, Field, openSheet, say, val } from './kit';
 import { openAI } from './menu/ai';
@@ -144,6 +144,75 @@ function First({ s }: { s: Star }) {
   );
 } // prettier-ignore
 
+// ── areas of the map ─────────────────────────────────────────────────────
+/** Which area a star belongs to: read from its words, or set here by the student. */
+function AreaOf({ s }: { s: Star }) {
+  const now = domainOf(s),
+    save = (area: string | null) => run(act([{ b: 'setup', id: s.id, f: { area } }], area ? `Put ${s.n} under ${areaName(area)}` : `Let Cadence read the area of ${s.n}`));
+  return (
+    <div class="sm-area">
+      <h3>Area</h3>
+      <div class="chips" role="group" aria-label={`Area of ${s.n}`}>
+        {[...DOMAINS.map((d) => d.id), 'other'].map((id) => (
+          <button type="button" key={id} class={`chip ${now === id ? 'on' : ''}`} aria-pressed={now === id} onClick={() => now !== id && save(id)}>{areaName(id)}</button>
+        ))}
+      </div>
+      <small class="soft">{s.area ? 'Set by you. ' : 'Read from its words. '}{s.area && <button type="button" class="road-link" onClick={() => save(null)}>Let Cadence read it</button>}</small>
+    </div>
+  );
+} // prettier-ignore
+/** A few first steps for an area that has none yet; the student ticks which go on the map. */
+function FirstSteps({ id }: { id: string }) {
+  const d = DOMAINS.find((x) => x.id === id)!,
+    [on, setOn] = useState<boolean[]>(d.first.map(() => true)),
+    t = today.value;
+  const put = () => {
+    const l = d.first.filter((_, i) => on[i]);
+    if (!l.length) return say('Tick one first.');
+    const ids = l.map(() => newId('m'));
+    run(act(l.map(([n, days], i) => ({ b: 'setup', id: ids[i], f: { k: 'mile', n, g: '', src: 'yes', to: 1, from: t, by: addDays(t, days), area: id, pq: i ? [ids[i - 1]] : [] } })), `Added ${l.length} first ${l.length === 1 ? 'step' : 'steps'} in ${d.n}`));
+    closeSheet(true);
+    layer.value = id;
+  };
+  return (
+    <div class="stack">
+      <p class="soft">Your map has nothing in {d.n} yet. These are common first steps; tick the ones you want. Each gets a day you can change.</p>
+      <ul class="sm-first">
+        {d.first.map(([n, days], i) => (
+          <li key={n}>
+            <button type="button" role="checkbox" aria-checked={on[i]} onClick={() => setOn(on.map((x, j) => (j === i ? !x : x)))}>
+              <i>{on[i] && '✓'}</i>
+              <span>{n}<small>{dayWord(addDays(t, days))}</small></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <Btn kind="main" onClick={put}>Put them on my map</Btn>
+    </div>
+  );
+} // prettier-ignore
+/** The areas as one ring: each a slice the size of its share of stars, filled as far as it is lit. A tap shows only that area. */
+function AreaRing({ l }: { l: Layer[] }) {
+  const R = 22, C = 28, arc = (a: number, b: number, r: number) => {
+    const p = (d: number) => [C + r * Math.sin((d * Math.PI) / 180), C - r * Math.cos((d * Math.PI) / 180)];
+    const [x0, y0] = p(a), [x1, y1] = p(Math.max(a + 0.01, b - 0.01));
+    return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  };
+  return (
+    <svg class="sm-ring" viewBox="0 0 56 56" width="56" height="56" role="img" aria-label={l.map((x) => `${x.n}, ${x.lit} of ${x.all} lit`).join('; ')}>
+      {sectors(l).map((x, i) => {
+        const gapD = l.length > 1 ? 3 : 0, a = x.a + gapD / 2, b = x.b - gapD / 2;
+        return (
+          <g key={x.id} class={`sr-${i % 8} ${layer.value && layer.value !== x.id ? 'dim' : ''}`} onClick={() => (layer.value = layer.value === x.id ? '' : x.id)}>
+            <path d={arc(a, b, R)} class="sr-all" />
+            {x.lit > 0 && <path d={arc(a, a + (b - a) * x.lit, R)} class="sr-lit" />}
+          </g>
+        );
+      })}
+    </svg>
+  );
+} // prettier-ignore
+
 // ── what is said about one star ──────────────────────────────────────────
 const aimOf = (g: string) => g.match(/^am-(.+)-goal$/)?.[1] || '';
 /** Takes a seed's road as it is drawn, in one step. */
@@ -209,6 +278,7 @@ function About({ s, all, pick, over }: { s: Star; all: Star[]; pick: (id: string
           </>
         )}
       </div>
+      {!s.seed && s.k !== 'exam' && <AreaOf s={s} />}
     </div>
   );
 } // prettier-ignore
@@ -433,6 +503,7 @@ export function StarMap() {
     own = all.filter((x) => !x.seed).length,
     goalName = (id: string) => every.find((b) => b.id === all.find((x) => x.id === id)?.g)?.n || '',
     areas = layers(all, goalName),
+    empty = fresh ? [] : areasFor(world.value.me.branch).filter((id) => !areas.some((a) => a.id === id)),
     keep = layer.value && areas.some((a) => a.id === layer.value) ? new Set(all.filter((x) => domainOf(x, goalName(x.id)) === layer.value).map((x) => x.id)) : null;
   const pickW = (id: string) => (chosen.value = id),
     pickP = (id: string) => {
@@ -470,16 +541,24 @@ export function StarMap() {
               <button type="button" key={g.id} class={`chip ${(focus?.id || '') === g.id ? 'on' : ''}`} aria-pressed={(focus?.id || '') === g.id} onClick={() => { only.value = g.id; chosen.value = ''; }}>{g.n}</button>
             ))}
           </div>
-          {areas.length > 1 && (
+          {!fresh && (areas.length > 1 || empty.length > 0) && (
             <div class="sm-layers">
               <b>Areas</b>
+              <div class="sm-layers-row">
+              {areas.length > 1 && <AreaRing l={areas} />}
               <div class="chips" role="group" aria-label="Areas of your map">
-                {areas.map((a) => (
+                {areas.map((a, i) => (
                   <button type="button" key={a.id} class={`chip ${layer.value === a.id ? 'on' : ''}`} aria-pressed={layer.value === a.id}
                     aria-label={`${a.n}: ${a.lit} of ${a.all} stars lit`} onClick={() => (layer.value = layer.value === a.id ? '' : a.id)}>
-                    {a.n} <small>{a.lit}/{a.all}</small>
+                    {areas.length > 1 && <i class={`sm-dot sd-${i % 8}`} aria-hidden="true" />}{a.n} <small>{a.lit}/{a.all}</small>
                   </button>
                 ))}
+                {empty.map((id) => (
+                  <button type="button" key={id} class="chip add" aria-label={`${areaName(id)}: nothing yet, see first steps`} onClick={() => openSheet(`First steps in ${areaName(id)}`, () => <FirstSteps id={id} />)}>
+                    + {areaName(id)}
+                  </button>
+                ))}
+              </div>
               </div>
             </div>
           )}

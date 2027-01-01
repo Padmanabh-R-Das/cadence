@@ -107,3 +107,23 @@ it('an AI can say a date is only an own target, and take that back, each with an
   S.undo(id);
   expect(S.world.value.tasks.find((t) => t.id === 'tk3')!.own).toBe(1);
 });
+it('star_area puts a goal or step under an area of the star map, and Undo takes it back (C2 phase 5)', async () => {
+  const { stars } = await import('../src/data/road');
+  const { domainOf } = await import('../src/model/parts/domains');
+  S.change([
+    { b: 'setup', id: 'g2', f: { k: 'goal', n: 'Summer of code', by: '2027-05-01', o: 0 } },
+    { b: 'setup', id: 'm2', f: { k: 'mile', n: 'Codeforces 1400', g: 'g2', src: 'yes', to: 1, from: S.today.value, by: '2027-03-01' } },
+  ]);
+  const area = () => domainOf(stars.value.find((x) => x.id === 'm2')!);
+  expect(area()).toBe('dsa');
+  const a = apply([{ do: 'star_area', title: 'Codeforces 1400', area: 'career' }]);
+  expect(area()).toBe('career');
+  S.undo(a);
+  expect(area()).toBe('dsa');
+  expect(readOps([{ do: 'star_area', title: 'Codeforces 1400', area: 'cooking' }]).bad.length).toBe(1);
+  expect(readOps([{ do: 'star_area', title: 'Nothing like it', area: 'dsa' }]).bad.length).toBe(1);
+  // a road's step can carry its area
+  apply([{ do: 'road', goal: 'Chip design internship', by: '2027-12-01', steps: [{ title: 'Basics of logic gates', by: '2027-04-01', area: 'hw' }, { title: 'Timing practice', by: '2027-06-01' }] }]);
+  const s = stars.value.find((x) => x.n === 'Basics of logic gates')!;
+  expect(s.area).toBe('hw');
+});

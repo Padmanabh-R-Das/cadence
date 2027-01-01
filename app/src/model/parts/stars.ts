@@ -24,6 +24,8 @@ export interface Star {
   own: boolean;
   /** an idea that is not on the road yet */
   seed?: boolean;
+  /** its area on the star map, when the student or their AI set it */
+  area?: string | null;
 }
 /** The word that tells which line a step is on ("USACO Bronze", "USACO Silver"). Small words say nothing, so such a step stands alone. */
 const SMALL = /^(a|an|the|my|one|two|three|five|half|first|last|next|all|every|each|this|in|to|after|before|with)$/;
@@ -103,6 +105,8 @@ export function starsOf(goals: GoalView[], miles: MileView[], ladders: LadderVie
   // what the student said may go in a circle after a later change: the line that closes it is left out
   for (const s of out.values()) s.needs = s.needs.filter((x) => !behind(out, x).has(s.id));
   for (const s of out.values()) if (s.is === 'later' && s.needs.every((x) => out.get(x)!.is === 'done')) s.is = 'next';
+  // the area the student or their AI set for a star
+  for (const x of [...parts.miles, ...parts.rungs, ...parts.goals]) if (x.area && out.has(real(x.id))) out.get(real(x.id))!.area = x.area;
   return [...out.values()];
 }
 /** Everything that comes before a star, however far back. */
