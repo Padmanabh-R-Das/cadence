@@ -20,21 +20,28 @@ const KW: Record<string, RegExp> = {
   dev: /\b(web|websites?|apps?|frontend|front[ -]end|backend|back[ -]end|full[ -]?stack|react|android|flutter|kotlin|javascript|typescript|html|css|github|hackathons?|apis?|deploy(ed|ment)?|software engineering)\b/i,
   oss: /\b(open[ -]source|gsoc|google summer of code|lfx|outreachy|mlh fellowship|pull requests?|hacktoberfest)\b/i,
   math: /\b(math|maths|mathematics|probability|statistics|linear algebra|calculus|discrete|algebra|number theory)\b/i,
-  systems: /\b(os|operating systems?|networks?|networking|dbms|databases?|sql|compilers?|architecture|cloud|linux|system design|computer organi[sz]ation|distributed|devops|docker)\b/i,
+  systems: /\b(os|operating systems?|networks?|networking|dbms|databases?|sql|linux|system design|computer networks?)\b/i,
+  arch: /\b(computer architecture|computer organi[sz]ation|coa|assembly|risc-?v|cpu design|cache memory|pipelining)\b/i,
+  pdc: /\b(parallel|distributed systems?|concurrency|multithreading|gpu|cuda|openmp|mpi|high performance computing|hpc)\b/i,
+  gfx: /\b(graphics|opengl|vulkan|webgl|shaders?|game dev(elopment)?|unity|unreal|godot|ar\/vr|virtual reality|augmented reality|3d rendering)\b/i,
+  hci: /\b(hci|human[- ]computer interaction|ux|ui\/ux|user experience|usability|figma|interaction design|accessibility)\b/i,
+  pl: /\b(compilers?|programming languages?|interpreters?|type systems?|functional programming|haskell|ocaml|lexer|parser)\b/i,
+  sep: /\b(ethics|responsible ai|ai safety|privacy law|dpdp|licen[cs]es?|professional practice)\b/i,
+  cloud: /\b(cloud|aws|azure|gcp|google cloud|devops|docker|kubernetes|k8s|terraform|ci\/cd|sre)\b/i,
   sec: /\b(security|ctfs?|cyber\w*|cryptography)\b/i,
   career: /\b(intern|interns|internships?|placements?|jobs?|resume|cv|interviews?|offers?|company|companies|salary|lpa|freelanc\w*|earn|earning|earnings|gate)\b/i,
   quant: /\b(quants?|worldquant|brain alphas?|optiver|trading|finance)\b/i,
   hw: /\b(electronics?|circuits?|vlsi|verilog|vhdl|fpga|embedded|microcontroller|arduino|raspberry|iot|signals?|communication systems?|analog|semiconductor|digital design|digital logic|logic gates?|microprocessor|robots?|robotics|pcb)\b/i,
 };
 /** Short names for chips; the list of all areas shows the catalog's full names. An area without one keeps its name up to a colon. */
-const SHORT: Record<string, string> = { ai: 'AI and ML', data: 'Data science', algo: 'DSA and contests', dev: 'Software', oss: 'Open source', math: 'Maths', systems: 'Systems', sec: 'Security', career: 'Career', quant: 'Quant' };
+const SHORT: Record<string, string> = { ai: 'AI and ML', data: 'Data science', algo: 'DSA and contests', dev: 'Software', oss: 'Open source', math: 'Maths', systems: 'Systems', sec: 'Security', career: 'Career', quant: 'Quant', arch: 'Architecture', pdc: 'Parallel and GPU', gfx: 'Graphics and games', hci: 'HCI and UX', pl: 'Languages and compilers', sep: 'Ethics', cloud: 'Cloud and DevOps' };
 export const DOMAINS: Domain[] = [
   ...CATALOG_INDEX.map((a) => ({ id: a.id, n: SHORT[a.id] || a.n.split(':')[0], kw: KW[a.id] || /(?!)/, first: a.paths[0]?.first || [] })),
   { id: 'hw', n: 'Electronics', kw: KW.hw,
     first: [['Digital logic basics done', 45], ['First board project, blinking and reading a sensor', 60], ['A small Verilog design simulated', 90]] },
 ];
 // the narrower areas are asked first, so that a broad one does not swallow them
-const ORDER = ['oss', 'quant', 'sec', 'data', 'ai', 'algo', 'hw', 'systems', 'dev', 'math', 'career'];
+const ORDER = ['oss', 'quant', 'sec', 'cloud', 'pdc', 'gfx', 'hci', 'pl', 'arch', 'sep', 'data', 'ai', 'algo', 'hw', 'systems', 'dev', 'math', 'career'];
 const rank = (id: string) => (ORDER.indexOf(id) + 1 || ORDER.length + 1);
 const READ = [...DOMAINS].sort((a, b) => rank(a.id) - rank(b.id));
 

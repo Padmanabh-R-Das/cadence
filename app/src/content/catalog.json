@@ -101,7 +101,17 @@
        ]
       }
      ],
-     "proven": null,
+     "proven": {
+      "text": "In 2025, AI hiring grew faster than overall hiring in most countries tracked by LinkedIn (Stanford AI Index 2026). This is about AI roles broadly, not entry-level or classical ML alone.",
+      "sources": [
+       {
+        "t": "The 2026 AI Index Report (full PDF)",
+        "url": "https://hai.stanford.edu/assets/files/ai_index_report_2026.pdf",
+        "org": "Stanford HAI",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
      "now": {
       "text": "In 2025 GitHub counted more than 1.1 million public repositories using an LLM SDK, so a classical-ML portfolio is usually stronger when it also shows one LLM-based piece.",
       "sources": [
@@ -203,7 +213,23 @@
        }
       ]
      },
-     "ahead": null
+     "ahead": {
+      "text": "Forecast signal: global AI compute capacity has grown about 3.3x a year since 2022 (Stanford AI Index 2026), and WEF expects AI and machine learning specialists among the fastest-growing roles to 2030. Neither source forecasts computer-vision jobs separately.",
+      "sources": [
+       {
+        "t": "The 2026 AI Index Report (full PDF)",
+        "url": "https://hai.stanford.edu/assets/files/ai_index_report_2026.pdf",
+        "org": "Stanford HAI",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
     },
     {
      "id": "llm",
@@ -293,7 +319,17 @@
        ]
       }
      ],
-     "proven": null,
+     "proven": {
+      "text": "In US job postings, mentions of generative AI skills in AI job postings grew 111% from 2024 to 2025 (Stanford AI Index 2026). This is US data and does not show how many were open to students.",
+      "sources": [
+       {
+        "t": "The 2026 AI Index Report (full PDF)",
+        "url": "https://hai.stanford.edu/assets/files/ai_index_report_2026.pdf",
+        "org": "Stanford HAI",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
      "now": {
       "text": "LLM SDK use is now mainstream: GitHub reported more than 1.1 million public repositories using one in 2025, 693,867 of them created in the previous 12 months.",
       "sources": [
@@ -506,6 +542,12 @@
      "url": "https://csed.acm.org/knowledge-areas/",
      "org": "ACM / IEEE-CS / AAAI",
      "checked": "2027-01-01"
+    },
+    {
+     "t": "The 2026 AI Index Report (full PDF)",
+     "url": "https://hai.stanford.edu/assets/files/ai_index_report_2026.pdf",
+     "org": "Stanford HAI",
+     "checked": "2027-01-01"
     }
    ]
   },
@@ -707,7 +749,17 @@
        ]
       }
      ],
-     "proven": null,
+     "proven": {
+      "text": "IIT Madras reports that in 2025-26 its M.Tech Data Science and AI students had a median CTC of Rs 24.3 lakh and an average of Rs 30.6 lakh. This is a postgraduate programme at one institute, not a typical B.Tech outcome.",
+      "sources": [
+       {
+        "t": "Career Pathway Centre Annual Report 2025-26",
+        "url": "https://placement.iitm.ac.in/downloads/CPC_REPORT_2025_26.pdf",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
      "now": {
       "text": "AI skills now matter beside classic analysis: 79% of developers in Stack Overflow's 2026 survey who were learning new skills wanted to improve AI skills.",
       "sources": [
@@ -849,6 +901,12 @@
      "t": "CS2023 Knowledge Areas",
      "url": "https://csed.acm.org/knowledge-areas/",
      "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Career Pathway Centre Annual Report 2025-26",
+     "url": "https://placement.iitm.ac.in/downloads/CPC_REPORT_2025_26.pdf",
+     "org": "IIT Madras",
      "checked": "2027-01-01"
     }
    ]
@@ -1089,12 +1147,18 @@
       }
      ],
      "proven": {
-      "text": "ICPC's documented route for India is one shared online preliminary, then regional sites (Amritapuri, Kanpur, Chennai), then the Asia West championship, then World Finals.",
+      "text": "ICPC's documented route for India is one shared online preliminary, then regional sites (Amritapuri, Kanpur, Chennai), then the Asia West championship, then World Finals. In the 2024-25 season ICPC regionals, workshops and related contests hosted 73,083 students from 3,424 universities in 103 countries.",
       "sources": [
        {
         "t": "ICPC Asia West Regional Contest (2025-26 season)",
         "url": "https://icpcasiawest.vercel.app/",
         "org": "ICPC Asia West organisers",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "ICPC Fact Sheet (2025 World Finals)",
+        "url": "https://icpc.global/worldfinals/fact-sheet/ICPC-Fact-Sheet.pdf",
+        "org": "ICPC",
         "checked": "2027-01-01"
        }
       ]
@@ -1128,7 +1192,17 @@
        }
       ]
      },
-     "ahead": null
+     "ahead": {
+      "text": "Forecast signal: Google DeepMind reported gold-medal level performance by Gemini at the 2025 ICPC World Finals. Expect contest skill alone to set people apart less in unproctored online settings; pair it with building and explaining. This reading is an inference, not a published forecast.",
+      "sources": [
+       {
+        "t": "Gemini achieves gold-medal level at the ICPC World Finals",
+        "url": "https://deepmind.google/blog/gemini-achieves-gold-medal-level-at-the-international-collegiate-programming-contest-world-finals/",
+        "org": "Google DeepMind",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
     }
    ],
    "sources": [
@@ -1184,6 +1258,18 @@
      "t": "CS2023 Knowledge Areas",
      "url": "https://csed.acm.org/knowledge-areas/",
      "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "ICPC Fact Sheet (2025 World Finals)",
+     "url": "https://icpc.global/worldfinals/fact-sheet/ICPC-Fact-Sheet.pdf",
+     "org": "ICPC",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Gemini achieves gold-medal level at the ICPC World Finals",
+     "url": "https://deepmind.google/blog/gemini-achieves-gold-medal-level-at-the-international-collegiate-programming-contest-world-finals/",
+     "org": "Google DeepMind",
      "checked": "2027-01-01"
     }
    ]
@@ -1280,7 +1366,17 @@
        ]
       }
      ],
-     "proven": null,
+     "proven": {
+      "text": "In 2025 India added more than 5.2 million developers on GitHub, over 14% of all new accounts and the largest source of any country. That measures how many people are entering, not how many were hired.",
+      "sources": [
+       {
+        "t": "Octoverse 2025",
+        "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+        "org": "GitHub",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
      "now": {
       "text": "GitHub's 2025 data shows TypeScript as the most used language on the platform, ahead of Python and JavaScript.",
       "sources": [
@@ -1394,7 +1490,17 @@
        ]
       }
      ],
-     "proven": null,
+     "proven": {
+      "text": "Containers became much more common in 2025: public GitHub repositories with a Dockerfile rose from about 875,000 to 1.9 million (+120%). This is adoption data, not hiring data.",
+      "sources": [
+       {
+        "t": "Octoverse 2025",
+        "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+        "org": "GitHub",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
      "now": {
       "text": "PostgreSQL (57.9%) and SQLite (42.1%) led database use in Stack Overflow's 2026 survey.",
       "sources": [
@@ -1485,7 +1591,17 @@
       }
      ],
      "proven": null,
-     "now": null,
+     "now": {
+      "text": "GitHub's 2025 data lists flutter/flutter and expo/expo (a React Native toolkit) among the projects drawing many new contributors.",
+      "sources": [
+       {
+        "t": "Octoverse 2025",
+        "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+        "org": "GitHub",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
      "ahead": {
       "text": "Forecast (WEF, 2025-2030): software and applications developers are among the fastest-growing roles, and about 39% of workers' existing skills are expected to change or become outdated.",
       "sources": [
@@ -1694,7 +1810,17 @@
        ]
       }
      ],
-     "proven": null,
+     "proven": {
+      "text": "Google reports more than 23,000 GSoC contributors from 123 countries over 2005-2026. It also cites repository studies in which 82% had code merged into their host project, about 40% kept committing more than a month after, and 15% were still active after a year. This is GSoC data, not data on all first-time contributors.",
+      "sources": [
+       {
+        "t": "Google Summer of Code (2005-2026): two decades of impact",
+        "url": "https://opensource.googleblog.com/2026/12/google-summer-of-code-2005-2026-two-decades-of-open-source-impact.html",
+        "org": "Google Open Source Blog",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
      "now": {
       "text": "AI has changed the field: Google's GSoC team noted in 2026 that it is profoundly shifting open-source communities. Read each project's contribution rules before submitting; GSoC advises talking to an organisation before opening pull requests.",
       "sources": [
@@ -1805,7 +1931,7 @@
       }
      ],
      "proven": {
-      "text": "GSoC 2025 had 1,280 contributors from 68 countries (92.32% first-timers, 43.04% with no prior open source). In 2026, 15,245 applicants from 131 countries sent 23,371 proposals and 1,141 contributors were selected, so selection is competitive.",
+      "text": "GSoC 2025 had 1,280 contributors from 68 countries (92.32% first-timers, 43.04% with no prior open source). In 2026, 15,245 applicants from 131 countries sent 23,371 proposals and 1,141 contributors were selected, so selection is competitive. In Google's 2025 exit survey, 31% of contributors said GSoC had already helped them get a job or internship.",
       "sources": [
        {
         "t": "GSoC 2025: Contributor Statistics",
@@ -1816,6 +1942,12 @@
        {
         "t": "Meet the 2026 GSoC Contributors",
         "url": "https://opensource.googleblog.com/2026/04/the-journey-begins-meet-the-2026-gsoc-contributors.html",
+        "org": "Google Open Source Blog",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Google Summer of Code (2005-2026): two decades of impact",
+        "url": "https://opensource.googleblog.com/2026/12/google-summer-of-code-2005-2026-two-decades-of-open-source-impact.html",
         "org": "Google Open Source Blog",
         "checked": "2027-01-01"
        }
@@ -1844,7 +1976,17 @@
        }
       ]
      },
-     "ahead": null
+     "ahead": {
+      "text": "Forecast signal: GitHub projects India to account for one in every three new developers on GitHub by 2030, so plan for competition to stay high. Google has not published an acceptance forecast.",
+      "sources": [
+       {
+        "t": "Octoverse 2025",
+        "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+        "org": "GitHub",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
     },
     {
      "id": "mentorships",
@@ -1913,12 +2055,18 @@
       }
      ],
      "proven": {
-      "text": "CNCF reported 57 mentees completing LFX Mentorship 2026 Term 2 (June-August) across 27 projects.",
+      "text": "CNCF reported 57 mentees completing LFX Mentorship 2026 Term 2 (June-August) across 27 projects. Across the Linux Foundation, its 2025 annual report counts 267 mentorship programmes with over 15,000 mentee applications.",
       "sources": [
        {
         "t": "CNCF celebrates LFX Mentorship 2026 Term 2 mentees",
         "url": "https://www.cncf.io/blog/2026/09/04/cncf-celebrates-successful-mentees-from-lfx-mentorship-2026-term-2/",
         "org": "CNCF",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Linux Foundation Annual Report 2025",
+        "url": "https://www.linuxfoundation.org/hubfs/Publications/2025%20Linux%20Foundation%20Annual%20Report_121825a_lr.pdf",
+        "org": "Linux Foundation",
         "checked": "2027-01-01"
        }
       ]
@@ -1964,7 +2112,17 @@
        }
       ]
      },
-     "ahead": null
+     "ahead": {
+      "text": "Forecast signal: GitHub projects India to account for one in every three new developers by 2030, so expect more applicants for paid mentorships. No programme-specific forecast was found.",
+      "sources": [
+       {
+        "t": "Octoverse 2025",
+        "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+        "org": "GitHub",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
     }
    ],
    "sources": [
@@ -2045,6 +2203,18 @@
      "url": "https://fellowship.mlh.com/programs/open-source",
      "org": "Major League Hacking",
      "checked": "2027-01-01"
+    },
+    {
+     "t": "Google Summer of Code (2005-2026): two decades of impact",
+     "url": "https://opensource.googleblog.com/2026/12/google-summer-of-code-2005-2026-two-decades-of-open-source-impact.html",
+     "org": "Google Open Source Blog",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Linux Foundation Annual Report 2025",
+     "url": "https://www.linuxfoundation.org/hubfs/Publications/2025%20Linux%20Foundation%20Annual%20Report_121825a_lr.pdf",
+     "org": "Linux Foundation",
+     "checked": "2027-01-01"
     }
    ]
   },
@@ -2123,7 +2293,17 @@
       }
      ],
      "proven": null,
-     "now": null,
+     "now": {
+      "text": "Discrete mathematics (logic, sets and relations, graphs, combinatorics) is in the Engineering Mathematics section of the official GATE 2027 CS syllabus.",
+      "sources": [
+       {
+        "t": "GATE 2027 Syllabus: CS",
+        "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
      "ahead": null
     },
     {
@@ -2197,8 +2377,34 @@
       }
      ],
      "proven": null,
-     "now": null,
-     "ahead": null
+     "now": {
+      "text": "Linear algebra and calculus are in both official GATE 2027 syllabi, CS and Data Science and AI; DA goes further, up to singular value decomposition and optimisation.",
+      "sources": [
+       {
+        "t": "GATE 2027 Syllabus: CS",
+        "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "GATE 2027 Syllabus: DA",
+        "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/DA_GATE2027_Syllabus.pdf",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast signal: WEF expects AI and big data to be the fastest-growing skill to 2030. Linear algebra and calculus underpin that work; WEF does not forecast maths skills by themselves.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
     },
     {
      "id": "prob",
@@ -2267,8 +2473,34 @@
       }
      ],
      "proven": null,
-     "now": null,
-     "ahead": null
+     "now": {
+      "text": "Probability and statistics is in both the GATE 2027 CS and DA syllabi; the DA paper also covers the central limit theorem, confidence intervals and hypothesis tests.",
+      "sources": [
+       {
+        "t": "GATE 2027 Syllabus: CS",
+        "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "GATE 2027 Syllabus: DA",
+        "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/DA_GATE2027_Syllabus.pdf",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast signal: WEF ranks big data specialists as the fastest-growing role to 2030. That work rests on probability and statistics; WEF does not forecast maths skills by themselves.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
     }
    ],
    "sources": [
@@ -2276,6 +2508,24 @@
      "t": "CS2023 Knowledge Areas",
      "url": "https://csed.acm.org/knowledge-areas/",
      "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "GATE 2027 Syllabus: CS",
+     "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf",
+     "org": "IIT Madras",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "GATE 2027 Syllabus: DA",
+     "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/DA_GATE2027_Syllabus.pdf",
+     "org": "IIT Madras",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "The Future of Jobs Report 2025",
+     "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+     "org": "World Economic Forum",
      "checked": "2027-01-01"
     }
    ]
@@ -2367,9 +2617,45 @@
        ]
       }
      ],
-     "proven": null,
-     "now": null,
-     "ahead": null
+     "proven": {
+      "text": "In 2025 contributors using C on GitHub grew about 20.9% year on year and C++ about 11.8%, which GitHub links to demand for faster runtimes, inference engines and hardware-close code.",
+      "sources": [
+       {
+        "t": "Octoverse 2025",
+        "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+        "org": "GitHub",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "Operating systems is a section of the GATE 2027 CS syllabus, and Bash/shell was used by about half of respondents in Stack Overflow's 2026 survey.",
+      "sources": [
+       {
+        "t": "GATE 2027 Syllabus: CS",
+        "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Developer Survey 2026: Technology",
+        "url": "https://survey.stackoverflow.co/2026/technology",
+        "org": "Stack Overflow",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast signal: in Stack Overflow's 2026 survey 26% wanted to use Rust and 67% of its users wanted to keep using it, so Rust is worth adding after C. Interest is not the same as jobs.",
+      "sources": [
+       {
+        "t": "Developer Survey 2026: languages, desired and admired",
+        "url": "https://survey.stackoverflow.co/2026/technology/data/da-language",
+        "org": "Stack Overflow",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
     },
     {
      "id": "networks",
@@ -2438,8 +2724,28 @@
       }
      ],
      "proven": null,
-     "now": null,
-     "ahead": null
+     "now": {
+      "text": "Computer networks (layering, switching, routing, IP, TCP, DNS, HTTP) is a section of the official GATE 2027 CS syllabus.",
+      "sources": [
+       {
+        "t": "GATE 2027 Syllabus: CS",
+        "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): networks and cybersecurity is among the three fastest-growing skills, and Internet of Things specialists are among the fastest-growing roles.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
     },
     {
      "id": "db",
@@ -2503,7 +2809,23 @@
        ]
       }
      ],
-     "proven": null,
+     "proven": {
+      "text": "PostgreSQL use among Stack Overflow respondents rose from 55.6% in 2025 to 57.9% in 2026. These are two self-selected samples, so read the change as a direction only.",
+      "sources": [
+       {
+        "t": "2025 Developer Survey: Technology",
+        "url": "https://survey.stackoverflow.co/2025/technology",
+        "org": "Stack Overflow",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Developer Survey 2026: Technology",
+        "url": "https://survey.stackoverflow.co/2026/technology",
+        "org": "Stack Overflow",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
      "now": {
       "text": "PostgreSQL was the most used database in Stack Overflow's 2026 survey (57.9%).",
       "sources": [
@@ -2515,7 +2837,17 @@
        }
       ]
      },
-     "ahead": null
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): data warehousing specialists are among the fastest-growing roles.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
     }
    ],
    "sources": [
@@ -2529,6 +2861,36 @@
      "t": "CS2023 Knowledge Areas",
      "url": "https://csed.acm.org/knowledge-areas/",
      "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Octoverse 2025",
+     "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+     "org": "GitHub",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "GATE 2027 Syllabus: CS",
+     "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf",
+     "org": "IIT Madras",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Developer Survey 2026: languages, desired and admired",
+     "url": "https://survey.stackoverflow.co/2026/technology/data/da-language",
+     "org": "Stack Overflow",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "The Future of Jobs Report 2025",
+     "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+     "org": "World Economic Forum",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "2025 Developer Survey: Technology",
+     "url": "https://survey.stackoverflow.co/2025/technology",
+     "org": "Stack Overflow",
      "checked": "2027-01-01"
     }
    ]
@@ -2741,7 +3103,17 @@
        ]
       }
      ],
-     "proven": null,
+     "proven": {
+      "text": "CERT-In, India's national incident response agency, handled 20,41,360 cyber incidents in 2024 and 29,44,248 in 2025. Incident volume shows demand for defence, not the number of jobs.",
+      "sources": [
+       {
+        "t": "MeitY year-end review 2026",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353332&reg=48&lang=2",
+        "org": "PIB, Government of India",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
      "now": {
       "text": "ISC2's 2026 study (17,332 respondents): 95% report skills needs, and practitioners now rank AI/ML as the top skill priority, while hiring managers still put problem solving, judgment and teamwork first. Layoffs and cutbacks are expected in 2027. In India's 2025 results, budget cuts and hiring freezes had eased but more than a third still saw layoffs.",
       "sources": [
@@ -2807,6 +3179,12 @@
      "t": "CS2023 Knowledge Areas",
      "url": "https://csed.acm.org/knowledge-areas/",
      "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "MeitY year-end review 2026",
+     "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353332&reg=48&lang=2",
+     "org": "PIB, Government of India",
      "checked": "2027-01-01"
     }
    ]
@@ -2905,7 +3283,7 @@
       ]
      },
      "now": {
-      "text": "Examples checked for 2027: Goldman Sachs India's Summer Analyst applications opened 1 July (for 2028 graduates, 8-10 weeks); Optiver takes India-based applicants through the July/August placement-office season. IIT Madras is starting six-month sixth-semester internships from January 2027.",
+      "text": "Examples checked for 2027: Goldman Sachs India's Summer Analyst applications opened 1 July (for 2028 graduates, 8-10 weeks); Optiver takes India-based applicants through the July/August placement-office season. IIT Madras is starting six-month sixth-semester internships from January 2027. Update: IIT Madras announced on 27 November 2026 a six-month internship in the sixth semester, for the 2024 batch onwards, starting January 2027.",
       "sources": [
        {
         "t": "Goldman Sachs India 2027 Summer Analyst Program",
@@ -3015,7 +3393,53 @@
        ]
       }
      ],
-     "proven": null,
+     "proven": {
+      "text": "CTC per year as institutes report it, not take-home pay. NIRF 2026 filings, 4-year UG, class of 2024-25, all branches together, median: IIIT Hyderabad Rs 34.4 lakh (148 placed of 150 graduating); IIT Bombay Rs 20.2 lakh (730 of 1,017); IIT Madras Rs 17.8 lakh (631 of 781); IIT Dharwad Rs 13.25 lakh (110 of 159); IIIT Dharwad Rs 9.34 lakh (166 of 254; Rs 8 lakh a year earlier). By branch: IIT Madras reports a B.Tech CSE median of Rs 44.5 lakh (average 51.4) for 2025-26. IIIT Dharwad's placement page shows, for 2026, median Rs 10 lakh, average 12.365, highest 65 and 69% placed. So a target of Rs 24 lakh a year is above most of these institute-wide medians and has been typical only in some institute or branch groups; a highest package is not a typical one. Students who do not appear as placed include some who chose higher studies.",
+      "sources": [
+       {
+        "t": "NIRF 2026 Engineering: submitted institute data",
+        "url": "https://cdn.iiit.ac.in/cdn/www.iiit.ac.in/wp-content/uploads/2026/04/Engg.pdf",
+        "org": "IIIT Hyderabad",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "NIRF 2026 Engineering: submitted institute data",
+        "url": "https://www.iitb.ac.in/sites/default/files/2026-04/NIRF_IITBombay_2026_Engineering_Category.pdf",
+        "org": "IIT Bombay",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "NIRF 2026 Engineering: submitted institute data",
+        "url": "https://www.iitm.ac.in/sites/default/files/NIRF/NIRF_Engineering_2026.pdf",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "NIRF 2026 Engineering: submitted institute data",
+        "url": "https://www.iitdh.ac.in/sites/default/files/2026-04/Indian%20Institute%20Of%20Technology%20Dharwad-20260402.pdf",
+        "org": "IIT Dharwad",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "NIRF 2026 Engineering: submitted institute data",
+        "url": "https://assets.iiitdwd.ac.in/docs/ENGINEERING_INDIAN_INSTITUTE_OF_INFORMATION_TECHNOLOGY__DHARWAD20260428_Engineering.pdf",
+        "org": "IIIT Dharwad",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Career Pathway Centre Annual Report 2025-26",
+        "url": "https://placement.iitm.ac.in/downloads/CPC_REPORT_2025_26.pdf",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Placements",
+        "url": "https://www.iiitdwd.ac.in/placements/",
+        "org": "IIIT Dharwad",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
      "now": {
       "text": "India's tech sector was projected to employ about 6 million directly in FY26, a net addition of 135,000 (up 2.3%), so growth is modest and preparation matters.",
       "sources": [
@@ -3119,7 +3543,23 @@
        ]
       }
      ],
-     "proven": null,
+     "proven": {
+      "text": "Paid open-source programmes have run for many years: Google Summer of Code since 2005 (more than 23,000 contributors by 2026) and Outreachy since 2006 (USD 7,000 for a three-month internship, for people from groups under-represented in tech). These are short stipends, not a salary.",
+      "sources": [
+       {
+        "t": "Google Summer of Code (2005-2026): two decades of impact",
+        "url": "https://opensource.googleblog.com/2026/12/google-summer-of-code-2005-2026-two-decades-of-open-source-impact.html",
+        "org": "Google Open Source Blog",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Outreachy Community Guide",
+        "url": "https://www.outreachy.org/docs/community/",
+        "org": "Outreachy",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
      "now": {
       "text": "Upwork's minimum age is 18 or the local age of majority, whichever is older. GSoC and LFX stipends depend on country and on passing evaluations.",
       "sources": [
@@ -3226,12 +3666,18 @@
       }
      ],
      "proven": {
-      "text": "GATE scores are used for master's and direct doctoral admission; direct PhD financial assistance is listed as Rs 37,000 a month for two years and Rs 42,000 for years three to five.",
+      "text": "GATE scores are used for master's and direct doctoral admission; direct PhD financial assistance is listed as Rs 37,000 a month for two years and Rs 42,000 for years three to five. Scale in GATE 2026: CS had 2,11,020 candidates appear and 40,661 qualify; DA had 69,242 appear and 12,849 qualify.",
       "sources": [
        {
         "t": "GATE 2027 Opportunities",
         "url": "https://gate2027.iitm.ac.in/opportunities",
         "org": "IIT Madras",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "GATE 2026 Statistical and Performance Report",
+        "url": "https://gate2026.iitg.ac.in/doc/report/GATE%202026%20Statistical%20And%20Performance%20Report%20Web%20Version.pdf",
+        "org": "IIT Guwahati",
         "checked": "2027-01-01"
        }
       ]
@@ -3339,6 +3785,66 @@
      "t": "GATE 2027 Eligibility Criteria",
      "url": "https://gate2027.iitm.ac.in/eligibility_criteria",
      "org": "IIT Madras",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "NIRF 2026 Engineering: submitted institute data",
+     "url": "https://cdn.iiit.ac.in/cdn/www.iiit.ac.in/wp-content/uploads/2026/04/Engg.pdf",
+     "org": "IIIT Hyderabad",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "NIRF 2026 Engineering: submitted institute data",
+     "url": "https://www.iitb.ac.in/sites/default/files/2026-04/NIRF_IITBombay_2026_Engineering_Category.pdf",
+     "org": "IIT Bombay",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "NIRF 2026 Engineering: submitted institute data",
+     "url": "https://www.iitm.ac.in/sites/default/files/NIRF/NIRF_Engineering_2026.pdf",
+     "org": "IIT Madras",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "NIRF 2026 Engineering: submitted institute data",
+     "url": "https://www.iitdh.ac.in/sites/default/files/2026-04/Indian%20Institute%20Of%20Technology%20Dharwad-20260402.pdf",
+     "org": "IIT Dharwad",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "NIRF 2026 Engineering: submitted institute data",
+     "url": "https://assets.iiitdwd.ac.in/docs/ENGINEERING_INDIAN_INSTITUTE_OF_INFORMATION_TECHNOLOGY__DHARWAD20260428_Engineering.pdf",
+     "org": "IIIT Dharwad",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Career Pathway Centre Annual Report 2025-26",
+     "url": "https://placement.iitm.ac.in/downloads/CPC_REPORT_2025_26.pdf",
+     "org": "IIT Madras",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Placements",
+     "url": "https://www.iiitdwd.ac.in/placements/",
+     "org": "IIIT Dharwad",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Google Summer of Code (2005-2026): two decades of impact",
+     "url": "https://opensource.googleblog.com/2026/12/google-summer-of-code-2005-2026-two-decades-of-open-source-impact.html",
+     "org": "Google Open Source Blog",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Outreachy Community Guide",
+     "url": "https://www.outreachy.org/docs/community/",
+     "org": "Outreachy",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "GATE 2026 Statistical and Performance Report",
+     "url": "https://gate2026.iitg.ac.in/doc/report/GATE%202026%20Statistical%20And%20Performance%20Report%20Web%20Version.pdf",
+     "org": "IIT Guwahati",
      "checked": "2027-01-01"
     }
    ]
@@ -3451,7 +3957,17 @@
        }
       ]
      },
-     "ahead": null
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): FinTech engineers are the second fastest-growing role. FinTech is much wider than quant and trading firms, for which no forecast was found.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
     },
     {
      "id": "research",
@@ -3595,6 +4111,1643 @@
      "t": "Optiver FutureFocus: Quants 2027",
      "url": "https://www.optiver.com/join-us/jobs/trading/amsterdam/futurefocus-quants-2027/",
      "org": "Optiver",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "The Future of Jobs Report 2025",
+     "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+     "org": "World Economic Forum",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "arch",
+   "n": "Computer architecture and organization",
+   "cs2023": [
+    "AR"
+   ],
+   "what": "How processors, memory and digital hardware work, from logic gates to chip design.",
+   "paths": [
+    {
+     "id": "arch-org",
+     "n": "Computer organization and performance",
+     "for": "Systems, performance, compiler and embedded roles; GATE CS.",
+     "steps": [
+      {
+       "n": "Digital logic",
+       "what": "Boolean algebra, combinational and sequential circuits, number formats.",
+       "why": "Everything in a processor is built from these.",
+       "how": "Design an adder and a small counter in a logic simulator. Done: both pass a truth-table check you wrote.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Building an 8-bit breadboard computer! (Ben Eater)",
+         "url": "https://www.youtube.com/playlist?list=PLowKtXNTBypGqImE405J2565dvjafglHU"
+        },
+        {
+         "t": "MIT 6.004 Computation Structures, Spring 2017 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP62WVs95MNq3dQBqY2vGOtQ2"
+        }
+       ]
+      },
+      {
+       "n": "Assembly and instruction sets",
+       "what": "Registers, addressing, calls, the stack.",
+       "why": "Shows what your compiled code really does.",
+       "how": "Write and step through small assembly functions. Done: you can read compiler output for a loop.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Assembly Language Programming with ARM – Full Tutorial for Beginners (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=gfmRrPjnEw4"
+        }
+       ]
+      },
+      {
+       "n": "Processor and pipeline",
+       "what": "Datapath, control, pipelining and hazards.",
+       "why": "Core exam and interview material.",
+       "how": "Trace instructions through a five-stage pipeline. Done: you can spot and fix each hazard type on paper.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.004 Computation Structures, Spring 2017 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP62WVs95MNq3dQBqY2vGOtQ2"
+        },
+        {
+         "t": "Digital Design & Computer Architecture - ETH Zürich (Spring 2020) (Onur Mutlu Lectures)",
+         "url": "https://www.youtube.com/playlist?list=PL5Q2soXY2Zi_FRrloMa2fUYWPGiZUBQo2"
+        }
+       ]
+      },
+      {
+       "n": "Memory hierarchy",
+       "what": "Caches, virtual memory, locality.",
+       "why": "Memory behaviour often decides real speed.",
+       "how": "Write a cache simulator. Done: it reports hit rates for different block sizes and you can explain them.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Digital Design & Computer Architecture - ETH Zürich (Spring 2020) (Onur Mutlu Lectures)",
+         "url": "https://www.youtube.com/playlist?list=PL5Q2soXY2Zi_FRrloMa2fUYWPGiZUBQo2"
+        }
+       ]
+      },
+      {
+       "n": "Measure and speed up code",
+       "what": "Profiling and cache-aware, vectorised code.",
+       "why": "Turns architecture knowledge into a visible skill.",
+       "how": "Optimise matrix multiplication. Done: before and after timings with the reason for each gain.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.172 Performance Engineering of Software Systems, Fall 2018 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP63VIBQVWguXxZZi0566y7Wf"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "Computer organization and architecture, and digital logic, are sections of the official GATE 2027 CS syllabus.",
+      "sources": [
+       {
+        "t": "GATE 2027 Syllabus: CS",
+        "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": null
+    },
+    {
+     "id": "arch-chip",
+     "n": "Digital design and chip (VLSI) work",
+     "for": "Chip design and verification roles; mostly ECE and CSE students willing to learn hardware.",
+     "steps": [
+      {
+       "n": "Hardware description in Verilog",
+       "what": "Modules, combinational and clocked logic, testbenches.",
+       "why": "Chips are described and verified in code.",
+       "how": "Write an ALU and its testbench in a free simulator. Done: every operation is tested automatically.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Hardware Modeling using Verilog (Computer Science and Engineering)",
+         "url": "https://www.youtube.com/playlist?list=PLJ5C_6qdAvBELELTSPgzYkQg3HgclQh-5"
+        }
+       ]
+      },
+      {
+       "n": "Build a small processor",
+       "what": "A simple CPU from your own modules.",
+       "why": "Joins logic, control and memory in one project.",
+       "how": "Implement a subset of an open instruction set. Done: it runs a short program in simulation.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Digital Design & Computer Architecture - ETH Zürich (Spring 2020) (Onur Mutlu Lectures)",
+         "url": "https://www.youtube.com/playlist?list=PL5Q2soXY2Zi_FRrloMa2fUYWPGiZUBQo2"
+        },
+        {
+         "t": "Hardware Modeling using Verilog (Computer Science and Engineering)",
+         "url": "https://www.youtube.com/playlist?list=PLJ5C_6qdAvBELELTSPgzYkQg3HgclQh-5"
+        }
+       ]
+      },
+      {
+       "n": "Verification",
+       "what": "Test plans, corner cases, waveform debugging.",
+       "why": "Much chip work is proving a design correct.",
+       "how": "Write a test plan for your processor and find bugs. Done: a log of bugs and the tests that caught them.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Hardware Modeling using Verilog (Computer Science and Engineering)",
+         "url": "https://www.youtube.com/playlist?list=PLJ5C_6qdAvBELELTSPgzYkQg3HgclQh-5"
+        }
+       ]
+      },
+      {
+       "n": "Run it on hardware or an open flow",
+       "what": "FPGA synthesis or an open-source synthesis flow, timing reports.",
+       "why": "Simulation hides timing and area limits.",
+       "how": "Synthesise the design. Done: you can report area and the slowest path.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Digital Design & Computer Architecture - ETH Zürich (Spring 2020) (Onur Mutlu Lectures)",
+         "url": "https://www.youtube.com/playlist?list=PL5Q2soXY2Zi_FRrloMa2fUYWPGiZUBQo2"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "By December 2026 the government reported 440 chip designs taped out under its chip-design programmes, 400 of them by academia.",
+      "sources": [
+       {
+        "t": "Design pillar under Semicon 2.0 (19 Dec 2026)",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2351749&reg=3&lang=1",
+        "org": "PIB, Government of India",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "In 2026 the Chips to Startup programme gave students at 315 institutions access to industry chip-design (EDA) tools, with a target of expanding to 500.",
+      "sources": [
+       {
+        "t": "Chips to Startup programme progress (7 Mar 2026)",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2236290&reg=3&lang=1",
+        "org": "PIB, Government of India",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast (government targets, not outcomes): the IT minister expects the global semiconductor industry to need nearly 2 million skilled people as it grows towards USD 2 trillion, and Semicon 2.0 aims for 40% of the global chip design workforce to be in India by 2032.",
+      "sources": [
+       {
+        "t": "Chips to Startup programme progress (7 Mar 2026)",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2236290&reg=3&lang=1",
+        "org": "PIB, Government of India",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Design pillar under Semicon 2.0 (19 Dec 2026)",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2351749&reg=3&lang=1",
+        "org": "PIB, Government of India",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    }
+   ],
+   "sources": [
+    {
+     "t": "GATE 2027 Syllabus: CS",
+     "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf",
+     "org": "IIT Madras",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Design pillar under Semicon 2.0 (19 Dec 2026)",
+     "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2351749&reg=3&lang=1",
+     "org": "PIB, Government of India",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Chips to Startup programme progress (7 Mar 2026)",
+     "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2236290&reg=3&lang=1",
+     "org": "PIB, Government of India",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CS2023 Knowledge Areas",
+     "url": "https://csed.acm.org/knowledge-areas/",
+     "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "pdc",
+   "n": "Parallel and distributed computing",
+   "cs2023": [
+    "PDC"
+   ],
+   "what": "Making programs run on many cores, GPUs and machines at once.",
+   "paths": [
+    {
+     "id": "parallel",
+     "n": "Parallel and GPU programming (CUDA)",
+     "for": "AI infrastructure, high-performance computing, graphics and quant-developer roles.",
+     "steps": [
+      {
+       "n": "C++ and threads",
+       "what": "Threads, locks, races, false sharing.",
+       "why": "Every parallel model builds on these ideas.",
+       "how": "Parallelise a sum and a queue safely. Done: a race detector reports nothing.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.172 Performance Engineering of Software Systems, Fall 2018 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP63VIBQVWguXxZZi0566y7Wf"
+        }
+       ]
+      },
+      {
+       "n": "Shared-memory parallelism with OpenMP",
+       "what": "Parallel loops, reductions, scheduling.",
+       "why": "The quickest way to use all CPU cores.",
+       "how": "Parallelise two numeric loops. Done: a speed-up chart across thread counts with an explanation of the limit.",
+       "days": 12,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "A \"Hands-on\" Introduction to OpenMP (Part 1) | Tim Mattson, Intel (Argonne Meetings, Webinars, and Lectures)",
+         "url": "https://www.youtube.com/watch?v=pRtTIW9-Nr0"
+        }
+       ]
+      },
+      {
+       "n": "GPU programming with CUDA",
+       "what": "Kernels, threads and blocks, GPU memory.",
+       "why": "GPUs run most AI training and much scientific work.",
+       "how": "Write vector add and matrix multiply kernels (a free cloud GPU notebook is enough). Done: results match the CPU version.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CUDA Programming Course – High-Performance Computing with GPUs (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=86FAWCzIe_4"
+        },
+        {
+         "t": "AUB Spring 2021 El Hajj (Programming Massively Parallel Processors)",
+         "url": "https://www.youtube.com/playlist?list=PLRRuQYjFhpmubuwx-w8X964ofVkW1T8O4"
+        }
+       ]
+      },
+      {
+       "n": "GPU performance patterns",
+       "what": "Tiling, coalescing, reductions, profiling.",
+       "why": "Naive kernels leave most of the speed unused.",
+       "how": "Optimise one kernel. Done: profiler screenshots before and after with the change explained.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "AUB Spring 2021 El Hajj (Programming Massively Parallel Processors)",
+         "url": "https://www.youtube.com/playlist?list=PLRRuQYjFhpmubuwx-w8X964ofVkW1T8O4"
+        }
+       ]
+      },
+      {
+       "n": "Message passing with MPI",
+       "what": "Processes, send and receive, collectives.",
+       "why": "Used when one machine is not enough.",
+       "how": "Split a computation across processes. Done: correct results on 1, 2 and 4 processes.",
+       "days": 12,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Intro to Parallel Computing - MPI Playlist - Video 1 (XSEDETraining)",
+         "url": "https://www.youtube.com/watch?v=hav4qmA5W0U"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "Global AI compute capacity grew about 3.3x a year from 2022, reaching 17.1 million H100-equivalents (Stanford AI Index 2026); Nvidia supplies over 60% of it.",
+      "sources": [
+       {
+        "t": "The 2026 AI Index Report (full PDF)",
+        "url": "https://hai.stanford.edu/assets/files/ai_index_report_2026.pdf",
+        "org": "Stanford HAI",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "India reports 43 supercomputers with a combined 100 petaflops under the National Supercomputing Mission, plus shared AI compute for students and researchers under the IndiaAI Mission.",
+      "sources": [
+       {
+        "t": "MeitY year-end review 2026",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353332&reg=48&lang=2",
+        "org": "PIB, Government of India",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast signal: compute keeps expanding fast and GitHub links 2025 growth in C and C++ to demand for inference engines and hardware-optimised code. No job-count forecast for parallel programmers was found.",
+      "sources": [
+       {
+        "t": "The 2026 AI Index Report (full PDF)",
+        "url": "https://hai.stanford.edu/assets/files/ai_index_report_2026.pdf",
+        "org": "Stanford HAI",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Octoverse 2025",
+        "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+        "org": "GitHub",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "distsys",
+     "n": "Distributed systems",
+     "for": "Backend, platform and infrastructure roles at scale.",
+     "steps": [
+      {
+       "n": "Networking and concurrency basics",
+       "what": "Sockets, RPC, timeouts, threads.",
+       "why": "Distributed bugs start here.",
+       "how": "Write a client and server with timeouts and retries. Done: it copes with a killed server.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Computer Networking Fundamentals Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=fQbBPa0ADvs"
+        }
+       ]
+      },
+      {
+       "n": "Replication and consistency",
+       "what": "Copies of data and what readers may see.",
+       "why": "The central trade-off in large systems.",
+       "how": "Study the lectures and summarise two systems. Done: you can state what each does during a network split.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.824 Distributed Systems (Spring 2020) (MIT 6.824: Distributed Systems)",
+         "url": "https://www.youtube.com/playlist?list=PLrw6a1wE39_tb2fErI4-WkMbsvGQk9_UB"
+        }
+       ]
+      },
+      {
+       "n": "Consensus",
+       "what": "Leader election and replicated logs (Raft).",
+       "why": "Underlies reliable databases and orchestrators.",
+       "how": "Implement leader election, then log replication. Done: tests pass with random message loss.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.824 Distributed Systems (Spring 2020) (MIT 6.824: Distributed Systems)",
+         "url": "https://www.youtube.com/playlist?list=PLrw6a1wE39_tb2fErI4-WkMbsvGQk9_UB"
+        }
+       ]
+      },
+      {
+       "n": "Sharding and transactions",
+       "what": "Splitting data and keeping operations atomic.",
+       "why": "Needed once data exceeds one machine.",
+       "how": "Build a sharded key-value store. Done: it stays correct while you move a shard.",
+       "days": 40,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.824 Distributed Systems (Spring 2020) (MIT 6.824: Distributed Systems)",
+         "url": "https://www.youtube.com/playlist?list=PLrw6a1wE39_tb2fErI4-WkMbsvGQk9_UB"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "Kubernetes, itself a distributed system, was run in production by 82% of container users in CNCF's 2025 survey.",
+      "sources": [
+       {
+        "t": "2025 Annual Cloud Native Survey announcement",
+        "url": "https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/",
+        "org": "CNCF",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": null
+    }
+   ],
+   "sources": [
+    {
+     "t": "The 2026 AI Index Report (full PDF)",
+     "url": "https://hai.stanford.edu/assets/files/ai_index_report_2026.pdf",
+     "org": "Stanford HAI",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "MeitY year-end review 2026",
+     "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353332&reg=48&lang=2",
+     "org": "PIB, Government of India",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Octoverse 2025",
+     "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+     "org": "GitHub",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "2025 Annual Cloud Native Survey announcement",
+     "url": "https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/",
+     "org": "CNCF",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CS2023 Knowledge Areas",
+     "url": "https://csed.acm.org/knowledge-areas/",
+     "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "gfx",
+   "n": "Graphics, game development and AR/VR",
+   "cs2023": [
+    "GIT"
+   ],
+   "what": "Drawing images by computer and building games and immersive apps.",
+   "paths": [
+    {
+     "id": "graphics",
+     "n": "Computer graphics programming",
+     "for": "Rendering, engine, simulation and visualisation roles.",
+     "steps": [
+      {
+       "n": "Maths for graphics",
+       "what": "Vectors, matrices, transforms, projection.",
+       "why": "All rendering is geometry.",
+       "how": "Rotate and project a cube in code without a graphics library. Done: it renders correctly from any angle.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Interactive Computer Graphics (Cem Yuksel)",
+         "url": "https://www.youtube.com/playlist?list=PLplnkTzzqsZS3R5DjmCQsqupu43oS9CFN"
+        }
+       ]
+      },
+      {
+       "n": "The rendering pipeline with OpenGL",
+       "what": "Buffers, shaders, textures, cameras.",
+       "why": "The common base of real-time graphics.",
+       "how": "Render a textured, lit model with a moving camera. Done: a short screen recording and clean repository.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "OpenGL Course - Create 3D and 2D Graphics With C++ (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=45MIykWJ-C4"
+        },
+        {
+         "t": "Interactive Computer Graphics (Cem Yuksel)",
+         "url": "https://www.youtube.com/playlist?list=PLplnkTzzqsZS3R5DjmCQsqupu43oS9CFN"
+        }
+       ]
+      },
+      {
+       "n": "Lighting and shading",
+       "what": "Shading models, shadows, materials.",
+       "why": "Where image quality comes from.",
+       "how": "Add two shading models and shadows. Done: side-by-side images with explanation.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Interactive Computer Graphics (Cem Yuksel)",
+         "url": "https://www.youtube.com/playlist?list=PLplnkTzzqsZS3R5DjmCQsqupu43oS9CFN"
+        },
+        {
+         "t": "Computer Graphics (NPTEL IIT Guwahati)",
+         "url": "https://www.youtube.com/playlist?list=PLwdnzlV3ogoWaYiowRtJ8t8FeR-ODfSV1"
+        }
+       ]
+      },
+      {
+       "n": "Ray tracing and a project",
+       "what": "Rays, intersections, sampling.",
+       "why": "Used in film and increasingly in games.",
+       "how": "Write a small ray tracer, then parallelise it. Done: a rendered image and timing numbers.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Computer Graphics (NPTEL IIT Guwahati)",
+         "url": "https://www.youtube.com/playlist?list=PLwdnzlV3ogoWaYiowRtJ8t8FeR-ODfSV1"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": null,
+     "ahead": null
+    },
+    {
+     "id": "gamedev",
+     "n": "Game development",
+     "for": "Gameplay programmer roles, indie games, freelancing.",
+     "steps": [
+      {
+       "n": "Programming and small 2D games",
+       "what": "Game loop, input, collision, state.",
+       "why": "The core of every game.",
+       "how": "Finish three tiny games. Done: each is playable by a friend without your help.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50's Introduction to 2D Game Development (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T382zb36OpsmBBYPMGvniSK1B"
+        }
+       ]
+      },
+      {
+       "n": "Learn one engine",
+       "what": "Scenes, nodes or objects, physics, animation.",
+       "why": "Studios and jams work inside engines.",
+       "how": "Make one complete small game in Godot, Unity or Unreal. Done: a build others can run.",
+       "days": 35,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Godot Game Development – Crash Course for Beginners (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=S8lMTwSRoRg"
+        }
+       ]
+      },
+      {
+       "n": "Game jam and feedback",
+       "what": "Scope a game and ship under a deadline.",
+       "why": "Finishing is the hardest and most visible skill.",
+       "how": "Enter a jam. Done: submitted on time with comments from at least five players.",
+       "days": 10,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50's Introduction to 2D Game Development (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T382zb36OpsmBBYPMGvniSK1B"
+        }
+       ]
+      },
+      {
+       "n": "Polish and publish",
+       "what": "Performance, sound, menus, bugs.",
+       "why": "A finished release is your portfolio.",
+       "how": "Publish on a free platform. Done: one update fixing player-reported bugs.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Godot Game Development – Crash Course for Beginners (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=S8lMTwSRoRg"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "GDC's 2026 survey of over 2,300 industry professionals found 28% had been laid off in the previous two years, and 74% of surveyed students were worried about job prospects.",
+      "sources": [
+       {
+        "t": "2026 State of the Game Industry",
+        "url": "https://gdconf.com/article/gdc-2026-state-of-the-game-industry-reveals-impact-of-layoffs-generative-ai-and-more/",
+        "org": "GDC",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "India's media and entertainment sector is officially projected to grow about 7% a year to 2027, and the 2026-27 Budget proposed content creator labs in 15,000 schools and 500 colleges for the AVGC sector. In GDC's 2026 survey more developers used Unreal than Unity.",
+      "sources": [
+       {
+        "t": "Creative industries as growth engines (16 Feb 2026)",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2228572&reg=3&lang=1",
+        "org": "PIB, Government of India",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Budget 2026-27 boost for the AVGC sector (2 Apr 2026)",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2248271&reg=48&lang=2",
+        "org": "PIB, Government of India",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "2026 State of the Game Industry",
+        "url": "https://gdconf.com/article/gdc-2026-state-of-the-game-industry-reveals-impact-of-layoffs-generative-ai-and-more/",
+        "org": "GDC",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast made in December 2022 by a government task force, restated by the ministry in April 2026: the AVGC-XR sector (animation, VFX, gaming, comics, XR) may need around two million skilled people by 2030, across content, design and programming together, so programming roles are only part of that.",
+      "sources": [
+       {
+        "t": "Budget 2026-27 boost for the AVGC sector (2 Apr 2026)",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2248271&reg=48&lang=2",
+        "org": "PIB, Government of India",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "xr",
+     "n": "AR and VR development",
+     "for": "XR developer roles, training and simulation apps, research.",
+     "steps": [
+      {
+       "n": "3D engine basics",
+       "what": "Scenes, transforms, physics, scripting.",
+       "why": "XR apps are built in 3D engines.",
+       "how": "Build a small interactive 3D scene. Done: objects can be picked and moved.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Godot Game Development – Crash Course for Beginners (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=S8lMTwSRoRg"
+        },
+        {
+         "t": "Interactive Computer Graphics (Cem Yuksel)",
+         "url": "https://www.youtube.com/playlist?list=PLplnkTzzqsZS3R5DjmCQsqupu43oS9CFN"
+        }
+       ]
+      },
+      {
+       "n": "VR interaction",
+       "what": "Headset tracking, controllers, locomotion, comfort.",
+       "why": "Bad interaction makes users sick.",
+       "how": "Build a VR room with grab and teleport (a simulator works if you lack a headset). Done: tested by another person.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Learn VR Development in 3 Hours - Unity VR Tutorial Complete Course (Valem Tutorials)",
+         "url": "https://www.youtube.com/watch?v=YBQ_ps6e71k"
+        }
+       ]
+      },
+      {
+       "n": "AR on a phone",
+       "what": "Plane detection, anchors, placing objects.",
+       "why": "Phones are the AR device most people have.",
+       "how": "Place and resize a model in a real room. Done: runs on a real phone.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Project-Based Augmented Reality Course with Unity Engine and AR Foundation (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=FJAO6jDYljs"
+        }
+       ]
+      },
+      {
+       "n": "Performance and a use case",
+       "what": "Frame rate, asset budgets, user testing.",
+       "why": "XR needs steady high frame rates.",
+       "how": "Ship one app solving a real need. Done: frame rate measured and three users observed.",
+       "days": 35,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Learn VR Development in 3 Hours - Unity VR Tutorial Complete Course (Valem Tutorials)",
+         "url": "https://www.youtube.com/watch?v=YBQ_ps6e71k"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": null,
+     "ahead": {
+      "text": "Forecast made in December 2022 by a government task force, restated by the ministry in April 2026: the AVGC-XR sector (animation, VFX, gaming, comics, XR) may need around two million skilled people by 2030, across content, design and programming together, so programming roles are only part of that.",
+      "sources": [
+       {
+        "t": "Budget 2026-27 boost for the AVGC sector (2 Apr 2026)",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2248271&reg=48&lang=2",
+        "org": "PIB, Government of India",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    }
+   ],
+   "sources": [
+    {
+     "t": "2026 State of the Game Industry",
+     "url": "https://gdconf.com/article/gdc-2026-state-of-the-game-industry-reveals-impact-of-layoffs-generative-ai-and-more/",
+     "org": "GDC",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Creative industries as growth engines (16 Feb 2026)",
+     "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2228572&reg=3&lang=1",
+     "org": "PIB, Government of India",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Budget 2026-27 boost for the AVGC sector (2 Apr 2026)",
+     "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2248271&reg=48&lang=2",
+     "org": "PIB, Government of India",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CS2023 Knowledge Areas",
+     "url": "https://csed.acm.org/knowledge-areas/",
+     "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "hci",
+   "n": "Human-computer interaction and UX",
+   "cs2023": [
+    "HCI"
+   ],
+   "what": "Designing and testing software that people can actually use.",
+   "paths": [
+    {
+     "id": "ux",
+     "n": "UX design for engineers",
+     "for": "Front-end, product engineering and UI/UX roles; founders.",
+     "steps": [
+      {
+       "n": "Design principles",
+       "what": "Users, tasks, feedback, consistency, errors.",
+       "why": "Stops you designing only for yourself.",
+       "how": "Critique three apps you use. Done: each problem tied to a named principle.",
+       "days": 10,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Human Computer Interaction (In English) (NPTEL-NOC IITM)",
+         "url": "https://www.youtube.com/playlist?list=PLyqSpQzTE6M-KVz-9blW7qq_LgDPSOtEE"
+        }
+       ]
+      },
+      {
+       "n": "User research",
+       "what": "Interviews, observation, task analysis.",
+       "why": "Finds the real problem before you build.",
+       "how": "Talk to five possible users. Done: a short list of needs backed by what they said.",
+       "days": 12,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Human Computer Interaction (In English) (NPTEL-NOC IITM)",
+         "url": "https://www.youtube.com/playlist?list=PLyqSpQzTE6M-KVz-9blW7qq_LgDPSOtEE"
+        }
+       ]
+      },
+      {
+       "n": "Wireframes and prototypes",
+       "what": "Low-fidelity sketches, then clickable Figma screens.",
+       "why": "Cheap to change before code.",
+       "how": "Prototype one flow. Done: a stranger completes the task on it.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "UI / UX Design Tutorial – Wireframe, Mockup & Design in Figma (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU"
+        }
+       ]
+      },
+      {
+       "n": "Usability testing",
+       "what": "Task-based tests and what to fix first.",
+       "why": "Evidence beats opinion.",
+       "how": "Test with five people. Done: issues ranked and the top three fixed.",
+       "days": 10,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Usability Engineering (NPTEL IIT Guwahati)",
+         "url": "https://www.youtube.com/playlist?list=PLwdnzlV3ogoXbHqtergiacfxKr_HJfvzQ"
+        }
+       ]
+      },
+      {
+       "n": "Build it accessibly",
+       "what": "Semantic HTML, keyboard use, contrast, screen readers.",
+       "why": "Makes the product usable by more people.",
+       "how": "Audit your app against WCAG. Done: fully usable by keyboard and contrast passes.",
+       "days": 12,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Learn Accessibility - Full a11y Tutorial (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=e2nkq3h1P68"
+        },
+        {
+         "t": "CS50's Web Programming with Python and JavaScript (CS50W) 2020 (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T380xvFSUmToMMzERZ3qB5Ueu"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "WCAG 2.2, the main web accessibility guideline, became the ISO/IEC 40500:2025 standard in October 2025 and is free to read.",
+      "sources": [
+       {
+        "t": "WCAG 2.2 approved as an ISO standard",
+        "url": "https://www.w3.org/WAI/news/2025-10-21/wcag22-iso/",
+        "org": "W3C",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): UI and UX designers are among the fastest-growing roles, while graphic designers are among the fastest-declining, so pair visual skill with research and interaction design.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "hci-research",
+     "n": "HCI research and accessibility",
+     "for": "Research internships, MS/PhD, accessibility engineering.",
+     "steps": [
+      {
+       "n": "HCI foundations",
+       "what": "Human abilities, interaction styles, models.",
+       "why": "The shared language of the field.",
+       "how": "Take the course. Done: you can explain two interaction models with your own examples.",
+       "days": 35,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Human Computer Interaction (In English) (NPTEL-NOC IITM)",
+         "url": "https://www.youtube.com/playlist?list=PLyqSpQzTE6M-KVz-9blW7qq_LgDPSOtEE"
+        }
+       ]
+      },
+      {
+       "n": "Experiment design and statistics",
+       "what": "Variables, controls, sampling, ethics of studies.",
+       "why": "Claims about users need sound evidence.",
+       "how": "Design and run a small comparison study with consent. Done: a short report with limits stated.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Usability Engineering (NPTEL IIT Guwahati)",
+         "url": "https://www.youtube.com/playlist?list=PLwdnzlV3ogoXbHqtergiacfxKr_HJfvzQ"
+        }
+       ]
+      },
+      {
+       "n": "Accessibility in depth",
+       "what": "Assistive technology and testing with it.",
+       "why": "A concrete specialism with published standards.",
+       "how": "Fix accessibility issues in an open-source project. Done: one merged change.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Learn Accessibility - Full a11y Tutorial (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=e2nkq3h1P68"
+        }
+       ]
+      },
+      {
+       "n": "Read and replicate",
+       "what": "Read recent papers and repeat one small study.",
+       "why": "The usual route into research groups.",
+       "how": "Summarise ten papers and replicate one result. Done: a write-up you can send to a professor.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Human Computer Interaction (In English) (NPTEL-NOC IITM)",
+         "url": "https://www.youtube.com/playlist?list=PLyqSpQzTE6M-KVz-9blW7qq_LgDPSOtEE"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": null,
+     "ahead": null
+    }
+   ],
+   "sources": [
+    {
+     "t": "WCAG 2.2 approved as an ISO standard",
+     "url": "https://www.w3.org/WAI/news/2025-10-21/wcag22-iso/",
+     "org": "W3C",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "The Future of Jobs Report 2025",
+     "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+     "org": "World Economic Forum",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CS2023 Knowledge Areas",
+     "url": "https://csed.acm.org/knowledge-areas/",
+     "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "pl",
+   "n": "Programming languages and compilers",
+   "cs2023": [
+    "FPL"
+   ],
+   "what": "How languages are designed, checked and turned into running code.",
+   "paths": [
+    {
+     "id": "lang",
+     "n": "Functional programming and language design",
+     "for": "Stronger programming in any role; research; typed-language tooling.",
+     "steps": [
+      {
+       "n": "Think functionally",
+       "what": "Immutability, recursion, higher-order functions.",
+       "why": "These ideas now appear in most mainstream languages.",
+       "how": "Work through the OCaml videos with exercises. Done: you solve list and tree problems without mutation.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "OCaml Programming: Correct + Efficient + Beautiful (Michael Ryan Clarkson)",
+         "url": "https://www.youtube.com/playlist?list=PLre5AT9JnKShBOPeuiD9b-I4XROIJhkIU"
+        }
+       ]
+      },
+      {
+       "n": "Types",
+       "what": "Variants, pattern matching, generics, inference.",
+       "why": "Types catch errors before running.",
+       "how": "Model a real problem with types. Done: illegal states do not compile.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "OCaml Programming: Correct + Efficient + Beautiful (Michael Ryan Clarkson)",
+         "url": "https://www.youtube.com/playlist?list=PLre5AT9JnKShBOPeuiD9b-I4XROIJhkIU"
+        }
+       ]
+      },
+      {
+       "n": "Write an interpreter",
+       "what": "Parsing, syntax trees, evaluation, scope.",
+       "why": "Demystifies every language you use.",
+       "how": "Build an interpreter for a tiny language. Done: functions and closures work with tests.",
+       "days": 35,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "OCaml Programming: Correct + Efficient + Beautiful (Michael Ryan Clarkson)",
+         "url": "https://www.youtube.com/playlist?list=PLre5AT9JnKShBOPeuiD9b-I4XROIJhkIU"
+        }
+       ]
+      },
+      {
+       "n": "A systems language",
+       "what": "Ownership and memory safety in Rust.",
+       "why": "Shows how language design prevents bugs.",
+       "how": "Port a small tool to Rust. Done: it builds with no warnings.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Learn Rust Programming - Complete Course 🦀 (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=BpPEoZW5IiY"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "TypeScript, which adds static types to JavaScript, became the most used language on GitHub in August 2025.",
+      "sources": [
+       {
+        "t": "Octoverse 2025",
+        "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+        "org": "GitHub",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "In Stack Overflow's 2026 survey, 26% of respondents wanted to use Rust and 67% of Rust users wanted to continue with it.",
+      "sources": [
+       {
+        "t": "Developer Survey 2026: languages, desired and admired",
+        "url": "https://survey.stackoverflow.co/2026/technology/data/da-language",
+        "org": "Stack Overflow",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast signal: GitHub links the shift to typed languages partly to types making AI-assisted code more reliable in production, which suggests type skills will keep mattering.",
+      "sources": [
+       {
+        "t": "Octoverse 2025",
+        "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+        "org": "GitHub",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "compilers",
+     "n": "Compilers",
+     "for": "Compiler, runtime and ML-systems roles; GATE CS.",
+     "steps": [
+      {
+       "n": "Lexing and parsing",
+       "what": "Regular expressions, grammars, parsers.",
+       "why": "The front end of any compiler or tool.",
+       "how": "Write a lexer and recursive-descent parser. Done: clear error messages with line numbers.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "NOC Jan 2019: Compiler Design (NPTEL IIT Kharagpur)",
+         "url": "https://www.youtube.com/playlist?list=PLbRMhDVUMngcseCW7wXDvtTDemCuH80fP"
+        }
+       ]
+      },
+      {
+       "n": "Semantic analysis and IR",
+       "what": "Symbol tables, type checking, intermediate code.",
+       "why": "Where meaning is checked.",
+       "how": "Add type checking and emit a simple IR. Done: bad programs are rejected with tests.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "NOC Jan 2019: Compiler Design (NPTEL IIT Kharagpur)",
+         "url": "https://www.youtube.com/playlist?list=PLbRMhDVUMngcseCW7wXDvtTDemCuH80fP"
+        }
+       ]
+      },
+      {
+       "n": "Code generation",
+       "what": "Registers, calls, assembly output.",
+       "why": "Connects language to hardware.",
+       "how": "Generate assembly or LLVM IR. Done: compiled programs run and match expected output.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Assembly Language Programming with ARM – Full Tutorial for Beginners (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=gfmRrPjnEw4"
+        },
+        {
+         "t": "Writing a compiler with LLVM - Cailin Smith - NDC Oslo 2022 (NDC Conferences)",
+         "url": "https://www.youtube.com/watch?v=vrRXIQDCCEk"
+        }
+       ]
+      },
+      {
+       "n": "Optimisation and LLVM",
+       "what": "Data-flow analysis and passes.",
+       "why": "Most production compiler work is here.",
+       "how": "Write one optimisation pass. Done: measured speed-up on a sample.",
+       "days": 35,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Writing a compiler with LLVM - Cailin Smith - NDC Oslo 2022 (NDC Conferences)",
+         "url": "https://www.youtube.com/watch?v=vrRXIQDCCEk"
+        },
+        {
+         "t": "NOC Jan 2019: Compiler Design (NPTEL IIT Kharagpur)",
+         "url": "https://www.youtube.com/playlist?list=PLbRMhDVUMngcseCW7wXDvtTDemCuH80fP"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "Compiler tooling is an active open-source area: recent GSoC cohorts delivered work on Rust's Miri interpreter and Cargo.",
+      "sources": [
+       {
+        "t": "Google Summer of Code (2005-2026): two decades of impact",
+        "url": "https://opensource.googleblog.com/2026/12/google-summer-of-code-2005-2026-two-decades-of-open-source-impact.html",
+        "org": "Google Open Source Blog",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "Compiler design (lexing, parsing, intermediate code, optimisation) is a section of the official GATE 2027 CS syllabus.",
+      "sources": [
+       {
+        "t": "GATE 2027 Syllabus: CS",
+        "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": null
+    }
+   ],
+   "sources": [
+    {
+     "t": "Octoverse 2025",
+     "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+     "org": "GitHub",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Developer Survey 2026: languages, desired and admired",
+     "url": "https://survey.stackoverflow.co/2026/technology/data/da-language",
+     "org": "Stack Overflow",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Google Summer of Code (2005-2026): two decades of impact",
+     "url": "https://opensource.googleblog.com/2026/12/google-summer-of-code-2005-2026-two-decades-of-open-source-impact.html",
+     "org": "Google Open Source Blog",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "GATE 2027 Syllabus: CS",
+     "url": "https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf",
+     "org": "IIT Madras",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CS2023 Knowledge Areas",
+     "url": "https://csed.acm.org/knowledge-areas/",
+     "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "sep",
+   "n": "Society, ethics and the profession",
+   "cs2023": [
+    "SEP"
+   ],
+   "what": "A short track every engineer needs: responsible AI, privacy, licences and professional conduct.",
+   "paths": [
+    {
+     "id": "responsible",
+     "n": "Responsible AI and privacy",
+     "for": "Anyone shipping software that uses AI or personal data.",
+     "steps": [
+      {
+       "n": "Bias and harm",
+       "what": "How data and models treat groups unfairly.",
+       "why": "Harm is cheaper to prevent than repair.",
+       "how": "Check one model's errors across groups. Done: a short table and what you would change.",
+       "days": 7,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Ethics of AI Bias (full video) (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/watch?v=NgaW_p7gsRc"
+        }
+       ]
+      },
+      {
+       "n": "Security risks of LLM apps",
+       "what": "Prompt injection, data leakage, excessive agency.",
+       "why": "Common in AI features.",
+       "how": "Attack your own app with a test list. Done: findings and fixes recorded.",
+       "days": 7,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Explained: The OWASP Top 10 for Large Language Model Applications (IBM Technology)",
+         "url": "https://www.youtube.com/watch?v=cYuesqIKf9A"
+        }
+       ]
+      },
+      {
+       "n": "Privacy law basics",
+       "what": "Consent, purpose limitation, breach duties under India's DPDP Act and Rules.",
+       "why": "Apps with Indian users must plan for it.",
+       "how": "Write a data map and consent notice for your project. Done: each field has a purpose and a deletion rule.",
+       "days": 7,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50 for Lawyers 2019 (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T380CIOjHCjIAugO3ryncp6IW"
+        }
+       ]
+      },
+      {
+       "n": "Document limits",
+       "what": "State what the system does, its data and failure cases.",
+       "why": "Lets users and reviewers judge it.",
+       "how": "Publish a one-page model or system note. Done: a reader can tell when not to trust it.",
+       "days": 3,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Ethics of AI Bias (full video) (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/watch?v=NgaW_p7gsRc"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "India enacted the DPDP Act in August 2023 and notified its Rules in November 2025. Documented AI incidents rose from 233 in 2024 to 362 in 2025 (AI Incident Database, via Stanford AI Index 2026).",
+      "sources": [
+       {
+        "t": "Government notifies DPDP Rules (14 Nov 2025)",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2190014&reg=3&lang=2",
+        "org": "PIB, Government of India",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "The 2026 AI Index Report (full PDF)",
+        "url": "https://hai.stanford.edu/assets/files/ai_index_report_2026.pdf",
+        "org": "Stanford HAI",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "The DPDP Rules give an 18-month phased compliance period from November 2025, so duties are being phased in during 2027. Check the current notification for exact dates.",
+      "sources": [
+       {
+        "t": "Government notifies DPDP Rules (14 Nov 2025)",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2190014&reg=3&lang=2",
+        "org": "PIB, Government of India",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast signal: documented AI incidents are rising while most frontier developers report little on responsible-AI benchmarks (Stanford AI Index 2026), so expect more scrutiny of how AI features are tested.",
+      "sources": [
+       {
+        "t": "The 2026 AI Index Report (full PDF)",
+        "url": "https://hai.stanford.edu/assets/files/ai_index_report_2026.pdf",
+        "org": "Stanford HAI",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "conduct",
+     "n": "Licences and professional ethics",
+     "for": "Open-source contributors, freelancers, founders, every employee.",
+     "steps": [
+      {
+       "n": "Open-source licences",
+       "what": "Permissive and copyleft licences and what each requires.",
+       "why": "Using code against its licence causes real legal trouble.",
+       "how": "List the licences of your project's dependencies. Done: a licence file and no incompatible dependency.",
+       "days": 4,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Free and Open Source software licenses explained (The Linux Experiment)",
+         "url": "https://www.youtube.com/watch?v=UMIG4KnM8xw"
+        }
+       ]
+      },
+      {
+       "n": "Copyright and contracts",
+       "what": "Ownership of code, freelance and employment terms.",
+       "why": "Decides who owns what you write.",
+       "how": "Read one internship or freelance contract. Done: you can state who owns the work.",
+       "days": 7,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50 for Lawyers 2019 (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T380CIOjHCjIAugO3ryncp6IW"
+        }
+       ]
+      },
+      {
+       "n": "Engineering ethics",
+       "what": "Honesty, safety, conflicts of interest, reporting problems.",
+       "why": "Codes of conduct apply from your first job.",
+       "how": "Write how you would handle three hard cases. Done: each names who is affected and what you would do.",
+       "days": 14,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Ethics in Engineering Practice Prof. Susmita Mukhopadhayay (NPTEL IIT Kharagpur)",
+         "url": "https://www.youtube.com/playlist?list=PLbRMhDVUMngdL7ofhT7uH9_XBk4-2qsIL"
+        }
+       ]
+      },
+      {
+       "n": "Academic and AI-use honesty",
+       "what": "Attribution, plagiarism, disclosing AI help.",
+       "why": "Rules differ by course, programme and company.",
+       "how": "Write your own disclosure rule and apply it to one submission. Done: every borrowed part is credited.",
+       "days": 2,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Ethics in Engineering Practice Prof. Susmita Mukhopadhayay (NPTEL IIT Kharagpur)",
+         "url": "https://www.youtube.com/playlist?list=PLbRMhDVUMngdL7ofhT7uH9_XBk4-2qsIL"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": null,
+     "ahead": null
+    }
+   ],
+   "sources": [
+    {
+     "t": "Government notifies DPDP Rules (14 Nov 2025)",
+     "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2190014&reg=3&lang=2",
+     "org": "PIB, Government of India",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "The 2026 AI Index Report (full PDF)",
+     "url": "https://hai.stanford.edu/assets/files/ai_index_report_2026.pdf",
+     "org": "Stanford HAI",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CS2023 Knowledge Areas",
+     "url": "https://csed.acm.org/knowledge-areas/",
+     "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "cloud",
+   "n": "Cloud and DevOps",
+   "cs2023": [
+    "SF",
+    "SPD"
+   ],
+   "what": "Running software reliably on rented infrastructure, with automation.",
+   "paths": [
+    {
+     "id": "cloudf",
+     "n": "Cloud fundamentals",
+     "for": "Cloud, support and junior platform roles; anyone deploying a project.",
+     "steps": [
+      {
+       "n": "Linux and networking",
+       "what": "Shell, processes, DNS, HTTP, ports.",
+       "why": "The cloud is other people's Linux machines.",
+       "how": "Host a site on a virtual machine or a local one. Done: you can explain the path of a request.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Introduction to Linux – Full Course for Beginners (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=sWbUDq4S6Y8"
+        },
+        {
+         "t": "Computer Networking Fundamentals Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=fQbBPa0ADvs"
+        }
+       ]
+      },
+      {
+       "n": "Core cloud services",
+       "what": "Compute, storage, databases, identity, billing.",
+       "why": "Providers differ in names more than ideas.",
+       "how": "Deploy an app using free-tier services with a budget alert set. Done: it is reachable and the resources are listed.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam! (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=7HKot-brXFE"
+        }
+       ]
+      },
+      {
+       "n": "Containers",
+       "what": "Images, volumes, networks.",
+       "why": "The standard way to package software.",
+       "how": "Containerise the app. Done: it runs the same on another machine.",
+       "days": 10,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Docker Tutorial for Beginners [FULL COURSE in 3 Hours] (TechWorld with Nana)",
+         "url": "https://www.youtube.com/watch?v=3c-iBn73dDE"
+        }
+       ]
+      },
+      {
+       "n": "Security and cost basics",
+       "what": "Least privilege, secrets, backups, spend.",
+       "why": "Leaked keys and surprise bills are common mistakes.",
+       "how": "Review your account. Done: no long-lived key in code, a restored backup and a cost estimate.",
+       "days": 7,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam! (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=7HKot-brXFE"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "CNCF's 2025 survey reports that 59% of organisations do much or nearly all of their development and deployment in a cloud-native way.",
+      "sources": [
+       {
+        "t": "2025 Annual Cloud Native Survey announcement",
+        "url": "https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/",
+        "org": "CNCF",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": null
+    },
+    {
+     "id": "devops",
+     "n": "DevOps and platform engineering",
+     "for": "DevOps, site reliability and platform roles.",
+     "steps": [
+      {
+       "n": "Git and automation",
+       "what": "Branching, scripting, shell tools.",
+       "why": "Automation starts with versioned scripts.",
+       "how": "Script your project setup. Done: a fresh machine is ready with one command.",
+       "days": 10,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Missing Semester IAP 2026 (Missing Semester)",
+         "url": "https://www.youtube.com/playlist?list=PLyzOVJj3bHQunmnnTXrNbZnBaCA-ieK4L"
+        }
+       ]
+      },
+      {
+       "n": "CI/CD",
+       "what": "Build, test and deploy on every change.",
+       "why": "Makes releases routine and safe.",
+       "how": "Add a pipeline. Done: a failing test blocks deployment.",
+       "days": 10,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Complete GitHub Actions Course - From BEGINNER to PRO (DevOps Directive)",
+         "url": "https://www.youtube.com/watch?v=Xwpi0ITkL3U"
+        }
+       ]
+      },
+      {
+       "n": "Infrastructure as code",
+       "what": "Declare servers and services in files.",
+       "why": "Environments become repeatable and reviewable.",
+       "how": "Recreate your setup with Terraform or OpenTofu. Done: destroy and rebuild gives the same result.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Complete Terraform Course - From BEGINNER to PRO! (Learn Infrastructure as Code) (DevOps Directive)",
+         "url": "https://www.youtube.com/watch?v=7xngnjfIlK4"
+        }
+       ]
+      },
+      {
+       "n": "Kubernetes",
+       "what": "Pods, deployments, services, configuration.",
+       "why": "Widely used in production.",
+       "how": "Run your app on a local cluster. Done: a rolling update with no failed requests.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Kubernetes Tutorial for Beginners [FULL COURSE in 4 Hours] (TechWorld with Nana)",
+         "url": "https://www.youtube.com/watch?v=X48VuDVv0do"
+        }
+       ]
+      },
+      {
+       "n": "Monitoring and reliability",
+       "what": "Metrics, alerts, service objectives, incident notes.",
+       "why": "You must know when and why it breaks.",
+       "how": "Add metrics and one alert, then break the app on purpose. Done: a short incident write-up.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Introduction to the Prometheus Monitoring System | Key Concepts and Features (Prometheus Monitoring with Julius | PromLabs)",
+         "url": "https://www.youtube.com/watch?v=STVMGrYIlfg"
+        },
+        {
+         "t": "Site Reliability Engineering (SRE) Fundamentals (Google Cloud Events)",
+         "url": "https://www.youtube.com/watch?v=eopc_ijIfLg"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "Production Kubernetes use among container users rose from 66% in 2023 to 82% in 2025 (CNCF surveys).",
+      "sources": [
+       {
+        "t": "2025 Annual Cloud Native Survey announcement",
+        "url": "https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/",
+        "org": "CNCF",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "CNCF reports that 66% of organisations hosting generative AI models use Kubernetes for some or all inference.",
+      "sources": [
+       {
+        "t": "2025 Annual Cloud Native Survey announcement",
+        "url": "https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/",
+        "org": "CNCF",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): DevOps engineers are among the 15 fastest-growing roles.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    }
+   ],
+   "sources": [
+    {
+     "t": "2025 Annual Cloud Native Survey announcement",
+     "url": "https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/",
+     "org": "CNCF",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "The Future of Jobs Report 2025",
+     "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+     "org": "World Economic Forum",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CS2023 Knowledge Areas",
+     "url": "https://csed.acm.org/knowledge-areas/",
+     "org": "ACM / IEEE-CS / AAAI",
      "checked": "2027-01-01"
     }
    ]

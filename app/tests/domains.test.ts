@@ -17,6 +17,14 @@ describe('the layers of the star map', () => {
   });
   it('a star that matches nothing is Other, never a guess', () => {
     expect(domainOf({ n: 'Read every day' })).toBe('other');
+    // the areas of the second batch take their own words from the broad ones
+    expect(domainOf({ n: 'Docker and Kubernetes basics' })).toBe('cloud');
+    expect(domainOf({ n: 'CUDA kernels for matrix multiply' })).toBe('pdc');
+    expect(domainOf({ n: 'Write a compiler for a small language' })).toBe('pl');
+    expect(domainOf({ n: 'Figma prototype and usability test' })).toBe('hci');
+    expect(domainOf({ n: 'Computer organisation exam' })).toBe('arch');
+    expect(domainOf({ n: 'A small game in Godot' })).toBe('gfx');
+    expect(domainOf({ n: 'Operating Systems exam' })).toBe('systems');
     expect(domainOf({ n: 'Learn the accordion' })).toBe('other');
   });
   it('count stars and lit stars per area, in a fixed order, leaving ideas out', () => {
