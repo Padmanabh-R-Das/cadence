@@ -3,7 +3,7 @@ import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { allSubjects, branch, findBranch, subjectsFor, topicsOf as usualTopics, USUAL_SOURCE } from '../content';
-import { colleges, semester, type Semester, type TopicRow } from '../content/colleges';
+import { semester, type Semester, type TopicRow } from '../content/colleges';
 import { freeColour, subjectChanges } from '../data/actions';
 import { bringOld } from '../data/old';
 import { change, newId, today } from '../data/store';
@@ -310,7 +310,6 @@ function Branch() {
     b = branch(x.branch),
     shown =
       x.q.trim().length > 1 ? hits : [...COMMON.map((id) => branch(id)!), ...(b && !COMMON.includes(b.id) ? [b] : [])],
-    near = colleges.filter((c) => c.branches[x.branch]),
     junk = x.q.trim().length > 2 && !hits.length;
   return (
     <div class="stack big">
@@ -360,24 +359,6 @@ function Branch() {
           <Err at="sem" />
         </div>
       )}
-      {b && near.length > 0 && (
-        <div class="stack">
-          <h2>Is yours one of these?</h2>
-          <Chips
-            label="College or university"
-            options={[...near.map((c) => [c.id, c.short] as [string, string]), ['', 'Another one']]}
-            value={x.college}
-            onPick={(college) => {
-              set({ college });
-              void loadList();
-            }}
-          />
-          <p class="soft">
-            For these, Cadence knows the college's own subjects and topics. For all others it brings the usual ones, and
-            you change what is different.
-          </p>
-        </div>
-      )}
     </div>
   );
 }
@@ -416,7 +397,7 @@ function Pick() {
         </p>
         <Chips label="Subjects" options={[...likely, ...extra].map((n) => [n, n])} value={x.subs} onPick={flip} />
         <Err at="subs" />
-        {!list.value?.college && <small class="soft">The usual subjects come from the {USUAL_SOURCE}.</small>}
+        {!list.value?.college && <small class="soft">The usual subjects come from the {USUAL_SOURCE}. If Cadence knows your college, you can take its own list later in Subjects, From my college.</small>}
       </div>
       <div class="stack">
         <b>Maybe also</b>
