@@ -4,6 +4,8 @@
 import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { loadCatalog, type Catalog, type CatalogPath } from '../content/catalog';
+import { CATALOG_INDEX } from '../content/catalog-index';
 import { parts, run } from '../data/parts';
 import { bare, map, seeds, stars, years } from '../data/road';
 import { newId, today, world } from '../data/store';
@@ -158,33 +160,104 @@ function AreaOf({ s }: { s: Star }) {
     </div>
   );
 } // prettier-ignore
-/** A few first steps for an area that has none yet; the student ticks which go on the map. */
-function FirstSteps({ id }: { id: string }) {
-  const d = DOMAINS.find((x) => x.id === id)!,
-    [on, setOn] = useState<boolean[]>(d.first.map(() => true)),
+/** Steps of one area offered for the map; the student ticks which go on it. */
+const plainName = (n: string) => n.toLowerCase().replace(/[^a-z0-9₹]+/g, ' ').trim();
+function TakeSteps({ id, steps, intro }: { id: string; steps: [string, number][]; intro: string }) {
+  // a step already on the map (the same words) is shown, not added twice
+  const have = new Set(parts.value.miles.filter((m) => m.st !== 'parked').map((m) => plainName(m.n))),
+    there = steps.map(([n]) => have.has(plainName(n))),
+    [on, setOn] = useState<boolean[]>(there.map((x) => !x)),
     t = today.value;
   const put = () => {
-    const l = d.first.filter((_, i) => on[i]);
+    const l = steps.filter((_, i) => on[i]);
     if (!l.length) return say('Tick one first.');
     const ids = l.map(() => newId('m'));
-    run(act(l.map(([n, days], i) => ({ b: 'setup', id: ids[i], f: { k: 'mile', n, g: '', src: 'yes', to: 1, from: t, by: addDays(t, days), area: id, pq: i ? [ids[i - 1]] : [] } })), `Added ${l.length} first ${l.length === 1 ? 'step' : 'steps'} in ${d.n}`));
+    run(act(l.map(([n, days], i) => ({ b: 'setup', id: ids[i], f: { k: 'mile', n, g: '', src: 'yes', to: 1, from: t, by: addDays(t, days), area: id, pq: i ? [ids[i - 1]] : [] } })), `Added ${l.length} ${l.length === 1 ? 'step' : 'steps'} in ${areaName(id)}`));
     closeSheet(true);
-    layer.value = id;
+    // a goal or road that is picked would hide the new steps
+    if (only.value) tap('only', only.value);
+    if (layer.value !== id) tap('layer', id);
   };
   return (
     <div class="stack">
-      <p class="soft">Your map has nothing in {d.n} yet. These are common first steps; tick the ones you want. Each gets a day you can change.</p>
+      <p class="soft">{intro}</p>
       <ul class="sm-first">
-        {d.first.map(([n, days], i) => (
-          <li key={n}>
-            <button type="button" role="checkbox" aria-checked={on[i]} onClick={() => setOn(on.map((x, j) => (j === i ? !x : x)))}>
+        {steps.map(([n, days], i) => (
+          <li key={i}>
+            <button type="button" role="checkbox" aria-checked={on[i]} disabled={there[i]} onClick={() => setOn(on.map((x, j) => (j === i ? !x : x)))}>
               <i>{on[i] && '✓'}</i>
-              <span>{n}<small>{dayWord(addDays(t, days))}</small></span>
+              <span>{n}<small>{there[i] ? 'Already on your map' : dayWord(addDays(t, days))}</small></span>
             </button>
           </li>
         ))}
       </ul>
-      <Btn kind="main" onClick={put}>Put them on my map</Btn>
+      {there.every(Boolean) ? <p class="soft">Every step of it is on your map already.</p> : <Btn kind="main" onClick={put}>Put them on my map</Btn>}
+    </div>
+  );
+} // prettier-ignore
+const firstSteps = (id: string) =>
+  openSheet(`First steps in ${areaName(id)}`, () => (
+    <TakeSteps id={id} steps={DOMAINS.find((d) => d.id === id)!.first} intro={`Your map has nothing in ${areaName(id)} yet. These are common first steps; tick the ones you want. Each gets a day you can change.`} />
+  )); // prettier-ignore
+/** Each step of a path with the day it would fall on, counted from today. */
+const dated = (p: CatalogPath): [string, number][] => {
+  let days = 0;
+  return p.steps.map((s) => [s.n, (days += s.days)]);
+};
+const inWords = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+/** Every area and every path of the catalog, whether or not the map has anything in it. */
+function AllAreas() {
+  const [cat, setCat] = useState<Catalog | null>(null),
+    [failed, setFailed] = useState(false),
+    [seen, setSeen] = useState<string[]>([]),
+    t = today.value;
+  const load = () => {
+    setFailed(false);
+    loadCatalog().then(setCat, () => setFailed(true));
+  };
+  useEffect(load, []);
+  return (
+    <div class="stack sm-all">
+      {failed && <p class="soft">The steps could not be loaded. <button type="button" class="mini-btn" onClick={load}>Try again</button></p>}
+      {areasFor(world.value.me.branch).map((id) => {
+        const a = CATALOG_INDEX.find((x) => x.id === id);
+        if (!a)
+          return (
+            <section key={id}>
+              <h3>{areaName(id)}</h3>
+              <button type="button" class="mini-btn" onClick={() => firstSteps(id)}>See first steps</button>
+            </section>
+          );
+        return (
+          <section key={id}>
+            <h3>{a.n}</h3>
+            <p>{a.what}</p>
+            {a.paths.map((p) => {
+              const key = `${a.id}/${p.id}`,
+                open = seen.includes(key),
+                full = cat?.areas.find((x) => x.id === a.id)?.paths.find((x) => x.id === p.id);
+              return (
+                <div class="sm-path" key={p.id}>
+                  <h4>{p.n}</h4>
+                  <p class="soft">{p.for}</p>
+                  <div class="row">
+                    <Btn tight disabled={!full} onClick={() => full && openSheet(p.n, () => <TakeSteps id={a.id} steps={dated(full)} intro="Untick what you don’t want. Each step gets a day you can change." />)}>Put this path on my map</Btn>
+                    <button type="button" class="mini-btn" aria-expanded={open} onClick={() => setSeen(open ? seen.filter((x) => x !== key) : [...seen, key])}>{open ? 'Hide the steps' : 'See the steps'}</button>
+                  </div>
+                  {open && (full ? (
+                    <ol>
+                      {dated(full).map(([n, days], i) => (
+                        <li key={i}><b>{n}</b><span>{full.steps[i].what}</span><small class="soft">{dayWord(addDays(t, days))}</small></li>
+                      ))}
+                    </ol>
+                  ) : !failed && <p class="soft">Loading…</p>)}
+                </div>
+              );
+            })}
+          </section>
+        );
+      })}
+      {cat && <p class="soft">Areas follow the ACM/IEEE CS2023 curriculum, with the tracks students in India need added. Checked {inWords(cat.version)}.</p>}
     </div>
   );
 } // prettier-ignore
@@ -535,6 +608,10 @@ export function StarMap() {
     if (only.value && !focus) only.value = '';
     if (layer.value && !areas.some((a) => a.id === layer.value)) layer.value = '';
   }, [only.value, focus?.id, layer.value, areas.map((a) => a.id).join()]);
+  // on a phone the rows scroll sideways: bring the chip that is on into sight
+  useEffect(() => {
+    box.current?.querySelectorAll<HTMLElement>('.sm-top .chip.on').forEach((c) => c.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+  }, [layer.value, only.value]);
   // Escape takes off the last filter, when no sheet is open
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
@@ -560,8 +637,8 @@ export function StarMap() {
               </>
             )}
           </div>
-          {!fresh && (areas.length > 1 || empty.length > 0) && (
-            <div class="sm-layers">
+          {/* somebody new has no areas yet, but may look through all of them */}
+          <div class="sm-layers">
               <b>Areas</b>
               <div class="sm-layers-row">
               {areas.length > 1 && <AreaRing l={areas} />}
@@ -572,15 +649,15 @@ export function StarMap() {
                     {areas.length > 1 && <i class={`sm-dot sd-${i % 8}`} aria-hidden="true" />}{a.n} <small>{a.lit}/{a.all}</small>
                   </button>
                 ))}
-                {empty.map((id) => (
-                  <button type="button" key={id} class="chip add" aria-label={`${areaName(id)}: nothing yet, see first steps`} onClick={() => openSheet(`First steps in ${areaName(id)}`, () => <FirstSteps id={id} />)}>
+                {empty.slice(0, 3).map((id) => (
+                  <button type="button" key={id} class="chip add" aria-label={`${areaName(id)}: nothing yet, see first steps`} onClick={() => firstSteps(id)}>
                     + {areaName(id)}
                   </button>
                 ))}
+                <button type="button" class="chip add" onClick={() => openSheet('All of computer science', () => <AllAreas />)}>All areas</button>
               </div>
-              </div>
+                </div>
             </div>
-          )}
           {roads.length > 0 && (
             <div class="sm-roads">
               <b>Roads you could take</b>

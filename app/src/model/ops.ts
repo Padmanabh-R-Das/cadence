@@ -7,7 +7,7 @@ import { parts } from '../data/parts';
 import { newId, today, world } from '../data/store';
 import { addDays, gap, isDate, isTime, near } from './dates';
 import { put } from './more';
-import { areaName, areaOk } from './parts/domains';
+import { areaId, areaName, areaOk } from './parts/domains';
 import { revisionDays, type Plan } from './planner';
 import type { Change, Flat, World } from './types';
 
@@ -162,12 +162,12 @@ export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"
 {"do":"vacation","date":"first day","until":"last day"}  (no classes, more study)
 {"do":"study_time","class_day_minutes":120,"free_day_minutes":240,"class_day_hours":["05:30-08:00","19:30-21:30"],"free_day_hours":["09:00-13:00","14:00-18:00"]}  (any of the four; hours are when study may be planned, a free day being a day off or a vacation day)
 {"do":"solved","problem":"lc-two-sum","title":"Two Sum","alone":true}
-{"do":"road","goal":"a long goal","by":"YYYY-MM-DD","steps":[{"title":"...","by":"YYYY-MM-DD","needs":[1],"area":"dsa"}]}  (4 to 12 dated steps for the star map; "needs" are the numbers of the steps that come before it; "area" is optional, as in star_area)
+{"do":"road","goal":"a long goal","by":"YYYY-MM-DD","steps":[{"title":"...","by":"YYYY-MM-DD","needs":[1],"area":"algo"}]}  (4 to 12 dated steps for the star map; "needs" are the numbers of the steps that come before it; "area" is optional, as in star_area)
 {"do":"answer","id":"doubt id","text":"the answer, with - points, **bold** and \`\`\` around code"}  (an answer to one of my open doubts; I settle it myself)
 {"do":"message","text":"one short line shown on Today"}
 {"do":"brief","date":"YYYY-MM-DD","text":"where things stand, in short lines"}  (one for each day, shown on Briefing)
 {"do":"rename_goal","id":"goal id from the plan","title":"its new name"}
-{"do":"star_area","title":"a goal or star map step, as named in the plan","area":"dsa, ai, dev, hw, sys, math, career or other"}  (which area of the star map it belongs to, when its words say it wrongly)
+{"do":"star_area","title":"a goal or star map step, as named in the plan","area":"ai, data, algo, dev, oss, math, systems, sec, career, quant, hw or other"}  (which area of the star map it belongs to, when its words say it wrongly)
 {"do":"remove_finding","id":"finding id from the plan"}
 {"do":"replace_finding","id":"id of the finding that turned out wrong or old","by":"id of the finding that replaces it"}
 {"do":"finding","title":"what was found out","text":"why it matters","action":"what to do with it","effort":"30 min","when":"this week","area":"an area of life, or empty","url":"https://..."}
@@ -591,7 +591,7 @@ export function readOps(list: unknown[], by = 'ai'): Read {
       const goal = str(o.goal, 90),
         l = (Array.isArray(o.steps) ? o.steps : [])
           .map((x) => (x && typeof x === 'object' ? x : {}) as Record<string, unknown>)
-          .map((x) => ({ n: str(x.title, 90), by: x.by, needs: Array.isArray(x.needs) ? x.needs : null, area: areaOk(x.area) ? x.area : null }))
+          .map((x) => ({ n: str(x.title, 90), by: x.by, needs: Array.isArray(x.needs) ? x.needs : null, area: areaOk(x.area) ? areaId(x.area) : null }))
           .slice(0, 24);
       if (goal.length < 3 || !inRange(o.by) || !l.length || l.some((x) => x.n.length < 3 || !inRange(x.by))) {
         no('it needs a goal, its day, and steps with a title and a day each');
@@ -670,10 +670,10 @@ export function readOps(list: unknown[], by = 'ai'): Read {
         l = [...p.goals, ...p.miles, ...p.rungs].filter((y) => !y.del),
         x = l.find((y) => y.n.toLowerCase() === title.toLowerCase()) || likeOf(title, l);
       if (!x || !areaOk(o.area)) {
-        no(!x ? 'no goal or step of that name' : 'the area must be one of dsa, ai, dev, hw, sys, math, career, other');
+        no(!x ? 'no goal or step of that name' : 'the area must be one of ai, data, algo, dev, oss, math, systems, sec, career, quant, hw, other');
         continue;
       }
-      ok.push({ say: `Put "${x.n}" under ${areaName(o.area)} on the star map`, changes: [{ b: 'setup', id: x.id, f: { area: o.area } }] });
+      ok.push({ say: `Put "${x.n}" under ${areaName(o.area)} on the star map`, changes: [{ b: 'setup', id: x.id, f: { area: areaId(o.area) } }] });
     } else if (what === 'remove_finding') {
       const x = known.finds.find((y) => y.id === o.id);
       if (!x) {
@@ -776,7 +776,7 @@ export function snapshot(w: World, plan: Plan) {
         answered: x.h ? true : undefined,
       })),
     goals: w.goals.map((g) => ({ title: g.n, by: g.by || undefined })),
-    star_map_steps: parts.value.miles.filter((m) => !m.del).slice(0, 80).map((m) => ({ title: m.n, by: m.by || undefined, area: areaOk(m.area) ? m.area : undefined })),
+    star_map_steps: parts.value.miles.filter((m) => !m.del).slice(0, 80).map((m) => ({ title: m.n, by: m.by || undefined, area: areaOk(m.area) ? areaId(m.area) : undefined })),
     areas_of_life: more.value.areas.map((a) => ({
       name: a.n,
       pages: more.value.pages.filter((x) => x.ar === a.id).map((x) => x.n),

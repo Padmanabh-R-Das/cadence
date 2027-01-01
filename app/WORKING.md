@@ -30,6 +30,8 @@ Decided by Prince on 26 December 2026, after he put it beside his old Cadence: c
 
 ## The star map (Roadmap)
 
+The areas of the map and their paths come from `content/catalog.json`, which is loaded late; after changing it run `npm run catalog`, which writes the small `content/catalog-index.ts`. A new area also needs its words in `model/parts/domains.ts`.
+
 `model/parts/stars.ts` joins goals, milestones and ladder steps by what has to come first. The student's own choice lives in `pq` (a list of ids) on that item; without it the order is worked out. A ladder step that is also a milestone is one star. `branches()` sorts the stars under their goals and `tree()` gives each its place on the ring. `ui/roadmap-map.tsx` draws that twice, on purpose: a tree with names for a laptop, and rails under a small picture for a phone (below 760 px of room). The timeline stays beside it for the question "when", and can be drawn closer.
 
 A map for somebody new comes from three places: their exams, the seven ready roads worked out with their own dates (`seeds` in `data/road.ts`, dashed, stored nowhere until taken), and `model/parts/grow.ts`, which turns a goal in plain words into five joined steps without any AI. A connected AI can draw a better one with the `road` change in `model/ops.ts`.

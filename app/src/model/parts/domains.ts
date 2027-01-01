@@ -1,6 +1,8 @@
-// The layers of the star map: the areas of computer science a star belongs to. A star's area is the one the student (or
-// their AI) set for it; otherwise it is read from its name, its line and its goal. A star whose words match nothing is
-// "Other"; nothing is guessed beyond the words that are there.
+// The layers of the star map: the areas of computer science a star belongs to. The areas are those of the curated catalog
+// (content/catalog-index.ts), with electronics beside them. A star's area is the one the student (or their AI) set for it;
+// otherwise it is read from its name, its line and its goal. A star whose words match nothing is "Other"; nothing is guessed
+// beyond the words that are there.
+import { CATALOG_INDEX } from '../../content/catalog-index';
 
 export interface Domain {
   id: string;
@@ -9,43 +11,59 @@ export interface Domain {
   /** a few first steps for a student whose road has nothing in this area yet, each with how many days from today */
   first: [string, number][];
 }
+/** The words that show each area. */
+const KW: Record<string, RegExp> = {
+  ai: /\b(ai|ml|machine learning|deep learning|neural|llms?|agents?|agentic|genai|mlops|nlp|computer vision|pytorch|tensorflow|mcp)\b/i,
+  // "probability and statistics" is a maths course
+  data: /\b(data scien(ce|tist)|data engineer(ing)?|data analy(sis|st|tics)|sql analytics|analytics|pandas|kaggle|(?<!probability (and |& ))statistics)\b/i,
+  algo: /\b(dsa|algorithms?|data structures?|leetcode|codeforces|codechef|atcoder|cses|usaco|striver|a2z|neetcode|graphs?|dynamic programming|dp|competitive|icpc|contests?|rating|recursion|sorting|binary search|problems? solved)\b/i,
+  dev: /\b(web|websites?|apps?|frontend|front[ -]end|backend|back[ -]end|full[ -]?stack|react|android|flutter|kotlin|javascript|typescript|html|css|github|hackathons?|apis?|deploy(ed|ment)?|software engineering)\b/i,
+  oss: /\b(open[ -]source|gsoc|google summer of code|lfx|outreachy|mlh fellowship|pull requests?|hacktoberfest)\b/i,
+  math: /\b(math|maths|mathematics|probability|statistics|linear algebra|calculus|discrete|algebra|number theory)\b/i,
+  systems: /\b(os|operating systems?|networks?|networking|dbms|databases?|sql|compilers?|architecture|cloud|linux|system design|computer organi[sz]ation|distributed|devops|docker)\b/i,
+  sec: /\b(security|ctfs?|cyber\w*|cryptography)\b/i,
+  career: /\b(intern|interns|internships?|placements?|jobs?|resume|cv|interviews?|offers?|company|companies|salary|lpa|freelanc\w*|earn|earning|earnings|gate)\b/i,
+  quant: /\b(quants?|worldquant|brain alphas?|optiver|trading|finance)\b/i,
+  hw: /\b(electronics?|circuits?|vlsi|verilog|vhdl|fpga|embedded|microcontroller|arduino|raspberry|iot|signals?|communication systems?|analog|semiconductor|digital design|digital logic|logic gates?|microprocessor|robots?|robotics|pcb)\b/i,
+};
+/** Short names for chips; the list of all areas shows the catalog's full names. An area without one keeps its name up to a colon. */
+const SHORT: Record<string, string> = { ai: 'AI and ML', data: 'Data science', algo: 'DSA and contests', dev: 'Software', oss: 'Open source', math: 'Maths', systems: 'Systems', sec: 'Security', career: 'Career', quant: 'Quant' };
 export const DOMAINS: Domain[] = [
-  { id: 'dsa', n: 'DSA and contests', kw: /\b(dsa|algorithm|data structure|leetcode|codeforces|codechef|atcoder|cses|usaco|striver|a2z|neetcode|graph|dynamic programming|\bdp\b|competitive|icpc|contest|rating|recursion|sorting|binary search|problems? solved)s?\b/i,
-    first: [['50 easy problems solved', 45], ['First rated contest', 30], ['Arrays, strings and hashing done', 60]] },
-  { id: 'ai', n: 'AI and data', kw: /\b(ai|ml|machine learning|deep learning|neural|llm|agent|agents|data science|kaggle|nlp|vision|pytorch|tensorflow|model|worldquant|alpha|quant)s?\b/i,
-    first: [['Python with NumPy and pandas', 45], ['First Kaggle notebook', 75], ['A machine learning course finished', 120]] },
-  { id: 'dev', n: 'Building software', kw: /\b(web|app|apps|frontend|front end|backend|back end|full ?stack|react|android|flutter|project|projects|open source|gsoc|github|hackathon|pull request|pr|api|deploy)s?\b/i,
-    first: [['Git and GitHub set up', 14], ['One small project online', 60], ['First pull request merged', 90]] },
-  { id: 'hw', n: 'Electronics and hardware', kw: /\b(electronics?|circuit|circuits|vlsi|verilog|vhdl|fpga|embedded|microcontroller|arduino|raspberry|iot|signals?|communication systems?|analog|semiconductor|digital design|digital logic|microprocessor|robot|robotics|pcb)s?\b/i,
+  ...CATALOG_INDEX.map((a) => ({ id: a.id, n: SHORT[a.id] || a.n.split(':')[0], kw: KW[a.id] || /(?!)/, first: a.paths[0]?.first || [] })),
+  { id: 'hw', n: 'Electronics', kw: KW.hw,
     first: [['Digital logic basics done', 45], ['First board project, blinking and reading a sensor', 60], ['A small Verilog design simulated', 90]] },
-  { id: 'sys', n: 'Systems', kw: /\b(os|operating system|network|networks|networking|dbms|database|databases|sql|compiler|architecture|cloud|linux|system design|computer organi[sz]ation|security|cyber|cryptography|ctf|devops|docker)s?\b/i,
-    first: [['Linux command line comfortable', 30], ['SQL basics with 30 queries', 45], ['How a computer runs a program', 60]] },
-  { id: 'math', n: 'Maths', kw: /\b(math|maths|mathematics|probability|statistics|linear algebra|calculus|discrete|algebra|number theory)s?\b/i,
-    first: [['Discrete maths basics', 45], ['Probability with 40 problems', 60], ['Linear algebra basics', 90]] },
-  { id: 'career', n: 'Career', kw: /\b(intern|internship|placement|job|jobs|resume|cv|interview|offer|company|companies|salary|lpa)s?\b/i,
-    first: [['A one-page resume', 21], ['LinkedIn and GitHub profiles ready', 30], ['First mock interview', 60]] },
 ];
+// the narrower areas are asked first, so that a broad one does not swallow them
+const ORDER = ['oss', 'quant', 'sec', 'data', 'ai', 'algo', 'hw', 'systems', 'dev', 'math', 'career'];
+const rank = (id: string) => (ORDER.indexOf(id) + 1 || ORDER.length + 1);
+const READ = [...DOMAINS].sort((a, b) => rank(a.id) - rank(b.id));
+
+/** Ids that stars saved before the catalog carry. */
+const OLD: Record<string, string> = { dsa: 'algo', sys: 'systems' };
+export const areaId = (id: string) => OLD[id] || id;
 const IDS = new Set([...DOMAINS.map((d) => d.id), 'other']);
-/** The area a student may set by hand, if it is one Cadence knows. */
-export const areaOk = (a: unknown): a is string => typeof a === 'string' && IDS.has(a);
-export const areaName = (id: string) => DOMAINS.find((d) => d.id === id)?.n || 'Other';
+/** The area a student may set by hand, if it is one Cadence knows (an old id counts). */
+export const areaOk = (a: unknown): a is string => typeof a === 'string' && IDS.has(areaId(a));
+export const areaName = (id: string) => DOMAINS.find((d) => d.id === areaId(id))?.n || 'Other';
 
 /** The area of a star: the one set for it, or from its own name first, then the name of its line or goal. */
 export function domainOf(s: { n: string; line?: string; area?: string | null }, goal = ''): string {
-  if (areaOk(s.area)) return s.area;
+  if (areaOk(s.area)) return areaId(s.area);
   for (const text of [s.n, (s.line || '').replace(/^[^|]*\|[a-z]+:/, ''), goal])
-    for (const d of DOMAINS) if (text && d.kw.test(text)) return d.id;
+    for (const d of READ) if (text && d.kw.test(text)) return d.id;
   return 'other';
 }
 
-/** The areas that matter most for a branch, first to last: which empty ones are offered, and in what order. */
+/** Every area, the ones that matter most for a branch first: which empty ones are offered, and in what order. */
 export function areasFor(branch: string): string[] {
   const b = (branch || '').toLowerCase();
-  if (/^(ecs|iot|iotcb|rob)$/.test(b)) return ['hw', 'dsa', 'sys', 'dev', 'math', 'ai', 'career'];
-  if (/^(aiml|ai|pai|ds|dsai|da|bda|bsds|stat)$/.test(b)) return ['ai', 'math', 'dsa', 'dev', 'sys', 'career'];
-  if (/^(cy|it|cc|devops|bsit)$/.test(b)) return ['sys', 'dev', 'dsa', 'math', 'career', 'ai'];
-  return ['dsa', 'dev', 'ai', 'sys', 'math', 'career'];
-}
+  const first = /^(ecs|iot|iotcb|rob)$/.test(b) ? ['hw', 'algo', 'systems', 'dev', 'math', 'ai', 'career']
+    : /^(aiml|ai|pai|ds|dsai|da|bda|bsds|stat)$/.test(b) ? ['ai', 'data', 'math', 'algo', 'dev', 'systems', 'career']
+    : b === 'cy' ? ['sec', 'systems', 'dev', 'algo', 'math', 'career', 'ai']
+    : /^(it|cc|devops|bsit)$/.test(b) ? ['systems', 'dev', 'algo', 'math', 'career', 'ai']
+    : ['algo', 'dev', 'ai', 'systems', 'math', 'career'];
+  return [...new Set([...first, ...ORDER, ...DOMAINS.map((d) => d.id)])].filter((id) => id !== 'other' && IDS.has(id)).sort((x, y) => +(x === 'hw' && !first.includes(x)) - +(y === 'hw' && !first.includes(y)));
+} // prettier-ignore
 
 export interface Layer {
   id: string;

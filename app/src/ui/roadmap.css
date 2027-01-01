@@ -1383,6 +1383,14 @@ dialog .sm-say {
 .sd-0 { background: var(--s1); } .sd-1 { background: var(--s2); } .sd-2 { background: var(--s3); } .sd-3 { background: var(--s4); }
 .sd-4 { background: var(--s5); } .sd-5 { background: var(--s6); } .sd-6 { background: var(--s7); } .sd-7 { background: var(--s0); }
 .sm-layers .chip.add { border-style: dashed; color: var(--soft); }
+.sm-all > section { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.sm-all h3, .sm-all h4, .sm-all p { margin: 0; }
+.sm-path { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--raise); }
+.sm-path .row { align-items: center; gap: 16px; }
+.sm-path ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.sm-path li > * { display: block; }
+.sm-all > section > .mini-btn { justify-self: start; margin-left: -8px; }
+.app.ph .sm-path .row { flex-wrap: wrap; gap: 10px 16px; }
 .sm-area { display: grid; gap: 6px; margin-top: 12px; }
 .sm-area h3 { margin: 0; }
 .sm-area .chips { display: flex; flex-wrap: wrap; gap: 6px; }

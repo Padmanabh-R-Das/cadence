@@ -115,11 +115,11 @@ it('star_area puts a goal or step under an area of the star map, and Undo takes 
     { b: 'setup', id: 'm2', f: { k: 'mile', n: 'Codeforces 1400', g: 'g2', src: 'yes', to: 1, from: S.today.value, by: '2027-03-01' } },
   ]);
   const area = () => domainOf(stars.value.find((x) => x.id === 'm2')!);
-  expect(area()).toBe('dsa');
+  expect(area()).toBe('algo');
   const a = apply([{ do: 'star_area', title: 'Codeforces 1400', area: 'career' }]);
   expect(area()).toBe('career');
   S.undo(a);
-  expect(area()).toBe('dsa');
+  expect(area()).toBe('algo');
   expect(readOps([{ do: 'star_area', title: 'Codeforces 1400', area: 'cooking' }]).bad.length).toBe(1);
   expect(readOps([{ do: 'star_area', title: 'Nothing like it', area: 'dsa' }]).bad.length).toBe(1);
   // a road's step can carry its area

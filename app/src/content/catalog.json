@@ -1,0 +1,3603 @@
+{
+ "version": "2027-01-01",
+ "areas": [
+  {
+   "id": "ai",
+   "n": "AI and machine learning",
+   "cs2023": [
+    "AI"
+   ],
+   "what": "Building systems that learn from data, up to LLM apps and agents.",
+   "paths": [
+    {
+     "id": "ml",
+     "n": "Classical machine learning",
+     "for": "ML engineer and applied-ML internships; base for data science and research.",
+     "steps": [
+      {
+       "n": "Python and data handling",
+       "what": "Learn Python, NumPy, pandas and plotting.",
+       "why": "Every later AI step is written in these tools.",
+       "how": "Load a public dataset, clean it and chart three findings. Done: a notebook that runs top to bottom on a fresh session.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50's Introduction to Programming with Python (CS50P) (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T3817j24-GogXmWqO5Q5vYy0V"
+        },
+        {
+         "t": "Data Analysis with Python - Full Course for Beginners (Numpy, Pandas, Matplotlib, Seaborn) (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=r-uOLxNrNk8"
+        }
+       ]
+      },
+      {
+       "n": "Maths for ML",
+       "what": "Vectors, matrices, derivatives, probability basics.",
+       "why": "Model training is linear algebra, calculus and probability.",
+       "how": "Watch both series and hand-compute one gradient-descent update. Done: you can derive the gradient of squared error for a line.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Essence of linear algebra (3Blue1Brown)",
+         "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+        },
+        {
+         "t": "Essence of calculus (3Blue1Brown)",
+         "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr"
+        }
+       ]
+      },
+      {
+       "n": "Core supervised learning",
+       "what": "Regression, trees, boosting, cross-validation and metrics.",
+       "why": "These are the baseline methods interviews and projects expect.",
+       "how": "Train three models on one tabular dataset and compare them with cross-validation. Done: a written comparison with the chosen metric justified.",
+       "days": 35,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Machine Learning (StatQuest with Josh Starmer)",
+         "url": "https://www.youtube.com/playlist?list=PLblh5JKOoLUICTaGLRoHQDuF_7q2GfuJF"
+        },
+        {
+         "t": "Stanford CS229: Machine Learning I Spring 2022 (Stanford Online)",
+         "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rNyWOpJg_Yh4NSqI4Z4vOYy"
+        }
+       ]
+      },
+      {
+       "n": "Unsupervised learning and features",
+       "what": "Clustering, dimensionality reduction, feature engineering, data leakage.",
+       "why": "Real data rarely arrives model-ready.",
+       "how": "Improve your earlier model using only new features. Done: a before/after score on an untouched test set.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Machine Learning (StatQuest with Josh Starmer)",
+         "url": "https://www.youtube.com/playlist?list=PLblh5JKOoLUICTaGLRoHQDuF_7q2GfuJF"
+        }
+       ]
+      },
+      {
+       "n": "Ship and monitor a model",
+       "what": "Serve the model behind an API and track experiments.",
+       "why": "A deployed project shows engineering ability, not just notebooks.",
+       "how": "Package the model in a container with one prediction endpoint. Done: someone else can call it from a public README.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MLOps Zoomcamp (DataTalksClub ⬛)",
+         "url": "https://www.youtube.com/playlist?list=PL3MmuxUbc_hIUISrluw_A7wDSmfOhErJK"
+        },
+        {
+         "t": "Docker Tutorial for Beginners [FULL COURSE in 3 Hours] (TechWorld with Nana)",
+         "url": "https://www.youtube.com/watch?v=3c-iBn73dDE"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "In 2025 GitHub counted more than 1.1 million public repositories using an LLM SDK, so a classical-ML portfolio is usually stronger when it also shows one LLM-based piece.",
+      "sources": [
+       {
+        "t": "Octoverse 2025",
+        "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+        "org": "GitHub",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): employers expect AI and machine learning specialists and big data specialists to be among the fastest-growing roles, and AI and big data to be the fastest-growing skill; India's projected fastest-growing roles include both.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "dl",
+     "n": "Deep learning and computer vision",
+     "for": "Computer-vision and deep-learning roles; research internships; MS/PhD preparation.",
+     "steps": [
+      {
+       "n": "Neural networks from first principles",
+       "what": "Neurons, backpropagation, training loops.",
+       "why": "You cannot debug what you cannot explain.",
+       "how": "Write backpropagation for a small network without a framework. Done: it learns a toy dataset.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Neural networks (3Blue1Brown)",
+         "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi"
+        },
+        {
+         "t": "Neural Networks: Zero to Hero (Andrej Karpathy)",
+         "url": "https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ"
+        }
+       ]
+      },
+      {
+       "n": "Practical deep learning",
+       "what": "Train image and tabular models with transfer learning.",
+       "why": "Most applied work fine-tunes existing models.",
+       "how": "Fine-tune an image classifier on your own labelled images. Done: a demo others can try and an error analysis.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Practical Deep Learning for Coders (Jeremy Howard)",
+         "url": "https://www.youtube.com/playlist?list=PLfYUBJiXbdtSvpQjSnJJ_PmDQB_VyT5iU"
+        }
+       ]
+      },
+      {
+       "n": "Computer vision in depth",
+       "what": "CNNs, vision transformers, detection, segmentation.",
+       "why": "This is the specialist knowledge vision roles test.",
+       "how": "Complete the course assignments you can access. Done: one detection or segmentation project with reported metrics.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Stanford CS231N Deep Learning for Computer Vision I 2025 (Stanford Online)",
+         "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16"
+        }
+       ]
+      },
+      {
+       "n": "Reproduce a paper",
+       "what": "Re-implement one published result.",
+       "why": "Reproduction is strong evidence for research roles and mentors.",
+       "how": "Pick a paper with public data, match its headline number or explain the gap. Done: a repository with a results table.",
+       "days": 40,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Neural Networks: Zero to Hero (Andrej Karpathy)",
+         "url": "https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "Stanford publishes recent lecture recordings for CS231n (2025), so a student can follow a current syllabus for free.",
+      "sources": [
+       {
+        "t": "CS231N Deep Learning for Computer Vision, 2025 lectures",
+        "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16",
+        "org": "Stanford Online",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": null
+    },
+    {
+     "id": "llm",
+     "n": "NLP and large language models",
+     "for": "LLM engineer, NLP and applied-research roles.",
+     "steps": [
+      {
+       "n": "How LLMs work",
+       "what": "Tokens, pretraining, fine-tuning, limits of models.",
+       "why": "It tells you what to expect and what to check.",
+       "how": "Watch the deep-dive and explain hallucination and context windows in your own words. Done: a one-page note.",
+       "days": 7,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Deep Dive into LLMs like ChatGPT (Andrej Karpathy)",
+         "url": "https://www.youtube.com/watch?v=7xTGNNLPyMI"
+        },
+        {
+         "t": "[1hr Talk] Intro to Large Language Models (Andrej Karpathy)",
+         "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g"
+        }
+       ]
+      },
+      {
+       "n": "Build a small GPT",
+       "what": "Implement attention and a transformer in code.",
+       "why": "Transformer internals are the core interview topic for LLM work.",
+       "how": "Code along, then change the dataset. Done: your model generates text and you can draw the attention block.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Let's build GPT: from scratch, in code, spelled out. (Andrej Karpathy)",
+         "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY"
+        },
+        {
+         "t": "Neural Networks: Zero to Hero (Andrej Karpathy)",
+         "url": "https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ"
+        }
+       ]
+      },
+      {
+       "n": "NLP foundations",
+       "what": "Embeddings, sequence models, transformers, evaluation.",
+       "why": "Gives the theory behind the tools.",
+       "how": "Finish the assignments you can access. Done: one fine-tuned text model with a held-out evaluation.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Stanford CS224N Natural Language Processing with Deep Learning I Spring 2024 I Professor Christopher Manning (Stanford Online)",
+         "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rOaMFbaqxPDoLWjDaRAdP9D"
+        }
+       ]
+      },
+      {
+       "n": "Retrieval-augmented generation",
+       "what": "Connect a model to your own documents.",
+       "why": "It is a common way to build useful LLM products.",
+       "how": "Build question answering over a document set with 30 test questions. Done: accuracy reported and failures listed.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Learn RAG From Scratch – Python AI Tutorial from a LangChain Engineer (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=sVcwVQRHIc8"
+        },
+        {
+         "t": "LLM Zoomcamp (DataTalksClub ⬛)",
+         "url": "https://www.youtube.com/playlist?list=PL3MmuxUbc_hLZFNgSad56pDBKK8KO0XIv"
+        }
+       ]
+      },
+      {
+       "n": "Training and inference in depth",
+       "what": "Data pipelines, training, efficiency and inference.",
+       "why": "Separates model builders from API users.",
+       "how": "Work through selected lectures and reproduce one small training run. Done: a write-up of loss curves and cost.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Stanford CS336 Language Modeling from Scratch I 2025 (Stanford Online)",
+         "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rOY23Y0BoGoBGgQ1zmU_MT_"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "LLM SDK use is now mainstream: GitHub reported more than 1.1 million public repositories using one in 2025, 693,867 of them created in the previous 12 months.",
+      "sources": [
+       {
+        "t": "Octoverse 2025",
+        "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+        "org": "GitHub",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): employers expect AI and machine learning specialists and big data specialists to be among the fastest-growing roles, and AI and big data to be the fastest-growing skill; India's projected fastest-growing roles include both.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "agents",
+     "n": "AI agents and LLM applications",
+     "for": "AI application engineer and agent-builder roles, freelance automation work, startups.",
+     "steps": [
+      {
+       "n": "API and backend basics",
+       "what": "Call HTTP APIs, handle errors, keep secrets out of code.",
+       "why": "An agent is a program that calls models and tools.",
+       "how": "Write a small service that calls an LLM API with retries and logging. Done: it survives a bad key and a timeout without crashing.",
+       "days": 12,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "APIs for Beginners - How to use an API (Full Course / Tutorial) (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=WXsD0ZgxjRw"
+        },
+        {
+         "t": "Python API Development - Comprehensive Course for Beginners (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=0sOvCWFmrtA"
+        }
+       ]
+      },
+      {
+       "n": "Prompting and tool use",
+       "what": "Instructions, structured output, function calling.",
+       "why": "Reliable output is what makes automation usable.",
+       "how": "Build an assistant that calls two real tools. Done: 20 test cases pass with validated JSON.",
+       "days": 12,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "How I use LLMs (Andrej Karpathy)",
+         "url": "https://www.youtube.com/watch?v=EWvNQjAaOHw"
+        },
+        {
+         "t": "LLM Agents MOOC Fall 2024 (Berkeley RDI)",
+         "url": "https://www.youtube.com/playlist?list=PLS01nW3RtgopsNLeM936V4TNSsvvVglLc"
+        }
+       ]
+      },
+      {
+       "n": "Agent design and frameworks",
+       "what": "Planning loops, memory, state, multi-step workflows.",
+       "why": "This is how single calls become agents.",
+       "how": "Build one agent with a framework and the same one without it. Done: both complete a defined task and you can compare them.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "LangGraph Complete Course for Beginners – Complex AI Agents with Python (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=jGg_1h0qzaM"
+        },
+        {
+         "t": "LLM Agents MOOC Fall 2024 (Berkeley RDI)",
+         "url": "https://www.youtube.com/playlist?list=PLS01nW3RtgopsNLeM936V4TNSsvvVglLc"
+        }
+       ]
+      },
+      {
+       "n": "Connect tools with MCP",
+       "what": "Expose your own tool through the Model Context Protocol, an open standard for connecting AI apps to external systems.",
+       "why": "Reusable tool servers work across many AI apps.",
+       "how": "Write an MCP server for a data source you use. Done: an MCP client can call it.",
+       "days": 8,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Intro to MCP Servers – Model Context Protocol with Python Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=DosHnyq78xY"
+        }
+       ]
+      },
+      {
+       "n": "Evaluate, secure and ship",
+       "what": "Test sets, cost and latency limits, human approval for risky actions.",
+       "why": "Unmeasured agents cannot be trusted in production.",
+       "how": "Deploy one agent for a real user with logs and an evaluation set. Done: success rate, cost per task and known failures are written down.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "LLM Zoomcamp (DataTalksClub ⬛)",
+         "url": "https://www.youtube.com/playlist?list=PL3MmuxUbc_hLZFNgSad56pDBKK8KO0XIv"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "Free structured courses exist for this path, such as Hugging Face's AI Agents Course and Berkeley's LLM Agents MOOC. No outcome data on how many students reached jobs through them was found.",
+      "sources": [
+       {
+        "t": "Hugging Face AI Agents Course",
+        "url": "https://huggingface.co/learn/agents-course/unit0/introduction",
+        "org": "Hugging Face",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "In Stack Overflow's 2026 survey, coding assistants and agents (66%) had overtaken chatbots (63%) among AI users, and 79% of developers learning new skills wanted to improve AI skills. MCP is documented as an open standard for connecting AI apps to tools.",
+      "sources": [
+       {
+        "t": "2026 Developer Survey results",
+        "url": "https://stackoverflow.blog/2026/10/06/the-results-of-the-2026-developer-survey-are-here/",
+        "org": "Stack Overflow",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "What is the Model Context Protocol?",
+        "url": "https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro",
+        "org": "Model Context Protocol",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast signals: organisations' use of AI reached 88% while agent deployment was still in single digits across nearly all business functions (Stanford AI Index 2026), which suggests room to grow. nasscom reports agentic systems moving AI from support to execution in India's tech industry.",
+      "sources": [
+       {
+        "t": "AI Index 2026: Economy",
+        "url": "https://hai.stanford.edu/ai-index/2026-ai-index-report/economy",
+        "org": "Stanford HAI",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Technology Sector in India: Strategic Review 2026",
+        "url": "https://nasscom.in/knowledge-center/publications/technology-sector-india-strategic-review-2026",
+        "org": "nasscom",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    }
+   ],
+   "sources": [
+    {
+     "t": "Octoverse 2025",
+     "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+     "org": "GitHub",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "The Future of Jobs Report 2025",
+     "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+     "org": "World Economic Forum",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CS231N Deep Learning for Computer Vision, 2025 lectures",
+     "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16",
+     "org": "Stanford Online",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Hugging Face AI Agents Course",
+     "url": "https://huggingface.co/learn/agents-course/unit0/introduction",
+     "org": "Hugging Face",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "2026 Developer Survey results",
+     "url": "https://stackoverflow.blog/2026/10/06/the-results-of-the-2026-developer-survey-are-here/",
+     "org": "Stack Overflow",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "What is the Model Context Protocol?",
+     "url": "https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro",
+     "org": "Model Context Protocol",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "AI Index 2026: Economy",
+     "url": "https://hai.stanford.edu/ai-index/2026-ai-index-report/economy",
+     "org": "Stanford HAI",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Technology Sector in India: Strategic Review 2026",
+     "url": "https://nasscom.in/knowledge-center/publications/technology-sector-india-strategic-review-2026",
+     "org": "nasscom",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CS2023 Knowledge Areas",
+     "url": "https://csed.acm.org/knowledge-areas/",
+     "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "data",
+   "n": "Data science and statistics",
+   "cs2023": [
+    "DM",
+    "MSF",
+    "AI"
+   ],
+   "what": "Turning data into decisions: statistics, analysis, pipelines.",
+   "paths": [
+    {
+     "id": "analysis",
+     "n": "Data analysis and statistics",
+     "for": "Data analyst and product analyst roles; base for data science.",
+     "steps": [
+      {
+       "n": "SQL",
+       "what": "Select, join, group, window functions.",
+       "why": "Most company data sits in relational databases.",
+       "how": "Answer 20 questions on a sample database. Done: queries saved and correct, including two window functions.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50's Introduction to Databases with SQL (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T382v1MBjNOhPu9SiJ1fsD4C0"
+        },
+        {
+         "t": "SQL Tutorial - Full Database Course for Beginners (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=HXV3zeQKqGY"
+        }
+       ]
+      },
+      {
+       "n": "Python for analysis",
+       "what": "pandas, NumPy and charts.",
+       "why": "Covers what SQL cannot.",
+       "how": "Analyse a public dataset end to end. Done: a notebook with a clear question and answer.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Data Analysis with Python - Full Course for Beginners (Numpy, Pandas, Matplotlib, Seaborn) (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=r-uOLxNrNk8"
+        }
+       ]
+      },
+      {
+       "n": "Descriptive and inferential statistics",
+       "what": "Distributions, sampling, confidence intervals, hypothesis tests.",
+       "why": "Stops you reading noise as a finding.",
+       "how": "Run and explain two hypothesis tests on real data. Done: assumptions and effect sizes stated.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Statistics Fundamentals (StatQuest with Josh Starmer)",
+         "url": "https://www.youtube.com/playlist?list=PLblh5JKOoLUK0FLuzwntyYI10UQFUhsY9"
+        }
+       ]
+      },
+      {
+       "n": "Regression and experiments",
+       "what": "Linear and logistic regression, A/B testing.",
+       "why": "Product decisions are usually tested this way.",
+       "how": "Design an A/B test with sample size and analyse simulated results. Done: a one-page decision memo.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Machine Learning (StatQuest with Josh Starmer)",
+         "url": "https://www.youtube.com/playlist?list=PLblh5JKOoLUICTaGLRoHQDuF_7q2GfuJF"
+        },
+        {
+         "t": "Statistics 110: Probability (Harvard University)",
+         "url": "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        }
+       ]
+      },
+      {
+       "n": "Portfolio case study",
+       "what": "A dashboard or report on an Indian public dataset.",
+       "why": "Recruiters can judge finished analysis quickly.",
+       "how": "Publish it with the data source and limits. Done: a non-technical reader can state your conclusion.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Data Analysis with Python - Full Course for Beginners (Numpy, Pandas, Matplotlib, Seaborn) (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=r-uOLxNrNk8"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "Python and SQL remain among the most used languages: in Stack Overflow's 2026 survey SQL ranked second (above HTML/CSS) and Python was at 58%.",
+      "sources": [
+       {
+        "t": "2026 Developer Survey results",
+        "url": "https://stackoverflow.blog/2026/10/06/the-results-of-the-2026-developer-survey-are-here/",
+        "org": "Stack Overflow",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Developer Survey 2026: Technology",
+        "url": "https://survey.stackoverflow.co/2026/technology",
+        "org": "Stack Overflow",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): employers expect AI and machine learning specialists and big data specialists to be among the fastest-growing roles, and AI and big data to be the fastest-growing skill; India's projected fastest-growing roles include both.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ds",
+     "n": "Data science",
+     "for": "Data scientist and applied-scientist roles.",
+     "steps": [
+      {
+       "n": "Probability",
+       "what": "Random variables, Bayes, expectation, common distributions.",
+       "why": "The language of all statistical modelling.",
+       "how": "Solve the problem sets you can access. Done: you can solve Bayes and expectation problems unaided.",
+       "days": 40,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Statistics 110: Probability (Harvard University)",
+         "url": "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        },
+        {
+         "t": "MIT RES.6-012 Introduction to Probability, Spring 2018 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP60hI9ATjSFgLZpbNJ7myAg6"
+        }
+       ]
+      },
+      {
+       "n": "Statistical modelling",
+       "what": "Estimation, regression diagnostics, regularisation.",
+       "why": "Lets you justify a model.",
+       "how": "Fit and diagnose a regression on real data. Done: residual checks written up.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Statistics Fundamentals (StatQuest with Josh Starmer)",
+         "url": "https://www.youtube.com/playlist?list=PLblh5JKOoLUK0FLuzwntyYI10UQFUhsY9"
+        },
+        {
+         "t": "Machine Learning (StatQuest with Josh Starmer)",
+         "url": "https://www.youtube.com/playlist?list=PLblh5JKOoLUICTaGLRoHQDuF_7q2GfuJF"
+        }
+       ]
+      },
+      {
+       "n": "Machine learning",
+       "what": "Supervised and unsupervised methods.",
+       "why": "The main modelling toolkit.",
+       "how": "Finish one competition-style problem with a proper validation split. Done: score and method recorded.",
+       "days": 40,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Stanford CS229: Machine Learning I Spring 2022 (Stanford Online)",
+         "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rNyWOpJg_Yh4NSqI4Z4vOYy"
+        },
+        {
+         "t": "Machine Learning (StatQuest with Josh Starmer)",
+         "url": "https://www.youtube.com/playlist?list=PLblh5JKOoLUICTaGLRoHQDuF_7q2GfuJF"
+        }
+       ]
+      },
+      {
+       "n": "End-to-end project",
+       "what": "From question to deployed result.",
+       "why": "Shows you can own a problem.",
+       "how": "Collect data, model it and present the result. Done: a public repository another person can rerun.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MLOps Zoomcamp (DataTalksClub ⬛)",
+         "url": "https://www.youtube.com/playlist?list=PL3MmuxUbc_hIUISrluw_A7wDSmfOhErJK"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "AI skills now matter beside classic analysis: 79% of developers in Stack Overflow's 2026 survey who were learning new skills wanted to improve AI skills.",
+      "sources": [
+       {
+        "t": "2026 Developer Survey results",
+        "url": "https://stackoverflow.blog/2026/10/06/the-results-of-the-2026-developer-survey-are-here/",
+        "org": "Stack Overflow",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): employers expect AI and machine learning specialists and big data specialists to be among the fastest-growing roles, and AI and big data to be the fastest-growing skill; India's projected fastest-growing roles include both.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "de",
+     "n": "Data engineering",
+     "for": "Data engineer and analytics-engineer roles.",
+     "steps": [
+      {
+       "n": "SQL and data modelling",
+       "what": "Schemas, keys, normalisation, indexes.",
+       "why": "Pipelines are only as good as their tables.",
+       "how": "Design a schema for a real app. Done: constraints enforced and queries indexed.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50's Introduction to Databases with SQL (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T382v1MBjNOhPu9SiJ1fsD4C0"
+        }
+       ]
+      },
+      {
+       "n": "Linux, Git and containers",
+       "what": "Shell, version control, Docker.",
+       "why": "Pipelines run on servers.",
+       "how": "Containerise a script and run it on a schedule. Done: it restarts cleanly and logs errors.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Introduction to Linux – Full Course for Beginners (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=sWbUDq4S6Y8"
+        },
+        {
+         "t": "Docker Tutorial for Beginners [FULL COURSE in 3 Hours] (TechWorld with Nana)",
+         "url": "https://www.youtube.com/watch?v=3c-iBn73dDE"
+        }
+       ]
+      },
+      {
+       "n": "Pipelines and warehousing",
+       "what": "Ingest, transform, load, orchestrate.",
+       "why": "The daily work of a data engineer.",
+       "how": "Build a scheduled pipeline from an API into a warehouse. Done: reruns do not duplicate rows.",
+       "days": 40,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Data Engineering Zoomcamp (DataTalksClub ⬛)",
+         "url": "https://www.youtube.com/playlist?list=PL3MmuxUbc_hJed7dXYoJw8DoCuVHhGEQb"
+        },
+        {
+         "t": "Data Engineering Course for Beginners (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=PHsC_t0j1dU"
+        }
+       ]
+      },
+      {
+       "n": "Batch and streaming project",
+       "what": "One pipeline with tests and a dashboard.",
+       "why": "Evidence for applications.",
+       "how": "Complete a capstone. Done: data quality tests pass and the README explains the design.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Data Engineering Zoomcamp (DataTalksClub ⬛)",
+         "url": "https://www.youtube.com/playlist?list=PL3MmuxUbc_hJed7dXYoJw8DoCuVHhGEQb"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "PostgreSQL was the most used database in Stack Overflow's 2026 survey (57.9%), so it is a sensible first database.",
+      "sources": [
+       {
+        "t": "Developer Survey 2026: Technology",
+        "url": "https://survey.stackoverflow.co/2026/technology",
+        "org": "Stack Overflow",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): employers expect AI and machine learning specialists and big data specialists to be among the fastest-growing roles, and AI and big data to be the fastest-growing skill; India's projected fastest-growing roles include both.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    }
+   ],
+   "sources": [
+    {
+     "t": "2026 Developer Survey results",
+     "url": "https://stackoverflow.blog/2026/10/06/the-results-of-the-2026-developer-survey-are-here/",
+     "org": "Stack Overflow",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Developer Survey 2026: Technology",
+     "url": "https://survey.stackoverflow.co/2026/technology",
+     "org": "Stack Overflow",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "The Future of Jobs Report 2025",
+     "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+     "org": "World Economic Forum",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CS2023 Knowledge Areas",
+     "url": "https://csed.acm.org/knowledge-areas/",
+     "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "algo",
+   "n": "Algorithms, DSA and competitive programming",
+   "cs2023": [
+    "AL",
+    "SDF"
+   ],
+   "what": "Data structures, algorithm design and timed problem solving.",
+   "paths": [
+    {
+     "id": "dsa",
+     "n": "DSA for interviews",
+     "for": "Online assessments and coding interviews for software internships and placements.",
+     "steps": [
+      {
+       "n": "One language and complexity",
+       "what": "Pick C++, Java or Python; learn Big-O.",
+       "why": "You need fluency before patterns.",
+       "how": "Solve 30 basic problems. Done: you can state time and space cost of each.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Strivers A2Z-DSA Course | DSA Playlist | Placements (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0oF6QL8m22w1hIDC1vJ_BHz"
+        }
+       ]
+      },
+      {
+       "n": "Arrays, hashing, binary search",
+       "what": "The most reused patterns.",
+       "why": "Common in first-round tests.",
+       "how": "Solve the matching sheet sections. Done: re-solve 10 problems a week later without hints.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Binary Search Beginner to Advanced | C++, Java, Python | Notes + Contest (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0pMFMWuuvDNMAkoQFi-h0ZF"
+        },
+        {
+         "t": "Strivers A2Z-DSA Course | DSA Playlist | Placements (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0oF6QL8m22w1hIDC1vJ_BHz"
+        }
+       ]
+      },
+      {
+       "n": "Linked lists, stacks, recursion, backtracking",
+       "what": "Core structures and recursive thinking.",
+       "why": "Prerequisite for trees and DP.",
+       "how": "Solve the sections and trace recursion by hand. Done: you can write subsets and permutations from memory of the idea.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Recursion (Basics to Advanced) and Bactracking Series (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0rGlzIn_7rsaR2FQ5e6ZOL9"
+        },
+        {
+         "t": "Strivers A2Z-DSA Course | DSA Playlist | Placements (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0oF6QL8m22w1hIDC1vJ_BHz"
+        }
+       ]
+      },
+      {
+       "n": "Trees and graphs",
+       "what": "Traversals, BSTs, BFS, DFS, shortest paths.",
+       "why": "Frequent interview topics.",
+       "how": "Solve the series problems. Done: BFS, DFS and Dijkstra written unaided.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Binary Trees | Binary Search Trees | C++ | Java | Data Structures and Algorithms | Placements (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0q8Hkd7bK2Bpryj2xVJk8Vk"
+        },
+        {
+         "t": "Graph Series by Striver | C++ | Java | Interview Centric | Algorithms | Problems (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0oE3gA41TKO2H5bHpPd7fzn"
+        }
+       ]
+      },
+      {
+       "n": "Dynamic programming",
+       "what": "Recursion to memo to table.",
+       "why": "Often decides harder rounds.",
+       "how": "Solve the series. Done: you can define state and transition for an unseen medium problem.",
+       "days": 40,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Dynamic Programming Playlist | Interview Questions | Recursion | Tabulation | Striver | C++ | Java | DSA | Placements (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0qUlt5H_kiKYaNSqJ81PMMY"
+        }
+       ]
+      },
+      {
+       "n": "Timed practice and mock interviews",
+       "what": "Mixed problems under time, explained aloud.",
+       "why": "Interviews test speed and communication.",
+       "how": "Do two timed sets a week and one mock. Done: 2 medium problems in 60 minutes consistently.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Placement Series (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0p4ozDR_kJJkONnb1wdx2Ma"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "A widely used free route is a fixed topic-wise sheet such as Striver's A2Z DSA sheet followed in order. No audited data on outcomes was found.",
+      "sources": [
+       {
+        "t": "Striver's A2Z DSA Sheet",
+        "url": "https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet",
+        "org": "takeUforward",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "For India-based applicants Optiver says entry is through the July/August placement-office internship season, so coding preparation needs to be ready before then.",
+      "sources": [
+       {
+        "t": "Optiver Software Engineer Internship (2027 Start), Amsterdam",
+        "url": "https://www.optiver.com/join-us/jobs/technology/amsterdam/software-engineer-internship-2027-start/",
+        "org": "Optiver",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast signals: AI is changing entry-level coding work (in the US, employment of software developers aged 22-25 had fallen close to 20% from its 2022 peak by September 2025, Stanford AI Index 2026), while WEF still projects software developers among fast-growing roles. Expect to need problem solving plus the ability to build.",
+      "sources": [
+       {
+        "t": "AI Index 2026, Chapter 4: Economy",
+        "url": "https://hai.stanford.edu/assets/files/ai_index_report_2026_chapter_4_economy.pdf",
+        "org": "Stanford HAI",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cp",
+     "n": "Competitive programming",
+     "for": "ICPC, Codeforces, CodeChef and LeetCode contests; strong signal for quant and top software roles.",
+     "steps": [
+      {
+       "n": "Contest basics",
+       "what": "Fast I/O, STL or library use, complexity limits.",
+       "why": "Contests punish slow or wrong complexity.",
+       "how": "Enter your first contests. Done: 5 rated contests attempted and unsolved easy problems upsolved.",
+       "days": 21,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "How to start Competitive Programming ? Guide for Beginners ! (Striver)",
+         "url": "https://www.youtube.com/watch?v=lm5EiwiGtw0"
+        }
+       ]
+      },
+      {
+       "n": "Standard problem set",
+       "what": "Work through CSES sorting, searching and DP.",
+       "why": "Builds the reusable techniques.",
+       "how": "Solve 100 CSES problems. Done: 100 accepted with notes on the trick in each.",
+       "days": 90,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Binary Search Beginner to Advanced | C++, Java, Python | Notes + Contest (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0pMFMWuuvDNMAkoQFi-h0ZF"
+        },
+        {
+         "t": "Dynamic Programming Playlist | Interview Questions | Recursion | Tabulation | Striver | C++ | Java | DSA | Placements (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0qUlt5H_kiKYaNSqJ81PMMY"
+        }
+       ]
+      },
+      {
+       "n": "Graphs, bits and number theory",
+       "what": "Core contest topics.",
+       "why": "Needed for middle problems.",
+       "how": "Solve a topic block for each. Done: templates you wrote and understand.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Graph Series by Striver | C++ | Java | Interview Centric | Algorithms | Problems (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0oE3gA41TKO2H5bHpPd7fzn"
+        },
+        {
+         "t": "Bit Manipulation Playlist | Language Independent Course (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0rnqh8QsJaHyIX7KUiaPUv7"
+        }
+       ]
+      },
+      {
+       "n": "Weekly contests and upsolving",
+       "what": "Rated contests plus solving what you missed.",
+       "why": "Rating improves through upsolving.",
+       "how": "At least one contest a week. Done: every contest has an upsolve log.",
+       "days": 90,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "How to start Competitive Programming ? Guide for Beginners ! (Striver)",
+         "url": "https://www.youtube.com/watch?v=lm5EiwiGtw0"
+        }
+       ]
+      },
+      {
+       "n": "ICPC team practice",
+       "what": "Three-person team on one computer.",
+       "why": "ICPC is a team contest.",
+       "how": "Run 5-hour mock contests on past sets. Done: team registered for the preliminary round.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.006 Introduction to Algorithms, Spring 2020 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP63EdVPNLG3ToM6LaEUuStEY"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "ICPC's documented route for India is one shared online preliminary, then regional sites (Amritapuri, Kanpur, Chennai), then the Asia West championship, then World Finals.",
+      "sources": [
+       {
+        "t": "ICPC Asia West Regional Contest (2025-26 season)",
+        "url": "https://icpcasiawest.vercel.app/",
+        "org": "ICPC Asia West organisers",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "Teams have three students. Under the 2025-26 rules checked, a student who first started post-secondary study in 2021 or later, or was born in 2005 or later, was eligible (subject to the other conditions, including limits on past attempts); check the current season's rules. CodeChef groups users into four divisions by rating (Division 1 is 2000+). CSES offers an open problem set for practice.",
+      "sources": [
+       {
+        "t": "ICPC North America Rules (eligibility)",
+        "url": "https://nc.na.icpc.global/rules/",
+        "org": "ICPC",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "ICPC Asia West Regional Contest (2025-26 season)",
+        "url": "https://icpcasiawest.vercel.app/",
+        "org": "ICPC Asia West organisers",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "CodeChef Divisions",
+        "url": "https://www.codechef.com/ratings/divisions",
+        "org": "CodeChef",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "CSES Problem Set",
+        "url": "https://cses.fi/problemset/",
+        "org": "CSES",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": null
+    }
+   ],
+   "sources": [
+    {
+     "t": "Striver's A2Z DSA Sheet",
+     "url": "https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet",
+     "org": "takeUforward",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Optiver Software Engineer Internship (2027 Start), Amsterdam",
+     "url": "https://www.optiver.com/join-us/jobs/technology/amsterdam/software-engineer-internship-2027-start/",
+     "org": "Optiver",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "AI Index 2026, Chapter 4: Economy",
+     "url": "https://hai.stanford.edu/assets/files/ai_index_report_2026_chapter_4_economy.pdf",
+     "org": "Stanford HAI",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "The Future of Jobs Report 2025",
+     "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+     "org": "World Economic Forum",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "ICPC Asia West Regional Contest (2025-26 season)",
+     "url": "https://icpcasiawest.vercel.app/",
+     "org": "ICPC Asia West organisers",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "ICPC North America Rules (eligibility)",
+     "url": "https://nc.na.icpc.global/rules/",
+     "org": "ICPC",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CodeChef Divisions",
+     "url": "https://www.codechef.com/ratings/divisions",
+     "org": "CodeChef",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CSES Problem Set",
+     "url": "https://cses.fi/problemset/",
+     "org": "CSES",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CS2023 Knowledge Areas",
+     "url": "https://csed.acm.org/knowledge-areas/",
+     "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "dev",
+   "n": "Software development and software engineering",
+   "cs2023": [
+    "SDF",
+    "SE",
+    "SPD",
+    "FPL",
+    "HCI"
+   ],
+   "what": "Building and maintaining web, mobile and backend software.",
+   "paths": [
+    {
+     "id": "web",
+     "n": "Web full stack",
+     "for": "Frontend and full-stack internships, freelancing, own products.",
+     "steps": [
+      {
+       "n": "HTML, CSS and JavaScript",
+       "what": "Page structure, layout, the language of the browser.",
+       "why": "Everything web builds on these.",
+       "how": "Build a responsive multi-page site. Done: deployed and usable on a phone.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50's Web Programming with Python and JavaScript (CS50W) 2020 (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T380xvFSUmToMMzERZ3qB5Ueu"
+        }
+       ]
+      },
+      {
+       "n": "Git and GitHub",
+       "what": "Commits, branches, pull requests.",
+       "why": "Every team uses it.",
+       "how": "Keep all work in Git. Done: you have merged a pull request with a resolved conflict.",
+       "days": 7,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Git and GitHub for Beginners - Crash Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=RGOj5yH7evk"
+        }
+       ]
+      },
+      {
+       "n": "TypeScript and React",
+       "what": "Typed components, state, data fetching.",
+       "why": "TypeScript became GitHub's most used language in 2025.",
+       "how": "Build an app with forms and API data, then type it. Done: builds with no type errors.",
+       "days": 35,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "React Course - Beginner's Tutorial for React JavaScript Library [2022] (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=bMknfKXIFA8"
+        }
+       ]
+      },
+      {
+       "n": "Backend and database",
+       "what": "REST endpoints, authentication, SQL.",
+       "why": "Makes the app real.",
+       "how": "Add a server and database with login. Done: one user cannot read another's data.",
+       "days": 35,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Node.js and Express.js - Full Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=Oe421EPjeBE"
+        },
+        {
+         "t": "CS50's Introduction to Databases with SQL (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T382v1MBjNOhPu9SiJ1fsD4C0"
+        }
+       ]
+      },
+      {
+       "n": "Deploy, test and get users",
+       "what": "Hosting, tests, logs.",
+       "why": "A used product beats many unfinished ones.",
+       "how": "Launch and collect feedback from 5 people. Done: tests run on every push and two fixes shipped from feedback.",
+       "days": 21,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Docker Tutorial for Beginners [FULL COURSE in 3 Hours] (TechWorld with Nana)",
+         "url": "https://www.youtube.com/watch?v=3c-iBn73dDE"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "GitHub's 2025 data shows TypeScript as the most used language on the platform, ahead of Python and JavaScript.",
+      "sources": [
+       {
+        "t": "Octoverse 2025",
+        "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+        "org": "GitHub",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast: GitHub says India is on track to account for one in every three new developers on GitHub by 2030, so expect more competition as well as more community; WEF lists software and applications developers among fast-growing roles.",
+      "sources": [
+       {
+        "t": "Octoverse 2025",
+        "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+        "org": "GitHub",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "backend",
+     "n": "Backend and system design",
+     "for": "Backend and platform roles; interview system-design rounds.",
+     "steps": [
+      {
+       "n": "Backend language and HTTP",
+       "what": "Routing, validation, errors.",
+       "why": "The base of any service.",
+       "how": "Write a CRUD API with tests. Done: invalid input returns clear errors.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Python API Development - Comprehensive Course for Beginners (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=0sOvCWFmrtA"
+        },
+        {
+         "t": "Node.js and Express.js - Full Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=Oe421EPjeBE"
+        }
+       ]
+      },
+      {
+       "n": "Databases",
+       "what": "Schema design, indexes, transactions.",
+       "why": "Most backend bugs are data bugs.",
+       "how": "Design and load-test a schema. Done: a slow query made fast with an index, measured.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50's Introduction to Databases with SQL (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T382v1MBjNOhPu9SiJ1fsD4C0"
+        },
+        {
+         "t": "CMU Intro to Database Systems (15-445/645 - Fall 2024) (CMU Database Group)",
+         "url": "https://www.youtube.com/playlist?list=PLSE8ODhjZXjYDBpQnSymaectKjxCy6BYq"
+        }
+       ]
+      },
+      {
+       "n": "Containers and deployment",
+       "what": "Docker, configuration, CI.",
+       "why": "Code must run outside your laptop.",
+       "how": "Containerise and auto-deploy the API. Done: a push to main updates the service.",
+       "days": 14,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Docker Tutorial for Beginners [FULL COURSE in 3 Hours] (TechWorld with Nana)",
+         "url": "https://www.youtube.com/watch?v=3c-iBn73dDE"
+        }
+       ]
+      },
+      {
+       "n": "System design basics",
+       "what": "Caching, queues, load balancing, trade-offs.",
+       "why": "Asked in interviews and used at scale.",
+       "how": "Design three systems on paper. Done: each states limits and failure cases.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "System Design for Beginners Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=m8Icp_Cid5o"
+        }
+       ]
+      },
+      {
+       "n": "Reliability project",
+       "what": "Add caching, rate limits and monitoring.",
+       "why": "Shows production thinking.",
+       "how": "Load-test before and after. Done: numbers in the README.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.824 Distributed Systems (Spring 2020) (MIT 6.824: Distributed Systems)",
+         "url": "https://www.youtube.com/playlist?list=PLrw6a1wE39_tb2fErI4-WkMbsvGQk9_UB"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "PostgreSQL (57.9%) and SQLite (42.1%) led database use in Stack Overflow's 2026 survey.",
+      "sources": [
+       {
+        "t": "Developer Survey 2026: Technology",
+        "url": "https://survey.stackoverflow.co/2026/technology",
+        "org": "Stack Overflow",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): software and applications developers are among the fastest-growing roles, and about 39% of workers' existing skills are expected to change or become outdated.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mobile",
+     "n": "Mobile apps",
+     "for": "Android or cross-platform developer roles, freelancing, own apps.",
+     "steps": [
+      {
+       "n": "Programming foundations",
+       "what": "Objects, collections, async basics.",
+       "why": "Needed before any mobile framework.",
+       "how": "Write small console programs. Done: you can model data with classes.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50's Introduction to Programming with Python (CS50P) (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T3817j24-GogXmWqO5Q5vYy0V"
+        }
+       ]
+      },
+      {
+       "n": "Pick Kotlin or Flutter",
+       "what": "Screens, layouts, navigation.",
+       "why": "One platform done well is enough to start.",
+       "how": "Build a three-screen app. Done: runs on a real phone.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Build and Publish an Android App - Full Course with Kotlin (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=C2DBDZKkLss"
+        },
+        {
+         "t": "Flutter Course - Full Tutorial for Beginners (Build iOS and Android Apps) (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=pTJJsmejUOQ"
+        }
+       ]
+      },
+      {
+       "n": "Data and APIs",
+       "what": "Local storage, network calls, offline states.",
+       "why": "Real apps need them.",
+       "how": "Connect the app to an API. Done: it behaves sensibly with no network.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "APIs for Beginners - How to use an API (Full Course / Tutorial) (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=WXsD0ZgxjRw"
+        }
+       ]
+      },
+      {
+       "n": "Publish and maintain",
+       "what": "Testing, release, crash fixes.",
+       "why": "A released app is strong proof.",
+       "how": "Share a test build with users. Done: one update shipped from feedback.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Build and Publish an Android App - Full Course with Kotlin (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=C2DBDZKkLss"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": null,
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): software and applications developers are among the fastest-growing roles, and about 39% of workers' existing skills are expected to change or become outdated.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "se",
+     "n": "Software engineering practice",
+     "for": "Working well in any software team; internship readiness.",
+     "steps": [
+      {
+       "n": "Tools of the trade",
+       "what": "Shell, editor, debugger, Git.",
+       "why": "Saves hours every week.",
+       "how": "Follow the lectures and exercises. Done: you debug with a debugger, not only prints.",
+       "days": 14,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Missing Semester IAP 2026 (Missing Semester)",
+         "url": "https://www.youtube.com/playlist?list=PLyzOVJj3bHQunmnnTXrNbZnBaCA-ieK4L"
+        }
+       ]
+      },
+      {
+       "n": "Requirements, design and process",
+       "what": "Requirements, modelling, life-cycle models.",
+       "why": "Large software fails on unclear requirements.",
+       "how": "Write a short requirements and design note for your project. Done: a teammate can build from it.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Software Engineering by Prof. Rajib Mall (NPTEL IIT Kharagpur)",
+         "url": "https://www.youtube.com/playlist?list=PLbRMhDVUMngf8oZR3DpKMvYhZKga90JVt"
+        }
+       ]
+      },
+      {
+       "n": "Testing and code review",
+       "what": "Unit and integration tests, reviewing others' code.",
+       "why": "Lets software change safely.",
+       "how": "Add tests and review a friend's pull request. Done: CI blocks a failing change.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Software Engineering by Prof. Rajib Mall (NPTEL IIT Kharagpur)",
+         "url": "https://www.youtube.com/playlist?list=PLbRMhDVUMngf8oZR3DpKMvYhZKga90JVt"
+        },
+        {
+         "t": "Git and GitHub for Beginners - Crash Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=RGOj5yH7evk"
+        }
+       ]
+      },
+      {
+       "n": "Working with AI assistants responsibly",
+       "what": "Use coding agents, then verify.",
+       "why": "Assistants are now routine, and review is your job.",
+       "how": "Build a feature with an assistant and review every line. Done: you can explain each change and tests pass.",
+       "days": 7,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "How I use LLMs (Andrej Karpathy)",
+         "url": "https://www.youtube.com/watch?v=EWvNQjAaOHw"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "In Stack Overflow's 2026 survey, 73% of those using AI coding assistants or agents used them daily, mostly for code in familiar areas (67%) and debugging (61%), far less for deploying or operating production systems (20%).",
+      "sources": [
+       {
+        "t": "2026 Developer Survey results",
+        "url": "https://stackoverflow.blog/2026/10/06/the-results-of-the-2026-developer-survey-are-here/",
+        "org": "Stack Overflow",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): software and applications developers are among the fastest-growing roles, and about 39% of workers' existing skills are expected to change or become outdated.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    }
+   ],
+   "sources": [
+    {
+     "t": "Octoverse 2025",
+     "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+     "org": "GitHub",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "The Future of Jobs Report 2025",
+     "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+     "org": "World Economic Forum",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Developer Survey 2026: Technology",
+     "url": "https://survey.stackoverflow.co/2026/technology",
+     "org": "Stack Overflow",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "2026 Developer Survey results",
+     "url": "https://stackoverflow.blog/2026/10/06/the-results-of-the-2026-developer-survey-are-here/",
+     "org": "Stack Overflow",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CS2023 Knowledge Areas",
+     "url": "https://csed.acm.org/knowledge-areas/",
+     "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "oss",
+   "n": "Open source",
+   "cs2023": [],
+   "what": "Contributing to public projects and paid mentorship programmes.",
+   "paths": [
+    {
+     "id": "first",
+     "n": "First contributions",
+     "for": "Public proof of skill; base for every mentorship programme.",
+     "steps": [
+      {
+       "n": "Git and GitHub workflow",
+       "what": "Fork, branch, commit, pull request.",
+       "why": "This is how all contributions arrive.",
+       "how": "Open a practice pull request. Done: merged or reviewed.",
+       "days": 7,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Git and GitHub for Beginners - Crash Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=RGOj5yH7evk"
+        },
+        {
+         "t": "What is Open Source & How to Start? (Kunal Kushwaha)",
+         "url": "https://www.youtube.com/watch?v=msyGybzCKRs"
+        }
+       ]
+      },
+      {
+       "n": "Choose one project",
+       "what": "A project in a language you know, with active maintainers.",
+       "why": "Depth in one community beats scattered patches.",
+       "how": "Read its contributing guide and build it locally. Done: tests run on your machine.",
+       "days": 7,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "What is Open Source & How to Start? (Kunal Kushwaha)",
+         "url": "https://www.youtube.com/watch?v=msyGybzCKRs"
+        }
+       ]
+      },
+      {
+       "n": "First merged change",
+       "what": "A small bug, test or documentation fix.",
+       "why": "Builds trust with maintainers.",
+       "how": "Ask before starting, then submit. Done: one merged pull request.",
+       "days": 21,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "What is Open Source & How to Start? (Kunal Kushwaha)",
+         "url": "https://www.youtube.com/watch?v=msyGybzCKRs"
+        }
+       ]
+      },
+      {
+       "n": "Keep contributing",
+       "what": "Larger issues and helping review.",
+       "why": "Sustained work is what mentors notice.",
+       "how": "Done: five merged changes in the same project over two months.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Missing Semester IAP 2026 (Missing Semester)",
+         "url": "https://www.youtube.com/playlist?list=PLyzOVJj3bHQunmnnTXrNbZnBaCA-ieK4L"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "AI has changed the field: Google's GSoC team noted in 2026 that it is profoundly shifting open-source communities. Read each project's contribution rules before submitting; GSoC advises talking to an organisation before opening pull requests.",
+      "sources": [
+       {
+        "t": "Meet the 2026 GSoC Contributors",
+        "url": "https://opensource.googleblog.com/2026/04/the-journey-begins-meet-the-2026-gsoc-contributors.html",
+        "org": "Google Open Source Blog",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Google Summer of Code FAQ",
+        "url": "https://developers.google.com/open-source/gsoc/faq",
+        "org": "Google",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast: GitHub projects India to account for one in every three new developers on GitHub by 2030.",
+      "sources": [
+       {
+        "t": "Octoverse 2025",
+        "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+        "org": "GitHub",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "gsoc",
+     "n": "Google Summer of Code",
+     "for": "Paid, mentored open-source work; not a Google job or internship.",
+     "steps": [
+      {
+       "n": "Check eligibility and calendar",
+       "what": "Confirm age, beginner status and dates.",
+       "why": "Avoids preparing for a programme you cannot join.",
+       "how": "Read the FAQ and timeline. Done: dates in your calendar.",
+       "days": 1,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "An introduction to Google Summer of Code (Google for Developers)",
+         "url": "https://www.youtube.com/watch?v=Wxjxwx7mqaI"
+        }
+       ]
+      },
+      {
+       "n": "Shortlist organisations",
+       "what": "Two or three with your stack, using past years' lists.",
+       "why": "2027 organisations appear on 18 February.",
+       "how": "Study past project ideas and join their chat. Done: introduced yourself and built the code.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "An introduction to Google Summer of Code (Google for Developers)",
+         "url": "https://www.youtube.com/watch?v=Wxjxwx7mqaI"
+        },
+        {
+         "t": "What is Open Source & How to Start? (Kunal Kushwaha)",
+         "url": "https://www.youtube.com/watch?v=msyGybzCKRs"
+        }
+       ]
+      },
+      {
+       "n": "Contribute before applying",
+       "what": "Fix issues in the chosen organisation.",
+       "why": "Mentors judge applicants by real work.",
+       "how": "Done: at least two merged or reviewed pull requests.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Git and GitHub for Beginners - Crash Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=RGOj5yH7evk"
+        }
+       ]
+      },
+      {
+       "n": "Write the proposal",
+       "what": "Problem, plan, weekly milestones, risks.",
+       "why": "Selection is on the proposal and your work.",
+       "how": "Get mentor feedback on a draft. Done: submitted before 30 March 2027, 18:00 UTC.",
+       "days": 14,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "An introduction to Google Summer of Code (Google for Developers)",
+         "url": "https://www.youtube.com/watch?v=Wxjxwx7mqaI"
+        }
+       ]
+      },
+      {
+       "n": "Deliver the project",
+       "what": "Bonding, coding, midterm and final evaluations.",
+       "why": "Stipend depends on passing evaluations.",
+       "how": "Report progress weekly. Done: final work submitted and passed.",
+       "days": 90,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "What is Open Source & How to Start? (Kunal Kushwaha)",
+         "url": "https://www.youtube.com/watch?v=msyGybzCKRs"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "GSoC 2025 had 1,280 contributors from 68 countries (92.32% first-timers, 43.04% with no prior open source). In 2026, 15,245 applicants from 131 countries sent 23,371 proposals and 1,141 contributors were selected, so selection is competitive.",
+      "sources": [
+       {
+        "t": "GSoC 2025: Contributor Statistics",
+        "url": "https://opensource.googleblog.com/2025/08/google-summer-of-code-2025-contributor-statistics.html",
+        "org": "Google Open Source Blog",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Meet the 2026 GSoC Contributors",
+        "url": "https://opensource.googleblog.com/2026/04/the-journey-begins-meet-the-2026-gsoc-contributors.html",
+        "org": "Google Open Source Blog",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "GSoC 2027 (official, times 18:00 UTC): organisations apply 18 Jan-2 Feb; accepted organisations 18 Feb; contributor applications 15-30 Mar; results 29 Apr; coding from 24 May. Eligibility: 18+ at registration, student or open-source beginner, eligible to work where you live, not in a US-embargoed country, accepted at most once before. Projects are about 90, 175 or 350 hours; stipends are adjusted by country (USD 750-1,650 small, 1,500-3,300 medium, 3,000-6,600 large).",
+      "sources": [
+       {
+        "t": "Google Summer of Code Timeline (2027)",
+        "url": "https://developers.google.com/open-source/gsoc/timeline",
+        "org": "Google",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Google Summer of Code FAQ",
+        "url": "https://developers.google.com/open-source/gsoc/faq",
+        "org": "Google",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Contributor Stipends for 2027",
+        "url": "https://developers.google.com/open-source/gsoc/help/student-stipends",
+        "org": "Google",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": null
+    },
+    {
+     "id": "mentorships",
+     "n": "LFX, Outreachy and MLH",
+     "for": "Other paid open-source routes, year-round.",
+     "steps": [
+      {
+       "n": "Pick the programme you qualify for",
+       "what": "Compare eligibility and calendars.",
+       "why": "Each has different rules.",
+       "how": "Done: a written shortlist with dates.",
+       "days": 2,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "What is Open Source & How to Start? (Kunal Kushwaha)",
+         "url": "https://www.youtube.com/watch?v=msyGybzCKRs"
+        }
+       ]
+      },
+      {
+       "n": "Prepare profile and skills",
+       "what": "Resume, GitHub, relevant stack.",
+       "why": "Applications are judged on evidence.",
+       "how": "Done: profile with two real projects.",
+       "days": 21,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Write an Incredible Resume: 5 Golden Rules! (Jeff Su)",
+         "url": "https://www.youtube.com/watch?v=Tt08KmFfIYQ"
+        },
+        {
+         "t": "Git and GitHub for Beginners - Crash Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=RGOj5yH7evk"
+        }
+       ]
+      },
+      {
+       "n": "Apply and do pre-tasks",
+       "what": "Programme or project tasks.",
+       "why": "Tasks are how mentors choose.",
+       "how": "Apply to up to three LFX programmes at once. Done: all tasks submitted on time.",
+       "days": 21,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "What is Open Source & How to Start? (Kunal Kushwaha)",
+         "url": "https://www.youtube.com/watch?v=msyGybzCKRs"
+        }
+       ]
+      },
+      {
+       "n": "Complete the term",
+       "what": "Deliver with your mentor.",
+       "why": "Completion is what counts on a resume.",
+       "how": "Done: final evaluation passed.",
+       "days": 90,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Missing Semester IAP 2026 (Missing Semester)",
+         "url": "https://www.youtube.com/playlist?list=PLyzOVJj3bHQunmnnTXrNbZnBaCA-ieK4L"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "CNCF reported 57 mentees completing LFX Mentorship 2026 Term 2 (June-August) across 27 projects.",
+      "sources": [
+       {
+        "t": "CNCF celebrates LFX Mentorship 2026 Term 2 mentees",
+        "url": "https://www.cncf.io/blog/2026/09/04/cncf-celebrates-successful-mentees-from-lfx-mentorship-2026-term-2/",
+        "org": "CNCF",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "LFX: 18+ by programme start, eligible to work where you live, one completed LFX mentorship per career; stipends are PPP-based (USD 1,000-6,600) in two halves. CNCF ran 2026 terms Mar-May, Jun-Aug and Sep-Nov; Term 1 applications were 26 Jan-10 Feb 2026 (2027 dates not found). Outreachy: USD 7,000, 30 h/week, for people facing under-representation or bias in their country's tech industry; past GSoC interns are ineligible; cohorts run May-August and December-March (2027 dates not yet posted). MLH Fellowship: over 18, 12 weeks, at least 20 h/week, Spring 2027 batch 25 Jan-16 Apr; stipend only on select programmes.",
+      "sources": [
+       {
+        "t": "LFX Mentorship Docs: Mentees",
+        "url": "https://mentorship.linuxfoundation.org/docs/mentees",
+        "org": "Linux Foundation",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "LFX Mentorship Docs: Stipends",
+        "url": "https://mentorship.linuxfoundation.org/docs/stipends",
+        "org": "Linux Foundation",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "CNCF Mentorship 2026 Term 1 announcement",
+        "url": "https://contribute.cncf.io/blog/2026/01/07/cncf-lfx-2026-term-1-announcement/",
+        "org": "CNCF",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Outreachy eligibility rules",
+        "url": "https://www.outreachy.org/apply/eligibility/",
+        "org": "Outreachy",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Outreachy home and important dates",
+        "url": "https://www.outreachy.org/",
+        "org": "Outreachy",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "MLH Fellowship Open Source track",
+        "url": "https://fellowship.mlh.com/programs/open-source",
+        "org": "Major League Hacking",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": null
+    }
+   ],
+   "sources": [
+    {
+     "t": "Meet the 2026 GSoC Contributors",
+     "url": "https://opensource.googleblog.com/2026/04/the-journey-begins-meet-the-2026-gsoc-contributors.html",
+     "org": "Google Open Source Blog",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Google Summer of Code FAQ",
+     "url": "https://developers.google.com/open-source/gsoc/faq",
+     "org": "Google",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Octoverse 2025",
+     "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+     "org": "GitHub",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "GSoC 2025: Contributor Statistics",
+     "url": "https://opensource.googleblog.com/2025/08/google-summer-of-code-2025-contributor-statistics.html",
+     "org": "Google Open Source Blog",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Google Summer of Code Timeline (2027)",
+     "url": "https://developers.google.com/open-source/gsoc/timeline",
+     "org": "Google",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Contributor Stipends for 2027",
+     "url": "https://developers.google.com/open-source/gsoc/help/student-stipends",
+     "org": "Google",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CNCF celebrates LFX Mentorship 2026 Term 2 mentees",
+     "url": "https://www.cncf.io/blog/2026/09/04/cncf-celebrates-successful-mentees-from-lfx-mentorship-2026-term-2/",
+     "org": "CNCF",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "LFX Mentorship Docs: Mentees",
+     "url": "https://mentorship.linuxfoundation.org/docs/mentees",
+     "org": "Linux Foundation",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "LFX Mentorship Docs: Stipends",
+     "url": "https://mentorship.linuxfoundation.org/docs/stipends",
+     "org": "Linux Foundation",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CNCF Mentorship 2026 Term 1 announcement",
+     "url": "https://contribute.cncf.io/blog/2026/01/07/cncf-lfx-2026-term-1-announcement/",
+     "org": "CNCF",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Outreachy eligibility rules",
+     "url": "https://www.outreachy.org/apply/eligibility/",
+     "org": "Outreachy",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Outreachy home and important dates",
+     "url": "https://www.outreachy.org/",
+     "org": "Outreachy",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "MLH Fellowship Open Source track",
+     "url": "https://fellowship.mlh.com/programs/open-source",
+     "org": "Major League Hacking",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "math",
+   "n": "Maths foundations",
+   "cs2023": [
+    "MSF"
+   ],
+   "what": "Discrete maths, linear algebra, calculus and probability.",
+   "paths": [
+    {
+     "id": "discrete",
+     "n": "Discrete mathematics",
+     "for": "Algorithms, CP, theory courses, GATE.",
+     "steps": [
+      {
+       "n": "Logic and proofs",
+       "what": "Propositions, induction, invariants.",
+       "why": "Needed to argue an algorithm is correct.",
+       "how": "Done: you can write an induction proof unaided.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.042J Mathematics for Computer Science, Fall 2010 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLB7540DEDD482705B"
+        }
+       ]
+      },
+      {
+       "n": "Sets, relations, graphs",
+       "what": "Structures used across CS.",
+       "why": "Graphs and relations appear everywhere.",
+       "how": "Done: solve the problem sets on graphs and relations.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.042J Mathematics for Computer Science, Fall 2010 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLB7540DEDD482705B"
+        }
+       ]
+      },
+      {
+       "n": "Number theory and counting",
+       "what": "Modular arithmetic, combinatorics.",
+       "why": "Used in CP and cryptography.",
+       "how": "Done: implement modular exponentiation and nCr mod p.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.042J Mathematics for Computer Science, Fall 2010 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLB7540DEDD482705B"
+        },
+        {
+         "t": "Bit Manipulation Playlist | Language Independent Course (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0rnqh8QsJaHyIX7KUiaPUv7"
+        }
+       ]
+      },
+      {
+       "n": "Apply it in algorithms",
+       "what": "Correctness and complexity proofs.",
+       "why": "Links maths to code.",
+       "how": "Done: prove correctness of one greedy and one DP solution.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.006 Introduction to Algorithms, Spring 2020 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP63EdVPNLG3ToM6LaEUuStEY"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": null,
+     "ahead": null
+    },
+    {
+     "id": "linear",
+     "n": "Linear algebra and calculus",
+     "for": "ML, graphics, optimisation, quant.",
+     "steps": [
+      {
+       "n": "Vectors and matrices",
+       "what": "Geometric meaning of transformations.",
+       "why": "Core of ML computation.",
+       "how": "Done: implement matrix multiplication and explain determinant and rank.",
+       "days": 12,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Essence of linear algebra (3Blue1Brown)",
+         "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+        }
+       ]
+      },
+      {
+       "n": "Eigenvalues and decompositions",
+       "what": "Eigenvectors and their uses.",
+       "why": "Behind dimensionality reduction.",
+       "how": "Done: compute PCA on a small dataset and interpret it.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Essence of linear algebra (3Blue1Brown)",
+         "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+        },
+        {
+         "t": "Machine Learning (StatQuest with Josh Starmer)",
+         "url": "https://www.youtube.com/playlist?list=PLblh5JKOoLUICTaGLRoHQDuF_7q2GfuJF"
+        }
+       ]
+      },
+      {
+       "n": "Derivatives and integrals",
+       "what": "Limits, chain rule, integration.",
+       "why": "Training uses derivatives.",
+       "how": "Done: solve a problem set on chain rule and integrals.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Essence of calculus (3Blue1Brown)",
+         "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr"
+        },
+        {
+         "t": "MIT 18.01 Single Variable Calculus, Fall 2006 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PL590CCC2BC5AF3BC1"
+        }
+       ]
+      },
+      {
+       "n": "Gradients and optimisation",
+       "what": "Gradient descent.",
+       "why": "Joins both subjects.",
+       "how": "Done: fit a line by gradient descent in code without a library.",
+       "days": 7,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Neural networks (3Blue1Brown)",
+         "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": null,
+     "ahead": null
+    },
+    {
+     "id": "prob",
+     "n": "Probability and statistics",
+     "for": "Data science, ML, quant interviews, GATE DA.",
+     "steps": [
+      {
+       "n": "Counting and conditional probability",
+       "what": "Sample spaces, Bayes.",
+       "why": "Base of everything after.",
+       "how": "Done: solve 30 problems including Bayes.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Statistics 110: Probability (Harvard University)",
+         "url": "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        }
+       ]
+      },
+      {
+       "n": "Random variables and distributions",
+       "what": "Expectation, variance, common distributions.",
+       "why": "Used to model data.",
+       "how": "Done: simulate three distributions and compare with theory.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Statistics 110: Probability (Harvard University)",
+         "url": "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        },
+        {
+         "t": "MIT RES.6-012 Introduction to Probability, Spring 2018 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP60hI9ATjSFgLZpbNJ7myAg6"
+        }
+       ]
+      },
+      {
+       "n": "Limit theorems and Markov chains",
+       "what": "LLN, CLT, simple chains.",
+       "why": "Appears in quant and theory work.",
+       "how": "Done: demonstrate the CLT in code.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT RES.6-012 Introduction to Probability, Spring 2018 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP60hI9ATjSFgLZpbNJ7myAg6"
+        }
+       ]
+      },
+      {
+       "n": "Statistics",
+       "what": "Estimation and testing.",
+       "why": "Turns probability into conclusions.",
+       "how": "Done: explain p-value and confidence interval correctly.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Statistics Fundamentals (StatQuest with Josh Starmer)",
+         "url": "https://www.youtube.com/playlist?list=PLblh5JKOoLUK0FLuzwntyYI10UQFUhsY9"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": null,
+     "ahead": null
+    }
+   ],
+   "sources": [
+    {
+     "t": "CS2023 Knowledge Areas",
+     "url": "https://csed.acm.org/knowledge-areas/",
+     "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "systems",
+   "n": "Systems: operating systems, networks, databases",
+   "cs2023": [
+    "OS",
+    "NC",
+    "DM",
+    "SF",
+    "AR",
+    "PDC"
+   ],
+   "what": "How computers run programs, communicate and store data.",
+   "paths": [
+    {
+     "id": "os",
+     "n": "Operating systems and Linux",
+     "for": "Core interview subject; infrastructure and systems roles; GATE CS.",
+     "steps": [
+      {
+       "n": "Linux command line",
+       "what": "Files, processes, permissions, scripting.",
+       "why": "The working environment of servers.",
+       "how": "Done: automate a task with a shell script.",
+       "days": 14,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Introduction to Linux – Full Course for Beginners (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=sWbUDq4S6Y8"
+        },
+        {
+         "t": "Missing Semester IAP 2026 (Missing Semester)",
+         "url": "https://www.youtube.com/playlist?list=PLyzOVJj3bHQunmnnTXrNbZnBaCA-ieK4L"
+        }
+       ]
+      },
+      {
+       "n": "Processes, memory, concurrency",
+       "what": "Scheduling, virtual memory, locks.",
+       "why": "Standard interview and exam topics.",
+       "how": "Done: explain a deadlock and write a thread-safe queue.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Introduction to Operating Systems | IIT Madras (NPTEL-NOC IITM)",
+         "url": "https://www.youtube.com/playlist?list=PLyqSpQzTE6M9SYI5RqwFYtFYab94gJpWk"
+        }
+       ]
+      },
+      {
+       "n": "Inside a small kernel",
+       "what": "System calls, page tables, traps in the xv6 teaching kernel.",
+       "why": "Deep understanding that sets systems candidates apart.",
+       "how": "Build xv6 and add a feature. Done: you added a system call.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Introduction to Operating Systems | IIT Madras (NPTEL-NOC IITM)",
+         "url": "https://www.youtube.com/playlist?list=PLyqSpQzTE6M9SYI5RqwFYtFYab94gJpWk"
+        },
+        {
+         "t": "Missing Semester IAP 2026 (Missing Semester)",
+         "url": "https://www.youtube.com/playlist?list=PLyzOVJj3bHQunmnnTXrNbZnBaCA-ieK4L"
+        }
+       ]
+      },
+      {
+       "n": "Systems project",
+       "what": "A shell or memory allocator.",
+       "why": "Proof for systems roles.",
+       "how": "Done: passes your tests and documents design choices.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Missing Semester IAP 2026 (Missing Semester)",
+         "url": "https://www.youtube.com/playlist?list=PLyzOVJj3bHQunmnnTXrNbZnBaCA-ieK4L"
+        },
+        {
+         "t": "Introduction to Operating Systems | IIT Madras (NPTEL-NOC IITM)",
+         "url": "https://www.youtube.com/playlist?list=PLyqSpQzTE6M9SYI5RqwFYtFYab94gJpWk"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": null,
+     "ahead": null
+    },
+    {
+     "id": "networks",
+     "n": "Computer networks",
+     "for": "Core interview subject; backend, cloud and security roles.",
+     "steps": [
+      {
+       "n": "Layers and addressing",
+       "what": "IP, subnets, TCP and UDP.",
+       "why": "Base for debugging any service.",
+       "how": "Done: trace a web request with a packet capture.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Computer Networking Course - Network Engineering [CompTIA Network+ Exam Prep] (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=qiQR5rTSshw"
+        }
+       ]
+      },
+      {
+       "n": "Transport and routing",
+       "what": "Reliability, congestion, routing, DNS.",
+       "why": "Common exam and interview material.",
+       "how": "Done: explain the TCP handshake and DNS lookup from captures.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Computer Networks and Internet Protocol (NPTEL IIT Kharagpur)",
+         "url": "https://www.youtube.com/playlist?list=PLbRMhDVUMngf-peFloB7kyiA40EptH1up"
+        }
+       ]
+      },
+      {
+       "n": "Socket programming",
+       "what": "Write a client and server.",
+       "why": "Turns theory into code.",
+       "how": "Done: a multi-client chat server works.",
+       "days": 14,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Computer Networks and Internet Protocol (NPTEL IIT Kharagpur)",
+         "url": "https://www.youtube.com/playlist?list=PLbRMhDVUMngf-peFloB7kyiA40EptH1up"
+        }
+       ]
+      },
+      {
+       "n": "HTTP and web delivery",
+       "what": "Methods, status codes, TLS, caching.",
+       "why": "Used daily in web work.",
+       "how": "Done: build a minimal HTTP server.",
+       "days": 10,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "APIs for Beginners - How to use an API (Full Course / Tutorial) (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=WXsD0ZgxjRw"
+        },
+        {
+         "t": "System Design for Beginners Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=m8Icp_Cid5o"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": null,
+     "ahead": null
+    },
+    {
+     "id": "db",
+     "n": "Databases and distributed systems",
+     "for": "Backend, data and infrastructure roles; GATE.",
+     "steps": [
+      {
+       "n": "SQL and relational design",
+       "what": "Queries, keys, normalisation.",
+       "why": "Used in nearly every product.",
+       "how": "Done: design a normalised schema and query it.",
+       "days": 20,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50's Introduction to Databases with SQL (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T382v1MBjNOhPu9SiJ1fsD4C0"
+        }
+       ]
+      },
+      {
+       "n": "Database internals",
+       "what": "Storage, indexes, query execution, transactions.",
+       "why": "Explains performance.",
+       "how": "Do the lectures and one project you can access. Done: you built a buffer pool or B+ tree.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CMU Intro to Database Systems (15-445/645 - Fall 2024) (CMU Database Group)",
+         "url": "https://www.youtube.com/playlist?list=PLSE8ODhjZXjYDBpQnSymaectKjxCy6BYq"
+        }
+       ]
+      },
+      {
+       "n": "Distributed systems",
+       "what": "Replication, consensus, fault tolerance.",
+       "why": "Needed for large services.",
+       "how": "Implement leader election. Done: it recovers when a node is killed.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.824 Distributed Systems (Spring 2020) (MIT 6.824: Distributed Systems)",
+         "url": "https://www.youtube.com/playlist?list=PLrw6a1wE39_tb2fErI4-WkMbsvGQk9_UB"
+        }
+       ]
+      },
+      {
+       "n": "Apply it",
+       "what": "Tune and scale a real app.",
+       "why": "Connects theory to practice.",
+       "how": "Done: measured improvement from indexing or replication.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "System Design for Beginners Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=m8Icp_Cid5o"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "PostgreSQL was the most used database in Stack Overflow's 2026 survey (57.9%).",
+      "sources": [
+       {
+        "t": "Developer Survey 2026: Technology",
+        "url": "https://survey.stackoverflow.co/2026/technology",
+        "org": "Stack Overflow",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": null
+    }
+   ],
+   "sources": [
+    {
+     "t": "Developer Survey 2026: Technology",
+     "url": "https://survey.stackoverflow.co/2026/technology",
+     "org": "Stack Overflow",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CS2023 Knowledge Areas",
+     "url": "https://csed.acm.org/knowledge-areas/",
+     "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "sec",
+   "n": "Security",
+   "cs2023": [
+    "SEC"
+   ],
+   "what": "Protecting software, systems and networks. Practise only on systems you are authorised to test.",
+   "paths": [
+    {
+     "id": "websec",
+     "n": "Web and application security",
+     "for": "Application security, secure development, authorised bug bounty.",
+     "steps": [
+      {
+       "n": "Security basics and ethics",
+       "what": "Threats, authentication, encryption, law and permission.",
+       "why": "Testing without permission is not allowed.",
+       "how": "Done: you can state what you may test and why.",
+       "days": 10,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50's Introduction to Cybersecurity (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T383Cqo5I1oRrbC1EKRAKGKUE"
+        }
+       ]
+      },
+      {
+       "n": "Web foundations",
+       "what": "HTTP, sessions, a small app of your own.",
+       "why": "You must understand what you defend.",
+       "how": "Done: built an app with login.",
+       "days": 21,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50's Web Programming with Python and JavaScript (CS50W) 2020 (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T380xvFSUmToMMzERZ3qB5Ueu"
+        },
+        {
+         "t": "APIs for Beginners - How to use an API (Full Course / Tutorial) (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=WXsD0ZgxjRw"
+        }
+       ]
+      },
+      {
+       "n": "OWASP Top 10",
+       "what": "The 2025 list of major web application risks.",
+       "why": "A shared vocabulary in the field.",
+       "how": "Reproduce and fix three risks in your own app. Done: before and after written up.",
+       "days": 25,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.858 Computer Systems Security, Fall 2014 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP62K2DjQLRxDNRi0z2IRWnNh"
+        }
+       ]
+      },
+      {
+       "n": "Hands-on labs",
+       "what": "Free Web Security Academy labs.",
+       "why": "Practice in a legal environment.",
+       "how": "Done: 30 labs solved with notes.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Hands-On Cybersecurity and Ethical Hacking – Full Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=ug8W0sFiVJo"
+        }
+       ]
+      },
+      {
+       "n": "Reports and responsible disclosure",
+       "what": "Write clear findings.",
+       "why": "Reports are the product of security work.",
+       "how": "Done: two sample reports with impact and fix.",
+       "days": 14,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50's Introduction to Cybersecurity (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T383Cqo5I1oRrbC1EKRAKGKUE"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "PortSwigger's free Web Security Academy is an established lab-based route. No outcome data was found.",
+      "sources": [
+       {
+        "t": "Web Security Academy",
+        "url": "https://portswigger.net/web-security",
+        "org": "PortSwigger",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "ISC2's 2026 study (17,332 respondents): 95% report skills needs, and practitioners now rank AI/ML as the top skill priority, while hiring managers still put problem solving, judgment and teamwork first. Layoffs and cutbacks are expected in 2027. In India's 2025 results, budget cuts and hiring freezes had eased but more than a third still saw layoffs. OWASP's current list is the Top 10:2025.",
+      "sources": [
+       {
+        "t": "2026 ISC2 Cybersecurity Workforce Study",
+        "url": "https://www.isc2.org/insights/2026/12/2026-isc2-cybersecurity-workforce-study",
+        "org": "ISC2",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "India's Cybersecurity Workforce (2025 study)",
+        "url": "https://www.isc2.org/Insights/2026/09/research-india-cybersecurity-workforce-reaches-a-turning-point-skills-ai",
+        "org": "ISC2",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "OWASP Top 10:2025",
+        "url": "https://top10.owasp.org/2025/",
+        "org": "OWASP",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): networks and cybersecurity is among the three fastest-growing skills, and security management specialists are among India's projected fastest-growing roles.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "syssec",
+     "n": "Systems security and CTFs",
+     "for": "Security research, reverse engineering, SOC and product security.",
+     "steps": [
+      {
+       "n": "Linux and networking",
+       "what": "Shell, permissions, TCP/IP.",
+       "why": "Prerequisite for all of it.",
+       "how": "Done: comfortable in a terminal and reading captures.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Introduction to Linux – Full Course for Beginners (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=sWbUDq4S6Y8"
+        },
+        {
+         "t": "Computer Networking Course - Network Engineering [CompTIA Network+ Exam Prep] (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=qiQR5rTSshw"
+        }
+       ]
+      },
+      {
+       "n": "C and memory",
+       "what": "Pointers, stack, heap.",
+       "why": "Memory bugs are a core topic.",
+       "how": "Done: explain a buffer overflow on your own test program.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Introduction to Operating Systems | IIT Madras (NPTEL-NOC IITM)",
+         "url": "https://www.youtube.com/playlist?list=PLyqSpQzTE6M9SYI5RqwFYtFYab94gJpWk"
+        },
+        {
+         "t": "ASU CSE365 - Fall 2024 (pwn.college)",
+         "url": "https://www.youtube.com/playlist?list=PL-ymxv0nOtqo8lXKJNdMqs7IyKmlM9Hfg"
+        }
+       ]
+      },
+      {
+       "n": "Program security practice",
+       "what": "pwn.college course modules in its sandbox.",
+       "why": "Structured, legal practice.",
+       "how": "Done: one module's challenges completed.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "ASU CSE365 - Fall 2024 (pwn.college)",
+         "url": "https://www.youtube.com/playlist?list=PL-ymxv0nOtqo8lXKJNdMqs7IyKmlM9Hfg"
+        }
+       ]
+      },
+      {
+       "n": "Play CTFs",
+       "what": "Timed security puzzles in teams.",
+       "why": "Builds skill and a track record.",
+       "how": "Done: three events with write-ups.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "ASU CSE365 - Fall 2024 (pwn.college)",
+         "url": "https://www.youtube.com/playlist?list=PL-ymxv0nOtqo8lXKJNdMqs7IyKmlM9Hfg"
+        },
+        {
+         "t": "Hands-On Cybersecurity and Ethical Hacking – Full Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=ug8W0sFiVJo"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "ISC2's 2026 study (17,332 respondents): 95% report skills needs, and practitioners now rank AI/ML as the top skill priority, while hiring managers still put problem solving, judgment and teamwork first. Layoffs and cutbacks are expected in 2027. In India's 2025 results, budget cuts and hiring freezes had eased but more than a third still saw layoffs.",
+      "sources": [
+       {
+        "t": "2026 ISC2 Cybersecurity Workforce Study",
+        "url": "https://www.isc2.org/insights/2026/12/2026-isc2-cybersecurity-workforce-study",
+        "org": "ISC2",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "India's Cybersecurity Workforce (2025 study)",
+        "url": "https://www.isc2.org/Insights/2026/09/research-india-cybersecurity-workforce-reaches-a-turning-point-skills-ai",
+        "org": "ISC2",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): networks and cybersecurity is among the three fastest-growing skills, and security management specialists are among India's projected fastest-growing roles.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    }
+   ],
+   "sources": [
+    {
+     "t": "Web Security Academy",
+     "url": "https://portswigger.net/web-security",
+     "org": "PortSwigger",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "2026 ISC2 Cybersecurity Workforce Study",
+     "url": "https://www.isc2.org/insights/2026/12/2026-isc2-cybersecurity-workforce-study",
+     "org": "ISC2",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "India's Cybersecurity Workforce (2025 study)",
+     "url": "https://www.isc2.org/Insights/2026/09/research-india-cybersecurity-workforce-reaches-a-turning-point-skills-ai",
+     "org": "ISC2",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "OWASP Top 10:2025",
+     "url": "https://top10.owasp.org/2025/",
+     "org": "OWASP",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "The Future of Jobs Report 2025",
+     "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+     "org": "World Economic Forum",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "CS2023 Knowledge Areas",
+     "url": "https://csed.acm.org/knowledge-areas/",
+     "org": "ACM / IEEE-CS / AAAI",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "career",
+   "n": "Career: placements, internships, earning",
+   "cs2023": [],
+   "what": "Getting internships and jobs in India, higher study through GATE, and earning during college.",
+   "paths": [
+    {
+     "id": "intern",
+     "n": "Internships",
+     "for": "Pre-final-year summer internship, possibly leading to a pre-placement offer.",
+     "steps": [
+      {
+       "n": "Foundations by second year",
+       "what": "DSA, one language, core subjects.",
+       "why": "Screening tests assume them.",
+       "how": "Done: timed medium problems solved comfortably.",
+       "days": 90,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Strivers A2Z-DSA Course | DSA Playlist | Placements (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0oF6QL8m22w1hIDC1vJ_BHz"
+        }
+       ]
+      },
+      {
+       "n": "Two real projects",
+       "what": "Deployed or used work.",
+       "why": "Gives interviews substance.",
+       "how": "Done: both live with READMEs.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Git and GitHub for Beginners - Crash Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=RGOj5yH7evk"
+        }
+       ]
+      },
+      {
+       "n": "One-page resume",
+       "what": "Evidence and results, no filler.",
+       "why": "Used for shortlisting.",
+       "how": "Done: reviewed by two people.",
+       "days": 3,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Write an Incredible Resume: 5 Golden Rules! (Jeff Su)",
+         "url": "https://www.youtube.com/watch?v=Tt08KmFfIYQ"
+        }
+       ]
+      },
+      {
+       "n": "Apply on campus and off campus",
+       "what": "Placement-cell portal plus company career pages.",
+       "why": "Campus drives are not guaranteed.",
+       "how": "Keep a tracker. Done: every target's open date recorded and applied in its first week.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Placement Series (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0p4ozDR_kJJkONnb1wdx2Ma"
+        }
+       ]
+      },
+      {
+       "n": "Tests and interviews",
+       "what": "Mock tests and interviews.",
+       "why": "Decides the offer.",
+       "how": "Done: 5 mocks completed with feedback applied.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Placement Series (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0p4ozDR_kJJkONnb1wdx2Ma"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "IIT Madras runs summer internships (8-12 weeks) for pre-final-year students, with company registration from June and Phase 1 interviews from August. Other colleges differ; ask your placement cell.",
+      "sources": [
+       {
+        "t": "Recruiters' Guidelines, Internships 2026-27",
+        "url": "https://internship.iitm.ac.in/downloads/Recruiters_Guide_and_Policies_Internships_2026_27.pdf",
+        "org": "IIT Madras Placement & Internship Cell",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "Examples checked for 2027: Goldman Sachs India's Summer Analyst applications opened 1 July (for 2028 graduates, 8-10 weeks); Optiver takes India-based applicants through the July/August placement-office season. IIT Madras is starting six-month sixth-semester internships from January 2027.",
+      "sources": [
+       {
+        "t": "Goldman Sachs India 2027 Summer Analyst Program",
+        "url": "https://www.goldmansachs.com/careers/students/programs-and-internships/india/summer-analyst-program",
+        "org": "Goldman Sachs",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Optiver Software Engineer Internship (2027 Start), Amsterdam",
+        "url": "https://www.optiver.com/join-us/jobs/technology/amsterdam/software-engineer-internship-2027-start/",
+        "org": "Optiver",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "IIT Madras launches six-month internships for B.Tech students",
+        "url": "https://www.iitm.ac.in/happenings/press-releases-and-coverages/iit-madras-launches-six-month-internships-btech-students",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast signals: entry-level developer hiring is under pressure (in the US, employment of software developers aged 22-25 had fallen close to 20% from its 2022 peak by September 2025), and employers in India plan more skills-based hiring (30% expect to remove degree requirements, WEF).",
+      "sources": [
+       {
+        "t": "AI Index 2026, Chapter 4: Economy",
+        "url": "https://hai.stanford.edu/assets/files/ai_index_report_2026_chapter_4_economy.pdf",
+        "org": "Stanford HAI",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "placement",
+     "n": "Final-year placements",
+     "for": "Full-time software, data and analyst roles.",
+     "steps": [
+      {
+       "n": "Core CS revision",
+       "what": "OS, networks, databases, OOP.",
+       "why": "Asked in technical rounds.",
+       "how": "Done: a one-page summary per subject in your own words.",
+       "days": 40,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Introduction to Operating Systems | IIT Madras (NPTEL-NOC IITM)",
+         "url": "https://www.youtube.com/playlist?list=PLyqSpQzTE6M9SYI5RqwFYtFYab94gJpWk"
+        },
+        {
+         "t": "Computer Networks and Internet Protocol (NPTEL IIT Kharagpur)",
+         "url": "https://www.youtube.com/playlist?list=PLbRMhDVUMngf-peFloB7kyiA40EptH1up"
+        }
+       ]
+      },
+      {
+       "n": "DSA upkeep",
+       "what": "Revisit patterns and timed sets.",
+       "why": "Online tests screen first.",
+       "how": "Done: two timed sets a week.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Strivers A2Z-DSA Course | DSA Playlist | Placements (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0oF6QL8m22w1hIDC1vJ_BHz"
+        }
+       ]
+      },
+      {
+       "n": "System design and project defence",
+       "what": "Explain your own design choices.",
+       "why": "Interviewers probe projects.",
+       "how": "Done: a 5-minute explanation and answers to why.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "System Design for Beginners Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=m8Icp_Cid5o"
+        }
+       ]
+      },
+      {
+       "n": "Applications and interviews",
+       "what": "Campus plus off-campus.",
+       "why": "More than one route lowers risk.",
+       "how": "Done: tracker kept and each interview reviewed the same day.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Placement Series (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0p4ozDR_kJJkONnb1wdx2Ma"
+        },
+        {
+         "t": "Write an Incredible Resume: 5 Golden Rules! (Jeff Su)",
+         "url": "https://www.youtube.com/watch?v=Tt08KmFfIYQ"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "India's tech sector was projected to employ about 6 million directly in FY26, a net addition of 135,000 (up 2.3%), so growth is modest and preparation matters.",
+      "sources": [
+       {
+        "t": "Technology Sector in India: Strategic Review 2026",
+        "url": "https://nasscom.in/knowledge-center/publications/technology-sector-india-strategic-review-2026",
+        "org": "nasscom",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast (WEF, 2025-2030): software and applications developers are among the fastest-growing roles, and about 39% of workers' existing skills are expected to change or become outdated.",
+      "sources": [
+       {
+        "t": "The Future of Jobs Report 2025",
+        "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+        "org": "World Economic Forum",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "earn",
+     "n": "Earning during college",
+     "for": "Income from freelancing and paid programmes.",
+     "steps": [
+      {
+       "n": "One sellable skill",
+       "what": "For example websites, automation or data cleanup.",
+       "why": "Clients buy outcomes.",
+       "how": "Done: two sample pieces a stranger can view.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "CS50's Web Programming with Python and JavaScript (CS50W) 2020 (CS50)",
+         "url": "https://www.youtube.com/playlist?list=PLhQjrBD2T380xvFSUmToMMzERZ3qB5Ueu"
+        },
+        {
+         "t": "Data Analysis with Python - Full Course for Beginners (Numpy, Pandas, Matplotlib, Seaborn) (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=r-uOLxNrNk8"
+        }
+       ]
+      },
+      {
+       "n": "Portfolio and offer",
+       "what": "A clear service with price and timeline.",
+       "why": "Makes it easy to say yes.",
+       "how": "Done: one page describing the service.",
+       "days": 5,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Write an Incredible Resume: 5 Golden Rules! (Jeff Su)",
+         "url": "https://www.youtube.com/watch?v=Tt08KmFfIYQ"
+        }
+       ]
+      },
+      {
+       "n": "Check the rules",
+       "what": "Platform age limits, college rules, payments and tax.",
+       "why": "Avoids bans and disputes. Upwork requires 18 or the age of majority, whichever is older.",
+       "how": "Done: rules read before creating any account.",
+       "days": 2,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "How I use LLMs (Andrej Karpathy)",
+         "url": "https://www.youtube.com/watch?v=EWvNQjAaOHw"
+        }
+       ]
+      },
+      {
+       "n": "First small clients",
+       "what": "People you know, then platforms.",
+       "why": "Reviews and referrals bring the next job.",
+       "how": "Done: one paid job delivered with written scope.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "React Course - Beginner's Tutorial for React JavaScript Library [2022] (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=bMknfKXIFA8"
+        }
+       ]
+      },
+      {
+       "n": "Paid programmes",
+       "what": "GSoC, LFX, MLH.",
+       "why": "Stipends plus proof of skill.",
+       "how": "Done: applied to one that fits your dates.",
+       "days": 30,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "An introduction to Google Summer of Code (Google for Developers)",
+         "url": "https://www.youtube.com/watch?v=Wxjxwx7mqaI"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "Upwork's minimum age is 18 or the local age of majority, whichever is older. GSoC and LFX stipends depend on country and on passing evaluations.",
+      "sources": [
+       {
+        "t": "Upwork help: age requirement",
+        "url": "https://support.upwork.com/hc/en-us/articles/211067778",
+        "org": "Upwork",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Contributor Stipends for 2027",
+        "url": "https://developers.google.com/open-source/gsoc/help/student-stipends",
+        "org": "Google",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "LFX Mentorship Docs: Stipends",
+        "url": "https://mentorship.linuxfoundation.org/docs/stipends",
+        "org": "Linux Foundation",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": {
+      "text": "Forecast signal: in Stack Overflow's 2026 survey the share working as an organisation of one rose from 4% to 10%; this is about professionals, not students, and is not a promise of freelance demand.",
+      "sources": [
+       {
+        "t": "2026 Developer Survey results",
+        "url": "https://stackoverflow.blog/2026/10/06/the-results-of-the-2026-developer-survey-are-here/",
+        "org": "Stack Overflow",
+        "checked": "2027-01-01"
+       }
+      ]
+     }
+    },
+    {
+     "id": "gate",
+     "n": "GATE (CS and DA)",
+     "for": "M.Tech and direct PhD admission; some public-sector recruitment.",
+     "steps": [
+      {
+       "n": "Check eligibility and syllabus",
+       "what": "Third year or higher, or graduated; choose CS or DA.",
+       "why": "Syllabi were revised for 2027.",
+       "how": "Done: syllabus printed and weak topics marked.",
+       "days": 2,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.042J Mathematics for Computer Science, Fall 2010 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLB7540DEDD482705B"
+        }
+       ]
+      },
+      {
+       "n": "Maths and aptitude",
+       "what": "Discrete maths, linear algebra, probability.",
+       "why": "Shared base of CS and DA.",
+       "how": "Done: topic tests above your target.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.042J Mathematics for Computer Science, Fall 2010 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLB7540DEDD482705B"
+        },
+        {
+         "t": "Statistics 110: Probability (Harvard University)",
+         "url": "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        }
+       ]
+      },
+      {
+       "n": "Core subjects",
+       "what": "Algorithms, OS, networks, databases, or DA topics.",
+       "why": "Most of the marks.",
+       "how": "Done: notes and topic tests for each subject.",
+       "days": 150,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Introduction to Operating Systems | IIT Madras (NPTEL-NOC IITM)",
+         "url": "https://www.youtube.com/playlist?list=PLyqSpQzTE6M9SYI5RqwFYtFYab94gJpWk"
+        },
+        {
+         "t": "Machine Learning (StatQuest with Josh Starmer)",
+         "url": "https://www.youtube.com/playlist?list=PLblh5JKOoLUICTaGLRoHQDuF_7q2GfuJF"
+        }
+       ]
+      },
+      {
+       "n": "Previous papers and mocks",
+       "what": "Timed full papers.",
+       "why": "Builds accuracy under time.",
+       "how": "Done: 10 timed papers analysed.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Computer Networks and Internet Protocol (NPTEL IIT Kharagpur)",
+         "url": "https://www.youtube.com/playlist?list=PLbRMhDVUMngf-peFloB7kyiA40EptH1up"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "GATE scores are used for master's and direct doctoral admission; direct PhD financial assistance is listed as Rs 37,000 a month for two years and Rs 42,000 for years three to five.",
+      "sources": [
+       {
+        "t": "GATE 2027 Opportunities",
+        "url": "https://gate2027.iitm.ac.in/opportunities",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "GATE 2027 (IIT Madras) has tentative dates on 6-7, 13-14 and 20-21 February 2027 (CS on 6-7, DA on 14). Its registration has closed, so a student starting now should target GATE 2028. Students in the third year or higher are eligible.",
+      "sources": [
+       {
+        "t": "GATE 2027 Paper Schedule",
+        "url": "https://gate2027.iitm.ac.in/examination_schedule",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "GATE 2027 Eligibility Criteria",
+        "url": "https://gate2027.iitm.ac.in/eligibility_criteria",
+        "org": "IIT Madras",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": null
+    }
+   ],
+   "sources": [
+    {
+     "t": "Recruiters' Guidelines, Internships 2026-27",
+     "url": "https://internship.iitm.ac.in/downloads/Recruiters_Guide_and_Policies_Internships_2026_27.pdf",
+     "org": "IIT Madras Placement & Internship Cell",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Goldman Sachs India 2027 Summer Analyst Program",
+     "url": "https://www.goldmansachs.com/careers/students/programs-and-internships/india/summer-analyst-program",
+     "org": "Goldman Sachs",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Optiver Software Engineer Internship (2027 Start), Amsterdam",
+     "url": "https://www.optiver.com/join-us/jobs/technology/amsterdam/software-engineer-internship-2027-start/",
+     "org": "Optiver",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "IIT Madras launches six-month internships for B.Tech students",
+     "url": "https://www.iitm.ac.in/happenings/press-releases-and-coverages/iit-madras-launches-six-month-internships-btech-students",
+     "org": "IIT Madras",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "AI Index 2026, Chapter 4: Economy",
+     "url": "https://hai.stanford.edu/assets/files/ai_index_report_2026_chapter_4_economy.pdf",
+     "org": "Stanford HAI",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "The Future of Jobs Report 2025",
+     "url": "https://reports.weforum.org/docs/WEF_Future_of_Jobs_Report_2025.pdf",
+     "org": "World Economic Forum",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Technology Sector in India: Strategic Review 2026",
+     "url": "https://nasscom.in/knowledge-center/publications/technology-sector-india-strategic-review-2026",
+     "org": "nasscom",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Upwork help: age requirement",
+     "url": "https://support.upwork.com/hc/en-us/articles/211067778",
+     "org": "Upwork",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Contributor Stipends for 2027",
+     "url": "https://developers.google.com/open-source/gsoc/help/student-stipends",
+     "org": "Google",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "LFX Mentorship Docs: Stipends",
+     "url": "https://mentorship.linuxfoundation.org/docs/stipends",
+     "org": "Linux Foundation",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "2026 Developer Survey results",
+     "url": "https://stackoverflow.blog/2026/10/06/the-results-of-the-2026-developer-survey-are-here/",
+     "org": "Stack Overflow",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "GATE 2027 Opportunities",
+     "url": "https://gate2027.iitm.ac.in/opportunities",
+     "org": "IIT Madras",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "GATE 2027 Paper Schedule",
+     "url": "https://gate2027.iitm.ac.in/examination_schedule",
+     "org": "IIT Madras",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "GATE 2027 Eligibility Criteria",
+     "url": "https://gate2027.iitm.ac.in/eligibility_criteria",
+     "org": "IIT Madras",
+     "checked": "2027-01-01"
+    }
+   ]
+  },
+  {
+   "id": "quant",
+   "n": "Quant and finance technology",
+   "cs2023": [],
+   "what": "Software, research and trading roles at trading firms and banks.",
+   "paths": [
+    {
+     "id": "dev",
+     "n": "Quant and trading-system developer",
+     "for": "Software roles at trading firms and bank engineering divisions.",
+     "steps": [
+      {
+       "n": "C++ or Python, deeply",
+       "what": "Performance, memory, concurrency.",
+       "why": "Trading systems are performance sensitive.",
+       "how": "Done: profile and speed up your own program.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Strivers A2Z-DSA Course | DSA Playlist | Placements (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0oF6QL8m22w1hIDC1vJ_BHz"
+        }
+       ]
+      },
+      {
+       "n": "DSA to a high level",
+       "what": "Algorithms and contests.",
+       "why": "Online tests are demanding.",
+       "how": "Done: consistent medium problems and regular contests.",
+       "days": 90,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 6.006 Introduction to Algorithms, Spring 2020 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP63EdVPNLG3ToM6LaEUuStEY"
+        },
+        {
+         "t": "Graph Series by Striver | C++ | Java | Interview Centric | Algorithms | Problems (take U forward)",
+         "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0oE3gA41TKO2H5bHpPd7fzn"
+        }
+       ]
+      },
+      {
+       "n": "Systems and networks",
+       "what": "OS, computer architecture, networking.",
+       "why": "Optiver asks for a strong grasp of computer architecture and system operations.",
+       "how": "Done: build an order-matching engine with tests and latency numbers.",
+       "days": 60,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Introduction to Operating Systems | IIT Madras (NPTEL-NOC IITM)",
+         "url": "https://www.youtube.com/playlist?list=PLyqSpQzTE6M9SYI5RqwFYtFYab94gJpWk"
+        },
+        {
+         "t": "Computer Networks and Internet Protocol (NPTEL IIT Kharagpur)",
+         "url": "https://www.youtube.com/playlist?list=PLbRMhDVUMngf-peFloB7kyiA40EptH1up"
+        }
+       ]
+      },
+      {
+       "n": "Markets basics",
+       "what": "Instruments, order books.",
+       "why": "Lets you talk with traders.",
+       "how": "Done: explain bid, ask and market making.",
+       "days": 14,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 15.401 Finance Theory I, Fall 2008 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP63B2lDhyKOsImI7FjCf6eDW"
+        }
+       ]
+      },
+      {
+       "n": "Apply in season",
+       "what": "Campus July/August drive or off-cycle programmes.",
+       "why": "Windows are short.",
+       "how": "Done: applications tracked.",
+       "days": 14,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Write an Incredible Resume: 5 Golden Rules! (Jeff Su)",
+         "url": "https://www.youtube.com/watch?v=Tt08KmFfIYQ"
+        }
+       ]
+      }
+     ],
+     "proven": null,
+     "now": {
+      "text": "Optiver's 2027 software internship asks for penultimate-year CS students graduating in 2028 with C++, Python or Java; India-based applicants enter through the July/August placement season. Goldman Sachs India opened its 2027 summer analyst applications on 1 July 2026.",
+      "sources": [
+       {
+        "t": "Optiver Software Engineer Internship (2027 Start), Amsterdam",
+        "url": "https://www.optiver.com/join-us/jobs/technology/amsterdam/software-engineer-internship-2027-start/",
+        "org": "Optiver",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Goldman Sachs India 2027 Summer Analyst Program",
+        "url": "https://www.goldmansachs.com/careers/students/programs-and-internships/india/summer-analyst-program",
+        "org": "Goldman Sachs",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": null
+    },
+    {
+     "id": "research",
+     "n": "Quant research and trading",
+     "for": "Quant researcher and trader roles; WorldQuant BRAIN consultancy.",
+     "steps": [
+      {
+       "n": "Probability",
+       "what": "Conditional probability, expectation, games.",
+       "why": "The centre of quant interviews.",
+       "how": "Done: solve puzzle sets and explain aloud.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Statistics 110: Probability (Harvard University)",
+         "url": "https://www.youtube.com/playlist?list=PL2SOU6wwxB0uwwH80KTQ6ht66KWxbzTIo"
+        }
+       ]
+      },
+      {
+       "n": "Statistics and linear algebra",
+       "what": "Regression, inference, matrices.",
+       "why": "Used to test signals.",
+       "how": "Done: a regression study with out-of-sample check.",
+       "days": 35,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Statistics Fundamentals (StatQuest with Josh Starmer)",
+         "url": "https://www.youtube.com/playlist?list=PLblh5JKOoLUK0FLuzwntyYI10UQFUhsY9"
+        },
+        {
+         "t": "Essence of linear algebra (3Blue1Brown)",
+         "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+        }
+       ]
+      },
+      {
+       "n": "Finance and maths of finance",
+       "what": "Returns, risk, pricing.",
+       "why": "Domain knowledge.",
+       "how": "Done: problem sets from the course.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "MIT 15.401 Finance Theory I, Fall 2008 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP63B2lDhyKOsImI7FjCf6eDW"
+        },
+        {
+         "t": "MIT 18.642 Topics in Mathematics with Applications in Finance, Fall 2024 (MIT OpenCourseWare)",
+         "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP601Q2jo-J_3raNCMMs6Jves"
+        }
+       ]
+      },
+      {
+       "n": "Alpha research practice",
+       "what": "Build and test signals on BRAIN.",
+       "why": "Real research with feedback.",
+       "how": "Done: one alpha that meets submission criteria, with overfitting checks.",
+       "days": 45,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "Learn2Quant (WorldQuant)",
+         "url": "https://www.youtube.com/playlist?list=PLmpIWlqVqfbeQeWM8_0yBgIOGZguQYdXo"
+        },
+        {
+         "t": "Algorithmic Trading Using Python - Full Course (freeCodeCamp.org)",
+         "url": "https://www.youtube.com/watch?v=xfzGZB4HhEE"
+        }
+       ]
+      },
+      {
+       "n": "Mock interviews",
+       "what": "Mental maths and market-making games.",
+       "why": "Interview format differs from software.",
+       "how": "Done: 5 mock sessions.",
+       "days": 15,
+       "days_note": "estimate at about 1-2 h/day",
+       "videos": [
+        {
+         "t": "A Jane Street Trading Mock Interview with Graham and Andrea (Jane Street)",
+         "url": "https://www.youtube.com/watch?v=NT_I1MjckaU"
+        }
+       ]
+      }
+     ],
+     "proven": {
+      "text": "WorldQuant BRAIN describes its route: sign up, learn, submit alphas, and a consultant invitation may follow on reaching gold and 10,000 points. Pay is merit based and not guaranteed.",
+      "sources": [
+       {
+        "t": "WorldQuant BRAIN Research Consultant Program",
+        "url": "https://worldquantbrain.com/consultant",
+        "org": "WorldQuant",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "now": {
+      "text": "The BRAIN Research Consultant programme is listed as available in India. Optiver also runs short insight programmes such as FutureFocus: Quants (Amsterdam, for 2029 graduates).",
+      "sources": [
+       {
+        "t": "WorldQuant BRAIN Research Consultant Program",
+        "url": "https://worldquantbrain.com/consultant",
+        "org": "WorldQuant",
+        "checked": "2027-01-01"
+       },
+       {
+        "t": "Optiver FutureFocus: Quants 2027",
+        "url": "https://www.optiver.com/join-us/jobs/trading/amsterdam/futurefocus-quants-2027/",
+        "org": "Optiver",
+        "checked": "2027-01-01"
+       }
+      ]
+     },
+     "ahead": null
+    }
+   ],
+   "sources": [
+    {
+     "t": "Optiver Software Engineer Internship (2027 Start), Amsterdam",
+     "url": "https://www.optiver.com/join-us/jobs/technology/amsterdam/software-engineer-internship-2027-start/",
+     "org": "Optiver",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Goldman Sachs India 2027 Summer Analyst Program",
+     "url": "https://www.goldmansachs.com/careers/students/programs-and-internships/india/summer-analyst-program",
+     "org": "Goldman Sachs",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "WorldQuant BRAIN Research Consultant Program",
+     "url": "https://worldquantbrain.com/consultant",
+     "org": "WorldQuant",
+     "checked": "2027-01-01"
+    },
+    {
+     "t": "Optiver FutureFocus: Quants 2027",
+     "url": "https://www.optiver.com/join-us/jobs/trading/amsterdam/futurefocus-quants-2027/",
+     "org": "Optiver",
+     "checked": "2027-01-01"
+    }
+   ]
+  }
+ ]
+}

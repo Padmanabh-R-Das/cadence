@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "catalog": "node scripts/catalog-index.mjs",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-cadence",
