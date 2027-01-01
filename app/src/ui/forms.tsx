@@ -435,6 +435,25 @@ function AddForm() {
           )}
         </div>
       )}
+      {p.kind === 'task' && !p.rep && !p.pin && p.d && (
+        <div class="field">
+          <span>What kind of date</span>
+          <Chips
+            label="What kind of date"
+            options={[
+              [0, 'A real deadline'],
+              [1, 'My own target'],
+            ]}
+            value={p.own ? 1 : 0}
+            onPick={(v: number) => set({ own: !!v })}
+          />
+          <small class="soft">
+            {p.own
+              ? "If it doesn't fit, Cadence moves it later and tells you. It never moves a real deadline."
+              : "Cadence never moves it. If it doesn't fit, it tells you what to change."}
+          </small>
+        </div>
+      )}
       {p.rep && (
         <div class="field">
           <span>Every week on</span>

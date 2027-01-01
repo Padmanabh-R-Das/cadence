@@ -455,12 +455,13 @@ export function addParsed(p: Parsed) {
         m: p.m || 45,
         // "call home at 8" is done on that day, "submit the record by Friday" is due on it
         due: p.rep || p.pin ? null : p.d,
+        own: !p.rep && !p.pin && p.d && p.own ? 1 : null,
         dt: p.rep || p.pin ? null : p.a,
         pd: p.pin ? p.d : null,
         rep: p.rep,
         pt: p.rep || p.pin ? p.a : null,
       }),
     ],
-    p.d ? `Added ${p.n}, ${p.pin ? '' : 'due '}${near(d, today.value)}` : `Added ${p.n}`,
+    p.d ? `Added ${p.n}, ${p.pin ? '' : p.own ? 'aimed for ' : 'due '}${near(d, today.value)}` : `Added ${p.n}`,
   );
 }

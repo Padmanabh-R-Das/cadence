@@ -20,6 +20,8 @@ export interface Parsed {
   rep: number[] | null;
   /** a task that is done at that time ("call home at 8"), not one that is due then */
   pin?: boolean;
+  /** the due date is only the student's own target, which the plan may move (B4) */
+  own?: boolean;
   sure: boolean;
 }
 

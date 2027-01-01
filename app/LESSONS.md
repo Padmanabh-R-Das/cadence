@@ -287,3 +287,9 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Phase 5, by hand or by AI:** a star's panel has an Area row; picking one sets it ("Set by you"), and "Let Cadence read it" gives it back to its words. An AI can send `star_area`, or an `area` on a road's step; the plan it reads lists the star map's steps with their areas.
 - **Where:** `src/model/parts/domains.ts` (`areaOk`, `areasFor`, `sectors`, `first` steps), `starsOf` in `stars.ts` (reads `area`), `AreaOf`, `FirstSteps` and `AreaRing` in `src/ui/roadmap-map.tsx`, `star_area` in `src/model/ops.ts`.
 - **A bug found on the way:** on a phone the chips wrapped their names onto three lines and the row grew wider than the screen, because a grid child's minimum width is its content. `min-width: 0` on the row and `flex: none` on each chip fixed it.
+
+## 38. "My own target" was only in the task's own sheet
+
+- **What was wrong:** the live check of B4 on the test account found that the Add box, where most tasks are born, never asked what kind of date it was. Only the sheet of an existing task had the chips, so a student had to add a task and then open it again.
+- **Fix:** the Add box shows "What kind of date" (A real deadline / My own target) once a task has a due date, with the same line on what each means. The toast says "aimed for" a target and "due" a deadline. `own` travels in `Parsed` to `addParsed`.
+- **Why the tests missed it:** the B4 tests checked the planner and the task sheet, not the way a student first adds a task. Check the first path a person takes, not only the one the code was written for.
