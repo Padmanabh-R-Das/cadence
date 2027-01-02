@@ -595,7 +595,6 @@ export function StarMap({ zoom, whole }: { zoom?: number; whole?: () => void }) 
           )}
         </Head>
       )}
-      <CheckCard />
       {!all.length && !zoom ? (
         <p class="none">Your map begins with one goal.</p>
       ) : none ? (
@@ -619,6 +618,8 @@ export function StarMap({ zoom, whole }: { zoom?: number; whole?: () => void }) 
           {!phone && own > 0 && <em>{lit} of {own} stars lit</em>}
         </p>
       )}
+      {/* the checks come under the sky, so the map is the first thing seen */}
+      <CheckCard />
       {phone && !none && all.length > 0 && (
         <div class="rl-all">
           {l.map((b) => ({ ...b, all: keep ? b.all.filter((x) => keep.has(x.id)) : b.all, lines: keep ? b.lines.map((y) => ({ ...y, l: y.l.filter((x) => keep.has(x.id)) })).filter((y) => y.l.length) : b.lines })).filter((b) => !keep || b.all.length).map((b) => <Rail key={b.id} b={b} c={hue(b.id)} pick={pickP} at={at?.id || ''} />)}

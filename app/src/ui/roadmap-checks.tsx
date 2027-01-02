@@ -1,4 +1,4 @@
-// Checks on the roads: the card above the star map and the timeline, what a goal's panel says, and the fix behind each button. The rules are in
+// Checks on the roads: the card under the star map and the timeline, what a goal's panel says, and the fix behind each button. The rules are in
 // model/parts/verdicts.ts and pace.ts; nothing changes until the student taps.
 import { useEffect } from 'preact/hooks';
 import { loadCatalog } from '../content/catalog';

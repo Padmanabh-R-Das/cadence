@@ -701,3 +701,9 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `app/public/manifest.webmanifest`.
 - **Why:** in an installed web app on Android, Chrome paints the system bar under the page from the manifest's one `theme_color`, which was the light paper colour, so a dark Cadence had a light strip under its tabs. A page can't reach that bar at run time (the `theme-color` meta tag only colours the top bar). `color_scheme_dark` (in the manifest standard since April 2026) lets a browser that supports it use the dark colour when the phone is in dark mode.
 - **Try it:** put the phone in dark mode, open the installed Cadence a day later (Chrome updates an installed app's manifest on its own schedule) and look under the tabs.
+
+## 98. The map comes before the notes about it
+- **What changed:** "Check on your roads" now stands under the star map and the timeline instead of above them.
+- **Where:** `StarMap` in `app/src/ui/roadmap-map.tsx`.
+- **Why:** with two or three checks the card pushed the sky below the fold, so the first look at the Roadmap was a list of warnings, not the map. Everything in the card is the same, only lower.
+- **Try it:** open the Roadmap on a laptop with three goals. What is the first thing you see, and is it the thing the page is named for?
