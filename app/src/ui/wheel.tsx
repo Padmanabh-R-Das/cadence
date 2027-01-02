@@ -282,7 +282,7 @@ export function Wheel({ size, band }: { size: number; band: number }) {
   const clearWords = (m: number) => {
     const el = box.current;
     if (!el || per === 4) return;
-    const words = [...(el.closest('.stage')?.querySelectorAll('.centre .when, .centre h2 button, .centre h2:not(:has(button))') || [])].map((w) => {
+    const words = [...(el.closest('.stage')?.querySelectorAll('.centre .when, .centre h2 button, .centre h2:not(:has(button)), .centre .cd-face') || [])].map((w) => {
         const r = document.createRange();
         r.selectNodeContents(w);
         return r.getBoundingClientRect();

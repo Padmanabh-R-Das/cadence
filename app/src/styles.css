@@ -311,6 +311,16 @@ body.float { background: var(--card); margin: 0; overflow: hidden; } .mini.out {
 .dl.lit { background: var(--now-low); box-shadow: inset 0 0 0 2px var(--sun); }
 .sky-was { position: absolute; inset: 0; opacity: 0; animation: sky-was .35s linear; } @keyframes sky-was { from { opacity: 1; } }
 @media (forced-colors: active) { .dl.lit { outline: 2px solid Highlight; outline-offset: -2px; } }
+.close-day { display: grid; justify-items: center; gap: 8px; }
+.cd-face { position: relative; border-radius: 50%; background: var(--face, var(--card)); }
+.cd-face svg { display: block; }
+.cd-face p { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.cd-face b { font: 600 var(--t7)/1.1 var(--serif); }
+.cd-face small { font-size: var(--t2); color: var(--soft); }
+.cd-said { font-size: var(--t3); color: var(--soft); }
+.cd-next { max-width: 26em; line-height: 1.4; text-wrap: balance; }
+.close-day .row.go { margin-top: 2px; }
+@media (forced-colors: active) { .cd-face { forced-color-adjust: none; background: var(--card); border: 2px solid; } .cd-face p { color: var(--text); } }
 .tour-dots { display: flex; gap: 6px; } .tour-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--rim); transition: width .2s; } .tour-dots i.at { width: 22px; background: var(--sun); }
 
 /* showing the work */

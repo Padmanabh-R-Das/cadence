@@ -13,7 +13,8 @@ import type { Word } from '../model/show';
 import { Book, opened } from './book';
 import { PageSwitch, partOf, phone } from './phone';
 import { begin, close, goOn, large, restOf, stepsOf } from './live';
-import { backToNow, blocks, colourOf, preview } from './wheel';
+import { backToNow, blocks, colourOf, preview, turn } from './wheel';
+import { dayClose } from '../model/close';
 import { effect } from '@preact/signals';
 import { DESK, view } from './size';
 import { SettleRow } from './settle';
@@ -481,7 +482,9 @@ export function HourList() {
     d = p.days[0],
     open = d.rows.filter((r) => r.type === 'session' && !r.done),
     next = p.days.slice(1).find((x) => x.rows.some((r) => r.type === 'session')),
-    first = next?.rows.find((r) => r.type === 'session');
+    first = next?.rows.find((r) => r.type === 'session'),
+    // when the wheel already holds the day's close, the list does not say it again
+    closed = !!dayClose(world.value, p.today, minute.value, d.rows, !!d.off) && !running.value && !turn.value;
   if (d.off)
     return (
       <div class="stack">
@@ -498,10 +501,10 @@ export function HourList() {
           <Line key={r.key + r.a} r={r} now={r === open[0]} />
         ))}
       </ol>
-      {!d.rows.length && (
+      {!d.rows.length && !closed && (
         <p class="none">{world.value.subs.length ? 'Nothing left for today.' : 'Today is empty. Add a subject in Subjects, or anything with Add.'}</p>
       )}
-      {!open.length && first && next && (
+      {!closed && !open.length && first && next && (
         <p class="none">
           {/* past midnight the next day is already here: its time says it, not "tomorrow" */}
           {near(next.d, p.today) !== 'tomorrow' ? near(next.d, p.today) : minute.value >= 1440 ? 'The next block' : 'Tomorrow'} opens with {first.n},{' '}

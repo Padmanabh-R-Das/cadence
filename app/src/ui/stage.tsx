@@ -11,6 +11,9 @@ import { knows, atTop, backToNow, dayWord, DAY, Labels, top, turn, turnBy, Wheel
 import { DayPanel, notToday, openRow } from './today';
 import { offerTour } from './tour';
 import { Hint } from './hint';
+import { Close } from './dayclose';
+import { dayClose } from '../model/close';
+import { world } from '../data/store';
 
 const part = (m: number) =>
   m < 300 ? 'night' : m < 720 ? 'morning' : m < 1020 ? 'afternoon' : m < 1260 ? 'evening' : 'night';
@@ -159,7 +162,7 @@ export function Stage() {
             />
           )}
           <div class="mids">
-            <Centre pad={desk ? 0 : topY + band * (short ? 2.5 : phone ? 3.4 : 2.85)} phone={phone} short={short} />
+            <Centre pad={desk ? 0 : topY + band * (short ? 2.5 : phone ? 3.4 : 2.85)} phone={phone} short={short} rings={short ? 136 : phone ? 196 : desk ? Math.min(220, tall - 330) : 220} />
           </div>
           {desk && <DayPanel />}
         </>
@@ -190,7 +193,7 @@ export function Stage() {
   );
 }
 
-function Centre({ pad, phone, short }: { pad: number; phone: boolean; short: boolean }) {
+function Centre({ pad, phone, short, rings }: { pad: number; phone: boolean; short: boolean; rings: number }) {
   const t = turn.value,
     m = top.value,
     x = atTop(),
@@ -229,6 +232,14 @@ function Centre({ pad, phone, short }: { pad: number; phone: boolean; short: boo
           : `${x.day === 0 && x.r.a <= minute.value && minute.value < x.r.b ? 'Now' : 'Next'}, ${clock(r!.a)} to ${clock(r!.b)}`
         : `${dayWord(m)}, ${clock(((m % DAY) + DAY) % DAY)}`;
   const inside = x && (here || (x.a <= m && m < x.b));
+  // the day is over: the wheel holds what it became. Turned away from now, the middle reads the wheel again.
+  const over = here && !run ? dayClose(world.value, plan.value.today, minute.value, plan.value.days[0].rows, !!plan.value.days[0].off) : null;
+  if (over)
+    return (
+      <div class="centre closing" style={{ paddingTop: `${pad}px` }}>
+        <Close c={over} size={rings} />
+      </div>
+    );
   return (
     <div class="centre" style={{ paddingTop: `${pad}px` }}>
       <div class="turner">

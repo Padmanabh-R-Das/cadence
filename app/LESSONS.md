@@ -410,3 +410,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `preview` in `app/src/ui/wheel.tsx`, `sky.tsx`, `DayPanel` in `today.tsx`, numbers in `PERF.md`.
 - **Why a class, not a redraw:** the day list is many components. Switching one class from an `effect` costs almost nothing per step.
 - **Try it:** the preview is rounded to ten minutes. What does that save, and would you see the difference at five?
+
+## 56. The day's close
+
+- **What changed:** once the last block is over, or at night with nothing left, the middle of the wheel shows the day as the two rings of the clock (time worked, and one piece for each step of the work), what tomorrow opens with, and one button that turns the wheel there. Nothing is marked or scored. Turn the wheel and the middle reads it again.
+- **Where:** the rule in `app/src/model/close.ts` (tested in `tests/close.test.ts`), the screen in `app/src/ui/dayclose.tsx`, which reuses `Face` from `hour.tsx`.
+- **Why reuse the face:** the student already knows what the two rings mean from the hour, so the day needs no new explanation.
+- **Try it:** why does `dayClose` return nothing at noon on a day with no work and no blocks, but something at 10 in the evening?
