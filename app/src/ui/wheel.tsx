@@ -11,8 +11,12 @@ import type { Row } from '../model/planner';
 import { at, block, calm, softOf } from './round';
 import { ticking } from './sound';
 import { sideways } from './sideways';
+import { phone } from './phone';
+import { view } from './size';
 
 export const DAY = 1440;
+/** Minutes in one degree of the wheel. A phone sees less of the rim, so its hours stand closer: about five to each side. */
+const minsPerDeg = () => (phone.value ? 20 / 3 : 4);
 /** Minutes that the wheel is turned away from now. 0: it follows the time. */
 export const turn = signal(0);
 /** The five-minute step now at the top, counted from today 0:00. The words in the middle follow it. */
@@ -181,7 +185,12 @@ export function Wheel({ size, band }: { size: number; band: number }) {
   const g = useRef<SVGSVGElement>(null),
     box = useRef<HTMLDivElement>(null),
     c = size / 2,
-    R = c - band * 0.75;
+    R = c - band * 0.75,
+    per = minsPerDeg(),
+    // every hour has its number; on the narrowest phones every second one
+    step2 = phone.value && view.value.w < 360 ? 120 : 60,
+    // a short phone's words stand high: there the numbers sit close under the rim, above them
+    close = phone.value && view.value.h <= 700;
   void minute.value;
   void sample.value;
   const middle = Math.round(top.value / 60) * 60, // drawn anew only when an hour has passed under the top
@@ -193,8 +202,8 @@ export function Wheel({ size, band }: { size: number; band: number }) {
         .filter((x) => x.b > middle - 700 && x.a < middle + 700)
         .map((x) => {
           const pad = 0.16,
-            a = x.a / 4 + pad,
-            b = x.b / 4 - pad,
+            a = x.a / per + pad,
+            b = x.b / per - pad,
             busy = x.r.type === 'busy',
             at = !!cur && cur.a === x.a && cur.r.key === x.r.key && !busy,
             half = band * (busy ? 0.16 : at ? 0.5 : 0.36),
@@ -212,17 +221,18 @@ export function Wheel({ size, band }: { size: number; band: number }) {
             />
           );
         }),
-    [p, middle, size, band, world.value.subs, cur?.a, cur?.r.key],
+    [p, middle, size, band, per, world.value.subs, cur?.a, cur?.r.key],
   );
   const marks = useMemo(() => {
     const out = [],
       fs = Math.max(13, size / 92);
-    for (let m = middle - 720; m < middle + 720; m += 15) {
+    // a laptop marks the quarters; a phone, with its hours closer, the halves
+    for (let m = middle - 720; m < middle + 720; m += per > 4 ? 30 : 15) {
       const h = m % 60 === 0,
-        r1 = R - band * 0.95,
-        r0 = r1 - (h ? band * 0.32 : band * 0.16),
-        [x, y] = at(c, r1, m / 4),
-        [u, v] = at(c, r0, m / 4);
+        r1 = R - band * (close ? 0.56 : 0.95),
+        r0 = r1 - (h ? band * 0.32 : band * 0.16) * (close ? 0.5 : 1),
+        [x, y] = at(c, r1, m / per),
+        [u, v] = at(c, r0, m / per);
       out.push(
         <path
           key={m}
@@ -233,13 +243,17 @@ export function Wheel({ size, band }: { size: number; band: number }) {
           stroke-linecap="round"
         />,
       );
-      if (h)
+      if (m % step2 === 0)
         out.push(
           <text
             key={`t${m}`}
-            transform={`rotate(${m / 4} ${c} ${c})`}
+            data-m={m}
+            data-r={r0 - fs * (close ? 0.6 : 0.9)}
+            data-w={hourName(m / 60).length * fs * 0.3}
+            data-h={fs * 0.55}
+            transform={`rotate(${m / per} ${c} ${c})`}
             x={c}
-            y={c - r0 + fs * 1.25}
+            y={c - r0 + fs * (close ? 0.95 : 1.25)}
             text-anchor="middle"
             font-size={fs}
             font-weight="500"
@@ -250,10 +264,36 @@ export function Wheel({ size, band }: { size: number; band: number }) {
         );
     }
     return out;
-  }, [middle, size, band]);
+  }, [middle, size, band, per, step2, close]);
+  /** On a phone a number that would stand under the words of the middle steps aside. Its tick stays. */
+  const clearWords = (m: number) => {
+    const el = box.current;
+    if (!el || per === 4) return;
+    const words = [...(el.closest('.stage')?.querySelectorAll('.centre .when, .centre h2 button, .centre h2:not(:has(button))') || [])].map((w) => {
+        const r = document.createRange();
+        r.selectNodeContents(w);
+        return r.getBoundingClientRect();
+      }),
+      at = el.getBoundingClientRect(),
+      cx = at.left + at.width / 2,
+      cy = at.top + at.height / 2;
+    el.querySelectorAll<SVGTextElement>('text[data-m]').forEach((t) => {
+      const d = t.dataset,
+        a = ((Number(d.m) - m) / per) * (Math.PI / 180),
+        x = cx + Number(d.r) * Math.sin(a),
+        y = cy - Number(d.r) * Math.cos(a),
+        s = Math.abs(Math.sin(a)),
+        k = Math.abs(Math.cos(a)),
+        hw = k * Number(d.w) + s * Number(d.h),
+        hh = s * Number(d.w) + k * Number(d.h),
+        under = words.some((w) => x + hw > w.left - 3 && x - hw < w.right + 3 && y + hh > w.top - 2 && y - hh < w.bottom + 2);
+      t.style.opacity = under ? '0' : '';
+    });
+  };
   useEffect(() => {
     const f = (m: number) => {
-      if (g.current) g.current.style.transform = `rotate(${(-m / 4).toFixed(3)}deg)`;
+      clearWords(m);
+      if (g.current) g.current.style.transform = `rotate(${(-m / per).toFixed(3)}deg)`;
     };
     faces.add(f);
     f(now() + have);
@@ -261,7 +301,17 @@ export function Wheel({ size, band }: { size: number; band: number }) {
     return () => {
       faces.delete(f);
     };
-  }, [size]);
+  }, [size, per]);
+  // the words change after the wheel has moved, and arrive with a short motion of their own
+  useEffect(() => {
+    const again = () => clearWords(now() + have),
+      a = requestAnimationFrame(again),
+      b = setTimeout(again, 450);
+    return () => {
+      cancelAnimationFrame(a);
+      clearTimeout(b);
+    };
+  });
   useEffect(() => go(), [minute.value, sample.value]);
   // the hands: pointer, wheel, keys
   useEffect(() => {
@@ -281,7 +331,7 @@ export function Wheel({ size, band }: { size: number; band: number }) {
         dx = x - r.left - r.width / 2,
         dy = r.top + r.height / 2 - y;
       if (id !== -1 || Math.abs(Math.hypot(dx, dy) - R) > band * 0.6) return '';
-      const m = now() + have + ((Math.atan2(dx, dy) * 180) / Math.PI) * 4,
+      const m = now() + have + ((Math.atan2(dx, dy) * 180) / Math.PI) * per,
         b = blocks().find((k) => k.a <= m && m < k.b),
         time = (k: number) => clock(((Math.round(k) % DAY) + DAY) % DAY);
       return b
@@ -335,9 +385,9 @@ export function Wheel({ size, band }: { size: number; band: number }) {
           /* fine */
         }
       }
-      v = 0.7 * v + 0.3 * ((-d * 4) / Math.max(1, e.timeStamp - tm));
+      v = 0.7 * v + 0.3 * ((-d * per) / Math.max(1, e.timeStamp - tm));
       tm = e.timeStamp;
-      turnBy(-d * 4);
+      turnBy(-d * per);
     };
     const click = (e: MouseEvent) => {
       if (!swallow) return;
@@ -359,7 +409,7 @@ export function Wheel({ size, band }: { size: number; band: number }) {
           away = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
         if (Math.abs(away - R) < band) {
           const d = angle(e);
-          turnBy(Math.round((d * 4) / 15) * 15);
+          turnBy(Math.round((d * per) / 15) * 15);
         }
       }
     };
@@ -390,7 +440,7 @@ export function Wheel({ size, band }: { size: number; band: number }) {
       stage.removeEventListener('pointercancel', up);
       stage.removeEventListener('click', click, true);
     };
-  }, [size, band]);
+  }, [size, band, per]);
   const m = top.value;
   return (
     <div

@@ -47,6 +47,8 @@ export function Stage() {
     desk = view.value.w >= DESK,
     w = room(on),
     phone = view.value.w < 760,
+    // a short phone trims the crown of the wheel, so that the day's list still begins on the first screen
+    short = phone && h <= 700,
     // on a laptop the wheel rises out of the page itself, and the day lies beside it as a list
     side = panelWidth(w),
     plate = desk ? w - 2 * PAD - side - 20 : w,
@@ -60,7 +62,7 @@ export function Stage() {
           : Math.min(1400, Math.max(1080, w * 0.972)),
     ),
     band = size * (phone ? 0.042 : 0.032),
-    topY = phone ? 30 : desk ? 84 : 58,
+    topY = short ? 12 : phone ? 30 : desk ? 84 : 58,
     three = desk,
     high = h - (phone ? 56 + 84 : desk ? 20 : 84),
     D = Math.round(
@@ -156,7 +158,7 @@ export function Stage() {
             />
           )}
           <div class="mids">
-            <Centre pad={desk ? 0 : topY + band * (phone ? 3.4 : 2.85)} phone={phone} />
+            <Centre pad={desk ? 0 : topY + band * (short ? 2.5 : phone ? 3.4 : 2.85)} phone={phone} short={short} />
           </div>
           {desk && <DayPanel />}
         </>
@@ -181,7 +183,7 @@ export function Stage() {
   );
 }
 
-function Centre({ pad, phone }: { pad: number; phone: boolean }) {
+function Centre({ pad, phone, short }: { pad: number; phone: boolean; short: boolean }) {
   const t = turn.value,
     m = top.value,
     x = atTop(),
@@ -195,14 +197,29 @@ function Centre({ pad, phone }: { pad: number; phone: boolean }) {
     todo = steps.map((s, i) => ({ s, i })).filter((x) => !x.s.st),
     // three steps in full; a phone opens the others in place, a laptop counts them
     [opened, setOpened] = useState(''),
-    shown = phone && opened === r?.key ? todo : todo.slice(0, 3),
-    left = todo.length - shown.length;
+    [one, setOne] = useState(''),
+    all = phone && opened === r?.key,
+    // a short phone says the first step in full and numbers the next ones: a tap on a number says that step in its place
+    row = short && !all && todo.length > 1,
+    shown = all ? todo : todo.slice(0, row ? 1 : 3),
+    left = todo.length - shown.length,
+    picked = row ? todo.slice(1, 3).find((x) => x.s.id === one) : undefined;
+  // another day: its name and the two times, said short, so that the line stays clear of the wheel's numbers
+  const span = (a: number, b: number) => {
+    const A = clock(a),
+      B = clock(b);
+    return `${A.slice(-2) === B.slice(-2) ? A.slice(0, -3) : A}–${B}`;
+  };
+  const other = !!x && x.day > 0 && !(x.day === 1 && minute.value >= 1440),
+    day = other ? near(x.d, plan.value.today) : '';
   const when = !x
     ? ''
     : r!.running
       ? 'Running now'
       : here
-        ? `${x.day === 0 && x.r.a <= minute.value && minute.value < x.r.b ? 'Now' : 'Next'}, ${x.day && !(x.day === 1 && minute.value >= 1440) ? near(x.d, plan.value.today) + ' ' : ''}${clock(r!.a)} to ${clock(r!.b)}`
+        ? other
+          ? `${day[0].toUpperCase()}${day.slice(1)}, ${span(r!.a, r!.b)}`
+          : `${x.day === 0 && x.r.a <= minute.value && minute.value < x.r.b ? 'Now' : 'Next'}, ${clock(r!.a)} to ${clock(r!.b)}`
         : `${dayWord(m)}, ${clock(((m % DAY) + DAY) % DAY)}`;
   const inside = x && (here || (x.a <= m && m < x.b));
   return (
@@ -247,7 +264,29 @@ function Centre({ pad, phone }: { pad: number; phone: boolean }) {
                   </span>
                 </li>
               ))}
-              {left > 0 && (
+              {picked && (
+                <li key={picked.s.id} id="step-said">
+                  <b>{picked.i + 1}</b>
+                  <span>
+                    <Inline t={picked.s.n} />
+                  </span>
+                </li>
+              )}
+              {row && (
+                <li class="step-row">
+                  {todo.slice(1, 3).map(({ s, i }) => (
+                    <button type="button" key={s.id} aria-expanded={one === s.id} aria-label={`Step ${i + 1}: ${s.n}`} onClick={() => setOne(one === s.id ? '' : s.id)}>
+                      {i + 1}
+                    </button>
+                  ))}
+                  {todo.length > 3 && (
+                    <button type="button" aria-label={`${todo.length - 3} more ${todo.length === 4 ? 'step' : 'steps'}`} onClick={() => setOpened(r!.key)}>
+                      +{todo.length - 3}
+                    </button>
+                  )}
+                </li>
+              )}
+              {!row && left > 0 && (
                 <li class="more">
                   <b>+</b>
                   {phone ? (

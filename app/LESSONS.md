@@ -375,3 +375,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **What changed:** three steps are said in full, and the day list still begins on the first screen. While the notice is unanswered, the day's header carries "3 moved · See". The two lost sentences are lines under the fields they speak of, for the first week (`ui/hint.tsx`, the rule in `model/hints.ts`). The cards after a first session stand under Go on and let taps through.
 - **Where:** `app/src/ui/today.tsx` (`MovedChip`), `app/src/ui/stage.tsx`, `app/src/ui/tour.tsx` (`under`), `app/src/ui/hour.tsx`, `app/src/ui/phone.css`.
 - **Try it:** the card's overlay covers the whole screen. Which two CSS lines let a tap reach the button under it, and keep the card's own buttons working?
+
+## 51. Fit a small phone by staging, and measure it
+
+- **What was wrong:** at 320 × 640 the day list began under the tab bar, the line "Next, tomorrow …" crossed the wheel's hour numbers, and the phone showed only about three hours to each side.
+- **What changed:** up to 700 px of height the crown is trimmed, the numbers sit close under the rim, step 1 is said in full and the next ones are 44 px numbered buttons that open in place. The line of another day is shorter ("Tomorrow, 10:00–10:45 AM"), and a number that would stand under the words fades while its tick stays. A phone's wheel turns 9° for an hour instead of 15°, with half-hour ticks.
+- **Where:** `app/src/ui/wheel.tsx` (`minsPerDeg`, `clearWords`), `app/src/ui/stage.tsx` (`Centre`), the end of `app/src/ui/phone.css`.
+- **Try it:** `clearWords` works out where each number is from its angle instead of asking the page for it. Why does that matter while the wheel is being dragged?

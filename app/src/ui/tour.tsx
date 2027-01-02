@@ -28,7 +28,7 @@ interface Stop {
 let tasksAtStart = 0;
 const TOURS: Record<string, Stop[]> = {
   day: [
-    { at: '.needle', clear: '.centre h2, .centre .row.go', t: 'This is your day', s: 'One turn is 24 hours, and you are always at the top. Drag it to look ahead: past midnight comes tomorrow, and Back to now brings you home.' },
+    { at: '.needle', clear: '.centre h2, .centre .row.go', t: 'This is your day', s: 'The wheel is your day, and you are always at the top. Drag it to look ahead: past midnight comes tomorrow, and Back to now brings you home.' },
     { at: '.row.go', t: 'One thing at a time', s: 'What stands here is what to do next. Start now turns the wheel into the clock of that hour.' },
     { part: 'day', at: '.day-panel > header', t: 'The same day as a list', s: 'Tick what is done, or tap a line to move it or to see its steps. Each line says why it stands there.' },
     { part: 'parts', at: '.book .page', t: 'The rest is below', s: 'Dates, doubts, what changed, why this task is first. Tap a name and its page opens. You choose which parts stay.' },
