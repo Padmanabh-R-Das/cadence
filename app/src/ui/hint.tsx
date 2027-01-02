@@ -2,33 +2,26 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { today } from '../data/store';
-import { retired } from '../model/hints';
+import { firstSeen, retired, see } from '../model/hints';
 
-const KEY = 'cadence-hint-';
-const firstSeen = (id: string) => {
-  try {
-    return localStorage.getItem(KEY + id);
-  } catch {
-    return null; // where nothing can be remembered, the line simply stays
-  }
-};
-/** about: what the "?" explains, for a screen reader. */
-export function Hint({ id, days, about, cls, children }: { id: string; days: number; about: string; cls?: string; children: ComponentChildren }) {
-  const old = retired(firstSeen(id), today.value, days),
+const shelf = () => localStorage;
+export function useRetired(id: string, days: number) {
+  useEffect(() => see(shelf, id, today.value), [id]);
+  return retired(firstSeen(shelf, id), today.value, days);
+}
+export const AskWhy = ({ about, open, flip }: { about: string; open: boolean; flip: () => void }) => (
+  <button type="button" class="ask-why" aria-expanded={open} aria-label={about} title={about} onClick={flip}>
+    <i aria-hidden="true">?</i>
+  </button>
+);
+/** about: what the "?" explains, for a screen reader. known: the student has done it, so it need not be said again. */
+export function Hint({ id, days, about, cls, known, children }: { id: string; days: number; about: string; cls?: string; known?: boolean; children: ComponentChildren }) {
+  const old = useRetired(id, days) || !!known,
     [open, setOpen] = useState(false);
-  useEffect(() => {
-    try {
-      if (!firstSeen(id)) localStorage.setItem(KEY + id, today.value);
-    } catch {
-      /* fine */
-    }
-  }, [id]);
   if (!old) return <p class={cls}>{children}</p>;
   return (
     <div class="hint-again">
-      <button type="button" class="ask-why" aria-expanded={open} aria-label={about} title={about} onClick={() => setOpen(!open)}>
-        <i aria-hidden="true">?</i>
-      </button>
+      <AskWhy about={about} open={open} flip={() => setOpen(!open)} />
       {open && <p class={cls}>{children}</p>}
     </div>
   );

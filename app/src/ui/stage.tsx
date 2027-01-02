@@ -10,6 +10,7 @@ import { begin, goOn, large, planned, restOf, running, spent, stepsOf } from './
 import { knows, atTop, backToNow, dayWord, DAY, Labels, top, turn, turnBy, Wheel } from './wheel';
 import { DayPanel, notToday, openRow } from './today';
 import { offerTour } from './tour';
+import { Hint } from './hint';
 
 const part = (m: number) =>
   m < 300 ? 'night' : m < 720 ? 'morning' : m < 1020 ? 'afternoon' : m < 1260 ? 'evening' : 'night';
@@ -344,8 +345,10 @@ function Centre({ pad, phone, short }: { pad: number; phone: boolean; short: boo
         ) : null}
         {!here && <Btn onClick={backToNow}>Back to now</Btn>}
       </div>
-      {here && mine && !knows.value && (
-        <p class="turn-hint">{phone ? 'Swipe the wheel to look ahead' : 'Drag the wheel, or Shift + scroll, to look ahead'}</p>
+      {here && mine && (
+        <Hint id="swipe" days={3} known={knows.value} cls="turn-hint" about="How to look ahead">
+          {phone ? 'Swipe the wheel to look ahead' : 'Drag the wheel, or Shift + scroll, to look ahead'}
+        </Hint>
       )}
     </div>
   );

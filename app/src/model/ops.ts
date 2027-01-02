@@ -811,7 +811,7 @@ export const guideFor = (
 
 TO READ MY PLAN
 Open ${home}#text in my own browser, if I have allowed you to use it. My plan stands there as text.
-If you can't, ask me to paste it. In Cadence I tap "My plan as text" in the menu.
+If you can't, ask me to paste it. In Cadence I tap "My plan as text" in Settings.
 ${DATA}
 
 TO CHANGE IT

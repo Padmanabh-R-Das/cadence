@@ -1,7 +1,7 @@
 // The clock of the hour, and the two panels beside it: what you did, and how this hour counts.
 import { Inline } from './inline';
 import { signal } from '@preact/signals';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { change, tick, world } from '../data/store';
 import { newId, today } from '../data/store';
 import { minute } from '../data/plan';
@@ -19,7 +19,7 @@ import { FreeVideos } from './videos';
 import { chime } from './sound';
 import { openMini, canFloat } from './mini';
 import { phone } from './phone';
-import { Hint } from './hint';
+import { AskWhy, Hint, useRetired } from './hint';
 
 export const mmss = (s: number) =>
   s >= 5400
@@ -249,13 +249,13 @@ export function Did({ r }: { r: Row }) {
           {editing.value ? 'Finished' : 'Change'}
         </button>
       </header>
-      <p class="hint">
-        {editing.value
-          ? 'Rename, reorder or remove any step. They count towards finishing this task.'
-          : n === l.length
-            ? 'Everything is shown.'
-            : 'Tap a step when it is done. Tap Show it to prove it.'}
-      </p>
+      {editing.value || n === l.length ? (
+        <p class="hint">{editing.value ? 'Rename, reorder or remove any step. They count towards finishing this task.' : 'Everything is shown.'}</p>
+      ) : (
+        <Hint id="tick-steps" days={7} about="How to mark a step" cls="hint">
+          Tap a step when it is done. Tap Show it to prove it.
+        </Hint>
+      )}
       <ol class="did-list">
         {l.map((s, i) => (
           <li key={s.id} class={`did-row l${s.st}`}>
@@ -398,9 +398,22 @@ export function Counts({ r }: { r: Row }) {
   }, []);
   void tick.value;
   void world.value;
+  // after a week the rings are known: their numbers stay, and the explanation waits behind "?"
+  const old = useRetired('rings', 7),
+    [why, setWhy] = useState(false),
+    said = !old || why;
   return (
     <section class="panel counts" aria-label="How this hour counts">
-      <h2>How this hour counts</h2>
+      <div class="counts-head">
+        <h2>How this hour counts</h2>
+        {old && <AskWhy about="What the two rings mean" open={why} flip={() => setWhy(!why)} />}
+      </div>
+      {!said && (
+        <p class="key-short">
+          {n} of {l.length} shown{t ? `, ${t} on your word` : ''}.{before.value ? ` ${before.value} min were done earlier.` : ''}
+        </p>
+      )}
+      {said && <>
       <p class="key">
         <i style={{ borderColor: 'var(--sun)' }} />
         <span>
@@ -414,6 +427,7 @@ export function Counts({ r }: { r: Row }) {
           <b>Inner ring: work shown.</b> {n} of {l.length} so far{t ? `, and ${t} on your word` : ''}. This closes it.
         </span>
       </p>
+      </>}
       {(r.url || learn) && (
         <div class="from">
           {learn && (

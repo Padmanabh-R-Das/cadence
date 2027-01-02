@@ -396,3 +396,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **What changed:** on a phone a block of This week leads with its number or control, and the explanation waits behind "?" (`Sec` with `lead` and `why`). Practice leads with the problem, then Open, then how it went. A road check is one line; the rest is behind Explain. The next day is named under a day's list and beside the laptop's wheel. Rare controls of a topic are behind "Edit topic", and a drag along the Log's bars picks the day.
 - **Where:** `app/src/ui/tune.tsx`, `week.tsx`, `practice-today.tsx`, `sort.css`, `roadmap-map.tsx` (`AreaOf`), `today.tsx` (`NextRows`), `log-rays.tsx`, `topics.tsx`.
 - **Try it:** `touch-action: pan-y` is set on the bars. What would stop working without it, and what with `touch-action: none`?
+
+## 54. A hint that retires, and a sign that says what it opens
+
+- **What was wrong:** "Swipe the wheel", the two rings and "Tap a step" were said on every visit for ever. The header's ≡ and the tab bar's ⋯ both read as "more", and opened different things.
+- **What changed:** the swipe hint is said for 3 days (or until the wheel was turned), the rings and the step lines for 7; then a 44 px "?" stands there and says them again. Live numbers ("0 of 4 shown") stay. The first day is kept on the device (`model/hints.ts`, tested in `tests/hints.test.ts`). The header button is a gear, or your initial, called "Settings", and More ends with "Settings and your data".
+- **Where:** `app/src/model/hints.ts`, `app/src/ui/hint.tsx`, `stage.tsx`, `hour.tsx`, `app.tsx`, `side.tsx`.
+- **Try it:** `firstSeen` takes a function that returns the storage, not the storage itself. Which browser setting makes that difference matter?

@@ -162,7 +162,7 @@ export function Research() {
         <section class="page mo-empty">
           <h2>Nothing here yet</h2>
           <p>
-            Keep a link you found with one line on what should come of it. If an AI agent is connected (Menu, Change the
+            Keep a link you found with one line on what should come of it. If an AI agent is connected (Settings, Change the
             plan with AI), it can bring its findings here: scholarships, contests, what companies ask for.
           </p>
           <div class="row">

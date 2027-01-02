@@ -37,7 +37,7 @@ const Item = ({ t, s, onClick }: { t: string; s?: string; onClick: () => void })
     </button>
   </li>
 );
-export const openMenu = () => openSheet('Menu', () => <Menu />);
+export const openMenu = () => openSheet('Settings and your data', () => <Menu />);
 function Menu() {
   const u = user.value,
     w = world.value;

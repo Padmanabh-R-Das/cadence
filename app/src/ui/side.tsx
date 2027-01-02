@@ -77,11 +77,11 @@ export function Side({ tabs, at, small, add }: { tabs: readonly (readonly [strin
             <Icon n={folded.value ? 'on' : 'back'} size={19} />
           </button>
         </div>
-        <button type="button" class="side-me" onClick={openMenu} aria-label={u ? `Menu, ${u.name || u.email}. ${SAVED[state.value]}` : 'Menu'} title="Menu">
-          <span class="face">{face() || <Icon n="menu" size={20} />}</span>
+        <button type="button" class="side-me" onClick={openMenu} aria-label={u ? `Settings, ${u.name || u.email}. ${SAVED[state.value]}` : 'Settings'} title="Settings">
+          <span class="face">{face() || <Icon n="gear" size={20} />}</span>
           {!small && (
             <span>
-              <b>{u ? u.name || u.email : 'Menu'}</b>
+              <b>{u ? u.name || u.email : 'Settings'}</b>
               <small>
                 {dayShort(now)} {Number(now.slice(8))} {monthShort(now)}, {clock(minute.value)}
               </small>

@@ -61,6 +61,16 @@ const Further = ({ at }: { at: string }) => (
         </button>
       </li>
     ))}
+    <li key="settings">
+      <button type="button" onClick={() => { closeSheet(true); openMenu(); }}>
+        <Icon n="gear" size={22} />
+        <span>
+          Settings and your data
+          <small>Study times, look and sound, your AI, reminders, backup</small>
+        </span>
+        <Icon n="on" size={18} />
+      </button>
+    </li>
   </ul>
 ); // prettier-ignore
 const NAMES = TABS.map(([k, n]) => [k, n] as const);
@@ -287,29 +297,17 @@ export function App() {
               type="button"
               class="me"
               onClick={openMenu}
-              aria-label={u ? `Menu, ${u.name || u.email}. ${SAVED[state.value]}` : 'Menu'}
-              title="Menu"
+              aria-label={u ? `Settings, ${u.name || u.email}. ${SAVED[state.value]}` : 'Settings'}
+              title="Settings"
             >
-              <span class="face">
-                {face() || (
-                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                    <path
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      d="M5 8h14M5 12h14M5 16h14"
-                    />
-                  </svg>
-                )}
-              </span>
+              <span class="face">{face() || <Icon n="gear" size={22} />}</span>
             </button>
           </header>
         )}
         <main tabIndex={-1}>
           {!durable.value && (
             <p class="notice" role="alert">
-              <span>This browser isn't keeping your data. Open the menu, Your data, and save a backup file.</span>
+              <span>This browser isn't keeping your data. Open Settings, Your data, and save a backup file.</span>
             </p>
           )}
           {state.value === 'refused' && (
