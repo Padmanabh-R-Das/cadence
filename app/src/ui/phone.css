@@ -731,6 +731,7 @@ body:not(.has-dock) .app.ph ~ [role='status'] .toast { bottom: calc(env(safe-are
     font-size: var(--t4);
   }
   .app.ph .day-panel > header .moved-chip {
+    margin-bottom: 0;
     padding-inline: 9px;
     font-size: var(--t2);
   }
