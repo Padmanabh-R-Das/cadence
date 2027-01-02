@@ -1,7 +1,7 @@
 // The top of Today: the great wheel, what stands at its top, and the clock it turns into.
 import { Inline } from './inline';
 import { DESK, panelWidth, room, view } from './size';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { minute, plan } from '../data/plan';
 import { clock, dayName, long, near } from '../model/dates';
 import { Btn, buzz, Icon, subName } from './kit';
@@ -176,7 +176,7 @@ export function Stage() {
             />
           )}
           <div class="mids">
-            <Centre pad={desk ? 0 : topY + band * (short ? 2.5 : phone ? 3.1 : 2.85)} phone={phone} rings={short ? 136 : phone ? 196 : desk ? Math.min(220, tall - 330) : 220} />
+            <Centre pad={desk ? 0 : topY + band * (short ? 2.5 : phone ? 3.1 : 2.85)} phone={phone} desk={desk} rings={short ? 136 : phone ? 196 : desk ? Math.min(220, tall - 330) : 220} />
           </div>
           {desk && <DayPanel />}
           {phone && <StepsCard />}
@@ -270,7 +270,7 @@ function StepsCard() {
   );
 }
 
-function Centre({ pad, phone, rings }: { pad: number; phone: boolean; rings: number }) {
+function Centre({ pad, phone, desk, rings }: { pad: number; phone: boolean; desk: boolean; rings: number }) {
   const t = turn.value,
     m = top.value,
     { x, r, mine, steps } = useTopSteps(),
@@ -278,9 +278,25 @@ function Centre({ pad, phone, rings }: { pad: number; phone: boolean; rings: num
     here = t === 0,
     n = r?.n || '',
     fit = n.length > 46 ? 's' : n.length > 26 ? 'm' : 'l',
-    todo = steps.map((s, i) => ({ s, i })).filter((x) => !x.s.st),
-    shown = todo.slice(0, 3),
-    left = todo.length - shown.length;
+    box = useRef<HTMLDivElement>(null),
+    // every step is listed. Beside the day panel the room is fixed, so what doesn't fit waits behind "N more"
+    sig = `${r?.key} ${x?.d} ${steps.map((s) => `${s.n}${s.st ? '*' : ''}`).join('|')} ${view.value.w}x${view.value.h}`,
+    [cut, setCut] = useState({ sig: '', n: 0 }),
+    [opened, setOpened] = useState(''),
+    open = desk && !!r && opened === r.key,
+    room = cut.sig === sig ? cut.n : steps.length,
+    shown = (open ? steps : steps.slice(0, room)).map((s, i) => ({ s, i })),
+    left = steps.length - room;
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!desk || !el || open || cut.sig === sig) return;
+    const items = el.querySelectorAll<HTMLElement>('.plan-steps li');
+    // measured with all of them there; the button takes a row of its own
+    let over = el.scrollHeight - el.parentElement!.clientHeight,
+      n = items.length;
+    if (over > 0) for (over += 40; n > 1 && over > 0; ) over -= items[--n].offsetHeight + 8;
+    setCut({ sig, n });
+  });
   // another day: its name and the two times, said short, so that the line stays clear of the wheel's numbers
   const span = (a: number, b: number) => {
     const A = clock(a),
@@ -310,7 +326,7 @@ function Centre({ pad, phone, rings }: { pad: number; phone: boolean; rings: num
       </div>
     );
   return (
-    <div class="centre" style={{ paddingTop: `${pad}px` }}>
+    <div class={`centre ${open ? 'open' : ''}`} ref={box} style={{ paddingTop: `${pad}px` }}>
       <div class="turner">
         <button type="button" class="icon" aria-label="Turn back" onClick={() => turnBy(-30)}>
           <Icon n="back" size={20} />
@@ -336,17 +352,19 @@ function Centre({ pad, phone, rings }: { pad: number; phone: boolean; rings: num
           {!phone && steps.length > 0 && (
             <ol class="plan-steps">
               {shown.map(({ s, i }) => (
-                <li key={s.id}>
-                  <b>{i + 1}</b>
+                <li key={s.id} class={s.st ? 'did' : ''}>
+                  <b>{s.st ? <Icon n="tick" size={14} /> : i + 1}</b>
                   <span>
                     <Inline t={s.n} />
                   </span>
                 </li>
               ))}
-              {left > 0 && (
-                <li class="more">
-                  <b>+</b>
-                  <span>{left} more</span>
+              {(left > 0 || open) && (
+                <li key="more" class="more">
+                  <b aria-hidden="true">{open ? '−' : '+'}</b>
+                  <button type="button" aria-expanded={open} onClick={() => setOpened(open ? '' : r!.key)}>
+                    {open ? 'Show fewer' : `${left} more`}
+                  </button>
                 </li>
               )}
             </ol>

@@ -591,6 +591,8 @@ dialog { color: inherit; }
 /* it has no frame of its own: its left arm runs under the column, its right arm under the day, and its foot becomes the page */
 .desk .disc { left: var(--mid); } .desk .needle { left: var(--mid); }
 .desk .mids { position: absolute; left: 28px; top: calc(20px + var(--rim-y)); width: var(--plate); height: calc(var(--tall) - var(--rim-y)); display: grid; align-content: center; pointer-events: none; } .desk .mids > * { pointer-events: auto; } .desk .centre { max-width: min(500px, 100% - 90px); min-height: 0; padding-bottom: 34px; width: 100%; }
+/* all the steps opened: the column takes its own height, and the stage grows with it */
+.desk .mids:has(> .centre.open) { position: relative; left: auto; top: auto; margin-left: 28px; padding-top: calc(20px + var(--rim-y)); height: auto; min-height: calc(20px + var(--tall)); box-sizing: border-box; align-content: start; }
 .desk .centre h2.l { font-size: 36px; } .desk .centre h2.m { font-size: var(--t9); }
 /* the wheel sinks out of sight towards its foot: what is far away in the day is quiet */
 .stage:not(.on) .deep { -webkit-mask-image: linear-gradient(#000 var(--sink), transparent calc(var(--sink) + 190px)); mask-image: linear-gradient(#000 var(--sink), transparent calc(var(--sink) + 190px)); }

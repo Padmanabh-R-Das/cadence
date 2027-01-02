@@ -626,3 +626,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why:** the app updates itself, a script in a folder does not. The side that updates last has to be the one that says when.
 - **Try it:** `refresh` makes a sealed copy only while the server still has the old one. Which revoked key would come back without that check?
 
+
+## 102. A fixed box hides what overflows it from `offsetHeight`
+
+- **What changed:** on a laptop the wheel's middle lists every step, the done ones ticked. Only when the fixed column can't hold them all does "N more" appear, and it is a button that opens the rest in place.
+- **Where:** `Centre` in `app/src/ui/stage.tsx`, `.desk .mids:has(> .centre.open)` in `app/src/styles.css`.
+- **Why:** "1 more" that can't be tapped names something and then hides it.
+- **Try it:** the column was clamped to its box, so `offsetHeight` said it fitted. Which property tells the truth? Why did the opened column need padding and not a margin?
