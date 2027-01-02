@@ -1415,3 +1415,19 @@ dialog .sm-say {
 .phone .sm-layers-row .chips { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; width: 100%; }
 .phone .sm-top .chips[aria-label='Which goal'] > .chip,
 .phone .sm-layers-row .chips > .chip { flex: none; }
+
+.sm-area-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+}
+.sm-area-row i {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--act);
+  font-size: var(--t3);
+}

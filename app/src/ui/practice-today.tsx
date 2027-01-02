@@ -8,6 +8,7 @@ import { back, mark, minutesADay, setMinutes, todays } from '../data/practice';
 import { plan } from '../data/plan';
 import { today, world } from '../data/store';
 import { gap, inDays, long, near } from '../model/dates';
+import { phone } from './phone';
 import { openUrl, type Back, type How, type PracticeItem, type Prob } from '../model/parts/practice';
 import { Btn, buzz, Chips, closeSheet, Field, glide, openSheet, val } from './kit';
 import {
@@ -74,7 +75,10 @@ export const More = ({ x, file }: { x: Prob; file?: string }) => (
 export function Today() {
   const p = todays.value,
     t = today.value,
-    left = p.items.reduce((n, x) => n + x.m, 0);
+    left = p.items.reduce((n, x) => n + x.m, 0),
+    ph = phone.value,
+    // on a phone the problem and what to do with it lead; what the numbers mean stands under them
+    says = p.items.length ? `${long(left)} in all. The number is the minutes a problem usually takes.` : undefined;
   return (
     <Sec
       id="today"
@@ -91,12 +95,12 @@ export function Today() {
           </button>
         )
       }
-      what={p.items.length ? `${long(left)} in all. The number is the minutes a problem usually takes.` : undefined}
+      what={ph ? undefined : says}
     >
       <Waits />
       <ul class="pr-rows">
-        {p.items.map((x) => (
-          <li class="prob" key={x.key}>
+        {p.items.map((x, i) => (
+          <li class="prob now" key={x.key}>
             <Minutes m={x.m} c={x.kind === 'again' ? 'var(--plum)' : 'var(--sky)'} />
             <span class="t">
               <b>{x.n}</b>
@@ -106,7 +110,8 @@ export function Today() {
               </small>
             </span>
             <span class="acts">
-              <Out x={link(x)} />
+              <Out x={link(x)} main={ph && !i} />
+              <span class="asks">How did it go?</span>
               <Answers x={x} />
             </span>
             <More x={x} />
@@ -135,6 +140,7 @@ export function Today() {
           );
         })}
       </ul>
+      {ph && says && <p class="hint">{says}</p>}
       {!p.on && <Off />}
       {p.on && !p.items.length && (
         <p class="none">

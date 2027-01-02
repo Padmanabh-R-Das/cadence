@@ -11,6 +11,9 @@ import { todaysCall } from '../model/parts/call';
 import { results } from '../model/parts/results';
 import { openPart } from './book';
 import { openExam, openTask } from './forms';
+import { begin, running } from './live';
+import { DESK, view } from './size';
+import { backToNow } from './wheel';
 import { Btn } from './kit';
 import { gaps } from './log-bits';
 import './more.css';
@@ -69,6 +72,13 @@ export function Briefing() {
                 On your road: {road.say}
                 <a class="br-open" href="#roadmap">Open the Roadmap</a>
               </p>
+            )}
+            {view.value.w >= DESK && open[0] && !running.value && (
+              <div class="row">
+                <Btn kind="main" onClick={() => { backToNow(); begin(open[0]); location.hash = '#today'; }}>
+                  Start {open[0].n}
+                </Btn>
+              </div>
             )}
           </section>
           {asks.length > 0 && (

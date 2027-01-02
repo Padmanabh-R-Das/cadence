@@ -165,6 +165,9 @@ export function Research() {
             Keep a link you found with one line on what should come of it. If an AI agent is connected (Menu, Change the
             plan with AI), it can bring its findings here: scholarships, contests, what companies ask for.
           </p>
+          <div class="row">
+            <Btn kind="main" onClick={() => openSheet('Something you found', () => <Form />)}>Add a finding</Btn>
+          </div>
         </section>
       ) : (
         <>

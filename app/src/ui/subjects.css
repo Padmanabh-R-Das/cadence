@@ -627,3 +627,25 @@ p.act {
 @media (min-width: 1120px) {
   .page.sj-list { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
 }
+
+.edit-topic summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--act);
+  border-top: 1px solid var(--line);
+}
+.edit-topic summary::after {
+  content: '+';
+  margin-left: auto;
+  padding-left: 12px;
+  font-size: var(--t5);
+}
+.edit-topic[open] summary::after {
+  content: '−';
+}
+.edit-topic > .stack {
+  padding-top: 8px;
+}

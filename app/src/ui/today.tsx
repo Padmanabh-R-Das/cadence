@@ -346,7 +346,37 @@ export function DayPanel() {
       </header>
       <div class="day-list" ref={list}>
         <HourList />
+        {view.value.w >= DESK && <NextRows />}
       </div>
+    </section>
+  );
+}
+
+/** Beside the wheel there is room for what comes after today: the next day that holds study. */
+function NextRows() {
+  const p = plan.value,
+    x = p.days.slice(1).find((d) => d.rows.some((r) => r.type !== 'busy'));
+  if (!x) return null;
+  return (
+    <section class="next-day">
+      <h2>{near(x.d, p.today) === 'tomorrow' ? 'Tomorrow' : shortDate(x.d)}</h2>
+      <ol class="dls">
+        {oneRowEach(x.rows)
+          .filter((r) => r.type !== 'busy')
+          .map((r) => (
+            <li class="dl" key={r.key + r.a} style={{ '--c': colourOf(r) }}>
+              <span class="w">{r.a < 0 ? 'All day' : clock(r.a)}</span>
+              <button type="button" class="t" onClick={() => openRow(r, x.d)}>
+                <b>{r.n}</b>
+                <small>
+                  <i />
+                  {subName(r.s) || (r.type === 'fixed' ? 'Date' : 'Task')}
+                  {r.a >= 0 && r.b > r.a && `, ${long(r.b - r.a)}`}
+                </small>
+              </button>
+            </li>
+          ))}
+      </ol>
     </section>
   );
 }

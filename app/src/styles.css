@@ -804,3 +804,5 @@ body.touring .app .notes { display: none; } /* the room they held goes too, so t
     forced-color-adjust: none;
   }
 }
+
+.next-day { margin-top: 14px; border-top: 1px solid var(--line); } .next-day h2 { font-size: var(--t4); padding: 12px 18px 2px; color: var(--soft); }

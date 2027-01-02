@@ -195,6 +195,9 @@ function OneTopic({ id }: { id: string }) {
           {src.n ? 'Change' : 'Add'}
         </Btn>
       </div>
+      <details class="edit-topic">
+        <summary>Edit topic: name, order, unit, remove</summary>
+        <div class="stack">
       <Field label="Name">
         <input
           class="in"
@@ -233,6 +236,8 @@ function OneTopic({ id }: { id: string }) {
       >
         Remove this topic
       </Btn>
+        </div>
+      </details>
     </div>
   );
 }

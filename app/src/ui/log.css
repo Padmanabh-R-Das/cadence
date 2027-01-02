@@ -724,3 +724,7 @@ div > .lg-lines ~ .btn.bare {
     grid-template-columns: minmax(0, 1fr) 44px !important;
   }
 }
+
+.dbs-days {
+  touch-action: pan-y;
+}

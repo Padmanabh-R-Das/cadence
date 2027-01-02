@@ -13,7 +13,7 @@ const said = (x: Ray) =>
           ? 'nothing known yet'
           : ''
   }${x.day ? `${x.is === 'work' ? ', ' : ''}${x.day === 'exam' ? 'exam day' : 'day off'}` : ''}`;
-const HOURS = 140; // the height of the drawing
+const FULL = 140; // the height of the drawing
 /** Four weeks from left to right, a bar for each day. On a phone the weeks stand closer. */
 export function DayBars({ r, picked, onPick }: { r: Rays; picked: string; onPick: (d: string) => void }) {
   const box = useRef<HTMLDivElement>(null),
@@ -22,7 +22,19 @@ export function DayBars({ r, picked, onPick }: { r: Rays; picked: string; onPick
     here = Math.max(
       0,
       r.days.findIndex((x) => x.d === picked),
-    );
+    ),
+    // before the first record the chart is small, so that "Look up a day" is not below an empty drawing
+    HOURS = r.days.some((x) => x.m > 0) ? FULL : 80;
+  // a tap or a drag anywhere on the drawing takes the nearest day: the bars are narrow, the drawing is not
+  const from = useRef<[number, number] | null>(null),
+    near = (x: number) => {
+      const l = [...(box.current?.querySelectorAll<HTMLElement>('[data-i]') || [])],
+        best = l.map((b) => {
+          const q = b.getBoundingClientRect();
+          return [Math.abs(q.left + q.width / 2 - x), Number(b.dataset.i)];
+        }).sort((a, b) => a[0] - b[0])[0];
+      if (best && r.days[best[1]].d !== picked) onPick(r.days[best[1]].d);
+    };
   const go = (i: number) => {
     const n = (i + 28) % 28;
     onPick(r.days[n].d);
@@ -41,7 +53,21 @@ export function DayBars({ r, picked, onPick }: { r: Rays; picked: string; onPick
         <span>{top / 60} h</span>
         <span>{top / 120} h</span>
       </div>
-      <div class="dbs-days">
+      <div
+        class="dbs-days"
+        onPointerDown={(e) => (from.current = [e.clientX, e.clientY])}
+        onPointerMove={(e) => {
+          // sideways is a look along the days; up and down stays the page's
+          const f = from.current;
+          if (f && Math.abs(e.clientX - f[0]) > 8 && Math.abs(e.clientX - f[0]) > Math.abs(e.clientY - f[1])) near(e.clientX);
+        }}
+        onPointerUp={(e) => {
+          const f = from.current;
+          from.current = null;
+          if (f && Math.hypot(e.clientX - f[0], e.clientY - f[1]) < 10 && !(e.target as HTMLElement).closest('[data-i]')) near(e.clientX);
+        }}
+        onPointerCancel={() => (from.current = null)}
+      >
         {r.days.map((x, i) => {
           const h = x.m ? Math.max(5, (x.m / top) * HOURS) : 0,
             g = x.m ? (h * x.shown) / x.m : 0;

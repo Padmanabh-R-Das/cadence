@@ -1,4 +1,6 @@
 // Which parts of a page are shown and in which order. The rules are in model/parts/tune.ts.
+import { phone } from './phone';
+import { useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { run } from '../data/parts';
 import { world } from '../data/store';
@@ -72,13 +74,17 @@ export const TuneLink = ({ p }: { p: Page }) => (
   </button>
 );
 
-/** One part of a page: its small dial, its name, one line of truth, and what it holds. */
-export const Sec = ({
+/** One part of a page: its small dial, its name, one line of truth, and what it holds.
+ *  lead and why: a phone leads with the number or the control (lead, then what the part holds) and keeps the explanation
+ *  (what, why) one tap away, behind "?". A wider screen says it all. */
+export function Sec({
   id,
   n,
   what,
   dial,
   act,
+  lead,
+  why,
   children,
 }: {
   id: string;
@@ -86,17 +92,38 @@ export const Sec = ({
   what: ComponentChildren;
   dial: ComponentChildren;
   act?: ComponentChildren;
+  lead?: ComponentChildren;
+  why?: ComponentChildren;
   children?: ComponentChildren;
-}) => (
-  <section class="sec" id={`sec-${id}`} aria-label={n}>
-    <header>
-      {dial}
-      <div>
-        <h2>{n}</h2>
-        <p class="hint">{what}</p>
-      </div>
-      {act}
-    </header>
-    {children}
-  </section>
-);
+}) {
+  const [open, setOpen] = useState(false),
+    short = phone.value && lead !== undefined;
+  return (
+    <section class={`sec ${short ? 'short' : ''}`} id={`sec-${id}`} aria-label={n}>
+      <header>
+        {dial}
+        <div>
+          <h2>{n}</h2>
+          {!short && <p class="hint">{what}</p>}
+        </div>
+        {short ? (
+          <button type="button" class="ask-why" aria-expanded={open} aria-label={`What is “${n}”?`} title="What is this?" onClick={() => setOpen(!open)}>
+            <i aria-hidden="true">?</i>
+          </button>
+        ) : (
+          act
+        )}
+      </header>
+      {short && open && (
+        <div class="sec-why">
+          <p class="hint">{what}</p>
+          {why}
+        </div>
+      )}
+      {short && lead && (typeof lead === 'string' ? <p class="sec-lead">{lead}</p> : lead)}
+      {children}
+      {short && act && <div class="sec-act">{act}</div>}
+      {!short && why}
+    </section>
+  );
+}

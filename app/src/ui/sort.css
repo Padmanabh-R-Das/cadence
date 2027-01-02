@@ -42,3 +42,8 @@
 .sm-say .pace { font-size: var(--t3); margin: 0; }
 /* D: on a phone a check shows its verdict and buttons; "Explain" holds the reasons, what leads there and the sources */
 .app.ph .check-more, .phone .check-more { display: none; }
+
+/* the card over the map: one line for each claim; why, what leads there and the sources are behind "Explain" */
+.check-card .check-more {
+  display: none;
+}

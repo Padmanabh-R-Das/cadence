@@ -74,8 +74,8 @@ export function Practice() {
       {wide ? (
         <div class="pr-book">
           <div class="page l">
-            <Track />
             <Today />
+            <Track />
             {ids.includes('back') && <ComesBack />}
           </div>
           <div class="page r">{right}</div>

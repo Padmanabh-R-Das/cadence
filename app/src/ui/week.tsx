@@ -207,6 +207,32 @@ function Columns({ v, days }: { v: WeekView; days: DayPlan[] }) {
     </div>
   );
 }
+/** A phone shows one day: the next one that holds something is named under its list, one tap away. */
+function NextDay({ days, at }: { days: DayPlan[]; at: string }) {
+  const x = days.filter((y) => y.d > at).find((y) => y.rows.some((r) => r.type !== 'busy')),
+    r = x?.rows.find((y) => y.type !== 'busy');
+  if (!x || !r) return null;
+  return (
+    <button
+      type="button"
+      class="wk-next"
+      onClick={() => {
+        pick.value = x.d;
+        const el = document.querySelector('.wk-strip') as HTMLElement | null;
+        if (el) scrollTo({ top: 0, behavior: 'instant' });
+      }}
+    >
+      <b>
+        {dayShort(x.d)} {Number(x.d.slice(8))}
+      </b>
+      <span>
+        {r.n}
+        {r.a >= 0 ? `, ${clock(r.a)}` : ''}
+      </span>
+      <i aria-hidden="true">→</i>
+    </button>
+  );
+}
 function Strip({ days }: { days: DayPlan[] }) {
   const at = days.some((x) => x.d === pick.value) ? pick.value : days[0].d;
   return (
@@ -229,7 +255,7 @@ function Strip({ days }: { days: DayPlan[] }) {
         ))}
       </div>
       <div class="page wk-one" key={at}>
-        <DayPage d={at} head />
+        <DayPage d={at} head after={phone.value && <NextDay days={days} at={at} />} />
       </div>
     </>
   );
@@ -267,6 +293,8 @@ function Fits({ v }: { v: WeekView }) {
     <Sec
       id="fits"
       n="Does it fit?"
+      lead={!l.length && !p.short.length ? 'No exam date yet.' : bad || p.short.length ? 'Not all of it ends in time.' : `All ${l.length} fit.`}
+      why={l.length > 0 && <p class="hint">The number is the days left. A piece of the bar is full when that exam fits.</p>}
       what={
         !l.length && !p.short.length
           ? 'Add an exam date to a subject, and Cadence says early whether its topics end in time.'
@@ -332,7 +360,6 @@ function Fits({ v }: { v: WeekView }) {
           </Btn>
         </div>
       )}
-      {l.length > 0 && <p class="hint">The number is the days left. A piece of the bar is full when that exam fits.</p>}
     </Sec>
   );
 }
@@ -391,6 +418,8 @@ function Aim({ v }: { v: WeekView }) {
     <Sec
       id="aim"
       n="This week is for"
+      lead={v.aim ? null : 'Not written yet.'}
+      why={v.kept && <p class="hint">{v.kept.say} Everything else waits until then.</p>}
       what={
         v.aim
           ? v.aim.own
@@ -414,7 +443,6 @@ function Aim({ v }: { v: WeekView }) {
       }
     >
       {v.aim && <p class="wk-aim">{v.aim.say}</p>}
-      {v.kept && <p class="hint">{v.kept.say} Everything else waits until then.</p>}
     </Sec>
   );
 }
@@ -449,9 +477,16 @@ function AimForm() {
   );
 }
 const Load = ({ v }: { v: WeekView }) => (
-  <Sec id="load" n="How full this week is" what={v.load.say} dial={<Small>{level(v.load.level)}</Small>}>
+  <Sec
+    id="load"
+    n="How full this week is"
+    what={v.load.say}
+    dial={<Small>{level(v.load.level)}</Small>}
+    // a suggestion to change is said without a tap; the rest of the explanation waits behind "?"
+    lead={v.load.suggest == null ? null : <p class="hint">{v.load.say}</p>}
+    why={<p class="hint">Lighter means one session less each day, fuller one more. On Monday it is a normal week again.</p>}
+  >
     <LoadPick v={v} />
-    <p class="hint">Lighter means one session less each day, fuller one more. On Monday it is a normal week again.</p>
   </Sec>
 );
 const Hours = () => {
@@ -507,6 +542,7 @@ function Later() {
     <Sec
       id="later"
       n="Dates ahead"
+      lead={l.length ? null : 'No date yet.'}
       what={
         l.length
           ? 'The bar is the next 30 days. The number is the days left.'
@@ -577,6 +613,7 @@ const Weeks = () => {
     <Sec
       id="weeks"
       n="The weeks after this one"
+      lead={null}
       what="Each stroke is one day, from Monday on. The taller it is, the more it holds."
       dial={
         <Small>
@@ -637,6 +674,7 @@ const Missed = () => {
     <Sec
       id="missed"
       n="Work you missed"
+      lead={l.length ? `${many(l.length, 'thing')} moved to a later day.` : 'Nothing has moved.'}
       what={
         l.length
           ? 'It has a new place already. You need to do nothing.'
@@ -665,6 +703,7 @@ const Out = ({ v }: { v: WeekView }) => (
   <Sec
     id="out"
     n="Left out on purpose"
+    lead={v.out.length ? null : 'Nothing is left out.'}
     what={
       v.out.length
         ? 'Not in the plan, because you said so. One tap brings it back.'

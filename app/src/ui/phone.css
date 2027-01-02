@@ -735,3 +735,72 @@ body:not(.has-dock) .app.ph ~ [role='status'] .toast { bottom: calc(env(safe-are
     font-size: var(--t2);
   }
 }
+
+/* Week: the next day is named under the day's list and stays over the tabs while the list is read */
+.app.ph .wk-next {
+  position: sticky;
+  z-index: 3;
+  bottom: calc(env(safe-area-inset-bottom) + 72px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  text-align: left;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--rim),
+    var(--lift);
+}
+body.has-dock .app.ph .wk-next {
+  bottom: calc(env(safe-area-inset-bottom) + var(--thumb-h, 64px) + 74px);
+}
+.app.ph .wk-next span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.app.ph .wk-next i {
+  font-style: normal;
+  color: var(--act);
+}
+
+/* Practice: the problem's name, Open across the card, then how it went */
+.app.ph .prob.now {
+  grid-template-columns: auto minmax(0, 1fr) 44px;
+  row-gap: 8px;
+}
+.app.ph .prob.now > .acts {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+}
+.app.ph .prob.now > .acts > .btn {
+  min-height: 44px;
+  justify-content: center;
+  padding-inline: 4px;
+}
+.app.ph .prob.now > .acts > a.btn {
+  grid-column: 1 / -1;
+  min-height: 48px;
+}
+.app.ph .prob.now .asks {
+  display: block;
+  grid-column: 1 / -1;
+  font-size: var(--t2);
+  color: var(--soft);
+}
+.app.ph .prob.now > .more {
+  grid-column: 3;
+  grid-row: 1;
+  width: 44px;
+  height: 44px;
+}

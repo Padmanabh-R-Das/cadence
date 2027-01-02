@@ -611,3 +611,15 @@
 }
 .fd-old { grid-column: 1 / -1; text-align: left; opacity: .55; padding: 4px 0 0 12px; font-size: var(--t1, .9rem); }
 .fd-old s { color: var(--soft); }
+
+/* a laptop reads these pages as one column in the middle, not as the top third of a wide screen */
+@media (min-width: 1120px) {
+  .mo-page:not(:has(.mo-two)) {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  .mo-page .br-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

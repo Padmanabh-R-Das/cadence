@@ -52,7 +52,7 @@ export function Stage() {
     // on a laptop the wheel rises out of the page itself, and the day lies beside it as a list
     side = panelWidth(w),
     plate = desk ? w - 2 * PAD - side - 20 : w,
-    tall = desk ? Math.max(500, Math.min(660, h - 104)) : 0,
+    tall = desk ? Math.max(500, Math.min(580, h - 104)) : 0,
     mid = desk ? PAD + plate / 2 : w / 2,
     size = Math.round(
       desk

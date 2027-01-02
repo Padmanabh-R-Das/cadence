@@ -389,3 +389,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **What changed:** a phone has one bar over the tabs (`ui/thumb.tsx`). Nothing running: "Start" with the next task. A clock running: the time (a tap leads to the clock), Done, Stop and Park, whose field opens above the keyboard. Away from the clock it also names the task. It steps aside for sheets, introductions, the keyboard of another field, and Today's own Start button while that is in sight. A wider screen keeps the small clock in the corner.
 - **Where:** `app/src/ui/thumb.tsx`, `app/src/ui/phone.css`, `park` in `app/src/ui/hour.tsx`.
 - **Try it:** the Park field is un-hidden and focused inside the tap, before any state changes. What would a phone do if the focus came one render later?
+
+## 53. Lead with the thing to do
+
+- **What was wrong:** several screens said a lot before the thing to do: seven blocks of heading and paragraph on This week, four equal buttons under an explanation in Practice, two essays over the star map.
+- **What changed:** on a phone a block of This week leads with its number or control, and the explanation waits behind "?" (`Sec` with `lead` and `why`). Practice leads with the problem, then Open, then how it went. A road check is one line; the rest is behind Explain. The next day is named under a day's list and beside the laptop's wheel. Rare controls of a topic are behind "Edit topic", and a drag along the Log's bars picks the day.
+- **Where:** `app/src/ui/tune.tsx`, `week.tsx`, `practice-today.tsx`, `sort.css`, `roadmap-map.tsx` (`AreaOf`), `today.tsx` (`NextRows`), `log-rays.tsx`, `topics.tsx`.
+- **Try it:** `touch-action: pan-y` is set on the bars. What would stop working without it, and what with `touch-action: none`?

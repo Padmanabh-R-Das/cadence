@@ -152,16 +152,22 @@ function First({ s }: { s: Star }) {
 /** Which area a star belongs to: read from its words, or set here by the student. */
 function AreaOf({ s }: { s: Star }) {
   const now = domainOf(s),
+    [open, setOpen] = useState(false),
     save = (area: string | null) => run(act([{ b: 'setup', id: s.id, f: { area } }], area ? `Put ${s.n} under ${areaName(area)}` : `Let Cadence read the area of ${s.n}`));
   return (
     <div class="sm-area">
-      <h3>Area</h3>
+      <button type="button" class="sm-area-row" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>Area: <b>{areaName(now)}</b></span>
+        <i>{open ? 'Close' : 'Change'}</i>
+      </button>
+      {open && <>
       <div class="chips" role="group" aria-label={`Area of ${s.n}`}>
         {[...DOMAINS.map((d) => d.id), 'other'].map((id) => (
           <button type="button" key={id} class={`chip ${now === id ? 'on' : ''}`} aria-pressed={now === id} onClick={() => now !== id && save(id)}>{areaName(id)}</button>
         ))}
       </div>
       <small class="soft">{s.area ? 'Set by you. ' : 'Read from its words. '}{s.area && <button type="button" class="road-link" onClick={() => save(null)}>Let Cadence read it</button>}</small>
+      </>}
     </div>
   );
 } // prettier-ignore
@@ -381,7 +387,7 @@ function About({ s, all, pick, over }: { s: Star; all: Star[]; pick: (id: string
         )}
       </div>
       {from && <SourcesToggle key={from} aim={from} />}
-      {!s.seed && s.k !== 'exam' && <AreaOf s={s} />}
+      {!s.seed && s.k !== 'exam' && <AreaOf key={s.id} s={s} />}
     </div>
   );
 } // prettier-ignore

@@ -858,3 +858,7 @@ p.kept {
     font-size: var(--t5);
   }
 }
+
+.prob .asks {
+  display: none;
+}

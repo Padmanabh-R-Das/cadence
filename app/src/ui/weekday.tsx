@@ -1,5 +1,6 @@
 // One day: what it holds and why, and everything that can be different about it.
 import { signal } from '@preact/signals';
+import type { ComponentChildren } from 'preact';
 import { minute, plan, planned } from '../data/plan';
 import { run } from '../data/parts';
 import { newId, today, world } from '../data/store';
@@ -119,7 +120,8 @@ const Hours24 = ({ rows, now }: { rows: ReturnType<typeof ringRows>; now: number
     ))}
   </>
 );
-export function DayPage({ d, head }: { d: string; head?: boolean }) {
+/** after: what stands right under the day's list, before what can be different about the day. */
+export function DayPage({ d, head, after }: { d: string; head?: boolean; after?: ComponentChildren }) {
   const o = viewOf(d);
   if (form.value.d !== d) queueMicrotask(() => form.value.d !== d && reset(d));
   if (!o)
@@ -174,6 +176,7 @@ export function DayPage({ d, head }: { d: string; head?: boolean }) {
         ))}
       </ol>
       {!x.rows.length && !v.gone.length && <p class="none">Nothing stands on this day yet.</p>}
+      {after}
       <section class="stack tight">
         <div class="row apart">
           <h3>What kind of day is it?</h3>

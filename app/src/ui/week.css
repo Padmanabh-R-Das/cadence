@@ -766,3 +766,22 @@
     margin-inline: -8px;
   }
 }
+
+.sec-act {
+  margin-top: 10px;
+}
+.sec-lead {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+/* .short twice, to stand above the narrow screen's two columns */
+.sec.short.short > header {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+}
+.sec.short .sec-why {
+  margin-bottom: 10px;
+}
+.sec.short .sec-why .hint + .hint {
+  margin-top: 6px;
+}
