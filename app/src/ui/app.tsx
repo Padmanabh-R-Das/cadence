@@ -39,6 +39,8 @@ const TABS = [
   ['research', 'Research', later(() => import('./research'), 'Research')],
   ['anchor', 'Cadence-Anchor', later(() => import('./anchor'), 'Anchor')],
   ['log', 'Log', later(() => import('./log'), 'Log')],
+  // opened from Today and from Settings, so it stands in no list of parts
+  ['laptop', 'Laptop', later(() => import('./laptop'), 'Laptop')],
 ] as const;
 /** On a phone four parts stand at the thumb. The others are one tap further. */
 const THUMB = ['today', 'week', 'subjects', 'practice'];
@@ -87,7 +89,7 @@ const Further = ({ at }: { at: string }) => (
     </li>
   </ul>
 ); // prettier-ignore
-const NAMES = TABS.map(([k, n]) => [k, n] as const);
+const NAMES = TABS.filter(([k]) => k !== 'laptop').map(([k, n]) => [k, n] as const);
 type Tab = (typeof TABS)[number][0];
 const fromHash = (): Tab => {
   const h = location.hash.slice(1);
@@ -216,7 +218,7 @@ export function App() {
   }, [state.value === 'locked']);
   // each part has its own title, so a tab, a bookmark and a screen reader say where you are
   useEffect(() => {
-    const n = NAMES.find(([k]) => k === at)?.[1];
+    const n = TABS.find(([k]) => k === at)?.[1];
     document.title = !planned || at === 'today' || !n ? 'Cadence: know what to study today' : `${n} · Cadence`;
   }, [at, planned]);
   if (!ready.value) return null;
@@ -313,7 +315,7 @@ export function App() {
             </a>
             {!phone.value && tabs}
             {(phone.value ? t !== 'today' : !THUMB.includes(t)) && (
-              <b class="bar-n">{NAMES.find(([k]) => k === t)![1]}</b>
+              <b class="bar-n">{TABS.find(([k]) => k === t)![1]}</b>
             )}
             <span class="space" />
             <button type="button" class="tool add-btn" onClick={() => openSheet('Add anything', () => <Adding />)}>

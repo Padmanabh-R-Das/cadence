@@ -69,6 +69,10 @@ export interface Screen extends Item {
   ap?: string[] | null;
   fi?: string[] | null;
   dr?: number | null;
+  /** the day as stretches, what the laptop couldn't place, and when it was measured */
+  tl?: string[] | null;
+  un?: string[] | null;
+  at?: number | null;
   /** the longest stretch without a change, and changes in an hour */
   best?: number | null;
   hops?: number | null;

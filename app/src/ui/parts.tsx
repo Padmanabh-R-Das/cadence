@@ -1,4 +1,5 @@
 // Every part of the day: its name, what it is for, its dial, and its page. All of it is read from the student's own plan.
+import { phone } from './phone';
 import { signal } from '@preact/signals';
 import type { ComponentChildren, JSX } from 'preact';
 import { change, today, world } from '../data/store';
@@ -280,9 +281,10 @@ const track: Part = {
   big: () => { const m = bySubject().reduce((a, x) => a + x[1], 0); return <Big label="Time by subject" a={m ? long(m) : '0'} b="in seven days">{timeDial(true)}</Big>; },
   body: () => {
     const l = bySubject(), most = l[0]?.[1] || 1;
+    const open = <Btn tight onClick={() => (location.hash = '#laptop')}>{phone.value ? 'On your laptop' : 'Open the Laptop view'}</Btn>;
     return l.length ? (
-      <ul class="facts">{l.map(([s, m]) => <Fact key={s} k={long(m)} c={inkOf(s)} t={subName(s) || 'Tasks and practice'}><span class="cells"><i class="x" style={{ maxWidth: 'none', flex: `0 0 ${(m / most) * 100}%` }} /></span></Fact>)}</ul>
-    ) : <None>Start a task with Start now. Cadence measures the time, and shows here where the week went.</None>;
+      <><ul class="facts">{l.map(([s, m]) => <Fact key={s} k={long(m)} c={inkOf(s)} t={subName(s) || 'Tasks and practice'}><span class="cells"><i class="x" style={{ maxWidth: 'none', flex: `0 0 ${(m / most) * 100}%` }} /></span></Fact>)}</ul>{open}</>
+    ) : <><None>Start a task with Start now. Cadence measures the time, and shows here where the week went.</None>{open}</>;
   },
 }; // prettier-ignore
 

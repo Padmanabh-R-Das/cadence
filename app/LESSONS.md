@@ -576,3 +576,24 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **What changed:** with Cadence open in two tabs, only one may talk to the laptop companion (a Web Lock makes sure of that). The other tabs waited on that lock and showed "Laptop companion · looking…" for ever, with Connect greyed out. Now the tab that holds the link tells the others how it stands over a `BroadcastChannel`, a tab that opens asks, and when the holding tab closes another takes over. The first question to the laptop also comes back at once (`wait: 0`), so "connected" shows in a moment instead of after up to 25 seconds.
 - **Where:** `run()`, `talk()` and the `tabs` channel in `app/src/data/companion.ts`.
 - **Try it:** open Cadence in two tabs, open Settings → Laptop companion in the second, and close the first.
+
+## 80. "Other" is a question about the plan, not about the window
+
+- **What was wrong:** most of a day at the laptop was "Other". A browser whose address the extension had not sent matched no site rule, a student's own rules file replaced the built-in one whole, and a window was compared with task titles only.
+- **What changed:** a window is judged in an order: the student's own answer, the rules (theirs first, the built-in ones behind), the block planned for this minute, any task of today, the subjects and their topics, the repositories and the file open in the editor. Without an address, the tab's title says which site it is.
+- **Where:** `companion/cadcomp/link.py`, `match.py`, `url_from_title` in `classify.py`; `TheDay` in the Python tests holds the share of "Other".
+- **Try it:** add a window to `SET` that lands in "Other". Which step of the order should have caught it?
+
+## 81. A setting travels with the plan, a path stays at home
+
+- **What changed:** answers to "What is this?", quiet times, nudge and stop times and a pause are items of the plan, so they can be set on a phone and reach the laptop with the next sync. Folders and repositories are sent straight to the laptop and live only there.
+- **Where:** `laptopPrefs` in `app/src/model/companion.ts`, `apply_prefs` in `companion/cadcomp/app.py`.
+- **Why:** a path names the computer and often its owner, and means nothing on another device.
+- **Try it:** set a quiet time on a phone while the laptop is off. Where does it wait?
+
+## 82. A button in a notification is a link anyone could try
+
+- **What changed:** a Windows notification can only open an address. "Switch" opens the companion with a random word that works once and expires, and the server refuses it when a web page is the one asking.
+- **Where:** `act_url` in `app.py`, `_act` in `server.py`, `toast_xml` in `window.py`.
+- **Why:** a plain `/switch` link could be loaded by any page in the background.
+- **Try it:** open the same button's address twice. What does the second answer say, and why must it?

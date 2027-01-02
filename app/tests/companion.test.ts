@@ -1,7 +1,17 @@
 // The laptop companion and the AI's direct path: what goes over, and what may come back.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { keptMinutes, screenChange, wirePlan } from '../src/model/companion';
+import {
+  keptMinutes,
+  laptopPrefs,
+  newer,
+  ruleId,
+  screenChange,
+  stretches,
+  unknownOf,
+  wirePlan,
+} from '../src/model/companion';
+import { pairs } from '../src/model/more';
 import { COMMANDS, readOps } from '../src/model/ops';
 import { cfContests, cfStats, ghEvents, readFeed } from '../src/model/sources';
 import { pull } from '../src/data/sources';
@@ -143,5 +153,54 @@ describe('public sources', () => {
     await expect(
       pull('feed:https://a.example/rss', m, () => Promise.reject(new TypeError('CORS')), ms),
     ).rejects.toThrow('does not let a web page');
+  });
+});
+
+describe('the Laptop view', () => {
+  it('sends the laptop names of subjects, the locked ones, and what was answered', () => {
+    const w = mk({
+      subs: [{ id: 's1', k: 'sub', n: 'Algorithms', sh: 'Algo', c: 0, cr: 4, hard: 2, o: 0 }],
+      tops: [{ id: 't1', k: 'top', s: 's1', n: 'Segment trees', m: 1, o: 0 }],
+      dated: [{ id: 'e1', k: 'exam', s: 's1', n: 'Midsem', d: '2027-01-05' }],
+    });
+    const prefs = laptopPrefs({
+      a: { id: ruleId('site', 'a.example'), k: 'lrule', m: 'site', v: 'a.example', as: 'study', subject: 'Algorithms' },
+      b: { id: ruleId('app', 'x.exe'), k: 'lrule', m: 'app', v: 'x.exe', as: 'fun', del: 1 },
+      c: { id: 'lset', k: 'lset', q: ['18:15-19:15'], nu: 4, pu: 0 },
+    });
+    expect(prefs).toEqual({
+      rules: [{ m: 'site', v: 'a.example', as: 'study', subject: 'Algorithms', task: undefined }],
+      quiet: ['18:15-19:15'],
+      nudge: 4,
+    });
+    const lock = { id: 'e1', k: 'exam' as const, n: 'Midsem', d: '2027-01-05', from: '2027-01-01', ready: false };
+    const p = wirePlan(w, '2027-01-02', [], () => [], null, [lock], prefs);
+    expect(p).toMatchObject({
+      lockSubjects: ['Algorithms'],
+      lockInfo: [{ n: 'Midsem', d: '2027-01-05' }],
+      subjects: [{ n: 'Algorithms', sh: 'Algo', topics: ['Segment trees'] }],
+      prefs,
+    });
+  });
+  it('keeps the timeline and what could not be placed, and reads them back', () => {
+    const c = screenChange({
+      date: '2027-01-02',
+      minutes: 20,
+      timeline: ['720|10|Study|0|A task', '730|5|Other|1|'],
+      unknown: { 'site:a.example': 5 },
+    })!;
+    expect(stretches(c.f.tl)).toEqual([
+      { a: 720, m: 10, kind: 'Study', off: false, label: 'A task' },
+      { a: 730, m: 5, kind: 'Other', off: true, label: '' },
+    ]);
+    const un = pairs(c.f.un as string[]);
+    expect(unknownOf(un, [])).toEqual([{ m: 'site', v: 'a.example', min: 5 }]);
+    expect(unknownOf(un, [{ m: 'site', v: 'a.example', as: 'fun' }])).toEqual([]);
+  });
+  it('knows an older companion from the version of the repository', () => {
+    const repo = readFileSync(new URL('../../companion/VERSION', import.meta.url), 'utf8');
+    expect(newer(repo, '1.0.0')).toBe(true);
+    expect(newer(repo, repo)).toBe(false);
+    expect(newer('1.9.0', '1.10.0')).toBe(false);
   });
 });

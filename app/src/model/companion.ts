@@ -4,7 +4,7 @@ import { isDate } from './dates';
 import { put } from './more';
 import type { Lock, Row } from './planner';
 import type { Step } from './steps';
-import type { Change, Flat, World } from './types';
+import type { Change, Flat, Item, World } from './types';
 
 export interface WireRow {
   key: string;
@@ -30,6 +30,83 @@ export interface WirePlan {
   practice: { id: string; title: string }[];
   /** what is in its last days and not "Ready": the extension closes pages only then */
   locks: string[];
+  lockInfo: { n: string; d: string }[];
+  /** the subjects those locks belong to: no message about another one while they hold */
+  lockSubjects: string[];
+  /** names only, so that the laptop can tell what a window is about. It goes to this computer and nowhere else */
+  subjects: { n: string; sh: string; topics: string[]; source?: string }[];
+  prefs: LaptopPrefs;
+}
+/** What the student answered to "What is this?", by site or by program. */
+export interface LaptopRule {
+  m: 'site' | 'app';
+  v: string;
+  as: 'study' | 'task' | 'fun' | 'tools' | 'private' | 'ignore';
+  subject?: string;
+  task?: string;
+}
+/** Set in Cadence, on any device, and obeyed by the laptop. A field that was never set leaves the laptop's own. */
+export interface LaptopPrefs {
+  rules: LaptopRule[];
+  /** "18:15-19:15" */
+  quiet?: string[];
+  /** minutes away before the message, and before the stop */
+  nudge?: number;
+  stop?: number;
+  /** no message and no automatic start or stop until then (ms) */
+  pauseUntil?: number;
+}
+export const ruleId = (m: string, v: string) => `lrule-${m}-${v}`;
+export function laptopPrefs(setup: Record<string, Item> = {}): LaptopPrefs {
+  const l = Object.values(setup).filter((x) => !x.del),
+    s = l.find((x) => x.k === 'lset'),
+    out: LaptopPrefs = {
+      rules: l
+        .filter((x) => x.k === 'lrule' && typeof x.v === 'string')
+        .sort((a, b) => a.id.localeCompare(b.id))
+        .map((x) => ({
+          m: x.m === 'app' ? 'app' : 'site',
+          v: String(x.v),
+          as: String(x.as) as LaptopRule['as'],
+          subject: x.subject ? String(x.subject) : undefined,
+          task: x.task ? String(x.task) : undefined,
+        })),
+    };
+  if (Array.isArray(s?.q)) out.quiet = s.q.map(String);
+  if (Number(s?.nu) > 0) out.nudge = Number(s!.nu);
+  if (Number(s?.st) > 0) out.stop = Number(s!.st);
+  if (Number(s?.pu) > 0) out.pauseUntil = Number(s!.pu);
+  return out;
+}
+/** One stretch of the day: "minute|minutes|kind|off plan|task or subject". */
+export interface Stretch {
+  a: number;
+  m: number;
+  kind: string;
+  off: boolean;
+  label: string;
+}
+export const stretches = (l?: unknown): Stretch[] =>
+  (Array.isArray(l) ? l : []).flatMap((x) => {
+    const [a, m, kind, off, ...label] = String(x).split('|');
+    return kind && Number(m) > 0
+      ? [{ a: Number(a), m: Number(m), kind, off: off === '1', label: label.join('|') }]
+      : [];
+  });
+/** "site:example.org|12" pairs, as what can be asked about. */
+export const unknownOf = (l: [string, number][], rules: LaptopRule[]) =>
+  l.flatMap(([n, min]) => {
+    const i = n.indexOf(':'),
+      m = n.slice(0, i) as 'site' | 'app',
+      v = n.slice(i + 1);
+    return (m === 'site' || m === 'app') && v && !rules.some((r) => r.m === m && r.v === v) ? [{ m, v, min }] : [];
+  });
+/** Whether version `a` is later than `b`. */
+export function newer(a: string, b: string) {
+  const x = a.trim().split('.').map(Number),
+    y = b.trim().split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
 }
 export type Command = { id: string } & (
   | { type: 'start'; key: string }
@@ -52,6 +129,8 @@ export interface ScreenDay {
   best?: number;
   hops?: number;
   noticed?: string[];
+  unknown?: Record<string, number>;
+  timeline?: string[];
 }
 
 export function wirePlan(
@@ -61,6 +140,7 @@ export function wirePlan(
   steps: (r: Row) => Step[],
   clock: { key: string; since: number; planned: number } | null,
   locks: Lock[] = [],
+  prefs: LaptopPrefs = { rules: [] },
 ): WirePlan {
   const out: WireRow[] = rows
     .filter((r) => r.type === 'session' && !r.sat)
@@ -96,6 +176,22 @@ export function wirePlan(
       .slice(0, 20)
       .map((p) => ({ id: p.id, title: String(p.n2 || p.id) })),
     locks: locks.filter((l) => !l.ready).map((l) => l.n),
+    lockInfo: locks.filter((l) => !l.ready).map((l) => ({ n: l.n, d: l.d })),
+    lockSubjects: locks
+      .filter((l) => !l.ready)
+      .flatMap((l) => w.subs.find((s) => s.id === [...w.dated, ...w.tasks].find((e) => e.id === l.id)?.s)?.n || []),
+    subjects: w.subs
+      .filter((s) => !s.off)
+      .map((s) => ({
+        n: s.n,
+        sh: s.sh,
+        topics: w.tops
+          .filter((t) => t.s === s.id && !t.d)
+          .slice(0, 40)
+          .map((t) => t.n),
+        source: s.src || undefined,
+      })),
+    prefs,
   };
 }
 
@@ -128,7 +224,10 @@ export function screenChange(x: ScreenDay, had?: Record<string, unknown>): Chang
     best: Math.round(x.best || 0) || null,
     hops: Math.round(x.hops || 0) || null,
     f: (x.noticed || []).map((s) => String(s).slice(0, 220)).slice(0, 6),
+    tl: (x.timeline || []).map((s) => String(s).slice(0, 90)).slice(0, 60),
+    un: pairs(x.unknown, 8),
   };
   if (had && Object.entries(f).every(([k, v]) => JSON.stringify(had[k] ?? null) === JSON.stringify(v))) return null;
-  return put('scr', `scr-${x.date}`, x.date, f);
+  // when it was measured, so that a phone can say how old it is. Written only when something changed
+  return put('scr', `scr-${x.date}`, x.date, { ...f, at: Date.now() });
 }

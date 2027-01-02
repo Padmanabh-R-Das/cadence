@@ -2,7 +2,17 @@
 // it on, so nobody else's browser ever reaches for this computer. Only one open tab talks to it. Absent, nothing happens.
 
 import { effect, signal } from '@preact/signals';
-import { keptMinutes, screenChange, wirePlan, type Command, type WirePlan } from '../model/companion';
+import {
+  keptMinutes,
+  laptopPrefs,
+  ruleId,
+  screenChange,
+  wirePlan,
+  type Command,
+  type LaptopRule,
+  type ScreenDay,
+  type WirePlan,
+} from '../model/companion';
 import { solved } from './actions';
 import { plan } from './plan';
 import { clock, edit, pause, start, view } from './session';
@@ -27,6 +37,27 @@ export const lastSync = signal(0);
 export const pairing = signal<{ code: string; say: string } | null>(null);
 /** Steps the laptop isn't sure of: one tap answers. */
 export const confirms = signal<Extract<Command, { type: 'confirm' }>[]>([]);
+/** The companion's version, as it last said. A companion from before it said so is 1.0.0. */
+export const version = signal('');
+/** What the laptop sees right now, and its own settings. Asked only while the Laptop view is open. */
+export interface LaptopView {
+  v: string;
+  now: { kind?: string; what?: string; where?: string; match?: string; planned?: string; min?: number };
+  day: ScreenDay;
+  extension: boolean;
+  paused: number;
+  settings: {
+    folders: string[];
+    repos: string[];
+    codeforces: string;
+    leetcode: string;
+    quiet: string[];
+    nudge: number;
+    stop: number;
+  };
+}
+export const laptop = signal<LaptopView | null>(null);
+export const paired = () => !!local(TOKEN);
 
 const ask = async (path: string, body?: unknown, ms = 8000) => {
   const stop = new AbortController(),
@@ -58,6 +89,7 @@ const current = (): WirePlan => {
     (r) => view(r).steps,
     c && { key: c.key, since: c.since, planned: c.planned },
     plan.value.locks,
+    laptopPrefs(buckets.value.setup),
   );
 };
 const row = (key: string) => todayRows().find((r) => r.key === key && r.type === 'session' && !r.done);
@@ -102,17 +134,27 @@ let running = false,
   first = true;
 /** Only one tab talks to the laptop. It tells the other tabs how the link stands, so none of them waits on "looking". */
 const tabs = typeof BroadcastChannel === 'function' ? new BroadcastChannel('cadence-companion') : null;
-const tell = () => tabs?.postMessage({ link: link.value, at: lastSync.value });
+const tell = () => tabs?.postMessage({ link: link.value, at: lastSync.value, v: version.value });
 tabs?.addEventListener('message', (e: MessageEvent) => {
-  const m = e.data as { link?: Link; at?: number; ask?: 1 };
+  const m = e.data as { link?: Link; at?: number; v?: string; ask?: 1 };
   if (m.ask) return running && tell();
   if (!running && m.link) {
     link.value = m.link;
+    if (m.v) version.value = m.v;
     if (m.at) lastSync.value = m.at;
   }
 });
 const done: string[] = [];
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** The pause after a failure ends early when the computer wakes, the network returns or the page is looked at. */
+let wake = () => {};
+const pauseFor = (ms: number) =>
+  new Promise<void>((r) => {
+    wake = r;
+    setTimeout(r, ms);
+  });
+if (typeof addEventListener === 'function')
+  for (const k of ['online', 'focus', 'visibilitychange']) addEventListener(k, () => wake());
 
 /** Asks the companion, which holds the question until it has something to say. Nothing here depends on a quick timer,
  *  which a tab in the background would not get. */
@@ -129,7 +171,8 @@ async function talk() {
         break;
       }
       if (!r.ok) throw new Error(String(r.status));
-      const j = (await r.json()) as { commands?: Command[] };
+      const j = (await r.json()) as { commands?: Command[]; v?: string };
+      version.value = j.v || '1.0.0';
       link.value = 'connected';
       lastSync.value = Date.now();
       tell();
@@ -145,7 +188,7 @@ async function talk() {
     } catch {
       link.value = 'absent';
       tell();
-      await wait(pause_);
+      await pauseFor(pause_);
       pause_ = Math.min(60000, pause_ * 2);
     }
   }
@@ -185,6 +228,51 @@ export function watchCompanion() {
     }, 800);
   });
 }
+/** The Laptop view's question. Nothing is kept of the "now", only the day's totals go into the Log as always. */
+export async function look() {
+  if (!local(TOKEN)) return;
+  try {
+    const r = await ask('/cadence/view', {});
+    if (r.status === 401) return forget();
+    if (!r.ok) return;
+    const x = (await r.json()) as LaptopView;
+    laptop.value = x;
+    version.value = x.v;
+    obey({ id: 'view', type: 'screen', day: x.day });
+  } catch {
+    laptop.value = null;
+  }
+}
+/** Folders, repositories and judge names live on the laptop itself: their paths don't go into the plan. */
+export async function saveFolders(x: { folders: string[]; repos: string[]; codeforces: string; leetcode: string }) {
+  try {
+    const r = await ask('/cadence/settings', x);
+    if (!r.ok) return 'The laptop did not take it. Is the companion the newest version?';
+    const j = (await r.json()) as { missing: string[] };
+    await look();
+    return j.missing.length ? `Not found on the laptop: ${j.missing.join(', ')}` : 'Saved on the laptop.';
+  } catch {
+    return 'The laptop is not answering.';
+  }
+}
+/** "What is this?": one answer, kept in the plan so that it reaches the laptop from any device, with Undo. */
+export function teach(r: LaptopRule) {
+  change(
+    [
+      {
+        b: 'setup',
+        id: ruleId(r.m, r.v),
+        f: { k: 'lrule', m: r.m, v: r.v, as: r.as, subject: r.subject || null, task: r.task || null },
+      },
+    ],
+    `Learned: ${r.v} is ${r.subject || r.task || r.as}`,
+  );
+}
+export const unteach = (r: LaptopRule) =>
+  change([{ b: 'setup', id: ruleId(r.m, r.v), f: { del: 1 } }], `Forgotten: ${r.v}`);
+export const setLaptop = (f: { q?: string[]; nu?: number; st?: number; pu?: number }) =>
+  change([{ b: 'setup', id: 'lset', f: { k: 'lset', ...f } }]);
+
 export function forget() {
   try {
     localStorage.removeItem(TOKEN);
@@ -192,6 +280,7 @@ export function forget() {
     /* fine */
   }
   link.value = 'off';
+  laptop.value = null;
   confirms.value = [];
 }
 /** Pairs with the companion: a code is shown here and on the laptop, and the student says yes there. */
