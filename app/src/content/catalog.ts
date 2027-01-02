@@ -4,7 +4,7 @@
 
 export interface Source { t: string; url: string; org: string; checked: string }
 export interface Said { text: string; sources: Source[] }
-export interface CatalogStep { n: string; what: string; why: string; how: string; days: number; days_note: string; videos: { t: string; url: string }[] }
+export interface CatalogStep { n: string; what: string; why: string; how: string; days: number; days_note: string; videos: { t: string; url: string }[]; reads?: { t: string; url: string; org: string }[] }
 export interface CatalogPath { id: string; n: string; for: string; steps: CatalogStep[]; proven: Said | null; now: Said | null; ahead: Said | null }
 export interface CatalogArea { id: string; n: string; cs2023: string[]; what: string; paths: CatalogPath[]; sources: Source[] }
 export interface Catalog { version: string; areas: CatalogArea[] }

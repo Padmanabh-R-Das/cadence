@@ -1071,7 +1071,7 @@
        "n": "Contest basics",
        "what": "Fast I/O, STL or library use, complexity limits.",
        "why": "Contests punish slow or wrong complexity.",
-       "how": "Enter your first contests. Done: 5 rated contests attempted and unsolved easy problems upsolved.",
+       "how": "Learn the topics in the USACO Guide's Bronze modules and enter Codeforces Div. 4 or Div. 3 rounds and LeetCode weekly contests. Done: 5 rated contests attempted and unsolved easy problems upsolved.",
        "days": 21,
        "days_note": "estimate at about 1-2 h/day",
        "videos": [
@@ -1079,13 +1079,36 @@
          "t": "How to start Competitive Programming ? Guide for Beginners ! (Striver)",
          "url": "https://www.youtube.com/watch?v=lm5EiwiGtw0"
         }
+       ],
+       "reads": [
+        {
+         "t": "USACO Guide: Bronze",
+         "url": "https://usaco.guide/bronze",
+         "org": "USACO Guide"
+        }
+       ]
+      },
+      {
+       "n": "Rating ladder",
+       "what": "31 chosen Codeforces problems at each rating from 800 to 1900.",
+       "why": "Rating grows by solving problems a little above your level, and a fixed list at each rating stops you from picking at random.",
+       "how": "Work through the CP-31 band at your current rating before the next one. After 20 minutes stuck, read one hint, not the whole editorial. Done: a band finished, most of it without the editorial, before you move up.",
+       "days": 120,
+       "days_note": "runs alongside the steps below, about 3 problems a week",
+       "videos": [],
+       "reads": [
+        {
+         "t": "CP-31 sheet: 31 problems per rating, 800 to 1900",
+         "url": "https://www.tle-eliminators.com/cp-sheet",
+         "org": "TLE Eliminators"
+        }
        ]
       },
       {
        "n": "Standard problem set",
        "what": "Work through CSES sorting, searching and DP.",
        "why": "Builds the reusable techniques.",
-       "how": "Solve 100 CSES problems. Done: 100 accepted with notes on the trick in each.",
+       "how": "Learn each technique from the USACO Guide's Silver modules (Striver's playlists where he covers the topic), then solve the matching CSES problems. Done: 100 CSES problems accepted with notes on the trick in each.",
        "days": 90,
        "days_note": "estimate at about 1-2 h/day",
        "videos": [
@@ -1097,13 +1120,30 @@
          "t": "Dynamic Programming Playlist | Interview Questions | Recursion | Tabulation | Striver | C++ | Java | DSA | Placements (take U forward)",
          "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0qUlt5H_kiKYaNSqJ81PMMY"
         }
+       ],
+       "reads": [
+        {
+         "t": "USACO Guide: Silver",
+         "url": "https://usaco.guide/silver",
+         "org": "USACO Guide"
+        },
+        {
+         "t": "CSES Problem Set",
+         "url": "https://cses.fi/problemset/",
+         "org": "CSES"
+        },
+        {
+         "t": "Competitive Programmer's Handbook (Laaksonen), the book behind CSES",
+         "url": "https://cses.fi/book/book.pdf",
+         "org": "CSES"
+        }
        ]
       },
       {
        "n": "Graphs, bits and number theory",
        "what": "Core contest topics.",
        "why": "Needed for middle problems.",
-       "how": "Solve a topic block for each. Done: templates you wrote and understand.",
+       "how": "Learn from the USACO Guide's Gold modules and Codeforces EDU's step-by-step courses (segment tree, disjoint sets, binary search, two pointers), with Striver's graph and bit playlists. Solve a topic block for each. Done: templates you wrote and understand.",
        "days": 60,
        "days_note": "estimate at about 1-2 h/day",
        "videos": [
@@ -1114,6 +1154,18 @@
         {
          "t": "Bit Manipulation Playlist | Language Independent Course (take U forward)",
          "url": "https://www.youtube.com/playlist?list=PLgUwDviBIf0rnqh8QsJaHyIX7KUiaPUv7"
+        }
+       ],
+       "reads": [
+        {
+         "t": "USACO Guide: Gold",
+         "url": "https://usaco.guide/gold",
+         "org": "USACO Guide"
+        },
+        {
+         "t": "Codeforces EDU courses (ITMO Academy)",
+         "url": "https://codeforces.com/edu/courses",
+         "org": "Codeforces"
         }
        ]
       },

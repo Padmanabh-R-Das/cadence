@@ -597,3 +597,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `act_url` in `app.py`, `_act` in `server.py`, `toast_xml` in `window.py`.
 - **Why:** a plain `/switch` link could be loaded by any page in the background.
 - **Try it:** open the same button's address twice. What does the second answer say, and why must it?
+
+## 83. A step can point to more than videos
+
+- **What changed:** a roadmap step may carry `reads`, free courses and sheets with their publisher, shown under the videos as "Free courses and sheets". The competitive programming path now follows one fixed stack: USACO Guide Bronze, Silver and Gold for the topics, a new "Rating ladder" step on the CP-31 sheet, CSES with its handbook, and Codeforces EDU for segment trees and disjoint sets.
+- **Where:** `CatalogStep` in `app/src/content/catalog.ts`, the cp path in `app/src/content/catalog.json`, `Explain` in `app/src/ui/roadmap-explain.tsx`.
+- **Why:** the best CP material is text courses and problem sheets, and a field called `videos` would have mislabelled them.
+- **Try it:** the new step went in second. Why is that safe for a star saved earlier, when stars remember steps by name?

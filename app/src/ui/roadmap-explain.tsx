@@ -133,6 +133,16 @@ function Explain({ s }: { s: Asked }) {
               </ul>
             </section>
           )}
+          {!!found.step.reads?.length && (
+            <section>
+              <h4>Free courses and sheets</h4>
+              <ul>
+                {found.step.reads.map((r) => (
+                  <li key={r.url}><a href={r.url} target="_blank" rel="noopener noreferrer">{r.t}</a> <span class="soft">({r.org})</span></li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section><h4>Where this comes from</h4><p class="soft">About the whole path “{found.path.n}”.</p><Sources path={found.path} /></section>
         </>
       )}

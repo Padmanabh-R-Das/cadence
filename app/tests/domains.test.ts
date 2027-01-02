@@ -99,3 +99,17 @@ describe('the layers of the star map', () => {
     expect(sectors([])).toEqual([]);
   });
 });
+
+describe('free courses and sheets on catalog steps', () => {
+  it('are safe https links with a publisher, and the CP path has its rating ladder', () => {
+    for (const a of catalog.areas)
+      for (const p of a.paths)
+        for (const s of p.steps as { reads?: { t: string; url: string; org: string }[] }[])
+          for (const r of s.reads || []) {
+            expect(r.url).toMatch(/^https:\/\/[^\s"'<>]+$/);
+            expect(r.t.length && r.org.length).toBeTruthy();
+          }
+    const cp = catalog.areas.find((a) => a.id === 'algo')!.paths.find((p) => p.id === 'cp')!;
+    expect(cp.steps.map((s) => s.n).slice(0, 2)).toEqual(['Contest basics', 'Rating ladder']);
+  });
+});
