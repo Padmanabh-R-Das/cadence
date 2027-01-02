@@ -92,8 +92,8 @@ function SignIn() {
         </p>
       )}
       <p class="soft small">
-        What you made on this device comes along. Accounts are for people aged 18 or over; if you are younger, use
-        Cadence without one.{' '}
+        What you made on this device comes along. Cadence is for everyone: under 18, you can use every part of it on
+        this device, and an account that keeps it in step on all your devices will need a parent's consent.{' '}
         <a href="privacy.html" target="_blank" rel="noopener">
           What is stored, and who can see it
         </a>
