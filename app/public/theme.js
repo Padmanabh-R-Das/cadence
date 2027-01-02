@@ -4,8 +4,9 @@
   try { t = localStorage.getItem('cadence-theme') || t; k = localStorage.getItem('cadence-look') || k; } catch (e) {}
   var root = document.documentElement, dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   root.dataset.theme = t === 'system' ? (dark ? 'dark' : 'light') : t;
-  // high contrast, or less transparency, asked of the device: no sky, whatever is kept
-  if (matchMedia('(forced-colors: active), (prefers-reduced-transparency: reduce)').matches) k = 'plain';
+  // high contrast asked of the device: no sky, whatever is kept. Less transparency keeps the sky, with solid surfaces
+  if (matchMedia('(forced-colors: active)').matches) k = 'plain';
+  if (matchMedia('(prefers-reduced-transparency: reduce)').matches) root.dataset.solid = '';
   root.dataset.look = k === 'plain' ? 'plain' : 'living';
   if (k === 'plain') return;
   // The sky of this hour behind the opening picture, the same as the app draws it: a copy of skyAt and skyCss in src/model/sky.ts.

@@ -424,3 +424,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `newest()` in `app/src/main.tsx`; the toast's new `act` in `app/src/data/store.ts` and `Toast` in `app/src/ui/kit.tsx`.
 - **Why not reload at once:** a reload in the middle of typing or an open sheet loses what the student was doing. The button leaves that choice to them.
 - **Try it:** open the service worker panel in the browser's developer tools, tick "Update on reload", and see what happens to `controllerchange`.
+
+## 58. Less transparency keeps the sky
+
+- **What changed:** when a device asks for less transparency (Windows: Settings → Personalisation → Colours → Transparency effects off), Cadence used to switch to the plain look and drop the sky, whatever the student had chosen. Now the sky stays, and only the cards on it turn solid, with no blur. High contrast (forced colours) still gets the plain look, because there the system draws its own colours.
+- **Where:** `public/theme.js` (before the first paint), `App` in `app/src/ui/app.tsx` (the `data-solid` attribute), and the solid colours under `:root[data-look='living'][data-solid]` in `app/src/styles.css`.
+- **Why:** "less transparency" asks for surfaces you can't see through, not for a different picture. Keeping what the student chose is part of respecting the setting.
+- **Try it:** in Chrome's developer tools, Rendering → "Emulate CSS media feature prefers-reduced-transparency", then compare the Today card with it on and off.

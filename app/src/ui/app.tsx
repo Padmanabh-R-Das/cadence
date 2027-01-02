@@ -141,8 +141,9 @@ export function App() {
   const theme = world.value.me.theme,
     dark = matchMedia('(prefers-color-scheme: dark)'),
     kept = lookName(world.value.me),
-    // high contrast, or less transparency, asked of the device: no sky and solid surfaces, whatever is kept
-    plain = matchMedia('(forced-colors: active), (prefers-reduced-transparency: reduce)'),
+    // high contrast asked of the device: no sky, whatever is kept. Less transparency keeps the sky with solid surfaces
+    plain = matchMedia('(forced-colors: active)'),
+    solid = matchMedia('(prefers-reduced-transparency: reduce)'),
     look = plain.matches ? 'plain' : kept,
     [, again] = useState(0),
     [night, setNight] = useState(() => document.documentElement.dataset.theme === 'dark');
@@ -151,6 +152,7 @@ export function App() {
       const on = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme === 'dark' ? 'dark' : 'light';
       document.documentElement.dataset.theme = on;
       document.documentElement.dataset.look = look;
+      document.documentElement.toggleAttribute('data-solid', solid.matches);
       setNight(on === 'dark');
       // under the living sky the colour of the browser's bar follows the sky (sky.tsx)
       if (look === 'plain')
@@ -168,9 +170,11 @@ export function App() {
     const redo = () => again((n) => n + 1);
     dark.addEventListener('change', set);
     plain.addEventListener('change', redo);
+    solid.addEventListener('change', set);
     return () => {
       dark.removeEventListener('change', set);
       plain.removeEventListener('change', redo);
+      solid.removeEventListener('change', set);
     };
   }, [theme, kept, look, ready.value]);
   // the first visit to each part: two or three cards about it, once (Today has its own, from the wheel)

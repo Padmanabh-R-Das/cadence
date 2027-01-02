@@ -732,6 +732,15 @@ body.touring .app .notes { display: none; } /* the room they held goes too, so t
   --glass-edge: rgb(255 255 255 / .12); --glass-side: rgb(12 13 22 / .55); --glass-nav: rgb(12 13 22 / .72); --veil: rgb(20 22 34 / .94); --sheet-bg: rgb(22 24 36 / .96); --sheet-top: rgb(22 24 36 / .96); --band: rgb(255 255 255 / .07); --band-edge: rgb(255 255 255 / .13); --face: rgb(20 22 34 / .55);
   --lamp: none; --lift: 0 24px 56px -34px rgb(0 0 0 / .85);
 }
+/* the device asks for less transparency: the sky stays, the surfaces on it are solid, with no blur */
+:root[data-look='living'][data-solid] {
+  --card: #f7f8fc; --card-low: #f7f8fc; --raise: #ffffff; --well: #eef0f6; --press: #eef0f6;
+  --glass-side: #f4f6fb; --glass-nav: #f8f9fc; --veil: #ffffff; --sheet-bg: #ffffff; --sheet-top: #ffffff; --band: #f3f5fa; --face: #f7f8fc; --frost: none;
+}
+:root[data-look='living'][data-solid][data-theme='dark'] {
+  --card: #161826; --card-low: #161826; --raise: #242634; --well: #1e202e; --press: #222432;
+  --glass-side: #10111c; --glass-nav: #10111c; --veil: #141622; --sheet-bg: #161824; --sheet-top: #161824; --band: #1c1e2c; --face: #141622; --frost: none;
+}
 /* the ground goes: the sky is painted behind everything, and this colour only shows where the page is pulled past its end */
 :root[data-look='living'] { background: var(--sky-top, var(--ground)); }
 :root[data-look='living'] .dock { background: var(--glass-side); box-shadow: 1px 0 0 var(--glass-edge); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }
