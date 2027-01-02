@@ -43,7 +43,7 @@ export interface Sketch {
   goals: { id: string; n: string; by: string | null; reached: string | null }[];
 }
 /** Draws the student's own road, or the sketch of one that isn't taken yet. */
-export function Road({ sketch, zoom = 1 }: { sketch?: Sketch | null; zoom?: number }) {
+export function Road({ sketch }: { sketch?: Sketch | null }) {
   const box = useRef<HTMLDivElement>(null),
     [at, set] = useState({ w: 0, h: 0, fonts: 0 });
   useEffect(() => {
@@ -63,12 +63,7 @@ export function Road({ sketch, zoom = 1 }: { sketch?: Sketch | null; zoom?: numb
   const r = sketch?.r || theRoad.value,
     g = sketch?.goals || goals.value,
     t = today.value,
-    // closer in, the same road is drawn longer and slides under the window; then the milestones get their names too
-    w = at.w * zoom,
-    h = at.h;
-  useEffect(() => {
-    if (zoom > 1 && drawn && box.current) box.current.scrollLeft = Math.max(0, drawn.now - at.w * 0.12);
-  }, [zoom, at.w]);
+    { w, h } = at;
   const drawn = useMemo(() => {
     if (!r || !w || !h) return null;
     const s = shape(r, w, h),
@@ -90,17 +85,6 @@ export function Road({ sketch, zoom = 1 }: { sketch?: Sketch | null; zoom?: numb
         side: 'up',
         pri: x.by! < t ? 9 : 3,
       })),
-      ...(zoom > 1 ? r.dots : [])
-        .filter((d) => d.d > t)
-        .map((d, i): Mark => ({
-          id: `plain:${i}`,
-          x: s.x(d.at),
-          r: 6,
-          title: d.n,
-          sub: dayWord(d.d),
-          side: i % 2 ? 'down' : 'up',
-          pri: 6,
-        })),
       ...years
         .filter((y) => y.is === 'ahead')
         .map((y): Mark => ({
@@ -134,7 +118,7 @@ export function Road({ sketch, zoom = 1 }: { sketch?: Sketch | null; zoom?: numb
       size,
     });
     return { s, now, rNow, years, dated, seen, words, marks, place1 };
-  }, [r, g, w, h, at.fonts, t, zoom]);
+  }, [r, g, w, h, at.fonts, t]);
   if (!r) return null;
   const say = `The road of your course, from ${monthWord(r.from)} to graduation in ${monthWord(r.end)}. Today is day ${r.day} of ${r.days}.`;
   const tap = (k: Parameters<typeof go>[0], x: string) => !sketch && go(k, x);
@@ -144,13 +128,12 @@ export function Road({ sketch, zoom = 1 }: { sketch?: Sketch | null; zoom?: numb
     if (k === 'now')
       return r.phase ? go('phase', r.phase.id) : go('year', String(r.years.find((y) => y.is === 'now')?.i || 1));
     if (k === 'end') return go('year', String(r.years.length));
-    if (k === 'plain') return;
     go(k as 'goal', x);
   };
   const lane = lanes(r.phases),
     ink = (id: string) => inkAt(r.phases.findIndex((p) => p.id === id));
   return (
-    <div class={`road page ${sketch ? 'sketch' : ''} ${zoom > 1 ? 'zoom' : ''}`} ref={box}>
+    <div class={`road page ${sketch ? 'sketch' : ''}`} ref={box}>
       {drawn && (
         <div class="road-in" style={{ width: `${w}px` }}>
           <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={say}>

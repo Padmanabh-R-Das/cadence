@@ -1,6 +1,6 @@
-// The one card of a station, shown when a pointer rests on it or the keyboard reaches it: what it is, why it matters for
+// The one card of a step, shown when a pointer rests on it or the keyboard reaches it: what it is, why it matters for
 // the goal, how far it is, what comes next, the check on it with its source, and what can be done. A tap or a click opens
-// the whole of it in a sheet (About, in roadmap-map.tsx).
+// the whole of it (About, in roadmap-map.tsx).
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { parts } from '../data/parts';
 import { checks } from '../data/road';
@@ -10,7 +10,11 @@ import { Btn } from './kit';
 import { dayWord, go } from './roadmap-bits';
 import { inWords, openExplain } from './roadmap-explain';
 import { openStep } from './roadmap-forms';
+import './roadmap-card.css';
 
+const HUES = [0, 4, 2, 1, 5, 7, 3, 6];
+/** The colour of the nth road, the same on the star map, the timeline and the list. */
+export const ink = (c: number) => `var(--s${HUES[c % HUES.length]})`;
 export const KIND = { goal: 'A goal', mile: 'A milestone', rung: 'A step', exam: 'An exam' };
 export const LIT: Record<Star['is'], string> = {
   done: 'Reached',
@@ -18,7 +22,7 @@ export const LIT: Record<Star['is'], string> = {
   later: 'Waits for what comes before',
   missed: 'Its day has passed. Choose how to go on',
 };
-/** The checks that stand on one station: on the step they would move, otherwise on their goal. */
+/** The checks that stand on one star: on the step they would move, otherwise on their goal. */
 export const checksOf = (id: string, onMap: (id: string) => boolean = () => true) =>
   checks.value.filter((v) => (v.fix?.step && onMap(v.fix.step) ? v.fix.step : v.goal) === id);
 export const goalOf = (s: Star, all: Star[]) => {
@@ -73,7 +77,7 @@ export function HoverCard({ s, all, r, keep, leave, close }: { s: Star; all: Sta
     waits = s.needs.map((x) => by.get(x)!).filter((x) => x && x.is !== 'done'),
     before = all.filter((x) => x.k !== 'goal' && ahead(all, x.id).has(s.id)),
     part = s.k === 'goal' && before.length ? before.filter((x) => x.is === 'done').length / before.length : s.part;
-  // beside its station, and never past an edge of the window
+  // beside its star, and never past an edge of the window
   useLayoutEffect(() => {
     const c = el.current!,
       host = c.offsetParent!.getBoundingClientRect(),

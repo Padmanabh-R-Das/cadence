@@ -46,8 +46,8 @@
 * { scrollbar-width: thin; scrollbar-color: var(--rim) transparent; }
 *:hover { scrollbar-color: var(--edge) transparent; }
 /* areas you pan by dragging (the star map, the timeline) show the bar only while you are on them */
-:is(.mt-box, .tl-box, .sj-two > :first-child) { scrollbar-color: transparent transparent; transition: scrollbar-color .2s; }
-:is(.mt-box, .tl-box, .sj-two > :first-child):is(:hover, :focus-within) { scrollbar-color: var(--rim) transparent; }
+:is(.skm-box, .tl-box, .sj-two > :first-child) { scrollbar-color: transparent transparent; transition: scrollbar-color .2s; }
+:is(.skm-box, .tl-box, .sj-two > :first-child):is(:hover, :focus-within) { scrollbar-color: var(--rim) transparent; }
 @media (forced-colors: active) { * { scrollbar-color: auto; } }
 html { -webkit-text-size-adjust: 100%; scroll-padding: 16px 0 170px; background: var(--lamp) fixed, var(--ground); }
 body { margin: 0; color: var(--text); font: 400 var(--t4)/1.5 var(--font); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }

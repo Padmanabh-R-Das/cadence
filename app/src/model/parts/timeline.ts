@@ -1,121 +1,74 @@
-// The vertical timeline: which things show at which zoom, and where their cards stand so that none covers another.
+// The timeline of the Roadmap: where a date stands on the axis, which months are written, how marks that are close in time
+// share the rows of a lane, and the same things as a list by month for a phone.
 import { addDays, gap, toDate } from '../dates';
-import { linesOf } from './metro';
 
-export type Kind = 'goal' | 'mile' | 'rung' | 'exam' | 'event' | 'task';
+export type Kind = 'goal' | 'mile' | 'rung' | 'exam' | 'event' | 'year' | 'end' | 'phase';
 export interface When {
   id: string;
-  /** the lane: a goal, a ladder, or "" for the trunk */
+  /** the lane: a goal, a ladder, or "" for the course itself */
   lane: string;
-  d: string;
+  /** null: no day yet */
+  d: string | null;
+  /** the last day of something that lasts */
+  to?: string;
   k: Kind;
   n: string;
   done?: boolean;
   late?: boolean;
 }
-/** Pixels to a day. */
-export const LEVELS = [
-  { n: 'Years', ppd: 0.6 },
-  { n: 'Terms', ppd: 1.6 },
-  { n: 'Months', ppd: 5 },
-  { n: 'Weeks', ppd: 16 },
-  { n: 'Days', ppd: 56 },
-] as const;
-export const MIN_PPD = 0.35,
-  MAX_PPD = 80;
-export const clampPpd = (x: number) => Math.min(MAX_PPD, Math.max(MIN_PPD, x));
-export const levelOf = (ppd: number) =>
-  LEVELS.reduce((a, b) => (Math.abs(Math.log(ppd / b.ppd)) < Math.abs(Math.log(ppd / a.ppd)) ? b : a)).n;
-/** From which zoom on a thing shows: goals always, then milestones, then steps, then the tasks planned for a day. */
-const FROM: Record<Kind, number> = { goal: 0, mile: 0.9, exam: 0.9, event: 0.9, rung: 3, task: 9 };
-export const shows = (k: Kind, ppd: number) => ppd >= FROM[k];
+/** The choices of how close one looks: how many days fill the width. 1 is the whole course. */
+export const daysIn = (zoom: number, all: number) => (zoom >= 14 ? 91 : zoom >= 4 ? 365 : all);
 
-export interface Card {
-  id: string;
-  col: number;
-  y: number;
-  h: number;
-  /** where its day is on the axis */
-  at: number;
-  items: When[];
+/** The first and the last day of the axis: everything dated, today, and the course itself. */
+export function span(items: When[], today: string, ends: { from?: string; to?: string } = {}) {
+  const l = [today, ends.from, ends.to, ...items.flatMap((x) => [x.d, x.to])].filter(Boolean).sort() as string[];
+  return { from: addDays(l[0], -10), to: addDays(l[l.length - 1], 20) };
 }
-export interface Laid {
-  cards: Card[];
-  from: string;
-  to: string;
-  h: number;
-  yOf: (d: string) => number;
-}
-export const PAD = 28;
 
-/**
- * Cards stand at their day. Where two would cover each other the later one moves down, and one that would stray too far
- * from its day is folded into the card before it ("and 3 more"). `cols` maps a lane to its column; all lanes share one
- * column on a narrow screen.
- */
-export function lay(
-  items: When[],
-  today: string,
-  ppd: number,
-  cols: (lane: string) => number,
-  width: number,
-  ends: { from?: string; to?: string } = {},
-): Laid {
-  const dates = items.map((x) => x.d).sort(),
-    from = [addDays(today, -45), dates[0], ends.from || today].filter(Boolean).sort()[0]!,
-    to = [addDays(today, 400), dates[dates.length - 1], ends.to || today].filter(Boolean).sort().reverse()[0]!,
-    yOf = (d: string) => PAD + gap(from, d) * ppd,
-    last = new Map<number, Card>(),
-    cards: Card[] = [];
-  const order = [...items]
-    .filter((x) => shows(x.k, ppd))
-    .sort((a, b) => a.d.localeCompare(b.d) || +(b.k === 'goal') - +(a.k === 'goal') || a.id.localeCompare(b.id));
-  for (const x of order) {
-    const col = cols(x.lane),
-      at = yOf(x.d),
-      h = Math.max(44, linesOf((x.k === 'goal' ? '★ ' : '') + x.n, width - 30, 8) * 17 + 24),
-      before = last.get(col),
-      y = Math.max(at - 14, before ? before.y + before.h + 4 : 0);
-    // a goal is never folded away
-    if (before && y - (at - 14) > 72 && x.k !== 'goal') {
-      if (before.items.length === 1) before.h += 18;
-      before.items.push(x);
-      continue;
-    }
-    const c = { id: x.id, col, y, h, at, items: [x] };
-    cards.push(c);
-    last.set(col, c);
-  }
-  const h = Math.max(yOf(to), ...cards.map((c) => c.y + c.h)) + PAD * 2;
-  return { cards, from, to, h, yOf };
-}
 export interface Tick {
   d: string;
-  y: number;
-  k: 'year' | 'month' | 'week' | 'day';
+  x: number;
+  year: boolean;
 }
-/** The marks of the axis between two heights; only these are drawn. */
-export function ticks(from: string, ppd: number, y0: number, y1: number): Tick[] {
-  const out: Tick[] = [],
-    a = Math.max(0, Math.floor((y0 - PAD) / ppd)),
-    b = Math.ceil((y1 - PAD) / ppd);
-  for (let i = a; i <= b; i++) {
-    const d = addDays(from, i),
-      x = toDate(d),
-      first = x.getDate() === 1;
-    const k: Tick['k'] | null =
-      first && !x.getMonth()
-        ? 'year'
-        : first && ppd * 30 >= 26
-          ? 'month'
-          : ppd >= 26
-            ? 'day'
-            : x.getDay() === 1 && ppd * 7 >= 34
-              ? 'week'
-              : null;
-    if (k) out.push({ d, y: PAD + i * ppd, k });
+/** A mark for every month, or every third or sixth where months are narrow. Years are always there. */
+export function ticks(from: string, to: string, ppd: number): Tick[] {
+  const every = ppd * 30 >= 34 ? 1 : ppd * 91 >= 34 ? 3 : 6,
+    out: Tick[] = [],
+    a = toDate(from);
+  for (let y = a.getFullYear(), m = a.getMonth(); ; m++) {
+    if (m > 11) ((m = 0), y++);
+    const d = `${y}-${String(m + 1).padStart(2, '0')}-01`;
+    if (d > to) break;
+    if (d >= from && m % every === 0) out.push({ d, x: gap(from, d) * ppd, year: !m });
   }
-  // two labels never share a line: the larger mark stays
-  const big = out.filter((t) => t.k === 'year' || t.k === 'month');
-  return out.filter((t) => big.includes(t) || !big.some((b) => Math.abs(b.y - t.y) < 17));
+  return out;
+}
+
+/** Marks that would cover each other go into further rows. Takes each mark's left and right edge, gives its row. */
+export function pack(l: { a: number; b: number }[], space = 6): number[] {
+  const end: number[] = [],
+    row: number[] = Array(l.length);
+  for (const i of l.map((_, i) => i).sort((p, q) => l[p].a - l[q].a || p - q)) {
+    let r = end.findIndex((e) => e + space <= l[i].a);
+    if (r < 0) r = end.length;
+    end[r] = l[i].b;
+    row[i] = r;
+  }
+  return row;
+}
+
+export interface Month {
+  /** "2027-01" */
+  m: string;
+  items: When[];
+}
+/** The list for a phone: month by month in order of the days, and what has no day yet. */
+export function byMonth(items: When[]): { months: Month[]; undated: When[] } {
+  const months: Month[] = [];
+  for (const x of items.filter((x) => x.d).sort((a, b) => a.d!.localeCompare(b.d!) || a.id.localeCompare(b.id))) {
+    const m = x.d!.slice(0, 7);
+    if (months[months.length - 1]?.m !== m) months.push({ m, items: [] });
+    months[months.length - 1].items.push(x);
+  }
+  return { months, undated: items.filter((x) => !x.d) };
 }

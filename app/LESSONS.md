@@ -611,3 +611,38 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `ANSWERS` and `understands` in `app/src/model/companion.ts`, `Pick` in `app/src/ui/laptop.tsx`, `AS` in `companion/cadcomp/link.py`, `companion/cadcomp/find.py`, `quiet_of` in `config.py`.
 - **Why:** a setting that starts empty and needs a typed path stays empty. Quiet times are now written as texts, because Windows PowerShell 5.1 does not reliably write a list inside a list back.
 - **Try it:** an old companion is sent a rule with "research". What does `apply_prefs` do with it, and why is the chip faded?
+
+## 85. Change the one thing that was asked
+
+- **What was wrong:** "switch the drawing" was read as "redesign the page". The zoom choice, the key, the checks card and the panel moved or went with it.
+- **Where:** `StarMap` in `src/ui/roadmap-map.tsx` is now the page around both forms; `Sky` and `TimeLine` are only drawings with the same properties (`DrawingProps`).
+- **Why:** when two views share one shell, they cannot drift apart.
+- **Try it:** tap an area chip, then switch to Timeline. Which line of code carries the choice across?
+
+## 86. A picture people already know needs no explaining
+
+- **What changed:** the metro map became a night sky: a constellation per road, lines in the order of what comes first, a bright star for the goal.
+- **Where:** `src/model/parts/sky.ts`, `src/ui/roadmap-sky.tsx`.
+- **Why:** "star map" already means something to everyone. Dots that are lit, pulsing or faint say done, next and later.
+- **Try it:** `inOrder` keeps a chain together by using a pile, not a queue. Change `pop` to `shift` and look at the lines.
+
+## 87. Make overlap impossible instead of repairing it
+
+- **What changed:** every star has a column of its own width, and a row is as tall as its longest name.
+- **Where:** `sky` in `src/model/parts/sky.ts`; `pack` in `timeline.ts` does the same for marks that are close in time.
+- **Why:** a rule that holds by construction needs no search for a free place, and a test can check it at every width.
+- **Try it:** make the name width `sx - 4` and run `npx vitest run tests/roadmap-layout.test.ts`.
+
+## 88. A night sky that costs nothing while it stands still
+
+- **What changed:** the stars behind are CSS gradients, painted once. Only the ring of a next star moves, by `transform` and `opacity`.
+- **Where:** `src/ui/roadmap-sky.css`.
+- **Why:** those two can be moved without laying out or painting the page again. With reduced motion or `data-lite` the ring stands still.
+- **Try it:** in the browser's Performance panel, record five idle seconds on the star map. Which kinds of work appear?
+
+## 89. A short class name is already somebody's
+
+- **What was wrong:** the map's box was called `sk`, which the living sky behind the page already used.
+- **Where:** it is `skm` now (`roadmap-sky.css`).
+- **Why:** CSS names are shared by the whole app, whichever file they are written in.
+- **Try it:** search the built CSS for a class of two letters. How many files could have claimed it?
