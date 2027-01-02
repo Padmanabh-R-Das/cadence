@@ -96,7 +96,8 @@ export function wordsOf(t: string): string[] {
   if (read.size < 5000) read.set(t, out);
   return out;
 }
-const alike = (a: string, b: string) => a === b || (a.length > 6 && b.length > 6 && a[0] === b[0] && oneSlip(a, b));
+const alike = (a: string, b: string) =>
+  a === b || (a.length > 6 && b.length > 6 && a[0] === b[0] && Math.abs(a.length - b.length) < 2 && oneSlip(a, b));
 const has = (l: string[], w: string) => l.some((x) => alike(x, w));
 
 export interface Hit {
@@ -105,16 +106,32 @@ export interface Hit {
   /** 0 to 1 */
   score: number;
 }
+/** The words of a list of titles, and in how many of them each word stands: worked out once for each list. */
+const indexes = new Map<string, { lists: string[][]; heads: string[][]; counts: Map<string, number> }>();
+function indexOf(titles: string[]) {
+  const key = titles.join('\n');
+  let x = indexes.get(key);
+  if (!x) {
+    x = { lists: titles.map(wordsOf), heads: titles.map((t) => wordsOf(t.split(':')[0])), counts: new Map() };
+    if (indexes.size > 300) indexes.clear();
+    indexes.set(key, x);
+  }
+  return x;
+}
+
 /**
  * The title that means the same as the student's topic, or null. A wrong match would ask about something never studied,
  * so nearly all of the student's words have to be there, and rare words count for more than common ones.
  */
 export function matchTitle(name: string, titles: string[]): Hit | null {
   const mine = wordsOf(name),
-    lists = titles.map(wordsOf),
-    heads = titles.map((t) => wordsOf(t.split(':')[0]));
+    { lists, heads, counts } = indexOf(titles);
   if (!mine.length) return null;
-  const often = (w: string) => lists.filter((l) => has(l, w)).length,
+  const often = (w: string) => {
+      let n = counts.get(w);
+      if (n === undefined) counts.set(w, (n = lists.filter((l) => has(l, w)).length));
+      return n;
+    },
     // a word that is nowhere in the subject is a sign that the topic is something else
     weight = (w: string) => Math.log(1 + titles.length / Math.max(0.5, often(w))),
     sum = (l: string[]) => l.reduce((n, w) => n + weight(w), 0);
@@ -162,19 +179,52 @@ export function matchTopic(name: string, bank: BankTopic[]): BankTopic | null {
  * The bank subjects in which a student's subject can be found, the best first and at most three. The name decides when it
  * is known for certain. Otherwise the topics do: a course called "MA165" whose topics are those of Probability is Probability.
  */
+const found = new Map<string, string[]>();
 export function bankSubjects(name: string, topics: string[], all: string[]): string[] {
+  const work = searching(name, topics, all);
+  for (;;) {
+    const x = work.next();
+    if (x.done) return x.value;
+  }
+}
+/** The same, letting the screen draw in between: comparing every list in one go held a cheap phone still. */
+async function subjectsSlowly(name: string, topics: string[], all: string[]): Promise<string[]> {
+  const work = searching(name, topics, all);
+  for (let since = Date.now(); ; ) {
+    const x = work.next();
+    if (x.done) return x.value;
+    if (Date.now() - since >= 12) {
+      await new Promise((r) => setTimeout(r));
+      since = Date.now();
+    }
+  }
+}
+/** Stops after each list it has compared. */
+function* searching(name: string, topics: string[], all: string[]): Generator<undefined, string[]> {
+  // Asked for every subject of a day each time the plan changes. The answer follows from these three alone, so it is
+  // worked out once.
+  const key = JSON.stringify([name, topics, all]),
+    had = found.get(key);
+  if (had) return had;
   const l = listFor(name),
     named = [l.from, ...l.maybe].filter((x): x is string => !!x && all.includes(x));
-  if (l.from && l.sure && named.length) return named.slice(0, 1);
-  const votes = all
-    .map((s) => {
+  let out = named.slice(0, 1);
+  if (!(l.from && l.sure && named.length)) {
+    const votes: { s: string; n: number }[] = [];
+    for (const s of all) {
       const titles = topicsOf(s).map(([t]) => t);
-      return { s, n: topics.filter((t) => (matchTitle(t, titles)?.score || 0) >= 0.8).length };
-    })
-    .filter((x) => x.n >= 2 && x.n >= topics.length * (named.length ? 0.15 : 0.3))
-    .sort((a, b) => b.n - a.n || all.indexOf(a.s) - all.indexOf(b.s))
-    .map((x) => x.s);
-  return [...new Set([...named, ...votes])].slice(0, 3);
+      votes.push({ s, n: topics.filter((t) => (matchTitle(t, titles)?.score || 0) >= 0.8).length });
+      yield;
+    }
+    const won = votes
+      .filter((x) => x.n >= 2 && x.n >= topics.length * (named.length ? 0.15 : 0.3))
+      .sort((a, b) => b.n - a.n || all.indexOf(a.s) - all.indexOf(b.s))
+      .map((x) => x.s);
+    out = [...new Set([...named, ...won])].slice(0, 3);
+  }
+  if (found.size > 200) found.clear();
+  found.set(key, out);
+  return out;
 }
 
 // ── loading ──────────────────────────────────────────────────────────────
@@ -251,11 +301,13 @@ const matched = new Map<string, BankTopic | null>();
 export async function ready(w: World, topicIds: string[]): Promise<void> {
   const all = Object.keys((await subjects()) || {}),
     subs = new Set(w.tops.filter((t) => topicIds.includes(t.id)).map((t) => t.s));
+  // only a change is news: `arrived` makes the steps and the screens be worked out again
+  let news = false;
   for (const id of subs) {
     const sub = w.subs.find((s) => s.id === id),
       tops = w.tops.filter((t) => t.s === id);
     if (!sub) continue;
-    const names = bankSubjects(
+    const names = await subjectsSlowly(
         sub.n,
         tops.map((t) => t.n),
         all,
@@ -267,10 +319,13 @@ export async function ready(w: World, topicIds: string[]): Promise<void> {
       let hit: BankTopic | null = null;
       for (const b of got) hit ||= b && matchTopic(t.n, b);
       // no answer is kept while a file is missing: it may come later
-      if (hit || got.every(Boolean)) matched.set(key, hit);
+      if ((hit || got.every(Boolean)) && matched.get(key) !== hit) {
+        news ||= !!hit || matched.has(key);
+        matched.set(key, hit);
+      }
     }
   }
-  arrived.value++;
+  if (news) arrived.value++;
 }
 /** What the bank holds for a topic. Null when nothing fits, or when it hasn't been loaded yet. */
 export const bankOf =
