@@ -13,6 +13,7 @@ import {
   laptopPrefs,
   newer,
   stretches,
+  talks,
   understands,
   unknownOf,
   type LaptopRule,
@@ -60,6 +61,7 @@ export function Laptop() {
       <h1>Laptop</h1>
       <div class="lp-col">
         <Status />
+        <Companion />
         <Now />
         <Today />
       </div>
@@ -70,6 +72,46 @@ export function Laptop() {
         <Settings />
       </div>
     </div>
+  );
+}
+
+/** The way to the companion's panel, and the last three things said there. */
+function Companion() {
+  const v = link_.version.value,
+    can = link_.paired() && talks(v),
+    last = link_.bubbles.value.slice(-3);
+  useEffect(() => {
+    if (!can) return;
+    const go = () => !document.hidden && void link_.say();
+    go();
+    const t = setInterval(go, 5000);
+    return () => clearInterval(t);
+  }, [can]);
+  return (
+    <section class="card" aria-label="Companion">
+      <h2>Companion</h2>
+      {can && last.length > 0 && (
+        <ul class="lp-talk">
+          {last.map((b) => (
+            <li key={b.id} class={b.who === 'me' ? 'me' : ''}>
+              <span class="vh">{b.who === 'me' ? 'You: ' : 'Companion: '}</span>
+              {b.text}
+            </li>
+          ))}
+        </ul>
+      )}
+      {link_.paired() && v && !talks(v) && <p class="soft">Update the laptop app for this.</p>}
+      <Btn
+        wide
+        onClick={() => {
+          // on the laptop it opens in a small window of its own, or comes to the front
+          if (can && link_.link.value === 'connected') void link_.say({ open: true });
+          else location.hash = '#companion';
+        }}
+      >
+        Open the companion
+      </Btn>
+    </section>
   );
 }
 

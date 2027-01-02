@@ -49,7 +49,7 @@ describe('the sky', () => {
   const tokens = (dark: boolean) => {
     const head = dark ? ":root[data-look='living'][data-theme='dark'] {" : ":root[data-look='living'] {",
       block = css.slice(css.indexOf(head), css.indexOf('\n}', css.indexOf(head))),
-      own = dark ? { text: '#efeeea' } : { text: '#1c1c1a' };
+      own = dark ? { text: '#eeeef2' } : { text: '#1c1c1a' };
     return {
       ...own,
       ...Object.fromEntries(

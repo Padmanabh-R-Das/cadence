@@ -36,6 +36,7 @@ class Hub:
         self.plan_at = 0.0
         self.pending: dict | None = None
         self.refused_at = 0.0
+        self.agent = ""            # the browser Cadence talks from: the panel opens in the same one
         self.plan = self._read("plan.json", {})
         self.tokens = self._read("tokens.json", [])
         for c in self._read("outbox.json", []):       # history still to be handed over survives a restart
@@ -64,6 +65,7 @@ class Hub:
         """`key` names what it is about: a newer one takes the place of an older one still waiting."""
         cid = key or secrets.token_hex(6)
         with self.cond:
+            self.commands.pop(cid, None)      # a newer one goes to the end: a stop must stay before the start after it
             self.commands[cid] = {**command, "id": cid, "born": time.time()}
             self.sent.pop(cid, None)
             self._keep()
@@ -262,9 +264,10 @@ def serve(hub: Hub, origins: list[str], port: int, extension=None, cadence=None,
             who = hub.authed(self.headers.get("Authorization", ""))
             if not who:
                 return self._send({"error": "token"}, 401)
-            if not post:
+            if not post and path != "talk":
                 return self._send({"error": "not found"}, 404)
             if path == "sync":
+                hub.agent = self.headers.get("User-Agent", "")[:300]
                 hub.set_plan(body.get("plan"))
                 hub.ack(body.get("done") or [])
                 wait = body.get("wait")

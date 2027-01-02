@@ -8,6 +8,7 @@ import os
 import subprocess
 import threading
 
+from . import panel
 from .window import Desktop, toast_xml
 
 NO_WINDOW = 0x08000000
@@ -106,14 +107,20 @@ class Windows(Desktop):
         return self.u.MessageBoxW(None, text, "Cadence companion",
                                   MB_YESNO | MB_ICONQUESTION | MB_TOPMOST | MB_SETFOREGROUND) == IDYES
 
-    def hotkey(self, on_switch) -> None:
+    def hotkey(self, on_switch, on_open=None) -> None:
         def loop():
-            if not self.u.RegisterHotKey(None, 1, 0x0001 | 0x0002 | 0x4000, ord("F")):   # Alt, Ctrl, no repeat
+            mods = 0x0001 | 0x0002 | 0x4000                          # Alt, Ctrl, no repeat
+            got = [self.u.RegisterHotKey(None, 1, mods, ord("F")),
+                   bool(on_open) and self.u.RegisterHotKey(None, 2, mods, 0x20)]      # Space
+            if not any(got):
                 return
             msg = wt.MSG()
             while self.u.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
                 if msg.message == 0x0312:
-                    ask(on_switch)
+                    if msg.wParam == 2:
+                        on_open()
+                    else:
+                        ask(on_switch)
 
         def ask(done):
             import tkinter
@@ -131,3 +138,51 @@ class Windows(Desktop):
                 root.destroy()
 
         threading.Thread(target=loop, daemon=True, name="hotkey").start()
+
+    def _registered(self, exe: str) -> str:
+        import winreg
+        for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+            try:
+                return winreg.QueryValue(hive, r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths" + "\\" + exe)
+            except OSError:
+                pass
+        return ""
+
+    def open_panel(self, url: str, agent: str = "") -> None:
+        self.u.FindWindowW.restype = wt.HWND
+        self.u.FindWindowW.argtypes = [wt.LPCWSTR, wt.LPCWSTR]
+        self.u.ShowWindow.argtypes = [wt.HWND, ctypes.c_int]
+        self.u.SetForegroundWindow.argtypes = [wt.HWND]
+        self.u.IsIconic.argtypes = [wt.HWND]
+        found = self.u.FindWindowW(None, panel.TITLE)
+        if found:
+            if self.u.IsIconic(found):
+                self.u.ShowWindow(found, 9)          # restore
+            self.u.SetForegroundWindow(found)
+            return
+        area = wt.RECT()
+        ok = self.u.SystemParametersInfoW(0x30, 0, ctypes.byref(area), 0)     # the work area
+        work = (area.left, area.top, area.right, area.bottom) if ok else (0, 0, 1280, 720)
+        browser = panel.find_browser(os.environ, os.path.isfile, self._registered, agent)
+        try:
+            if browser:
+                subprocess.Popen(panel.command(browser, url, work))
+            else:
+                os.startfile(url)
+        except OSError:
+            pass
+
+    def terminal(self, program: str, text: str, folder: str) -> None:
+        """Windows Terminal when it is there, else a console. `text` has no character a shell reads as its own."""
+        import shutil
+        # a batch file (an npm install) is run by cmd, and the window stays open after it ends. "call" first, so that
+        # cmd leaves the quotes of a path with spaces alone
+        line = ["cmd.exe", "/k", "call", program, text]
+        wt_exe = shutil.which("wt")
+        try:
+            if wt_exe:
+                subprocess.Popen([wt_exe, "-d", folder.rstrip(chr(92)) or folder, *line])
+            else:
+                subprocess.Popen(line, cwd=folder, creationflags=0x00000010)        # a new console
+        except OSError:
+            pass

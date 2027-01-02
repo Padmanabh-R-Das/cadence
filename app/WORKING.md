@@ -83,6 +83,14 @@ Under `:root[data-look='living']` the page has no ground of its own: `ui/sky.tsx
 
 On a phone the wheel's middle holds the current task and two buttons; its steps are a card under the wheel, "Steps · N", with two shown (one up to 700 px high) and "Show all". When nothing is left, the middle of the wheel holds the day's close (`model/close.ts`): two rings, tomorrow's first block, one button, and no score. A line that explains is said for a few days and then waits behind "?" (`ui/hint.tsx`). Introductions come one at a time and never over a running countdown; every section and action is there from the first day.
 
+## The dark look
+
+Night ink, not warm black, and one palette for plain and the living sky. Depth is lightness: a nearer surface is lighter, with a faint top edge instead of a shadow. Don't tint a dark surface with amber (it turns brown); a highlight is `--now-low` or `--tint`, both cool. A new colour gets its dark value in the token blocks of `styles.css`, not in a section's file. `--veil` keeps a two-digit alpha (`tests/sky.test.ts` reads it).
+
 ## Standing design rule: scrollbars
 
 Every scrollbar in Cadence looks the same: thin, in the theme's ink (`--rim`, `--edge` on hover), with no arrows and no grey track. One rule in `src/styles.css` does this for the whole app. Areas you pan by dragging show their bar only while the pointer is on them. Never add `scrollbar-width` or `scrollbar-color` in a section's own CSS; if an area needs its bar hidden, add it to the pan-area list in `styles.css`. Check every new screen in a real Chrome, where headless runs hide scrollbars.
+
+## The companion's panel
+
+`#companion` (`ui/buddy.tsx`) stands without the app's bar or column, and its `document.title` must stay exactly "Cadence companion": the laptop finds its open window by it. What the companion says and hears is in `companion/cadcomp/buddy.py`; the app only draws it (`say` in `data/companion.ts`) and hides it for a companion older than 1.2.0 (`talks`).

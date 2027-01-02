@@ -9,6 +9,8 @@ Get-CimInstance Win32_Process -Filter "Name = 'pythonw.exe' OR Name = 'python.ex
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 $lnk = Join-Path $startup 'Cadence Companion.lnk'
 if (Test-Path $lnk) { Remove-Item $lnk }
+$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Cadence companion.lnk'
+if (Test-Path $menu) { Remove-Item $menu }
 if ($RestoreOld) {
     $off = Join-Path $data 'Mission Control Focus.lnk.off'
     if (Test-Path $off) { Move-Item $off (Join-Path $startup 'Mission Control Focus.lnk') -Force }

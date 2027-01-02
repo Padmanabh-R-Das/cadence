@@ -23,16 +23,18 @@
   color-scheme: light;
 }
 :root[data-theme='dark'] {
-  --ground: #121211; --frame: #0e0e0d; --card: #1b1b19; --card-low: #1b1b19; --card-mid: #1b1b19; --raise: #282725; --well: #232321; --hole: #353431;
-  --text: #efeeea; --soft: #bfbdb5; --faint: #9c9a91; --line: #2b2a28; --rim: #444340; --edge: #85837b;
-  --sun: #e6b161; --sun-top: #e6b161; --on-sun: #17140d; --now: #ebba70; --act: #e9b86d; --on-act: #17140d; --act-low: #e9b86d; --sky: #8bb3e0; --tint: #26231c;
-  --late: #ec8574; --ok: #74c4a0; --plum: #b8a5e6; --teal: #7fc0ca;
-  --bar: #34332f; --on-bar: #f1f0ec; --press: #242422; --shade: rgb(0 0 0 / .6); --now-low: #26221a; --paper: #1b1b19;
-  --on: #efeeea; --on-soft: #bfbdb5; --thread: #444340; --glow: transparent; --dusk: transparent; --dusk-low: #121211;
-  --sun-mark: #e6b161; --s0: #8bb3e0; --s1: #b8a5e6; --s2: #e19fba; --s3: #c6c077; --s4: #74c4a0; --s5: #7fc0ca; --s6: #b9b7ae; --s7: #e4917e;
-  --hi: linear-gradient(180deg, rgb(255 252 244 / .03), rgb(255 252 244 / 0) 46%);
-  --lamp: radial-gradient(1100px 520px at 50% -260px, rgb(236 214 176 / .075), transparent 70%);
-  --lift: 0 1px 0 rgb(255 252 244 / .04) inset, 0 12px 30px -16px rgb(0 0 0 / .8); --lift-big: 0 1px 0 rgb(255 252 244 / .05) inset, 0 28px 60px -26px rgb(0 0 0 / .9); --sheen: transparent;
+  /* The dark look is night ink, the colour of the dark sky, not warm black: a warm surface on a blue night turned brown. Depth is light: the
+     nearer a thing is, the lighter it is, and its top edge catches a little light, since a shadow hardly shows on a dark ground. */
+  --ground: #10121a; --frame: #0c0d14; --card: #1a1d29; --card-low: #1a1d29; --card-mid: #1a1d29; --raise: #282c3d; --well: #212432; --hole: #373b4e;
+  --text: #eeeef2; --soft: #c2c5d3; --faint: #a0a4b7; --line: #2d3142; --rim: #464b61; --edge: #888da3;
+  --sun: #e6b161; --sun-top: #e6b161; --on-sun: #17140d; --now: #f0c17a; --act: #ecbe73; --on-act: #17140d; --act-low: #ecbe73; --sky: #91b9e8; --tint: #222941;
+  --late: #f29384; --ok: #7bcfaa; --plum: #bdaaea; --teal: #85c6d1;
+  --bar: #363b51; --on-bar: #f2f2f6; --press: #25293a; --shade: rgb(3 4 10 / .66); --now-low: #282d44; --paper: #1a1d29;
+  --on: #eeeef2; --on-soft: #c2c5d3; --thread: #464b61; --glow: transparent; --dusk: transparent; --dusk-low: #10121a;
+  --sun-mark: #e6b161; --s0: #91b9e8; --s1: #bdaaea; --s2: #e6a3bf; --s3: #c9c37a; --s4: #7bcfaa; --s5: #85c6d1; --s6: #b7bbcb; --s7: #ea9885;
+  --hi: linear-gradient(180deg, rgb(214 222 255 / .035), rgb(214 222 255 / 0) 46%);
+  --lamp: radial-gradient(1100px 520px at 50% -260px, rgb(150 166 255 / .09), transparent 70%);
+  --lift: 0 1px 0 rgb(220 228 255 / .06) inset, 0 12px 30px -16px rgb(0 0 0 / .75); --lift-big: 0 1px 0 rgb(220 228 255 / .08) inset, 0 28px 60px -24px rgb(0 0 0 / .85); --sheen: transparent;
   color-scheme: dark;
 }
 @media (min-width: 960px) { :root { --t1: 12.5px; --t2: 13px; --t3: 14px; --t4: 14.5px; --t5: 16px; --t6: 18px; --t7: 21px; --t8: 26px; --t9: 28px; } }
@@ -651,6 +653,11 @@ h1, .logo, .side-home b, .centre h2, .sheet > header h2, .day-panel h1, .bigbar 
 [href='#briefing'], .app.briefing, [data-at='briefing'] { --k: var(--s7); } [href='#week'], .app.week, [data-at='week'] { --k: var(--s0); } [href='#subjects'], .app.subjects, [data-at='subjects'] { --k: var(--s1); } [href='#practice'], .app.practice, [data-at='practice'] { --k: var(--s4); } [href='#roadmap'], .app.roadmap, [data-at='roadmap'] { --k: var(--s5); } [href='#research'], .app.research, [data-at='research'] { --k: var(--s2); } [href='#anchor'], .app.anchor, [data-at='anchor'] { --k: var(--s3); } [href='#log'], .app.log, [data-at='log'] { --k: var(--s0); }
 .side-tab svg, .tab svg, .menu [data-at] > svg:first-child { color: var(--k); } .tab:not([href], [aria-current]) svg { color: inherit; }
 .side-tab[aria-current], .tab[aria-current] { color: var(--text); font-weight: 600; background: color-mix(in srgb, var(--k) 13%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 20%, transparent); }
+/* dark: the chosen one of a few is clearly lit, and the part's colour is strong enough to stay that colour on navy */
+:root[data-theme='dark'] .side-tab[aria-current], :root[data-theme='dark'] .tab[aria-current] { background: color-mix(in srgb, var(--k) 20%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 42%, transparent); }
+/* Google's own dark button */
+:root[data-theme='dark'] .gbtn:not(.hub) { background: #131314; color: #e3e3e3; box-shadow: 0 0 0 1px #8e918f; }
+:root[data-theme='dark'] .gbtn.hub { background: #2d333b; }
 /* a small heading over a group: plain words, quiet, in amber only where it names the present */
 .eb, .book .entries h3, .side-dates h2, .group > h3, .wl-plan h3 { font: 600 var(--t3)/1.35 var(--font); color: var(--soft); }
 .side-dates h2 { font-size: var(--t1); color: var(--faint); }
@@ -687,6 +694,10 @@ h1, .logo, .side-home b, .centre h2, .sheet > header h2, .day-panel h1, .bigbar 
   background: var(--raise);
   color: var(--text);
   font-weight: 600;
+}
+:root[data-theme='dark'] .seg button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  box-shadow: inset 0 0 0 1px var(--rim);
 }
 .seg i {
   font-style: normal;
@@ -730,7 +741,8 @@ body.touring .app .notes { display: none; } /* the room they held goes too, so t
 .skyl i { background: #fff; }
 .skyl b.sun { width: 34px; height: 34px; background: radial-gradient(circle at 40% 38%, #fff6d8, #ffc76a); box-shadow: 0 0 0 10px rgb(255 214 140 / .35), 0 0 70px 22px rgb(255 205 120 / .55); }
 .skyl b.moon { width: 26px; height: 26px; background: #fbfaf6; box-shadow: inset -8px -3px 0 #d8d6ce, 0 0 30px 6px rgb(255 255 255 / .7); }
-:root[data-theme='dark'] .skyl b.sun { background: radial-gradient(circle at 40% 38%, #fff6d8, #e6b161); box-shadow: 0 0 0 10px rgb(230 177 97 / .1), 0 0 70px 22px rgb(230 177 97 / .22); }
+/* at night the setting sun is a soft glow with no hard rim: a half-faded gold disc on the dark sky read as a brown stain */
+:root[data-theme='dark'] .skyl b.sun { background: radial-gradient(circle, #fff3cf 0 24%, #ffc06a 44%, rgb(255 170 90 / 0) 72%); box-shadow: 0 0 60px 14px rgb(255 178 100 / .16); transition: none; }
 :root[data-theme='dark'] .skyl b.moon { background: #e9e6dc; box-shadow: inset -8px -3px 0 #b9b5a8, 0 0 30px 6px rgb(233 230 220 / .16); }
 .wheel circle.edge { display: none; }
 /* text colours hold 4.5 to 1 on the sky itself, not only on a card. --paper stays solid: it is what is written on a filled mark */
@@ -741,10 +753,12 @@ body.touring .app .notes { display: none; } /* the room they held goes too, so t
   --lamp: none; --lift: 0 1px 2px rgb(40 38 30 / .04), 0 22px 48px -34px rgb(40 38 30 / .42);
 }
 :root[data-look='living'][data-theme='dark'] {
-  --card: rgb(18 20 32 / .8); --card-low: rgb(18 20 32 / .8); --raise: rgb(255 255 255 / .1); --well: rgb(255 255 255 / .06); --press: rgb(255 255 255 / .09); --hole: rgb(255 255 255 / .14);
-  --line: rgb(255 255 255 / .12); --rim: rgb(255 255 255 / .22); --edge: #9a9892; --soft: #dddbd3; --faint: #d2d0c8; --on-soft: #dddbd3; --now: #f7cf90; --act: #f7cf90; --act-low: #f7cf90; --late: #ffbcae; --ok: #9fe0c0;
-  --glass-edge: rgb(255 255 255 / .12); --glass-side: rgb(12 13 22 / .82); --glass-nav: rgb(12 13 22 / .72); --veil: rgb(20 22 34 / .96); --sheet-bg: rgb(22 24 36 / .975); --sheet-top: rgb(22 24 36 / .975); --band: rgb(255 255 255 / .07); --band-edge: rgb(255 255 255 / .13); --face: rgb(20 22 34 / .55);
-  --lamp: none; --lift: 0 24px 56px -34px rgb(0 0 0 / .85);
+  /* a card is lighter than the night behind it, so that it stands forward; what floats over a card is lighter again */
+  --card: rgb(35 40 64 / .76); --card-low: rgb(35 40 64 / .76); --raise: rgb(214 222 255 / .12); --well: rgb(214 222 255 / .07); --press: rgb(214 222 255 / .11); --hole: rgb(214 222 255 / .16);
+  --line: rgb(214 222 255 / .13); --rim: rgb(214 222 255 / .25); --edge: #9da1b5; --soft: #dddfea; --faint: #ced1e0; --on-soft: #dddfea; --now: #f7cf90; --act: #f7cf90; --act-low: #f7cf90; --late: #ffbcae; --ok: #9fe0c0;
+  --now-low: rgb(164 180 255 / .13); --tint: rgb(139 176 240 / .11);
+  --glass-edge: rgb(208 218 255 / .15); --glass-side: rgb(21 24 43 / .8); --glass-nav: rgb(22 25 44 / .84); --veil: rgb(40 45 70 / .97); --sheet-bg: rgb(31 35 55 / .985); --sheet-top: rgb(31 35 55 / .985); --band: rgb(214 222 255 / .08); --band-edge: rgb(214 222 255 / .15); --face: rgb(33 38 62 / .62);
+  --lamp: none; --lift: 0 1px 0 rgb(220 228 255 / .07) inset, 0 24px 52px -32px rgb(0 0 0 / .8); --lift-big: 0 1px 0 rgb(220 228 255 / .09) inset, 0 30px 60px -28px rgb(0 0 0 / .85);
 }
 /* the device asks for less transparency: the sky stays, the surfaces on it are solid, with no blur */
 :root[data-look='living'][data-solid] {
@@ -752,13 +766,13 @@ body.touring .app .notes { display: none; } /* the room they held goes too, so t
   --glass-side: #f4f6fb; --glass-nav: #f8f9fc; --veil: #ffffff; --sheet-bg: #ffffff; --sheet-top: #ffffff; --band: #f3f5fa; --face: #f7f8fc; --frost: none;
 }
 :root[data-look='living'][data-solid][data-theme='dark'] {
-  --card: #161826; --card-low: #161826; --raise: #242634; --well: #1e202e; --press: #222432;
-  --glass-side: #10111c; --glass-nav: #10111c; --veil: #141622; --sheet-bg: #161824; --sheet-top: #161824; --band: #1c1e2c; --face: #141622; --frost: none;
+  --card: #1e2236; --card-low: #1e2236; --raise: #2e3349; --well: #262b40; --press: #2b3046; --line: #343950; --now-low: #2a3050; --tint: #252d48;
+  --glass-side: #161929; --glass-nav: #191c2e; --veil: #292e46; --sheet-bg: #1f2337; --sheet-top: #1f2337; --band: #23283e; --face: #1c2035; --frost: none;
 }
 /* a phone or computer with little to spare (theme.js: four cores or 4 GB, or less): no blur at all, and the strips that
    the page scrolls under are nearly solid instead. At a glance the same */
 :root[data-look='living'][data-lite] { --glass-nav: rgb(255 255 255 / .94); --frost: none; }
-:root[data-look='living'][data-lite][data-theme='dark'] { --glass-nav: rgb(12 13 22 / .95); --frost: none; }
+:root[data-look='living'][data-lite][data-theme='dark'] { --glass-nav: rgb(22 25 44 / .97); --frost: none; }
 /* the column and the tabs are one glass; a bar that stays is the colour of the sky where it stands (sky.tsx) */
 :root[data-look='living'] { --nav: var(--glass-side); --head: var(--sky-top, var(--ground)); }
 /* the ground goes: the sky is painted behind everything, and this colour only shows where the page is pulled past its end */
@@ -772,6 +786,7 @@ body.touring .app .notes { display: none; } /* the room they held goes too, so t
 :root[data-look='living'] :is(.mini, .tour-card, .answer) { background: var(--veil); }
 :root[data-look='living'] .sheet { background: var(--sheet-bg); --card: transparent; --line: rgb(127 127 127 / .22); --raise: rgb(127 127 127 / .1); --well: rgb(127 127 127 / .07); --press: rgb(127 127 127 / .12); }
 :root[data-look='living'] .sheet > .in-sheet > header { background: var(--sheet-top); }
+:root[data-look='living'][data-theme='dark'] .sheet { --line: rgb(214 222 255 / .13); --raise: rgb(214 222 255 / .1); --well: rgb(214 222 255 / .06); --press: rgb(214 222 255 / .13); box-shadow: 0 0 0 1px var(--glass-edge), var(--lift-big); }
 :root[data-look='living'] .leaf-turn > .back { background: var(--veil); }
 :root[data-look='living'] .check-card { background: var(--veil); }
 /* the left page sits under the turned leaf's veil and would print through it: it waits out the turn, then fades (the open page on the right stays) */
@@ -789,7 +804,7 @@ body.touring .app .notes { display: none; } /* the room they held goes too, so t
 :root[data-look='living'] .first .logo svg, :root[data-look='living'] .face { background: var(--paper); }
 :root[data-look='living'] .enough::before { background: repeating-linear-gradient(var(--rim) 0 4px, transparent 4px 8px); }
 :root[data-look='living'] .setup { overflow-x: clip; } /* the question slides in from the side: on a phone that moment would widen the whole page, and it stayed wide */
-:root[data-look='living'][data-theme='dark'] .btn.main { box-shadow: 0 12px 30px -12px rgb(230 177 97 / .55); }
+:root[data-look='living'][data-theme='dark'] .btn.main { box-shadow: 0 10px 26px -14px rgb(230 177 97 / .5); }
 @media (max-width: 759px) {
   :root[data-look='living'] .tabs { background: var(--glass-nav); box-shadow: 0 -1px 0 var(--glass-edge); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }
   :root[data-look='living'] .book > .page:not(.home-page) { box-shadow: 0 0 0 1px var(--glass-edge), var(--lift); }
