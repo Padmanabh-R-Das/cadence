@@ -20,7 +20,9 @@
 .bd-pick { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; max-height: 28dvh; overflow-y: auto; padding: 8px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
 .bd-pick .chip { min-height: 38px; padding: 5px 12px; text-align: left; }
 .bd-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; border-radius: 16px; background: color-mix(in srgb, var(--ground) 82%, transparent); box-shadow: 0 0 0 1px var(--line); padding: 10px; }
+.bd-scroll.bd-still { flex: 0 0 auto; background: none; box-shadow: none; padding: 0; }
 :root[data-solid] .bd-scroll { background: var(--ground); }
+:root[data-solid] .bd-scroll.bd-still { background: none; }
 .bd-scroll > * { flex: none; }
 .bd-scroll > :first-child { margin-top: auto; }
 .bd-chat { display: grid; gap: 8px; }

@@ -299,7 +299,7 @@ export function Buddy() {
       </header>
       <Now />
       {!away && <Actions talk={talk} />}
-      <div class="bd-scroll" ref={chat}>
+      <div class={away || how === 'connect' ? 'bd-scroll bd-still' : 'bd-scroll'} ref={chat}>
         {away ? (
           <section class="card bd-note">
             <p>
