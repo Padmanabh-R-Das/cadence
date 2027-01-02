@@ -405,6 +405,11 @@ export function StepPage({ id, i, bare }: { id: string; i: number; bare?: boolea
         <div>
           {!bare && <h2>{s.n}</h2>}
           <p class="what">{s.why}</p>
+          {s.use && (
+            <p class="how">
+              <b>In contests:</b> {s.use}
+            </p>
+          )}
           <p class="how">
             {s.of
               ? 'One piece for each problem. Green: alone. Gold: with help. Violet: tried, not solved.'
