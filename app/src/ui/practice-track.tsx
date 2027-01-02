@@ -31,6 +31,7 @@ import { Arc, Big, Pieces, Ray, Ring, Small } from './dials';
 import { Btn, Chips, closeSheet, Field, openSheet, Switch, val, Icon } from './kit';
 import { INK, many, MarkDot, openProblem, Out, SAID, Sec } from './practice-bits';
 import { link } from './practice-today';
+import { startProblem } from './record';
 
 /** The track whose path is open, and the step whose problems are, counted from 1. */
 export const chosen = signal('');
@@ -173,7 +174,7 @@ export function Track() {
         </span>
         <span>
           <i style={{ background: 'var(--plum)' }} />
-          not yet
+          tried, not solved
         </span>
         <span>Tap a step to see its problems.</span>
       </p>
@@ -190,8 +191,11 @@ export function Track() {
             </span>
             <span class="acts">
               <Out x={link(v.next)} />
-              <Btn tight label={`How did ${v.next.n} go?`} onClick={() => openProblem(v.next!)}>
-                How it went
+              <Btn tight label={`Start ${v.next.n}`} onClick={() => startProblem(v.next!)}>
+                Start
+              </Btn>
+              <Btn tight label={`More about ${v.next.n}`} onClick={() => openProblem(v.next!)}>
+                More
               </Btn>
             </span>
           </li>
@@ -403,7 +407,7 @@ export function StepPage({ id, i, bare }: { id: string; i: number; bare?: boolea
           <p class="what">{s.why}</p>
           <p class="how">
             {s.of
-              ? 'One piece for each problem. Green: alone. Gold: with help. Violet: not yet.'
+              ? 'One piece for each problem. Green: alone. Gold: with help. Violet: tried, not solved.'
               : 'There is nothing to solve here. Read it on the page of the track, then go on.'}
           </p>
           {bad && (
@@ -450,7 +454,7 @@ const Line = ({ x }: { x: StepLine }) => (
     <button
       type="button"
       class="mark-btn"
-      aria-label={`${x.n}: ${x.before ? 'solved before' : SAID[x.mark].toLowerCase()}. Change the mark`}
+      aria-label={`${x.n}: ${x.before ? 'solved before' : SAID[x.mark].toLowerCase()}. ${x.mark === 'new' ? 'More' : 'Change the mark'}`}
       onClick={() => openProblem(x)}
     >
       <MarkDot m={x.mark} before={x.before} />
@@ -470,8 +474,12 @@ const Line = ({ x }: { x: StepLine }) => (
     </span>
     <span class="acts">
       {openUrl(x) && <Out x={link(x)} />}
-      <Btn tight label={`How did ${x.n} go?`} onClick={() => openProblem(x)}>
-        {x.mark === 'new' ? 'Mark' : 'Change'}
+      <Btn
+        tight
+        label={x.mark === 'new' ? `More about ${x.n}` : `Change the mark of ${x.n}`}
+        onClick={() => openProblem(x)}
+      >
+        {x.mark === 'new' ? 'More' : 'Change'}
       </Btn>
     </span>
   </li>

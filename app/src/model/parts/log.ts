@@ -3,6 +3,7 @@
 
 import { addDays, dayName, gap, isTime, long, mins, monthShort, shortDate, toDate } from '../dates';
 import type { Did, World } from '../types';
+import { answerOn, keyOfDid } from './answers';
 import { markOf } from './practice';
 import { act, byText, count, listed, logOf, nothing, restDays, words, type Act } from './shared';
 import type { Parts } from './types';
@@ -25,7 +26,11 @@ function nameOf(w: World, d: string, key: string): { n: string; s: string | null
   const id = key.replace(/^(task|top|code|again|paper|rev):/, '').split(/[:#]/)[0],
     t = key.startsWith('task:') ? w.tasks.find((x) => x.id === id) : undefined,
     top = key.startsWith('top:') ? w.tops.find((x) => x.id === id) : undefined;
-  return { n: pl ? pl.slice(key.length + 1) : t?.n || top?.n || 'Work stopped for now', s: t?.s || top?.s || null };
+  const prob = key.startsWith('code:') || key.startsWith('again:') ? w.probs.get(id)?.n2 : undefined;
+  return {
+    n: pl ? pl.slice(key.length + 1) : t?.n || top?.n || (prob ? String(prob) : 'Work stopped for now'),
+    s: t?.s || top?.s || null,
+  };
 }
 /**
  * The work as the Log counts it: what was finished, and what was stopped for now and is still open. A session that went on
@@ -230,8 +235,11 @@ export interface LogDay {
     open: boolean;
     s: string | null;
     mk: string | null;
+    /** for a problem: how it went, and the line kept about what went wrong */
+    how?: string;
+    wrong?: string;
   }[];
-  problems: { key: string; n: string; how: string }[];
+  problems: { key: string; n: string; how: string; wrong?: string }[];
   dates: string[];
   minutes: number;
   shown: number;
@@ -244,20 +252,35 @@ export interface LogDay {
 const HOW: Record<string, string> = { alone: 'alone', help: 'with help', team: 'with the team', no: 'not yet' };
 export function lookUp(w: World, parts: Parts, d: string, today: string): LogDay {
   const all = worked(w),
+    // a problem that has a line of work says its answer there, and is not listed a second time
+    seen = new Set<string>(),
+    wrong = (key: string) =>
+      parts.wrongs
+        .filter((x) => x.p === key && x.d === d)
+        .map((x) => x.n)
+        .join('. ') || undefined,
     items = all
       .filter((x) => x.d === d)
-      .map((x) => ({
-        key: x.key,
-        n: x.n,
-        m: x.m,
-        shown: Math.round(x.m * shownPart(x, w)),
-        late: !!x.lt,
-        at: x.lt ? null : x.a || null,
-        open: x.t === 'open',
-        s: x.s || null,
-        mk: typeof x.mk === 'string' && x.mk ? x.mk : null,
-      })),
-    problems = solvedOn(w, d).map((p) => ({ key: p.id, n: String(p.n2 || p.id), how: HOW[markOf(p)] })),
+      .map((x) => {
+        const id = /^(code|again):/.test(x.key) ? keyOfDid(x) : '',
+          m = id ? answerOn(w, id, d) : null;
+        if (id) seen.add(id);
+        return {
+          key: x.key,
+          n: x.n,
+          m: x.m,
+          shown: Math.round(x.m * shownPart(x, w)),
+          late: !!x.lt,
+          at: x.lt ? null : x.a || null,
+          open: x.t === 'open',
+          s: x.s || null,
+          mk: typeof x.mk === 'string' && x.mk ? x.mk : null,
+          ...(m && HOW[m] ? { how: HOW[m], wrong: wrong(id) } : {}),
+        };
+      }),
+    problems = solvedOn(w, d)
+      .filter((p) => !seen.has(p.id))
+      .map((p) => ({ key: p.id, n: String(p.n2 || p.id), how: HOW[markOf(p)], wrong: wrong(p.id) })),
     dates = w.dated.filter((e) => e.d === d && e.st !== 'skip' && e.k !== 'break').map((e) => e.n),
     minutes = items.reduce((s, x) => s + x.m, 0),
     shown = items.reduce((s, x) => s + x.shown, 0),

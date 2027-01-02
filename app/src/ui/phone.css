@@ -677,9 +677,15 @@ body:has(.app.ph) .sheet {
 }
 
 /* the phone's reach: Start and Not today share the row by weight, the toast clears the tab bar, and every control is a 44px target */
-.app.ph .row.go .btn { flex: 1; }
-.app.ph .row.go .btn.main { flex: 2.2; }
-body:not(.has-dock) .app.ph ~ [role='status'] .toast { bottom: calc(env(safe-area-inset-bottom) + 66px); }
+.app.ph .row.go .btn {
+  flex: 1;
+}
+.app.ph .row.go .btn.main {
+  flex: 2.2;
+}
+body:not(.has-dock) .app.ph ~ [role='status'] .toast {
+  bottom: calc(env(safe-area-inset-bottom) + 66px);
+}
 .app.ph .seg button,
 .app.ph .chip,
 .app.ph .mini-btn,
@@ -786,7 +792,7 @@ body.has-dock .app.ph .wk-next {
   color: var(--act);
 }
 
-/* Practice: the problem's name, Open across the card, then how it went */
+/* Practice: the problem's name, then Open and Start */
 .app.ph .prob.now {
   grid-template-columns: auto minmax(0, 1fr) 44px;
   row-gap: 8px;
@@ -795,7 +801,7 @@ body.has-dock .app.ph .wk-next {
   grid-column: 1 / -1;
   grid-row: auto;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   width: 100%;
   margin: 0;
@@ -805,15 +811,8 @@ body.has-dock .app.ph .wk-next {
   justify-content: center;
   padding-inline: 4px;
 }
-.app.ph .prob.now > .acts > a.btn {
+.app.ph .prob.now > .acts > .btn:only-child {
   grid-column: 1 / -1;
-  min-height: 48px;
-}
-.app.ph .prob.now .asks {
-  display: block;
-  grid-column: 1 / -1;
-  font-size: var(--t2);
-  color: var(--soft);
 }
 .app.ph .prob.now > .more {
   grid-column: 3;

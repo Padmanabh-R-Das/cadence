@@ -2,6 +2,7 @@
 // A change is applied to the screen at once, saved on the device, and queued for the cloud if someone is signed in.
 
 import { computed, signal } from '@preact/signals';
+import { recovered } from '../model/parts/answers';
 import { dayOf } from '../model/dates';
 import type {
   Busy,
@@ -36,7 +37,12 @@ export interface Step {
 }
 export const history = signal<Step[]>([]);
 /** what the small message at the bottom says, and the step it can undo */
-export const toast = signal<{ text: string; step?: string; act?: { label: string; run: () => void }; at: number } | null>(null);
+export const toast = signal<{
+  text: string;
+  step?: string;
+  act?: { label: string; run: () => void };
+  at: number;
+} | null>(null);
 
 const tab = Math.random().toString(36).slice(2, 10);
 let pending: Pending[] = [],
@@ -341,7 +347,9 @@ function toWorld(b: Buckets): World {
     dated: (live(b.events) as Dated[])
       .filter((x) => x.d && x.n)
       .sort((x, y) => (x.d + (x.a || '')).localeCompare(y.d + (y.a || ''))),
-    probs: new Map((live(b.practice) as Problem[]).map((x) => [x.id, x])),
+    probs: new Map(
+      [...(live(b.practice) as Problem[]), ...recovered(by<Did>(logs, 'did'), b.practice)].map((x) => [x.id, x]),
+    ),
     days: new Map(by<Day>(logs, 'day').map((x) => [x.d, x])),
     did: by<Did>(logs, 'did').sort((x, y) => (x.u || 0) - (y.u || 0)),
     cant: by<Cant>(logs, 'cant'),

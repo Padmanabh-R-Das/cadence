@@ -67,9 +67,9 @@ describe('doing something again after Undo', () => {
     undo();
     A.busyOnce(addDays(t(), 4), '16:00', '18:00', 'Match');
     expect(w().days.get(addDays(t(), 4))?.busy).toEqual(['16:00-18:00 Match']);
-    S.change([A.solved('lc-two-sum', 'Two sum', null, false)], 'Solved');
+    S.change([A.solved('lc-two-sum', 'Two sum', null, 'alone')], 'Solved');
     undo();
-    S.change([A.solved('lc-two-sum', 'Two sum', null, false)], 'Solved');
+    S.change([A.solved('lc-two-sum', 'Two sum', null, 'alone')], 'Solved');
     expect(w().probs.has('lc-two-sum')).toBe(true);
   });
   it('shows a second note from an AI after the first was closed', () => {

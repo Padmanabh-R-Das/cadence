@@ -15,6 +15,7 @@ import { openMenu } from './menu';
 import { large, running } from './live';
 import { Mini } from './mini';
 import { Thumb } from './thumb';
+import { AfterCard } from './after';
 import { SAVED, Side } from './side';
 import { DESK, folded, view } from './size';
 import { phone } from './phone';
@@ -93,7 +94,11 @@ addEventListener('hashchange', () => {
   if (!phone.value) {
     go();
     // the new page fades in. Only it is faded: a view transition takes a picture of the whole page, column and sky too
-    requestAnimationFrame(() => document.querySelector('main')?.animate?.({ opacity: [0, 1] }, { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' }));
+    requestAnimationFrame(() =>
+      document
+        .querySelector('main')
+        ?.animate?.({ opacity: [0, 1] }, { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' }),
+    );
     return;
   }
   left[tab.value] = scrollY;
@@ -193,7 +198,8 @@ export function App() {
   }, [at, planned]);
   // a locked plan on a device without its code: it asks once, and nothing is sent meanwhile
   useEffect(() => {
-    if (state.value === 'locked') import('./menu/data').then(({ Unlock }) => openSheet('Open your locked plan', () => <Unlock />));
+    if (state.value === 'locked')
+      import('./menu/data').then(({ Unlock }) => openSheet('Open your locked plan', () => <Unlock />));
   }, [state.value === 'locked']);
   // each part has its own title, so a tab, a bookmark and a screen reader say where you are
   useEffect(() => {
@@ -204,7 +210,17 @@ export function App() {
   const over = (
     <>
       {look === 'living' && (
-        <Sky dark={night} quiet={quietSky(world.value.me) && !!running.value} at={!hasPlan.value || about.value || tab.value !== 'today' ? 'other' : large.value && running.value ? 'live' : 'day'} />
+        <Sky
+          dark={night}
+          quiet={quietSky(world.value.me) && !!running.value}
+          at={
+            !hasPlan.value || about.value || tab.value !== 'today'
+              ? 'other'
+              : large.value && running.value
+                ? 'live'
+                : 'day'
+          }
+        />
       )}
       <Sheets />
       {!sheets.value.length && <Toast />}
@@ -279,7 +295,9 @@ export function App() {
                 More
               </button>
             </nav>
-            {(phone.value ? t !== 'today' : !THUMB.includes(t)) && <b class="bar-n">{NAMES.find(([k]) => k === t)![1]}</b>}
+            {(phone.value ? t !== 'today' : !THUMB.includes(t)) && (
+              <b class="bar-n">{NAMES.find(([k]) => k === t)![1]}</b>
+            )}
             <span class="space" />
             <button type="button" class="tool add-btn" onClick={() => openSheet('Add anything', () => <Adding />)}>
               <Icon n="plus" size={20} />
@@ -352,6 +370,7 @@ export function App() {
         </main>
       </div>
       {phone.value ? <Thumb here={t === 'today' && !opened.value} /> : <Mini here={t === 'today'} />}
+      <AfterCard />
       <Tour />
       {over}
     </>

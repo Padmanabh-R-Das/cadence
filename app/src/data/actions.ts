@@ -6,7 +6,7 @@ import { addDays, clock, gap, hhmm, mins, minuteOf, near, shortDate, up5 } from 
 import type { Parsed } from '../model/parse';
 import { lateSince } from '../model/day';
 import { putOff, readyChange, recallGap, revisionDays, spentOn, type Plan, type Row } from '../model/planner';
-import { answer } from '../model/parts/practice';
+import { answer, type How } from '../model/parts/practice';
 import type { Change, Dated, Flat, Task } from '../model/types';
 import { change, logOf, newId, tick, today, world } from './store';
 
@@ -143,14 +143,14 @@ export function finish(r: Row, o: Outcome = {}) {
     }
   }
   if (r.kind === 'code' || r.kind === 'again')
-    out.push(solved(r.ref![0], r.n.replace(/^Solve again: /, ''), r.url || null, !!o.help));
+    out.push(solved(r.ref![0], r.n.replace(/^Solve again: /, ''), r.url || null, o.help ? 'help' : 'alone'));
   out.push(dayChange(d, { an: anchor(), ...(day?.ri === r.key ? { ri: null, ra: null, rm: null } : {}) }));
   change(out, 'Done: ' + r.n);
 }
 
 /** One rule for every place where a problem is answered: see answer() in src/model/parts/practice.ts. */
-export const solved = (key: string, n: string, url: string | null, help: boolean, not = false): Change =>
-  answer(world.value, { key, n, url: url || '' }, not ? 'no' : help ? 'help' : 'alone', today.value).changes[0];
+export const solved = (key: string, n: string, url: string | null, how: How): Change =>
+  answer(world.value, { key, n, url: url || '' }, how, today.value).changes[0];
 
 export function cantToday(r: Row) {
   const d = today.value,

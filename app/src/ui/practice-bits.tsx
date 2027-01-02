@@ -1,7 +1,10 @@
 // Small pieces that every part of Practice uses: a section, a mark, a dial for minutes, one problem's sheet.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { mark, unmark } from '../data/practice';
+import { unmark } from '../data/practice';
+import { wrongLine } from '../model/parts/answers';
+import { running } from './live';
+import { forget, record, startProblem } from './record';
 import { change, newId, today, world } from '../data/store';
 import { parts, run, tracks } from '../data/parts';
 import { gap, near } from '../model/dates';
@@ -22,10 +25,10 @@ export const INK: Record<Mark, string> = {
   new: 'var(--hole)',
 };
 export const SAID: Record<Mark, string> = {
-  alone: 'Alone',
-  help: 'With help',
-  team: 'With the team',
-  no: 'Not yet',
+  alone: 'Solved alone',
+  help: 'Solved with help',
+  team: 'Solved with the team',
+  no: 'Tried, not solved',
   skip: 'Left out',
   new: 'Not tried',
 };
@@ -167,12 +170,7 @@ export const trackOf = (key: string) => {
   for (const d of tracks.value) for (const s of d.steps) if (s.list.some((x) => x.key === key)) return { d, s };
   return null;
 };
-const HOWS: [How, string][] = [
-  ['alone', 'Alone'],
-  ['help', 'With help'],
-  ['team', 'With the team'],
-  ['no', 'Not yet'],
-];
+const ALL: How[] = ['alone', 'help', 'team', 'no'];
 
 /** Everything about one problem: where to solve it, how it went, and the two other endings. */
 export const openProblem = (x: Prob, file?: string) => openSheet(x.n, () => <ProblemSheet x={x} file={file} />);
@@ -187,6 +185,13 @@ function ProblemSheet({ x, file }: { x: Prob; file?: string }) {
     closeSheet();
     f();
   };
+  const today_ = !!p && !p.pre && p.d === t && m !== 'new' && m !== 'skip',
+    recorded = m !== 'new' && m !== 'skip',
+    runs = running.value?.ref?.[0] === x.key,
+    // what "take it back" returns to
+    was = typeof p?.pv === 'string' && p.pv ? (JSON.parse(p.pv) as { st?: string; d?: string }) : null,
+    [outside, setOutside] = useState(false),
+    answers = recorded || outside || !!file;
   return (
     <div class="stack">
       <p class="soft">
@@ -214,36 +219,78 @@ function ProblemSheet({ x, file }: { x: Prob; file?: string }) {
           {x.free?.[0]?.close ? ' The free problem is nearly the same, not exactly.' : ''}
         </p>
       )}
+      {!today_ && !runs && (
+        <Btn kind="main" wide onClick={() => go(() => startProblem(x, m !== 'new' && m !== 'skip'))}>
+          Start it in Today
+        </Btn>
+      )}
+      {!answers && !runs && (
+        <Btn wide onClick={() => setOutside(true)}>
+          I solved it outside Cadence
+        </Btn>
+      )}
       <div>
-        <h3 class="pr-ask">How did it go?</h3>
+        {answers && <h3 class="pr-ask">{today_ ? "Change today's answer" : 'How did it go?'}</h3>}
         <div class="answers wide">
-          {HOWS.map(([h, n]) => (
-            <button
-              type="button"
-              class="answer"
-              key={h}
-              aria-pressed={m === h}
-              onClick={() => go(() => mark(x, h, file))}
-            >
-              <b>{n}</b>
-              <small>{returns(x.key, h)}</small>
-            </button>
-          ))}
+          {answers &&
+            ALL.map((h) => (
+              <button
+                type="button"
+                class="answer"
+                key={h}
+                aria-pressed={today_ && m === h}
+                onClick={() => go(() => record(x, h, file))}
+              >
+                <b>{SAID[h]}</b>
+                <small>{returns(x.key, h)}</small>
+              </button>
+            ))}
           <button type="button" class="answer" onClick={() => go(() => run(solvedBefore(world.value, x, t)))}>
             <b>I solved it before</b>
             <small>Counts, and doesn't return</small>
           </button>
           <button type="button" class="answer" onClick={() => go(() => run(skipProblem(world.value, x, t)))}>
-            <b>Skip it</b>
+            <b>Leave it out</b>
             <small>Never offered again</small>
           </button>
         </div>
       </div>
       {typeof p?.pv === 'string' && m !== 'new' && (
-        <Btn onClick={() => go(() => unmark(x.key))}>Take the last mark back</Btn>
+        <Btn onClick={() => go(() => unmark(x.key))}>
+          Take the last mark back
+          {was?.st && was.d
+            ? `, to ${SAID[was.st === 'solo' ? 'alone' : (was.st as Mark)].toLowerCase()}, ${near(was.d, t)}`
+            : ''}
+        </Btn>
       )}
-      {(m === 'help' || m === 'no' || m === 'team') && <WrongLine x={x} />}
+      {m !== 'new' && (
+        <>
+          <Btn kind="bare" onClick={() => go(() => forget(x))}>
+            Not started: remove this mark
+          </Btn>
+          <p class="soft small">Removes the mark, and any minutes in the Log that no clock ran for.</p>
+        </>
+      )}
+      {(m === 'help' || m === 'no' || m === 'team') && <WrongAdd x={x} />}
     </div>
+  );
+}
+/** The line about what went wrong, once there is one; before that only a button, and the box comes when it is tapped. */
+export function WrongAdd({ x }: { x: { key: string; n: string } }) {
+  const [open, set] = useState(false),
+    last = wrongLine(parts.value, x.key, world.value.probs.get(x.key)?.d || today.value);
+  if (last) return <p class="kept">In your notebook: {last.n}</p>;
+  return open ? (
+    <WrongLine x={x} focus />
+  ) : (
+    <button
+      type="button"
+      class="word-btn add-line"
+      aria-label={`Add a line on what went wrong in ${x.n}`}
+      onClick={() => set(true)}
+    >
+      Add a line on what went wrong
+    </button>
   );
 }
 /** One line on what went wrong. It asks for nothing else: similar lines find each other by themselves. */
@@ -251,14 +298,18 @@ export function WrongLine({
   x,
   onDone,
   hint = 'What went wrong? One line',
+  focus,
 }: {
   x?: { key: string; n: string };
   onDone?: () => void;
   hint?: string;
+  focus?: boolean;
 }) {
   const [text, set] = useState(''),
-    last = x && [...parts.value.wrongs].reverse().find((y) => y.p === x.key && y.d === today.value);
-  if (last) return <p class="kept">In your notebook: {last.n}</p>;
+    box = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (focus) box.current?.focus();
+  }, []);
   return (
     <form
       class="note-form"
@@ -272,6 +323,7 @@ export function WrongLine({
       }}
     >
       <input
+        ref={box}
         class="in"
         aria-label={x ? `What went wrong in ${x.n}?` : hint}
         placeholder={hint}

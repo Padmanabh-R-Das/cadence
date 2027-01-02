@@ -181,7 +181,7 @@ describe('the reasons', () => {
   it('a recall and a problem say when they were last seen', () => {
     two(30);
     A.tickTopic('s0t00', true);
-    change([A.solved('lc-two-sum', 'Two Sum', null, true)]);
+    change([A.solved('lc-two-sum', 'Two Sum', null, 'help')]);
     go(`${addDays(T, 1)}T15:00`);
     keep();
     work();

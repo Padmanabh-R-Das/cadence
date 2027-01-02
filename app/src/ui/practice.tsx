@@ -1,18 +1,20 @@
 // Practice: the next problem, five lists in one row, and under them today's problems, the steps, the notebook and the code check.
 import { signal } from '@preact/signals';
 import { Fragment, type ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import { loadTracks } from '../data/parts';
-import { mark, todays, views } from '../data/practice';
+import { todays, views } from '../data/practice';
 import { today, world } from '../data/store';
 import { long, shortDate } from '../model/dates';
 import { TRACK_ORDER } from '../content/tracks';
-import { weekLine, type How, type TrackView } from '../model/parts/practice';
+import { weekLine, type TrackView } from '../model/parts/practice';
 import { pageView } from '../model/parts/tune';
 import { CodeCheck } from './codecheck';
 import { Contests } from './contests';
-import { Btn, buzz } from './kit';
-import { Out, returns, Sec } from './practice-bits';
+import { Btn } from './kit';
+import { running } from './live';
+import { startProblem, toClock } from './record';
+import { Out, Sec } from './practice-bits';
 import { Notebook, Weak } from './practice-notebook';
 import { ComesBack, link, Off, Today } from './practice-today';
 import { chosen, current, nameOf, openBefore, shortStep, step, StepPage, Track, wideNow } from './practice-track';
@@ -219,72 +221,37 @@ function Dial({ v, open }: { v: TrackView; open: boolean }) {
   );
 }
 
-/** The one next thing, in sight on every screen size: open it, then say how it went in the same place. */
-const wentTo = signal('');
+/** The one next thing, in sight on every screen size: open it, or start it in Today. */
 function Next() {
   const p = todays.value,
-    x = p.items[0],
-    [, again] = useState(0);
+    x = p.items[0] || (!p.waiting ? p.more : null);
   if (!p.on) return <div class="pr-next">{<Off />}</div>;
+  const head = p.items.length ? '' : p.done.length ? "Today's problems are done. " : 'Nothing is due. ';
   if (!x)
     return (
       <div class="pr-next">
-        <small>{p.done.length ? 'Done for today' : 'Nothing is due'}</small>
-        {p.more && !p.waiting && (
+        <small>{head}</small>
+      </div>
+    );
+  const runs = running.value?.ref?.[0] === x.key;
+  return (
+    <div class="pr-next">
+      <small>
+        {runs ? 'Running now' : p.items.length ? `First today, ${long(x.m)}` : `${head}One more, if you like`}
+      </small>
+      <b>{x.n}</b>
+      <div class="row keep">
+        {runs ? (
+          <Btn kind="main" onClick={toClock}>
+            Open the clock
+          </Btn>
+        ) : (
           <>
-            <b>{p.more.n}</b>
-            <div class="row keep">
-              <Out x={link(p.more)} n="Open one more" />
-            </div>
+            <Out x={link(x)} main={!!p.items.length} tight={false} />
+            <Btn onClick={() => startProblem(x, x.kind === 'again')}>Start</Btn>
           </>
         )}
       </div>
-    );
-  const asked = wentTo.value === x.key;
-  return (
-    <div class="pr-next">
-      <small>{asked ? 'How did it go?' : `First today, ${long(x.m)}`}</small>
-      <b>{x.n}</b>
-      {asked ? (
-        <div class="row keep">
-          {(
-            [
-              ['alone', 'Alone'],
-              ['help', 'With help'],
-              ['no', 'Not yet'],
-            ] as [How, string][]
-          ).map(([h, n]) => (
-            <Btn
-              tight
-              key={h}
-              label={`${x.n}: ${n}. ${returns(x.key, h)}`}
-              onClick={() => {
-                buzz();
-                wentTo.value = '';
-                mark(x, h);
-              }}
-            >
-              {n}
-            </Btn>
-          ))}
-        </div>
-      ) : (
-        <div class="row keep">
-          <Out
-            x={link(x)}
-            main
-            tight={false}
-            onOpen={() => {
-              // the question comes when the student is back, not while the page is leaving
-              setTimeout(() => {
-                wentTo.value = x.key;
-                again((n) => n + 1);
-              }, 400);
-            }}
-          />
-          <Btn onClick={() => (wentTo.value = x.key)}>How it went</Btn>
-        </div>
-      )}
     </div>
   );
 }

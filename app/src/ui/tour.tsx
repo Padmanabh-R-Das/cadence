@@ -87,6 +87,8 @@ const read = () => {
   }
 };
 const on = signal<{ id: string; i: number } | null>(null);
+/** is a guided tip showing? What else floats waits for it. */
+export const touring = () => !!on.value;
 /** Leaving a part closes its cards (they would point at nothing), without counting them as seen: they come back next visit. */
 export function leftFor(tab: string) {
   const x = on.value;

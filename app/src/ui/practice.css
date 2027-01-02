@@ -859,6 +859,31 @@ p.kept {
   }
 }
 
-.prob .asks {
-  display: none;
+/* ── a result: asked in place, shown once given ── */
+.prob > .res {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.prob > .res .btn {
+  min-height: 44px;
+  padding-inline: 4px;
+  line-height: 1.2;
+}
+.word-btn.add-line {
+  display: block;
+  text-align: left;
+  font-size: var(--t3);
+  min-height: 44px;
+  margin: 0;
+}
+.prob.outside {
+  grid-template-columns: minmax(0, 1fr);
+}
+.prob.outside > .t {
+  grid-column: 1 !important;
+}
+.pr-next .row {
+  flex-wrap: wrap;
 }

@@ -4,24 +4,17 @@
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { plan } from '../data/plan';
-import { opened } from './book';
+import { after } from '../data/after';
 import { asking, Face, mmss, park } from './hour';
-import { Btn, buzz, Icon, sheets, smooth } from './kit';
+import { Btn, buzz, Icon, sheets } from './kit';
 import { begin, clock, large, pause, planned, running, spent, stepsOf } from './live';
 import { canFloat, floating, openMini } from './mini';
+import { toClock } from './record';
 import { backToNow } from './wheel';
 
 const parking = signal(false);
-/** To the large clock, at its beginning. */
-const toClock = () => {
-  large.value = true;
-  opened.value = '';
-  location.hash = '#today';
-  scrollTo({ top: 0, behavior: smooth() });
-};
-
 /** How far the keyboard lies over the page (a browser that shrinks the page itself says 0), and whether a field is typed in. */
-function useKeys() {
+export function useKeys() {
   const [k, set] = useState({ over: 0, typing: false });
   useEffect(() => {
     const vv = window.visualViewport,
@@ -81,7 +74,7 @@ export function Thumb({ here }: { here: boolean }) {
     box = useRef<HTMLDivElement>(null),
     offers = !!r || !!next,
     park_ = parking.value && !!r,
-    away = !offers || !!sheets.value.length || (onClock && (asking.value || clock.value?.state === 'forgotten')) || (typing && !park_) || (over > 0 && !park_) || (!r && inSight);
+    away = !offers || !!sheets.value.length || !!after.value || (onClock && (asking.value || clock.value?.state === 'forgotten')) || (typing && !park_) || (over > 0 && !park_) || (!r && inSight);
   // the page keeps room under its last line, and a message stands above the dock
   useEffect(() => {
     document.body.classList.toggle('has-dock', offers);

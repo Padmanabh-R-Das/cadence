@@ -1,16 +1,19 @@
 // Today's problems, what comes back, and a problem that is on no list.
 import { signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
+import { answerOn, backDay } from '../model/parts/answers';
+import { HOWS, record, startProblem, toClock } from './record';
+import { running } from './live';
 import { readProblems } from '../content/links';
 import { setMe } from '../data/actions';
 import { tracks } from '../data/parts';
-import { back, mark, minutesADay, setMinutes, todays } from '../data/practice';
+import { back, minutesADay, setMinutes, todays } from '../data/practice';
 import { plan } from '../data/plan';
 import { today, world } from '../data/store';
-import { gap, inDays, long, near } from '../model/dates';
+import { gap, long, near } from '../model/dates';
 import { phone } from './phone';
 import { openUrl, type Back, type How, type PracticeItem, type Prob } from '../model/parts/practice';
-import { Btn, buzz, Chips, closeSheet, Field, openSheet, val } from './kit';
+import { Btn, Chips, closeSheet, Field, openSheet, val } from './kit';
 import {
   DaysLeft,
   Dots,
@@ -23,14 +26,10 @@ import {
   SAID,
   Sec,
   trackOf,
-  WrongLine,
+  WrongAdd,
 } from './practice-bits';
 
 export const link = (x: Prob) => ({ n: x.n, url: openUrl(x) });
-const act = (f: () => void) => {
-  buzz();
-  f();
-};
 const place = (x: PracticeItem) => {
   const d = tracks.value.find((t) => t.id === x.track);
   return [d ? `${d.n}, ${x.step}` : 'Your own problem', Number(x.lv) ? '' : x.lv.toLowerCase()]
@@ -38,22 +37,19 @@ const place = (x: PracticeItem) => {
     .join(', ');
 };
 /** The same three answers for every problem. The rest stands behind the dots. */
-export const Answers = ({ x, file }: { x: Prob; file?: string }) => (
+export const Answers = ({ x, file, done }: { x: Prob; file?: string; done?: () => void }) => (
   <>
-    {(
-      [
-        ['alone', 'Alone'],
-        ['help', 'With help'],
-        ['no', 'Not yet'],
-      ] as [How, string][]
-    ).map(([h, n]) => (
+    {HOWS.map(([h, n]) => (
       <button
         type="button"
         key={h}
         class="btn tight how"
         aria-label={`${x.n}: ${n}`}
         title={returns(x.key, h)}
-        onClick={() => act(() => mark(x, h, file))}
+        onClick={() => {
+          done?.();
+          record(x, h, file);
+        }}
       >
         {n}
       </button>
@@ -100,22 +96,7 @@ export function Today() {
       <Waits />
       <ul class="pr-rows">
         {p.items.map((x, i) => (
-          <li class="prob now" key={x.key}>
-            <Minutes m={x.m} c={x.kind === 'again' ? 'var(--plum)' : 'var(--sky)'} />
-            <span class="t">
-              <b>{x.n}</b>
-              <small>
-                {x.kind === 'again' ? `Again. ${x.why}` : place(x)}
-                {x.part ? '. Begin it today, and go on tomorrow' : ''}
-              </small>
-            </span>
-            <span class="acts">
-              <Out x={link(x)} main={ph && !i} />
-              <span class="asks">How did it go?</span>
-              <Answers x={x} />
-            </span>
-            <More x={x} />
-          </li>
+          <Open key={x.key} x={x} main={ph && !i} />
         ))}
         {p.done.map((x) => {
           const nx = world.value.probs.get(x.key)?.nx;
@@ -127,9 +108,9 @@ export function Today() {
               <span class="t">
                 <b>{x.n}</b>
                 <small>
-                  {SAID[x.how]}. {nx ? `Comes back ${inDays(gap(t, nx))}.` : 'It is yours now.'}
+                  {SAID[x.how]} · {nx ? `comes back ${backDay(nx, t)}` : 'it is yours now'}
                 </small>
-                {x.how !== 'alone' && <WrongLine x={x} />}
+                {x.how !== 'alone' && <WrongAdd x={x} />}
               </span>
               <span class="acts">
                 <Btn tight label={`Change the mark of ${x.n}`} onClick={() => openProblem(x)}>
@@ -163,17 +144,53 @@ export function Today() {
             <b>{p.more.n}</b>
           </span>
           <Out x={link(p.more)} />
-          <Btn tight label={`How did ${p.more.n} go?`} onClick={() => openProblem(p.more!)}>
-            How it went
+          <Btn tight label={`Start ${p.more.n}`} onClick={() => startProblem(p.more!, p.more!.kind === 'again')}>
+            Start
           </Btn>
+          <More x={p.more} />
         </div>
       )}
       <div class="row foot-row">
-        <Btn tight onClick={openOwn}>
-          I solved another problem
+        <Btn tight onClick={openOutside}>
+          Solved outside Cadence?
         </Btn>
       </div>
     </Sec>
+  );
+}
+/** One problem not answered yet: open it, or start it in Today. How it went is asked there, when it is done. */
+function Open({ x, main }: { x: PracticeItem; main?: boolean }) {
+  const runs = running.value?.ref?.[0] === x.key,
+    sat = (world.value.days.get(today.value)?.sp || []).some((y) => y.split('|')[0].endsWith(':' + x.key));
+  return (
+    <li class="prob now">
+      <Minutes m={x.m} c={x.kind === 'again' ? 'var(--plum)' : 'var(--sky)'} />
+      <span class="t">
+        <b>{x.n}</b>
+        <small>
+          {x.kind === 'again' ? `Again. ${x.why}` : place(x)}
+          {x.part ? '. Begin it today, and go on tomorrow' : ''}
+          {runs ? '. Running now' : ''}
+        </small>
+      </span>
+      <span class="acts">
+        <Out x={link(x)} main={main && !runs} />
+        {runs ? (
+          <Btn tight kind="main" onClick={toClock}>
+            Open the clock
+          </Btn>
+        ) : (
+          <Btn
+            tight
+            label={`${sat ? 'Go on with' : 'Start'} ${x.n}`}
+            onClick={() => startProblem(x, x.kind === 'again')}
+          >
+            {sat ? 'Go on' : 'Start'}
+          </Btn>
+        )}
+      </span>
+      <More x={x} />
+    </li>
   );
 }
 /** In the last days before an exam the plan holds no problem. Solving one is still possible, and nothing is missed. */
@@ -236,8 +253,35 @@ const openTime = () =>
     </div>
   ));
 
-/** A problem from anywhere, by its link. */
-const openOwn = () => openSheet('Solved another problem?', () => <Own />);
+/** Work done away from Cadence: one of today's problems, or one from anywhere by its link. */
+const openOutside = () => openSheet('Solved outside Cadence?', () => <Outside />);
+function Outside() {
+  const p = todays.value,
+    l = p.items.length ? p.items : p.more && !p.waiting ? [p.more] : [];
+  return (
+    <div class="stack">
+      <p class="soft">
+        What you start or tick in Today is recorded there already. This is only for work done elsewhere.
+      </p>
+      {l.length > 0 && (
+        <ul class="pr-rows">
+          {l.map((x) => (
+            <li class="prob outside" key={x.key}>
+              <span class="t">
+                <b>{x.n}</b>
+              </span>
+              <span class="res">
+                <Answers x={x} done={() => closeSheet()} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <h3 class="pr-ask">I solved another problem</h3>
+      <Own />
+    </div>
+  );
+}
 function Own() {
   const [text, set] = useState(''),
     [name, setName] = useState(''),
@@ -275,6 +319,11 @@ function Own() {
               <input class="in" value={name} maxLength={80} placeholder={got.n} onInput={(e) => setName(val(e))} />
             </Field>
           )}
+          {answerOn(world.value, x.key, today.value) && (
+            <p class="say">
+              Already marked today: {SAID[answerOn(world.value, x.key, today.value)!]}. Another answer changes it.
+            </p>
+          )}
           <h3 class="pr-ask">How did it go?</h3>
           <div class="answers wide">
             {(['alone', 'help', 'team', 'no'] as How[]).map((h) => (
@@ -283,9 +332,8 @@ function Own() {
                 class="answer"
                 key={h}
                 onClick={() => {
-                  buzz();
                   closeSheet();
-                  mark(x, h);
+                  record(x, h);
                 }}
               >
                 <b>{SAID[h]}</b>
@@ -371,8 +419,17 @@ const BackRow = ({ x }: { x: Back }) => {
       </span>
       <span class="acts">
         {openUrl(x) && <Out x={link(x)} />}
-        <Btn tight label={`How did ${x.n} go?`} onClick={() => openProblem(x)}>
-          How it went
+        {n <= 0 && x.since !== today.value && (
+          <Btn tight label={`Start ${x.n}`} onClick={() => startProblem(x, true)}>
+            Start
+          </Btn>
+        )}
+        <Btn
+          tight
+          label={x.since === today.value ? `Change the mark of ${x.n}` : `More about ${x.n}`}
+          onClick={() => openProblem(x)}
+        >
+          {x.since === today.value ? 'Change' : 'More'}
         </Btn>
       </span>
     </li>

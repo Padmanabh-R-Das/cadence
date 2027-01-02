@@ -24,7 +24,9 @@ import {
 import { notebook, openSlips, type Closed, type Known, type Slip } from '../model/show';
 import { offers, progress, workOf, type Edit, type Progress, type Session, type Step } from '../model/steps';
 import type { Item } from '../model/types';
+import type { How } from '../model/parts/practice';
 import { solved } from './actions';
+import { offerLine } from './after';
 import { buckets, change, newId, tick, today, world } from './store';
 
 /** Every session's item, also closed and deleted ones: the rules sort them out. */
@@ -138,10 +140,11 @@ export function show(r: Row, stepId: string, p: Proof) {
 /** Finishes a row and says what follows from it. Undo takes everything back at once. */
 export function end(r: Row, e: End): Closed {
   const done = endRun(here(), r, e, nowMin(), anchor());
-  if ((r.kind === 'code' || r.kind === 'again') && r.ref?.[0])
-    done.changes.push(
-      solved(r.ref[0], r.n.replace(/^Solve again: /, ''), r.url || null, e.word === 'help', e.word === 'not'),
-    );
+  const key = (r.kind === 'code' || r.kind === 'again') && r.ref?.[0],
+    n = r.n.replace(/^Solve again: /, ''),
+    how: How | null = !key || !e.word ? null : e.team ? 'team' : e.word === 'not' ? 'no' : e.word;
+  if (key && how) done.changes.push(solved(key, n, r.url || null, how));
   change(done.changes, (done.closed ? 'Done: ' : 'Kept: ') + r.n);
+  if (key && how) offerLine({ key, n }, how);
   return done;
 }

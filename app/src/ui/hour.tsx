@@ -191,6 +191,11 @@ const SAID: [Word, string, string][] = [
   ['help', 'With help', 'It comes back in a few days'],
   ['not', 'Not yet', 'It comes back tomorrow'],
 ];
+const SOLVE: [Word, string, string][] = [
+  ['alone', 'Solved alone', 'It comes back later'],
+  ['help', 'Solved with help', 'It comes back in a few days'],
+  ['not', 'Tried, not solved', 'It comes back in 2 days'],
+];
 const TASK: [Word, string, string][] = [
   ['alone', 'Yes, it is finished', 'It leaves your plan'],
   ['not', 'Not yet', 'The rest stays in your plan'],
@@ -200,7 +205,8 @@ export function Ending({ r }: { r: Row }) {
     on = asking.value,
     steps = stepsOf(r),
     shown = steps.filter((x) => x.st === 2).length,
-    learn = r.kind !== 'task';
+    learn = r.kind !== 'task',
+    problem = r.kind === 'code' || r.kind === 'again';
   useEffect(() => {
     if (on) box.current?.querySelector('button')?.focus({ preventScroll: true });
   }, [on]);
@@ -214,9 +220,9 @@ export function Ending({ r }: { r: Row }) {
       <p class="mid-what">
         {Math.max(1, Math.round(spent.value / 60))} min, {shown} of {steps.length} shown
       </p>
-      <h2>{learn ? 'Could you do this on your own now?' : 'Is it finished?'}</h2>
+      <h2>{problem ? 'How did it go?' : learn ? 'Could you do this on your own now?' : 'Is it finished?'}</h2>
       <div class="answers">
-        {(learn ? SAID : TASK).map(([w, n, d]) => (
+        {(problem ? SOLVE : learn ? SAID : TASK).map(([w, n, d]) => (
           <button type="button" class="answer" key={w} onClick={() => done(w)}>
             <b>{n}</b>
             <small>{d}</small>
@@ -250,7 +256,11 @@ export function Did({ r }: { r: Row }) {
         </button>
       </header>
       {editing.value || n === l.length ? (
-        <p class="hint">{editing.value ? 'Rename, reorder or remove any step. They count towards finishing this task.' : 'Everything is shown.'}</p>
+        <p class="hint">
+          {editing.value
+            ? 'Rename, reorder or remove any step. They count towards finishing this task.'
+            : 'Everything is shown.'}
+        </p>
       ) : (
         <Hint id="tick-steps" days={7} about="How to mark a step" cls="hint">
           Tap a step when it is done. Tap Show it to prove it.
@@ -389,7 +399,15 @@ export function Counts({ r }: { r: Row }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.key !== 'p' || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
+      if (
+        e.key !== 'p' ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) ||
+        t.isContentEditable
+      )
+        return;
       e.preventDefault();
       field.current?.focus();
     };
@@ -410,24 +428,28 @@ export function Counts({ r }: { r: Row }) {
       </div>
       {!said && (
         <p class="key-short">
-          {n} of {l.length} shown{t ? `, ${t} on your word` : ''}.{before.value ? ` ${before.value} min were done earlier.` : ''}
+          {n} of {l.length} shown{t ? `, ${t} on your word` : ''}.
+          {before.value ? ` ${before.value} min were done earlier.` : ''}
         </p>
       )}
-      {said && <>
-      <p class="key">
-        <i style={{ borderColor: 'var(--sun)' }} />
-        <span>
-          <b>Outer ring: time.</b> It says how long. It never closes a task.
-          {before.value ? ` ${before.value} min were done earlier.` : ''}
-        </span>
-      </p>
-      <p class="key">
-        <i style={{ borderColor: 'var(--ok)' }} />
-        <span>
-          <b>Inner ring: work shown.</b> {n} of {l.length} so far{t ? `, and ${t} on your word` : ''}. This closes it.
-        </span>
-      </p>
-      </>}
+      {said && (
+        <>
+          <p class="key">
+            <i style={{ borderColor: 'var(--sun)' }} />
+            <span>
+              <b>Outer ring: time.</b> It says how long. It never closes a task.
+              {before.value ? ` ${before.value} min were done earlier.` : ''}
+            </span>
+          </p>
+          <p class="key">
+            <i style={{ borderColor: 'var(--ok)' }} />
+            <span>
+              <b>Inner ring: work shown.</b> {n} of {l.length} so far{t ? `, and ${t} on your word` : ''}. This closes
+              it.
+            </span>
+          </p>
+        </>
+      )}
       {(r.url || learn) && (
         <div class="from">
           {learn && (
@@ -448,7 +470,11 @@ export function Counts({ r }: { r: Row }) {
             )}
           </div>
           {learn && r.ref?.[0] && world.value.tops.some((x) => x.id === r.ref![0]) && (
-            <FreeVideos topic={world.value.tops.find((x) => x.id === r.ref![0])!.n} subject={world.value.subs.find((x) => x.id === r.s)?.n} max={2} />
+            <FreeVideos
+              topic={world.value.tops.find((x) => x.id === r.ref![0])!.n}
+              subject={world.value.subs.find((x) => x.id === r.s)?.n}
+              max={2}
+            />
           )}
         </div>
       )}

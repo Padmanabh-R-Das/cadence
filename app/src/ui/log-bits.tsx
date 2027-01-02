@@ -81,14 +81,15 @@ export const WhichSubject = ({ value, onPick }: { value: string | null; onPick: 
 
 // ── what was planned on the last two days and has no answer yet ──────────
 const HOW: [How, string][] = [
-  ['alone', 'Alone'],
-  ['help', 'With help'],
-  ['no', 'Tried, not yet'],
+  ['alone', 'Solved alone'],
+  ['help', 'Solved with help'],
+  ['no', 'Tried, not solved'],
 ];
 function GapLine({ g }: { g: Gap }) {
-  const [m, setM] = useState(g.m),
+  const code = g.kind === 'code' || g.kind === 'again',
+    // for a problem no time is counted unless the student says how long it was
+    [m, setM] = useState(code ? 0 : g.m),
     [open, setOpen] = useState(false),
-    code = g.kind === 'code' || g.kind === 'again',
     w = world.value,
     t = today.value;
   return (
@@ -97,7 +98,7 @@ function GapLine({ g }: { g: Gap }) {
       n={g.n}
       s={
         <button type="button" class="in-text" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {long(m)}. {open ? 'Close' : 'Change'}
+          {m ? `${long(m)}. ${open ? 'Close' : 'Change'}` : open ? 'Close' : 'Add the time, if you know it'}
         </button>
       }
       act={

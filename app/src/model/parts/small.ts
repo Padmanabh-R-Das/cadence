@@ -55,7 +55,8 @@ export function toFillIn(w: World, today: string): Gap[] {
  */
 export function fillIn(w: World, g: Gap, m: number, today: string): Act {
   const k = readKey(g.key),
-    spent = Math.max(5, Math.min(300, Math.round(m))),
+    // a problem only answered counts no time; anything else counts at least a few minutes
+    spent = m <= 0 && (k.kind === 'code' || k.kind === 'again') ? 0 : Math.max(5, Math.min(300, Math.round(m))),
     out: Change[] = [];
   const top = (id: string) => w.tops.find((t) => t.id === id),
     exam = (s: string) => {

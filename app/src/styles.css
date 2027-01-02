@@ -850,3 +850,8 @@ body.touring .app .notes { display: none; } /* the room they held goes too, so t
 @keyframes tick-in { from { opacity: 0; transform: scale(.55); } 60% { opacity: 1; transform: scale(1.08); } to { transform: scale(1); } }
 .dl.done .dl-tick svg { animation: tick-in .22s cubic-bezier(.2, .8, .3, 1.2) both; }
 @media (prefers-reduced-motion: reduce) { .dl.done .dl-tick svg { animation: tick-fade .16s ease-out both; } @keyframes tick-fade { from { opacity: 0; } } }
+/* Today: a practice row asks how it went in place (today.tsx) */
+.dl-ask { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px 0 6px; }
+.dl-ask > span { grid-column: 1 / -1; color: var(--soft); font-size: var(--t3); }
+.dl-ask .btn { min-height: 44px; padding-inline: 4px; line-height: 1.2; }
+.dl-ask .btn.bare { grid-column: 1 / -1; justify-self: start; }

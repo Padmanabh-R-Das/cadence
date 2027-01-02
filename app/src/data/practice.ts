@@ -3,11 +3,11 @@
 import { computed } from '@preact/signals';
 import { hhmm } from '../model/dates';
 import { allNotes, codeNotes, ownNotes, topicNotes } from '../model/parts/notebook';
+import { answerOn, corrected, notStarted, wordOf, withdrawn } from '../model/parts/answers';
 import {
   answer,
   comingBack,
   markOf,
-  minutesFor,
   practiceToday,
   takeBack,
   trackViews,
@@ -16,12 +16,14 @@ import {
   type Prob,
   practiceMinutes,
 } from '../model/parts/practice';
+import { spentOn } from '../model/planner';
 import { logOf } from '../model/parts/shared';
 import type { Change } from '../model/types';
 import { setMe } from './actions';
+import { offerLine } from './after';
 import { parts, tracks } from './parts';
 import { minute, plan } from './plan';
-import { end, mistakes } from './session';
+import { end, mistakes, sessions } from './session';
 import { change, today, world } from './store';
 
 /** Minutes a day the student wants to fill with problems. */
@@ -37,53 +39,82 @@ export const notes = computed(() =>
   allNotes(topicNotes(mistakes.value, world.value), codeNotes(parts.value.repo), ownNotes(parts.value.wrongs)),
 );
 
-const record = (kind: string, key: string) => ({ b: logOf(today.value), id: `${today.value}:${kind}:${key}` });
 /** Is this day's coding practice already written down? One line a day is enough: more would take room from the subjects. */
 const hasDay = () => world.value.did.some((x) => x.d === today.value && (x.t === 'code' || x.t === 'again'));
 
-/** How it went. The first answer of a day is also that day's coding practice in the plan. */
-export function mark(x: Pick<Prob, 'key' | 'n' | 'url'> & { lv?: string }, how: How, file?: string) {
-  const row = plan.value.days[0].rows.find(
-    (r) => r.running && (r.kind === 'code' || r.kind === 'again') && r.ref?.[0] === x.key,
-  );
+/**
+ * How it went: the one place an answer is written outside a running clock. The problem's record, the day's line (which is
+ * what Today shows as done and the Log counts) and, on a second answer, the correction of both are one change.
+ */
+export function mark(x: Pick<Prob, 'key' | 'n' | 'url'> & { lv?: string }, how: How, file?: string, out?: boolean) {
+  const rows = plan.value.days[0].rows.filter(
+      (r) => (r.kind === 'code' || r.kind === 'again') && (r.ref?.[0] || r.key.slice(r.key.indexOf(':') + 1)) === x.key,
+    ),
+    running = rows.find((r) => r.running);
   // its clock is running: this answer ends it
-  if (row && how !== 'team') {
-    end(row, { word: how === 'no' ? 'not' : how });
+  if (running) {
+    end(running, { word: how === 'no' ? 'not' : how === 'alone' ? 'alone' : 'help', team: how === 'team' });
     return;
   }
   const w = world.value,
-    a = answer(w, x, how, today.value, file),
+    t = today.value,
+    a = answer(w, x, how, t, file),
+    fixed = corrected(w, x.key, t, how),
     old = markOf(w.probs.get(x.key)),
     again = old !== 'new' && old !== 'skip',
-    kind = again ? 'again' : 'code',
-    day: Change[] = hasDay()
-      ? []
-      : [
+    // a row of today's plan for this problem: it is the one that shows as done
+    row = rows.find((r) => !r.done),
+    kind = row?.kind || (again ? 'again' : 'code'),
+    key = row?.key || `${kind}:${x.key}`,
+    sat = spentOn(w.days.get(t), key),
+    // one line a day is that day's practice in the plan: more would take room from the subjects
+    line = !fixed.length && (row || sat || !hasDay()),
+    day: Change[] = line
+      ? [
           {
-            ...record(kind, x.key),
+            b: logOf(t),
+            id: `${t}:${key}`,
             f: {
               k: 'did',
-              d: today.value,
-              key: `${kind}:${x.key}`,
-              n: again ? `Solve again: ${x.n}` : x.n,
+              d: t,
+              key,
+              n: kind === 'again' ? `Solve again: ${x.n}` : x.n,
               s: null,
-              m: minutesFor(x.lv || '', again),
+              // no time is made up: only what a clock kept for it
+              m: sat,
               a: hhmm(minute.value),
               t: kind,
+              w: wordOf(how),
+              cl: how === 'no' ? null : 1,
+              q: 1,
+              del: null,
             },
           },
-        ];
+        ]
+      : fixed;
+  // work done outside Cadence, told in Practice: the next one like it is checked (answers.ts)
+  a.changes[0].f.out = out ? 1 : null;
+  const said = answerOn(w, x.key, t);
   change([...a.changes, ...day], a.say);
+  // the line is offered with a new answer, not when the same one is said again
+  if (said !== how) offerLine(x, how);
 }
 /** Takes the last answer back, also after the message with Undo has gone. */
 export function unmark(key: string) {
   const a = takeBack(world.value, key),
-    last = world.value.probs.get(key)?.d === today.value;
+    d = world.value.probs.get(key)?.d;
   if (!a.changes.length) return;
-  const day = last
-    ? world.value.did.filter(
-        (x) => x.d === today.value && /^(code|again):/.test(x.key) && x.key.slice(x.key.indexOf(':') + 1) === key,
-      )
-    : [];
-  change([...a.changes, ...day.map((x) => ({ b: logOf(today.value), id: x.id, f: { del: 1 } }))], a.say);
+  change([...a.changes, ...(d ? withdrawn(world.value, key, d, clocked(d)) : [])], a.say);
 }
+/** A problem started from its list, on a day whose plan doesn't hold it, is written into that plan: it keeps its name. */
+export function planAlso(key: string, n: string) {
+  const d = today.value,
+    pl = world.value.days.get(d)?.pl;
+  if (pl && !pl.some((x) => x.startsWith(key + '|')))
+    change([{ b: logOf(d), id: d, f: { pl: [...pl, `${key}|${n}`.slice(0, 160)] } }]);
+}
+/** Back to "not started", with the minutes the answer put into the Log. */
+export const reset = (key: string, n: string) =>
+  change(notStarted(world.value, key, clocked(world.value.probs.get(key)?.d || '')), `Not started: ${n}`);
+/** The rows of a day on which a clock ran: their minutes were worked, however short. */
+const clocked = (d: string) => new Set(sessions.value.filter((s) => s.d === d && s.m).map((s) => s.key));

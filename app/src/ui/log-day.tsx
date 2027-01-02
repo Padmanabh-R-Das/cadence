@@ -101,14 +101,15 @@ export function DayPage({ d, onPick, field }: { d: string; onPick: (d: string) =
               dial={<MinDial m={y.m} shown={y.shown} most={most} />}
               n={y.n}
               s={[
-                long(y.m) + (y.at ? `, until ${clock(mins(y.at))}` : y.open ? '' : ', filled in later') + (y.open ? ', stopped for now, still open' : ''),
-                y.mk ? `${y.mk.replace('/', ' of ')} marks` : y.shown >= y.m && y.m ? 'all of it shown' : y.shown ? `${long(y.shown)} of it shown` : y.open ? '' : 'on your word',
-              ].filter(Boolean).join(', ')}
+                y.m ? long(y.m) + (y.at ? `, until ${clock(mins(y.at))}` : y.open ? '' : ', filled in later') + (y.open ? ', stopped for now, still open' : '') : y.at ? `Marked at ${clock(mins(y.at))}` : '',
+                y.how ? (y.how === 'not yet' ? 'not yet solved' : `solved ${y.how}`) : '',
+                y.mk ? `${y.mk.replace('/', ' of ')} marks` : y.shown >= y.m && y.m ? 'all of it shown' : y.shown ? `${long(y.shown)} of it shown` : y.open || y.how ? '' : 'on your word',
+              ].filter(Boolean).join(', ') + (y.wrong ? `. Went wrong: ${y.wrong}` : '')}
               act={y.key.startsWith('own:') && <button type="button" class="icon" aria-label={`Remove ${y.n}`} title="Remove" onClick={() => run(dropPast(d, y))}><Icon n="close" size={18} /></button>}
             />
           ))}
           {x.problems.map((y) => (
-            <Line key={y.key} dial={<Small><Ring w={7} /><Dot a={0} r={0} s={17} c={HOW[y.how]} /></Small>} n={y.n} s={`Problem, ${y.how === 'not yet' ? 'tried, not yet solved' : `solved ${y.how}`}`} />
+            <Line key={y.key} dial={<Small><Ring w={7} /><Dot a={0} r={0} s={17} c={HOW[y.how]} /></Small>} n={y.n} s={`Problem, ${y.how === 'not yet' ? 'tried, not yet solved' : `solved ${y.how}`}${y.wrong ? `. Went wrong: ${y.wrong}` : ''}`} />
           ))}
         </ul>
       )}
@@ -174,7 +175,10 @@ function AddTime({ d, names }: { d: string; names: Map<string, string> }) {
     </form>
   );
 } // prettier-ignore
-const nowMin = () => { const x = new Date(); return x.getHours() * 60 + x.getMinutes(); };
+const nowMin = () => {
+  const x = new Date();
+  return x.getHours() * 60 + x.getMinutes();
+};
 
 // ── the small diary ──────────────────────────────────────────────────────
 const DiaryLine = ({ x, onPick }: { x: { d: string; n: string; reason: boolean }; onPick: (d: string) => void }) => (

@@ -67,7 +67,7 @@ export function minutesFor(lv: string, again = false): number {
 /** Solved alone: it comes back after 7 days, then after 30, then it is yours. With help: 2, 7, then every 21. */
 const ALONE = [7, 30],
   HELP = [2, 7, 21];
-const FIELDS = ['st', 'd', 'n', 'h', 'f', 'sg', 'nx', 'pre', 'n2', 'url', 'file'];
+const FIELDS = ['st', 'd', 'n', 'h', 'f', 'sg', 'nx', 'pre', 'n2', 'url', 'file', 'out'];
 type Fields = Record<string, Flat>;
 const pack = (p: Problem | undefined) =>
   p ? JSON.stringify(Object.fromEntries(FIELDS.filter((k) => p[k] != null).map((k) => [k, p[k]]))) : '';
@@ -133,7 +133,12 @@ const row = (x: Named, f: Fields, file?: string): Change => ({
 export function answer(w: World, x: Named, how: How, today: string, file?: string): Act {
   const f = answered(w.probs.get(x.key), how, today),
     back = f.nx ? ` It comes back in ${gap(today, String(f.nx))}\u00a0days.` : ' It is yours now.';
-  const say = { alone: 'Solved alone', help: 'Solved with help', team: 'Solved with the team', no: 'Not yet' }[how];
+  const say = {
+    alone: 'Solved alone',
+    help: 'Solved with help',
+    team: 'Solved with the team',
+    no: 'Tried, not solved',
+  }[how];
   return act([row(x, f, file)], `${say}: ${x.n}.${back}`);
 }
 /** Left out by the student. It is never offered again and never counted as missing. */

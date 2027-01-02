@@ -1,4 +1,8 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { answerOn, backDay } from '../model/parts/answers';
+import { openProblem, SAID } from './practice-bits';
+import { mark } from '../data/practice';
+import { HOWS } from './record';
 import { doneState, oneRowEach, type ListRow } from '../model/todaylist';
 import { Inline } from './inline';
 import { cantToday, dayOff, oneMore, removeItem, saveTask, tickTopic } from '../data/actions';
@@ -37,9 +41,52 @@ const act = (f: () => void) => {
   f();
 };
 
+/** The problem a row of practice is about. A finished row keeps only its key, not the problem's id. */
+function problemOf(r: Row) {
+  if (r.kind !== 'code' && r.kind !== 'again') return null;
+  const key = r.ref?.[0] || r.key.slice(r.key.indexOf(':') + 1);
+  return {
+    key,
+    n: r.n.replace(/^Solve again: /, ''),
+    url: r.url || String(world.value.probs.get(key)?.url || ''),
+    lv: '',
+  };
+}
+/** What was answered, and when it returns: the same words as Practice. */
+function answeredRow(r: Row) {
+  const x = problemOf(r),
+    m = x && answerOn(world.value, x.key, today.value),
+    nx = x && world.value.probs.get(x.key)?.nx;
+  return m ? `${SAID[m]}${nx ? ` · comes back ${backDay(nx, today.value)}` : ''}` : '';
+}
 /** Finished without the clock: the same one question, so that the topic comes back on the right day. */
 export function complete(r: Row) {
   if (r.kind === 'task') return act(() => close(r, 'alone'));
+  const prob = problemOf(r);
+  if (prob)
+    return openSheet('How did it go?', () => (
+      <div class="stack">
+        <p class="soft">{r.n}</p>
+        <div class="answers wide">
+          {HOWS.map(([h, n]) => (
+            <button
+              type="button"
+              class="answer"
+              key={h}
+              onClick={() => {
+                closeSheet(true);
+                act(() => mark(prob, h));
+              }}
+            >
+              <b>{n}</b>
+            </button>
+          ))}
+        </div>
+        <Btn wide onClick={() => closeSheet(true)}>
+          Haven't done it
+        </Btn>
+      </div>
+    ));
   openSheet('Could you do this on your own now?', () => (
     <div class="stack">
       <p class="soft">{r.n}</p>
@@ -129,6 +176,20 @@ function RowSheet({ r, day }: { r: Row; day: string }) {
         <a class="btn wide" href={r.url} target="_blank" rel="noopener">
           Open
         </a>
+      )}
+      {r.done && problemOf(r) && (
+        <>
+          {answeredRow(r) && <p>{answeredRow(r)}</p>}
+          <Btn
+            wide
+            onClick={() => {
+              closeSheet(true);
+              openProblem(problemOf(r)!);
+            }}
+          >
+            Change
+          </Btn>
+        </>
       )}
       {r.done ? (
         <Finished r={r} />
@@ -250,6 +311,7 @@ export function notToday(r: Row) {
 
 /** One thing of today: tick it, or open it. The second line says what it belongs to, the third why it stands here. */
 function Line({ r, now }: { r: ListRow; now: boolean }) {
+  const [ask, set] = useState(false);
   if (r.type === 'busy')
     return (
       <li class={`dl quiet ${r.b <= minute.value ? 'past' : ''}`}>
@@ -268,17 +330,26 @@ function Line({ r, now }: { r: ListRow; now: boolean }) {
           (r.kind === 'code' || r.kind === 'again' ? 'Practice' : r.kind === 'recall' ? 'Recall' : 'Task'),
     why = r.why || (r.kind === 'task' ? r.how : ''),
     state = doneState(r, !!r.done && r.kind === 'task' && !!restOf(r)),
-    spent = r.dm ?? r.b - r.a;
+    spent = r.dm ?? r.b - r.a,
+    prob = problemOf(r),
+    said = r.done && prob ? answeredRow(r) : '';
   return (
-    <li data-row={r.key} class={`dl ${r.done ? 'done' : ''} ${state === 'part' ? 'part' : ''} ${now ? 'now' : ''}`} style={{ '--c': colourOf(r) }}>
+    <li
+      data-row={r.key}
+      class={`dl ${r.done ? 'done' : ''} ${state === 'part' ? 'part' : ''} ${now ? 'now' : ''}`}
+      style={{ '--c': colourOf(r) }}
+    >
       <span class="w">{r.a < 0 ? 'All day' : clock(r.a)}</span>
       <button type="button" class="t" onClick={() => openRow(r)}>
         <b>{r.n}</b>
         <small>
           <i />
           {what}
-          {r.a >= 0 && r.b > r.a && `, ${long(spent)}${(r.sits || 1) > 1 ? ` in ${r.sits} sittings` : ''}${r.sp && !r.done ? ` left, ${long(r.sp)} done` : ''}`}
+          {r.a >= 0 &&
+            r.b > r.a &&
+            `, ${long(spent)}${(r.sits || 1) > 1 ? ` in ${r.sits} sittings` : ''}${r.sp && !r.done ? ` left, ${long(r.sp)} done` : ''}`}
           {state === 'part' && ', not finished yet'}
+          {said && `, ${said}`}
         </small>
         {why && !r.done && (now || !phone.value) && <em>{why}</em>}
       </button>
@@ -292,10 +363,38 @@ function Line({ r, now }: { r: ListRow; now: boolean }) {
             <Icon n="tick" size={16} />
           </span>
         ) : (
-          <button type="button" class="dl-tick" aria-label={`Done: ${r.n}`} title="Done" onClick={() => complete(r)}>
+          <button
+            type="button"
+            class="dl-tick"
+            aria-label={`Done: ${r.n}`}
+            aria-expanded={prob ? ask : undefined}
+            title="Done"
+            onClick={() => (prob && !r.running ? set(!ask) : complete(r))}
+          >
             <Icon n="tick" size={16} />
           </button>
         ))}
+      {ask && prob && !r.done && (
+        <span class="dl-ask" role="group" aria-label={`How did ${prob.n} go?`}>
+          <span>How did it go?</span>
+          {HOWS.map(([h, n]) => (
+            <Btn
+              tight
+              key={h}
+              label={`${prob.n}: ${n}`}
+              onClick={() => {
+                set(false);
+                act(() => mark(prob, h));
+              }}
+            >
+              {n}
+            </Btn>
+          ))}
+          <Btn tight kind="bare" onClick={() => set(false)}>
+            Haven't done it
+          </Btn>
+        </span>
+      )}
     </li>
   );
 }
@@ -513,13 +612,21 @@ export function HourList() {
         ))}
       </ol>
       {!d.rows.length && !closed && (
-        <p class="none">{world.value.subs.length ? 'Nothing left for today.' : 'Today is empty. Add a subject in Subjects, or anything with Add.'}</p>
+        <p class="none">
+          {world.value.subs.length
+            ? 'Nothing left for today.'
+            : 'Today is empty. Add a subject in Subjects, or anything with Add.'}
+        </p>
       )}
       {!closed && !open.length && first && next && (
         <p class="none">
           {/* past midnight the next day is already here: its time says it, not "tomorrow" */}
-          {near(next.d, p.today) !== 'tomorrow' ? near(next.d, p.today) : minute.value >= 1440 ? 'The next block' : 'Tomorrow'} opens with {first.n},{' '}
-          {clock(first.a)}.
+          {near(next.d, p.today) !== 'tomorrow'
+            ? near(next.d, p.today)
+            : minute.value >= 1440
+              ? 'The next block'
+              : 'Tomorrow'}{' '}
+          opens with {first.n}, {clock(first.a)}.
         </p>
       )}
       {d.focus && (

@@ -162,7 +162,19 @@ export function addTime(h: Here, d: string, key: string, m: number, from?: numbe
       {
         b: 'log-' + d.slice(0, 7),
         id: `${d}:${key}`,
-        f: { k: 'did', d, key, n: ticked.n, s: t?.s || null, m: had + add, a: hhmm(at == null ? (d === h.today ? now.getHours() * 60 + now.getMinutes() : 1439) : Math.min(1439, at + add)), t: 'task', ...(at == null && d !== h.today ? { lt: h.today } : {}) },
+        f: {
+          k: 'did',
+          d,
+          key,
+          n: ticked.n,
+          s: t?.s || null,
+          m: had + add,
+          a: hhmm(
+            at == null ? (d === h.today ? now.getHours() * 60 + now.getMinutes() : 1439) : Math.min(1439, at + add),
+          ),
+          t: 'task',
+          ...(at == null && d !== h.today ? { lt: h.today } : {}),
+        },
       },
     ];
   }
@@ -200,7 +212,12 @@ export function timeTargets(w: World, d: string): { key: string; n: string }[] {
     if (key && !done.has(key) && !ticked(w, key, d)) out.set(key, e.slice(i + 1));
   }
   const l = [...out].map(([key, n]) => ({ key, n }));
-  return [...l, ...tickedOn(w, d).filter((x) => !done.has(x.key) && !out.has(x.key)).map(({ key, n }) => ({ key, n }))];
+  return [
+    ...l,
+    ...tickedOn(w, d)
+      .filter((x) => !done.has(x.key) && !out.has(x.key))
+      .map(({ key, n }) => ({ key, n })),
+  ];
 }
 /** Tasks ticked off on day `d` that have no finished record: they took no time that Cadence knows of. */
 function tickedOn(w: World, d: string): { id: string; key: string; n: string }[] {
@@ -213,7 +230,8 @@ function tickedOn(w: World, d: string): { id: string; key: string; n: string }[]
     });
 }
 const taskOf = (key: string) => (key.startsWith('task:') ? key.slice(5).split(/[:#]/)[0] : '');
-const ticked = (w: World, key: string, d: string) => !!taskOf(key) && w.tasks.some((t) => t.id === taskOf(key) && t.d === d);
+const ticked = (w: World, key: string, d: string) =>
+  !!taskOf(key) && w.tasks.some((t) => t.id === taskOf(key) && t.d === d);
 export function moreTime(h: Here, m = 10): Change[] {
   const c = clockOf(h);
   // over time already: the extra minutes count from now. A forgotten clock is asked about first.
@@ -307,6 +325,8 @@ export interface End {
   lost?: string[];
   /** the student's answer when the clock was forgotten */
   minutes?: number;
+  /** a problem solved with the team: help, and kept as the team */
+  team?: boolean;
 }
 /** What the clock says about one session. A clock that was forgotten, or started after the work, says nothing about pace. */
 export function measured(
@@ -342,7 +362,10 @@ export function endRun(h: Here, r: Row, e: End, minute: number, an: number): Clo
     day = h.w.days.get(d),
     before = mine?.before ?? Math.max(ses?.m || 0, spentOn(day, r.key)),
     planned = ses?.pl || (mine ? mine.planned + before : r.b - r.a),
-    { m, timed } = measured(planned, mine, before, e.minutes),
+    // a problem answered without a clock adds no time: only what a clock measured, or the student typed, counts
+    problem = r.kind === 'code' || r.kind === 'again',
+    { m, timed } =
+      problem && !mine && e.minutes == null ? { m: before, timed: false } : measured(planned, mine, before, e.minutes),
     ended = mine ? endOf(mine, m - before) : hhmm(minute);
   const texts = ['stop', 'mend', 'why'].map((id) => ses?.['w_' + id]).filter((x): x is string => typeof x === 'string'),
     paper = r.kind === 'paper' ? steps.find((s) => s.id === 'paper')?.got : null,

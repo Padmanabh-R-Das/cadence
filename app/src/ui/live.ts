@@ -8,7 +8,7 @@ import {
   edit,
   end,
   more,
-  pause,
+  pause as stopClock,
   prepare,
   quizFor,
   show,
@@ -17,7 +17,11 @@ import {
   type View,
 } from '../data/session';
 import { say } from './kit';
-import { ready, toast, world } from '../data/store';
+import { after } from '../data/after';
+import { backDay } from '../model/parts/answers';
+import { markOf } from '../model/parts/practice';
+import { ready, toast, today, world } from '../data/store';
+import { SAID } from './practice-bits';
 import { clock as at, near } from '../model/dates';
 import type { Row } from '../model/planner';
 import type { Word } from '../model/show';
@@ -57,7 +61,15 @@ export const removeStep = (r: Row, id: string) => edit(r, { do: 'remove', id });
 export const bringBack = (r: Row, id: string) => edit(r, { do: 'back', id });
 export const moveStep = (r: Row, id: string, to: number) => edit(r, { do: 'move', id, to });
 export const mustOf = (t?: string) => (t && banks(world.value)(t)?.must) || [];
+/** Stops the clock. A practice problem is then asked about, right there, unless the student says they never got to it. */
+export function pause(minutes?: number) {
+  const r = running.value;
+  stopClock(minutes);
+  if (r && (r.kind === 'code' || r.kind === 'again') && r.ref?.[0] && minutes !== 0)
+    after.value = { ask: 'how', row: r };
+}
 export const begin = (r: Row) => {
+  after.value = null;
   start(r);
   // the clock opens one picture later: writing the session and building the clock in one go held a cheap phone too long
   if (typeof requestAnimationFrame !== 'function') large.value = true;
@@ -68,11 +80,18 @@ export function close(r: Row, w: Word, minutes?: number) {
   const c = end(r, { word: w, whole: r.kind === 'task' && w !== 'not', minutes }),
     rest = r.kind === 'task' && !c.closed ? restOf(r) : null,
     // "The rest is planned" alone leaves the student looking for it: say where it went
-    text = rest ? `Not finished. The rest is planned ${rest.when}.` : c.say;
+    text = rest ? `Not finished. The rest is planned ${rest.when}.` : practised(r) || c.say;
   if (text) toast.value = toast.value ? { ...toast.value, text } : null;
   if (text && !toast.value) say(text);
 }
 
+/** The answer in words, with the day the problem returns. */
+function practised(r: Row) {
+  const key = (r.kind === 'code' || r.kind === 'again') && r.ref?.[0],
+    p = key ? world.value.probs.get(key) : undefined;
+  if (!p || p.d !== today.value) return '';
+  return `${SAID[markOf(p)]}: ${p.n2 || key}. ${p.nx ? `Comes back ${backDay(p.nx, today.value)}.` : 'It is yours now.'}`;
+}
 /** The task a row of today belongs to. A finished row keeps only its key ("task:<id>:<part>"), not the task's id. */
 const taskOf = (r: Row) => {
   if (r.kind !== 'task') return null;
@@ -131,4 +150,4 @@ effect(() => {
   const rows = plan.value.days.slice(0, 2).flatMap((d) => d.rows);
   queueMicrotask(() => void prepare(rows));
 });
-export { addStep, clock, more, pause, quizFor, show };
+export { addStep, clock, more, quizFor, show };

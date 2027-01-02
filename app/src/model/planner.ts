@@ -131,7 +131,8 @@ const RECALL_GAPS = [2, 5, 14, 30];
  */
 const gapAfter = (brk: unknown) => (brk === 'none' ? 0 : brk === 'long' ? 10 : 5);
 /** The break after the `n`th block of a day, as a break card shows it: longer after every third. */
-export const breakLen = (brk: unknown, n: number) => (brk === 'none' ? 0 : brk === 'long' ? (n % 3 === 0 ? 30 : 10) : n % 3 === 0 ? 15 : 5);
+export const breakLen = (brk: unknown, n: number) =>
+  brk === 'none' ? 0 : brk === 'long' ? (n % 3 === 0 ? 30 : 10) : n % 3 === 0 ? 15 : 5;
 /**
  * The break the planner keeps after a block, with `worked` minutes of work since the last long break and `n` the block's
  * place in threes. Returns the gap and whether it was a long one.
@@ -671,9 +672,12 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
     if (running) start = Math.max(now.minute, running.a + running.m) + 10;
     // a sitting that just ended earns its break too, as a planned one would: the next one doesn't start at once
     // the end of the last work today: a sitting the clock kept, or a session finished with Done
-    const ends = [lastSitting(day), ...did.map((x) => clockOf(x)[1])].filter((x): x is number => x != null && x <= now.minute + 1),
+    const ends = [lastSitting(day), ...did.filter((x) => x.m > 0).map((x) => clockOf(x)[1])].filter(
+        (x): x is number => x != null && x <= now.minute + 1,
+      ),
       sat = isToday && !running && ends.length ? Math.max(...ends) : null;
-    if (sat != null && sat <= now.minute + 1 && now.minute - sat < 60) start = Math.max(start, up5(sat + gapAfter(me.brk)));
+    if (sat != null && sat <= now.minute + 1 && now.minute - sat < 60)
+      start = Math.max(start, up5(sat + gapAfter(me.brk)));
     const spans = isToday ? freeSpans(w, d, start) : spansOf[i];
     const chosen = holdsOf[i];
     let n = reduced ? lighter(i, chosen) : chosen;
@@ -1654,7 +1658,13 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       } else if (problems[nextProblem]?.key === rest) nextProblem++;
       return {
         ...base,
-        n: kind === 'again' ? `Solve again: ${o?.n2 || rest}` : p?.n || 'Coding practice',
+        n:
+          kind === 'again'
+            ? `Solve again: ${o?.n2 || rest}`
+            : p?.n ||
+              String(
+                o?.n2 || day?.pl?.find((x) => x.startsWith(key + '|'))?.slice(key.length + 1) || 'Coding practice',
+              ),
         kind: kind === 'again' ? 'again' : 'code',
         ref: [rest],
         url: p?.url || (o?.url as string),
