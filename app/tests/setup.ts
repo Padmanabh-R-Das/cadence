@@ -5,6 +5,8 @@ g.removeEventListener ||= () => {};
 g.document ||= { visibilityState: 'visible', addEventListener() {} };
 g.window ||= g;
 g.location ||= { reload() {}, hash: '', search: '' };
+g.innerWidth ||= 1440; // a laptop, for the screens' own modules (size.ts)
+g.innerHeight ||= 900;
 if (!g.localStorage) {
   // like the browser's: the saved keys are its own enumerable properties
   const shelf = Object.create({
