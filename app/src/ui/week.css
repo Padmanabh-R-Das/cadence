@@ -522,6 +522,10 @@
 .tt-key i.study {
   background: color-mix(in srgb, var(--sun) 46%, var(--card));
 }
+/* dark: amber thinned into navy turns brown, so study time keeps more of its gold */
+:root[data-theme='dark'] :is(.tt-row, .tt-key) i.study {
+  background: color-mix(in srgb, var(--sun) 72%, var(--card));
+}
 .tt-list {
   margin: 6px 0 12px;
 }

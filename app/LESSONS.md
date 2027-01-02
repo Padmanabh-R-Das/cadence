@@ -611,3 +611,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `ANSWERS` and `understands` in `app/src/model/companion.ts`, `Pick` in `app/src/ui/laptop.tsx`, `AS` in `companion/cadcomp/link.py`, `companion/cadcomp/find.py`, `quiet_of` in `config.py`.
 - **Why:** a setting that starts empty and needs a typed path stays empty. Quiet times are now written as texts, because Windows PowerShell 5.1 does not reliably write a list inside a list back.
 - **Try it:** an old companion is sent a rule with "research". What does `apply_prefs` do with it, and why is the chip faded?
+
+## 90. In the dark, depth is light
+
+- **What changed:** the dark look has one palette of night ink, plain and under the living sky. Each step nearer is lighter: ground, card, control, floating panel. Cards stand forward from the night, the warm brown patches are gone, chosen items are clearly lit, and the setting sun is a soft glow. The light look is unchanged, pixel for pixel.
+- **Where:** the `data-theme='dark'` blocks in `app/src/styles.css`, the timetable's study time in `app/src/ui/week.css`.
+- **Why:** on a dark page a shadow hardly shows, so a card darker than its sky looks like a hole. And a little amber mixed into navy makes brown: on dark, a highlight is a lighter surface, and amber stays for the rail, the words and the button.
+- **Try it:** set `--card` in the living dark block to `rgb(18 20 32 / .8)`, the old value, and open Briefing. Then run `npx vitest run tests/sky.test.ts` after making `--card` much lighter. Which test would have to guard it?

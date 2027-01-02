@@ -21,7 +21,7 @@ const Asks = () => (
           class="say stack tight"
           role="dialog"
           aria-label="Did you do this step?"
-          style="position:fixed;z-index:60;left:12px;right:12px;bottom:84px;max-width:420px;margin:0 auto;background:var(--card, var(--bg, #fff));border:1px solid var(--edge);border-radius:12px;padding:12px;box-shadow:0 6px 24px rgb(0 0 0 / 25%)"
+          style="position:fixed;z-index:60;left:12px;right:12px;bottom:84px;max-width:420px;margin:0 auto;background:var(--veil, var(--card));border:1px solid var(--edge);border-radius:12px;padding:12px;box-shadow:var(--lift-big)"
         >
           <b>Did you do this step?</b>
           <span>{c.name}</span>
