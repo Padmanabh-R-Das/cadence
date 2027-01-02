@@ -431,3 +431,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `public/theme.js` (before the first paint), `App` in `app/src/ui/app.tsx` (the `data-solid` attribute), and the solid colours under `:root[data-look='living'][data-solid]` in `app/src/styles.css`.
 - **Why:** "less transparency" asks for surfaces you can't see through, not for a different picture. Keeping what the student chose is part of respecting the setting.
 - **Try it:** in Chrome's developer tools, Rendering → "Emulate CSS media feature prefers-reduced-transparency", then compare the Today card with it on and off.
+
+## 59. Columns that hold their width, and one sticky column
+
+- **What changed:** (1) In Week, a task with a long word and no spaces ("Sharpe/turnover/fitness") made its day's column wider than its share, so it ran into the next day. Each day now has one column of `minmax(0, 1fr)`, and long words wrap. (2) In Subjects on a laptop, each group of subjects (yours, Finished, Papers written) was sticky on its own, so the groups piled on top of each other while scrolling. Now the whole left column is sticky as one.
+- **Where:** `.wk-cols > section` in `app/src/ui/week.css`, the guard in `app/src/styles.css`, and `.sj-two > :first-child` in `app/src/ui/subjects.css`.
+- **Why `minmax(0, 1fr)`:** a grid track left as `auto` is never narrower than its longest unbreakable word. `minmax(0, …)` and `overflow-wrap: anywhere` together let it stay the size it was given.
+- **Try it:** add a task called "a/b/c/d/e/f/g/h/i/j/k" and watch a day in Week, then remove `overflow-wrap` in the developer tools.

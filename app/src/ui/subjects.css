@@ -625,7 +625,8 @@ p.act {
 .sj-more { margin-top: 14px; flex-wrap: wrap; gap: 8px; }
 /* on a laptop the list of subjects stays in sight while one subject is read on the right */
 @media (min-width: 1120px) {
-  .page.sj-list { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+  /* the whole left column stays in sight as one, never each group on its own (they would pile up) */
+  .sj-two > :first-child { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; border-radius: 16px; }
 }
 
 .edit-topic summary {

@@ -830,3 +830,6 @@ body.touring .app .notes { display: none; } /* the room they held goes too, so t
 }
 
 .next-day { margin-top: 14px; border-top: 1px solid var(--line); } .next-day h2 { font-size: var(--t4); padding: 12px 18px 2px; color: var(--soft); }
+
+/* a long word with no spaces (a path, "a/b/c") wraps rather than widening its column */
+:is(.dl > .t, .day-panel, .plan-steps, .card) { overflow-wrap: anywhere; }
