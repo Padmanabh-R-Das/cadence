@@ -9,7 +9,7 @@ import { askToKeep } from './data/local';
 import { takeOld } from './data/old';
 import { keepTime, plan } from './data/plan';
 import { clock, prepare } from './data/session';
-import { buckets, change, GUEST, hasPlan, lastUser, open, ready, today, uid, world } from './data/store';
+import { buckets, change, GUEST, hasPlan, lastUser, open, ready, toast, today, uid, world } from './data/store';
 import { gap } from './model/dates';
 import { extract, readOps, snapshot } from './model/ops';
 import { watchAddress } from './ui/address';
@@ -100,12 +100,18 @@ function newest() {
     if (!had) return void (had = true); // the very first visit
     if (!touched && !busy() && performance.now() < 20000) return location.reload();
     addEventListener('visibilitychange', () => document.hidden && !busy() && location.reload());
+    // say so, so nobody wonders why nothing changed
+    toast.value = {
+      text: 'A new version of Cadence is ready.',
+      act: { label: 'Show it', run: () => location.reload() },
+      at: Date.now(),
+    };
   });
   sw.register('sw.js', { updateViaCache: 'none' })
     .then((r) =>
-      // an app that stays open for days asks again when it is looked at
+      // an app that stays open asks again when it is looked at, at most every five minutes
       addEventListener('visibilitychange', () => {
-        if (document.hidden || Date.now() - asked < 36e5) return;
+        if (document.hidden || Date.now() - asked < 3e5) return;
         asked = Date.now();
         r.update().catch(() => {});
       }),

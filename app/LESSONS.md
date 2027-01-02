@@ -417,3 +417,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** the rule in `app/src/model/close.ts` (tested in `tests/close.test.ts`), the screen in `app/src/ui/dayclose.tsx`, which reuses `Face` from `hour.tsx`.
 - **Why reuse the face:** the student already knows what the two rings mean from the hour, so the day needs no new explanation.
 - **Try it:** why does `dayClose` return nothing at noon on a day with no work and no blocks, but something at 10 in the evening?
+
+## 57. Saying when a new version is ready
+
+- **What changed:** an installed Cadence used to swap to a new version quietly, and only while nobody was looking, so a student could keep seeing the old one and think nothing had changed. Now it says "A new version of Cadence is ready" with a "Show it" button, and an app left open checks for a new version each time it comes back into view (at most every five minutes, before once an hour).
+- **Where:** `newest()` in `app/src/main.tsx`; the toast's new `act` in `app/src/data/store.ts` and `Toast` in `app/src/ui/kit.tsx`.
+- **Why not reload at once:** a reload in the middle of typing or an open sheet loses what the student was doing. The button leaves that choice to them.
+- **Try it:** open the service worker panel in the browser's developer tools, tick "Update on reload", and see what happens to `controllerchange`.

@@ -36,7 +36,7 @@ export interface Step {
 }
 export const history = signal<Step[]>([]);
 /** what the small message at the bottom says, and the step it can undo */
-export const toast = signal<{ text: string; step?: string; at: number } | null>(null);
+export const toast = signal<{ text: string; step?: string; act?: { label: string; run: () => void }; at: number } | null>(null);
 
 const tab = Math.random().toString(36).slice(2, 10);
 let pending: Pending[] = [],

@@ -282,7 +282,7 @@ export function Toast() {
       () => {
         if (toast.value === t) toast.value = null;
       },
-      t.step ? 8000 : 3500,
+      t.act ? 20000 : t.step ? 8000 : 3500,
     );
     return () => clearTimeout(x);
   }, [t]);
@@ -301,6 +301,7 @@ export function Toast() {
               Undo
             </Btn>
           )}
+          {t.act && <Btn onClick={t.act.run}>{t.act.label}</Btn>}
         </div>
       )}
     </div>
