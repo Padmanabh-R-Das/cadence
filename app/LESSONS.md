@@ -460,56 +460,56 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why:** a frame has 16.7 ms. A function that takes 100 ms on a laptop takes most of a second on a cheap phone, however smooth the CSS is.
 - **Try it:** record Start in the Performance panel with the CPU slowed 6×. Which is the longest task, and what is at the bottom of it?
 
-## 62. Frosted without the blur
+## 63. Frosted without the blur
 
 - **What changed:** after the blur came off the large cards to keep frames smooth, at night the stars and the wheel's lines showed faintly through the day panel and the side column. Those surfaces are now a little denser in the dark, so they read as frosted glass again, and a tick lands with a small pop (transform and opacity only; a plain fade with motion turned off).
 - **Where:** the dark `--card` and `--glass-side` in `app/src/styles.css`, `.day-panel` in the light look, and `@keyframes tick-in`.
 - **Why density, not blur:** blur recomputes everything behind a surface on every frame the page moves; a denser colour costs nothing, and over a smooth sky the eye can't tell them apart.
 - **Try it:** in the developer tools, set `--card` back to `.62` at night and look at the "Settling in" card.
 
-## 63. The gap between the two halves of Subjects
+## 64. The gap between the two halves of Subjects
 
 - **What changed:** on a laptop, the list of subjects had a grey scrollbar pressed against its cards, which cut their right edge and shadows. The list now has room around its cards, the scrollbar shows only while the pointer is on the list (or a key is inside it), and a soft fade at its top and foot says there is more. The gap between the list and the open subject grew from 20 to 28 px.
 - **Where:** `.sj-two` and `.sj-two > :first-child` in `app/src/ui/subjects.css`.
 - **Why padding with a matching negative margin:** the padding gives the shadows room inside the scrolling box, and the negative margin keeps the cards where they were on the page.
 - **Try it:** take out the `mask-image` and scroll the list: what does the top edge look like now?
 
-## 64. Ask once, at the moment it is known
+## 65. Ask once, at the moment it is known
 
 - **What changed:** how a practice problem went is asked where the work happens: at Done, at Stop, or at the tick in Today. That one answer writes the list's progress, "comes back", the day's line, the Log and the notebook's line. Practice shows it and offers "Change"; its own answer buttons wait behind "Solved outside Cadence?".
 - **Where:** `app/src/model/parts/answers.ts`, `mark` in `data/practice.ts`, `ui/record.tsx`, `ui/after.tsx`, the row in `ui/today.tsx`.
 - **Why:** two screens that ask the same thing will sooner or later hold two answers. One of them has to own the question, and the others only read.
 - **Try it:** tick a practice row in Today, then open Practice and the Log. How many times were you asked?
 
-## 65. A button's words are part of the data
+## 66. A button's words are part of the data
 
 - **What changed:** "Not yet" was read as "I haven't done it yet" and kept as a failed try. The answers now say "Solved alone", "Solved with help" and "Tried, not solved", and "Haven't done it" records nothing.
 - **Where:** `HOWS` in `app/src/ui/record.tsx`, `needsCheck` in `model/parts/answers.ts`.
 - **Why:** nothing later can tell a wrong tap from a true one. The words and one question before an unusual write are where it can be stopped.
 - **Try it:** read each label as somebody who did nothing today. Which could they press by mistake?
 
-## 66. Never make up a number
+## 67. Never make up a number
 
 - **What changed:** an answer without a clock used to log the planned minutes. It now logs the problem with no time, and "not started" takes back the lines no clock ran for.
 - **Where:** `endRun` in `app/src/model/run.ts`, `withdrawn` in `model/parts/answers.ts`.
 - **Why:** a planned time and a worked time are different facts. A Log that mixes them can't be trusted for either.
 - **Try it:** in `tests/answers.test.ts`, which test would fail if `endRun` went back to `planned`?
 
-## 67. A phone's bars are one budget
+## 68. A phone's bars are one budget
 
 - **What changed:** the title bar, the page switch, the week strip, the dock and the tabs each looked small and together left little room. The title bar lost its slab and slides away, the idle dock became a strip that shows only when Start is out of sight, and under a running session the tabs keep to their signs.
 - **Where:** `app/src/ui/phone.css`, `app/src/model/bars.ts` (tested in `tests/bars.test.ts`), `app/src/ui/thumb.tsx`.
 - **Why:** no one bar is too tall. Only the sum, measured on a real height, shows it.
 - **Try it:** at 390 × 844, add up the heights of every fixed and sticky bar and divide by 844.
 
-## 68. Reasons are data, words are the screen's
+## 69. Reasons are data, words are the screen's
 
 - **What changed:** "found a new place" now says where each task was, where it is, and why. The planner hands over ids (`busy`, `full`, `next-in`) and the screen writes the sentences. A student's rule is stored on the task and obeyed at every replanning.
 - **Where:** `app/src/model/movedwhy.ts`, `model/taskrules.ts`, `model/planner.ts`, `ui/moved.tsx`, `tests/movedwhy.test.ts`.
 - **Why ids:** a test can ask for `busy` without caring how it is worded, and a change of wording can't change the logic.
 - **Try it:** add a fifth kind of rule. How many files must know about it, and which test fails first?
 
-## 69. The picture first, its warnings on it
+## 70. The picture first, its warnings on it
 
 - **What was wrong:** checks and a sorting list stood above the star map, and the map itself was dots whose names came only by tapping.
 - **What changed:** the map is a metro map with every name written, roads that branch and merge, progress as rings, and each check as a mark on the station it concerns. The lists are behind "Checks · N" and "N to check".
@@ -517,43 +517,49 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why positions are pure:** "no name covers another, no line crosses a name" can then be a test, not a hope. One station to a cell makes it true by construction.
 - **Try it:** in `metro.ts`, route a merge straight from dot to dot. Which test fails?
 
-## 70. Work out the obvious, ask about the rest
+## 71. Work out the obvious, ask about the rest
 
 - **What changed:** a task whose words clearly match one step is placed there by `sorting()`; only the unsure ones are asked, once for all tasks of one name.
 - **Why nothing is written:** every device works out the same place from the same plan, so there is nothing to send, to undo or to disagree about. A write happens only when the student says something.
 - **Where:** `app/src/model/parts/sort.ts`, `data/road.ts` (`roadWorld`).
 - **Try it:** why does a placed task never get `fin`?
 
-## 71. A link is only as good as what it points at
+## 72. A link is only as good as what it points at
 
 - **What was wrong:** a confirmed place seemed not to sync. The write was fine. Signing in joined a plan made without an account, kept the account's milestone of the same name, and left the task pointing at the dropped copy. A removed step did the same, and hid the task from sorting for ever.
 - **What changed:** `joinGuest` moves `way`, `g`, `l` and `pq` to the item that stays; a link to nothing counts as no link.
 - **Where:** `app/src/data/merge.ts`, `tests/roadmap-sorting.test.ts`.
 - **Try it:** name another field that holds an id of an item. Does `joinGuest` move it?
 
-## 72. Zoom by transform, lay out once
+## 73. Zoom by transform, lay out once
 
 - **What changed:** while two fingers move, only a `transform` changes (with `will-change` for that time); the layout is made anew when they let go. On a phone slowed six times, 95 frames in 100 stayed within 17 ms.
 - **Where:** `app/src/ui/roadmap-zoom.ts`.
 - **Try it:** remove `will-change` and measure a pinch again.
 
-## 73. A web page may not reach into your computer unasked
+## 74. A web page may not reach into your computer unasked
 
 - **What changed:** Cadence talks to a small program on the student's laptop at `127.0.0.1`, but only after they press Connect. A code shown on both screens pairs the two, and a token is needed for everything after.
 - **Where:** `app/src/data/companion.ts`, `companion/cadcomp/server.py`.
 - **Why:** any website can try `127.0.0.1`, and any program can listen there. So the server checks `Host` and `Origin`, and the person checks the code. Chrome also asks before a public page may reach the local network, so a silent probe would be a puzzling question on a stranger's screen.
 - **Try it:** remove the `Host` check. What can a page now do if its own domain name is made to point at 127.0.0.1?
 
-## 74. A command that arrives late is a different command
+## 75. A command that arrives late is a different command
 
 - **What changed:** the laptop's "stop" names the clock it means (its row and when it started), and a "start" that has waited more than 90 seconds is thrown away.
 - **Where:** `obey` in `app/src/data/companion.ts`, `STALE_START` in `companion/cadcomp/server.py`.
 - **Why:** between sending and doing, the student may have stopped that clock and started another, or shut the lid for the night. Each side checks that the world is still the one the command was written for.
 - **Try it:** which of `start`, `stop`, `step` and `screen` are safe to receive twice, and why?
 
-## 75. Free sources are the ones that say yes to your page
+## 76. Free sources are the ones that say yes to your page
 
 - **What changed:** Briefing reads contests, judge results, GitHub activity and feeds straight from the browser, with no server and no AI, and says when each was last read.
 - **Where:** `app/src/model/sources.ts`, `data/sources.ts`, `ui/sources.tsx`, `connect-src` in `app/vite.config.ts`.
 - **Why:** a browser hands a page another site's answer only if that site allows it (CORS), and our own policy (CSP) names who may be asked. LeetCode, CodeChef and YouTube feeds send no such permission, so they are left out rather than routed through somebody's proxy.
 - **Try it:** open a blocked feed in a tab, then `fetch` it from Cadence's console. Why does one work and not the other?
+## 77. Equal tokens can still give unequal screens
+
+- **What changed:** every shared element had the same colours on both widths, and the phone still looked different. The differences were between elements that do one job under two names: the tabs and the column, the view switch and the segmented control, the week's rows and its cards, the sticky bars and the sky. Those now take one rule or one token (`--nav`, `--head`). The bar's height had also taken the name `--bar`, which was the toast's colour.
+- **Where:** `app/src/styles.css` (`--nav`, `--head`, `[data-at]`), `app/src/ui/phone.css`, `app/src/ui/sky.tsx` (`--sky-low`), `tests/sky.test.ts`.
+- **Why:** comparing class by class finds nothing when the two screens build a role out of different classes. Match by what it does, and look at the pictures.
+- **Try it:** list the ways this app shows "this one is chosen". Which token does each use?

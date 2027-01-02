@@ -10,7 +10,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { eachFrame, labels, preview, wheelMinute } from './wheel';
 import { calm } from './round';
 import { minute } from '../data/plan';
-import { arcX, clearOf, nightOf, orbs, pastNeedle, skyAt, skyCss, stars } from '../model/sky';
+import { arcX, clearOf, colourAt, nightOf, orbs, pastNeedle, skyAt, skyCss, stars } from '../model/sky';
 import { DESK, folded, panelWidth, view } from './size';
 
 /** Where it is seen: on Today and beside the running clock the sun is at full strength; elsewhere it stays faint. */
@@ -53,6 +53,8 @@ export function Sky({ dark, at = 'other', quiet }: { dark: boolean; at?: Where; 
     // the colour behind the words and of the browser's bar stays the present's: setting it restyles the whole page
     const top = skyAt(present, dark)[0];
     document.documentElement.style.setProperty('--sky-top', top);
+    // and the sky at the foot of the screen, under a phone's tabs
+    document.documentElement.style.setProperty('--sky-low', colourAt(present, dark, 0.94));
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', top);
   }, [present, dark]);
   const { w, h } = size,

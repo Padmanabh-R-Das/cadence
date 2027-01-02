@@ -1,7 +1,7 @@
 /* Cadence on a phone. Everything that is only so on a phone stands here, under .ph: one part at a time, the title in the bar,
    the switch and the days of the week always within reach. Loaded pages bring their own rules later, so each rule here is one step stronger. */
 .app.ph {
-  --bar: calc(env(safe-area-inset-top) + 46px);
+  --bar-h: calc(env(safe-area-inset-top) + 46px);
   padding-top: 0;
 }
 html:has(.app.ph) {
@@ -19,7 +19,7 @@ body.head-away:has(.app.ph) {
 .app.ph .bar {
   position: sticky;
   top: 0;
-  height: var(--bar);
+  height: var(--bar-h);
   padding: env(safe-area-inset-top) 6px 0 8px;
   gap: 2px;
   margin: 0;
@@ -29,7 +29,7 @@ body.head-away:has(.app.ph) {
   transition: transform 0.2s;
 }
 body.read-on .app.ph .bar {
-  background: var(--ground);
+  background: var(--head);
 }
 body.head-away .app.ph .bar:not(:has(:focus-visible)) {
   transform: translateY(-101%);
@@ -112,7 +112,7 @@ body:has(.app.ph ~ .thumb:not(.idle, .away)) .app.ph .tab svg {
 /* one part at a time: words in a row, a line under the chosen one */
 .ph-switch {
   position: sticky;
-  top: var(--bar);
+  top: var(--bar-h);
   z-index: 5;
   margin: 0 -16px 8px;
   padding: 0 10px;
@@ -120,10 +120,10 @@ body:has(.app.ph ~ .thumb:not(.idle, .away)) .app.ph .tab svg {
   transition: transform 0.2s, visibility 0.2s;
 }
 body.read-on .ph-switch {
-  background: var(--ground);
+  background: var(--head);
 }
 body.head-away .app.ph:not(.today) .ph-switch:not(:has(:focus-visible)) {
-  transform: translateY(calc(-100% - var(--bar)));
+  transform: translateY(calc(-100% - var(--bar-h)));
   visibility: hidden;
 }
 .app.ph .ph-switch .seg {
@@ -131,9 +131,8 @@ body.head-away .app.ph:not(.today) .ph-switch:not(:has(:focus-visible)) {
   max-width: none;
   gap: 0;
   padding: 0;
-  background: none;
-  box-shadow: none;
 }
+/* read on, its well lies on the bar's own colour */
 .app.ph .ph-switch .seg button {
   flex: 1 1 auto;
   min-width: 0;
@@ -143,12 +142,6 @@ body.head-away .app.ph:not(.today) .ph-switch:not(:has(:focus-visible)) {
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
-  border-radius: 0;
-  background: none;
-}
-.app.ph .ph-switch .seg button[aria-pressed='true'] {
-  font-weight: 700;
-  box-shadow: inset 0 -3px 0 var(--sun);
 }
 /* on Today the switch stands in the page, between the wheel and the list */
 .app.today .ph-switch {
@@ -253,7 +246,7 @@ body.head-away .app.ph:not(.today) .ph-switch:not(:has(:focus-visible)) {
 }
 .app.ph .part-nav {
   position: sticky;
-  top: var(--bar);
+  top: var(--bar-h);
   transition: top 0.2s;
   z-index: 3;
   margin: 0 -18px;
@@ -297,14 +290,14 @@ body.head-away .app.ph .wk-strip {
 }
 .app.ph .wk-strip {
   position: sticky;
-  top: calc(var(--bar) + 44px);
+  top: calc(var(--bar-h) + 44px);
   transition: top 0.2s;
   z-index: 4;
   margin: 0 -16px 10px;
   padding: 2px 10px 3px;
   gap: 2px;
   border-radius: 0;
-  background: var(--ground);
+  background: var(--head);
   box-shadow: 0 1px 0 var(--line);
   -webkit-text-size-adjust: 100%;
 }
@@ -341,10 +334,7 @@ body.head-away .app.ph .wk-strip {
   grid-template-columns: 78px minmax(0, 1fr) auto;
 }
 .app.ph .wk-line .do .btn {
-  background: none;
-  box-shadow: none;
-  color: var(--act);
-  padding-inline: 6px;
+  padding-inline: 8px;
   min-height: 44px;
   margin: -6px -6px 0 0;
 }
@@ -562,9 +552,6 @@ body.has-dock .app.ph ~ [role='status'] .toast {
 body.has-dock:has(.app.ph) .app.ph .tabs {
   box-shadow: none;
 }
-:root[data-look='living'] .app.ph ~ .thumb {
-  background: var(--card);
-}
 @media (forced-colors: active) {
   .app.ph ~ .thumb {
     border-top: 2px solid;
@@ -602,6 +589,15 @@ body.has-dock:has(.app.ph) .app.ph .tabs {
 }
 .app.ph .turn-hint {
   margin-top: 8px;
+}
+/* a task's row carries its subject's colour as the laptop's cards of the week do */
+.app.ph.week .wk-lines > li.wk-line:not(.quiet) {
+  margin: 0 -6px 4px;
+  padding-inline: 6px;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--c, var(--edge)) 9%, var(--card));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, var(--edge)) 22%, var(--line));
 }
 /* the reason stands in the task itself, one tap away: a list is for finding */
 .app.ph .wk-line .why {
@@ -965,12 +961,12 @@ body.read-on .app.ph .bar,
 :root[data-look='living'] body.read-on .app.ph .bar,
 body.read-on .app.ph:not(.today) .ph-switch,
 body.read-on .app.ph .wk-strip {
-  background: var(--ground);
+  background: var(--head);
 }
 :root[data-look='living'] body.read-on .app.ph .bar::before,
 :root[data-look='living'] body.read-on .app.ph:not(.today) .ph-switch::before,
 :root[data-look='living'] body.read-on .app.ph .wk-strip::before {
-  background: var(--ground);
+  background: var(--head);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -993,11 +989,16 @@ body.read-on .app.ph .wk-strip {
 .app.ph ~ .thumb,
 :root[data-look='living'] .app.ph .tabs,
 :root[data-look='living'] .app.ph ~ .thumb {
-  background: linear-gradient(var(--card), var(--card)), var(--ground);
+  background: linear-gradient(var(--nav), var(--nav)), var(--sky-low, var(--ground));
+}
+/* without the sky, --nav is solid by itself, and a colour left by the living look must not show under it */
+:root[data-look='plain'] .app.ph .tabs,
+:root[data-look='plain'] .app.ph ~ .thumb {
+  background: var(--nav);
 }
 .app.ph .part-nav::before,
 :root[data-look='living'] .app.ph .part-nav::before {
-  background: linear-gradient(var(--card), var(--card)), var(--ground);
+  background: linear-gradient(var(--card), var(--card)), var(--head);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
