@@ -30,9 +30,11 @@ async function main() {
     ]);
   render(<App />, document.getElementById('root')!);
   void import('./data/ping').then((m) => m.startPings());
-  // The opening picture: the C comes in from the left edge of the screen, its dot from the right edge, then it fades over the
-  // app, which is already there and takes taps and keys at once. Each part is its own layer in index.html, so the browser
-  // moves it even while this start-up work keeps the page busy. Any tap or key ends it; it is gone by about 1.05 s. With
+  // The opening picture: a large C sweeps in from the left edge of the screen and a large dot from the right, shrinking to
+  // the logo as they meet; the tile grows in behind them and the dot sends out one ring. Then the logo swells a little as it
+  // fades over the app, which is already there and takes taps and keys at once. Each part is its own layer in index.html, so
+  // the browser moves it even while this start-up work keeps the page busy. Any tap or key ends it; it is gone by about
+  // 1.6 s. With
   // motion turned off nothing travels: the tile, the C and the dot appear in place one after another, and the dot glows.
   const wait = document.getElementById('wait');
   if (wait) {
@@ -43,12 +45,13 @@ async function main() {
       done = true;
       removeEventListener('pointerdown', gone, true);
       removeEventListener('keydown', gone, true);
+      wait.classList.add('out'); // the logo swells a little as it fades into the app
       wait.style.opacity = '0';
-      setTimeout(() => wait.remove(), 260);
+      setTimeout(() => wait.remove(), 360);
     };
     addEventListener('pointerdown', gone, true);
     addEventListener('keydown', gone, true);
-    setTimeout(gone, Math.max(0, (matchMedia('(prefers-reduced-motion: reduce)').matches ? 700 : 790) - performance.now()));
+    setTimeout(gone, Math.max(0, (matchMedia('(prefers-reduced-motion: reduce)').matches ? 700 : 1240) - performance.now()));
   }
   keepTime();
   void readLink();
