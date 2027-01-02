@@ -1,4 +1,5 @@
 // Research: what was found out, what it means, and what to do with it. A finding becomes a task with one tap.
+import { Lead } from './hint';
 import { signal } from '@preact/signals';
 import { more } from '../data/more';
 import { change, newId, today } from '../data/store';
@@ -154,7 +155,7 @@ export function Research() {
       <header class="mo-head">
         <div>
           <h1>Research</h1>
-          <p>What was found out, what it means for you, and what to do with it.</p>
+          <Lead id="research" about="What Research is">What was found out, what it means for you, and what to do with it.</Lead>
         </div>
         <Btn onClick={() => openSheet('Something you found', () => <Form />)}>Add a finding</Btn>
       </header>

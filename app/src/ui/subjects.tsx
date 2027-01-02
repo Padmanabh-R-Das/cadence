@@ -1,4 +1,5 @@
 // Subjects: a line for each with one piece of its bar for each topic, coloured by how well it is known. One of them stands open beside them.
+import { Lead } from './hint';
 import { useEffect } from 'preact/hooks';
 import { change, today, world } from '../data/store';
 import { gap, inDays, near } from '../model/dates';
@@ -116,11 +117,11 @@ export function Subjects() {
       <header class="wk-title">
         <div>
           <h1>Subjects</h1>
-          <p>
+          <Lead id="subjects" about="How to read a subject's bar">
             {w.subs.length
               ? 'Each piece of a bar is one topic. Its colour is how well you know it.'
               : 'Every subject becomes a bar with one piece for each topic. Its colour shows how well you know it.'}
-          </p>
+          </Lead>
         </div>
       </header>
       {!w.subs.length ? (

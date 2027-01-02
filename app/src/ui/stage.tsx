@@ -7,6 +7,7 @@ import { clock, dayName, long, near } from '../model/dates';
 import { Btn, buzz, Icon, subName } from './kit';
 import { Act, asking, Counts, Did, Ending, Face, Middle } from './hour';
 import { begin, goOn, large, planned, restOf, running, spent, stepsOf } from './live';
+import type { Row } from '../model/planner';
 import { knows, atTop, backToNow, dayWord, DAY, Labels, top, turn, turnBy, Wheel } from './wheel';
 import { DayPanel, notToday, openRow } from './today';
 import { offerTour } from './tour';
@@ -147,12 +148,13 @@ export function Stage() {
           <svg
             class="needle"
             width="40"
-            height="80"
-            viewBox="0 0 40 80"
+            // on a phone it stops at the foot of the rim, above the hour's number
+            height={phone ? Math.round(band * 1.25) + 24 : 80}
+            viewBox={`0 0 40 ${phone ? Math.round(band * 1.25) + 24 : 80}`}
             aria-hidden="true"
             style={{ top: `${topY - (phone ? 20 : 30)}px` }}
           >
-            <path d="M20 74V24" stroke="var(--late)" stroke-width="2" stroke-linecap="round" />
+            <path d={`M20 ${phone ? Math.round(band * 1.25) + 20 : 74}V24`} stroke="var(--late)" stroke-width="2" stroke-linecap="round" />
             <circle cx="20" cy="20" r="4.500" fill="var(--late)" />
           </svg>
           {!phone && (
@@ -174,9 +176,10 @@ export function Stage() {
             />
           )}
           <div class="mids">
-            <Centre pad={desk ? 0 : topY + band * (short ? 2.5 : phone ? 3.4 : 2.85)} phone={phone} short={short} rings={short ? 136 : phone ? 196 : desk ? Math.min(220, tall - 330) : 220} />
+            <Centre pad={desk ? 0 : topY + band * (short ? 2.5 : phone ? 3.1 : 2.85)} phone={phone} rings={short ? 136 : phone ? 196 : desk ? Math.min(220, tall - 330) : 220} />
           </div>
           {desk && <DayPanel />}
+          {phone && <StepsCard />}
         </>
       )}
       {(on || !gone) && c && (
@@ -205,28 +208,79 @@ export function Stage() {
   );
 }
 
-function Centre({ pad, phone, short, rings }: { pad: number; phone: boolean; short: boolean; rings: number }) {
-  const t = turn.value,
-    m = top.value,
-    x = atTop(),
+/** What stands under the needle, with its steps: read by the wheel's middle and by the card under a phone's wheel. */
+function useTopSteps() {
+  const x = atTop(),
     r = x?.r,
-    run = running.value,
-    here = t === 0,
     mine = !!r && r.type === 'session' && !r.done,
     // worked out again only for another block or new data, not for every step of a turning wheel
     steps = useMemo(() => (r && mine ? stepsOf(r) : []), [r?.key, x?.d, mine, world.value, buckets.value, arrived.value]),
+    m = top.value,
+    inside = !!x && (turn.value === 0 || (x.a <= m && m < x.b));
+  return { x, r, mine, steps, inside };
+}
+/** "25 min done · 1 of 4 steps · 20 min left" */
+const progress = (r: Row, steps: { st?: unknown }[]) =>
+  r.sp || steps.some((s) => s.st)
+    ? [
+        r.sp ? `${long(r.sp)} done` : '',
+        steps.length ? `${steps.filter((s) => s.st).length} of ${steps.length} steps` : '',
+        `${long(r.b - r.a)} left`,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : '';
+
+/** A single step that only says the task's name again is no list. */
+const saysMore = (steps: { n: string }[], n: string) => steps.length > 1 || (steps.length === 1 && steps[0].n !== n);
+
+/** Under a phone's wheel: the steps of the task in its middle, as a list with its name and its count. */
+function StepsCard() {
+  const { r, mine, steps, inside } = useTopSteps(),
+    [opened, setOpened] = useState('');
+  if (!r || !mine || !inside || !saysMore(steps, r.n)) return null;
+  const all = opened === r.key,
+    // two steps still to do are shown, one on a short phone; the button shows every step, the done ones too
+    first = view.value.h <= 700 ? 1 : 2,
+    todo = steps.map((s, i) => ({ s, i })),
+    shown = all ? todo : todo.filter((x) => !x.s.st).slice(0, first),
+    more = steps.length > shown.length || all;
+  return (
+    <section class="steps-card" aria-label={`Steps of ${r.n}`}>
+      <header>
+        <h2>Steps · {steps.length}</h2>
+        <small>{progress(r, steps) || long(r.b - r.a)}</small>
+      </header>
+      <ol class="plan-steps">
+        {shown.map(({ s, i }) => (
+          <li key={s.id} class={s.st ? 'did' : ''}>
+            <b>{s.st ? <Icon n="tick" size={14} /> : i + 1}</b>
+            <span>
+              <Inline t={s.n} />
+            </span>
+          </li>
+        ))}
+      </ol>
+      {more && (
+        <button type="button" class="steps-all" aria-expanded={all} onClick={() => setOpened(all ? '' : r.key)}>
+          {all ? 'Show fewer' : `Show all ${steps.length} steps`}
+        </button>
+      )}
+    </section>
+  );
+}
+
+function Centre({ pad, phone, rings }: { pad: number; phone: boolean; rings: number }) {
+  const t = turn.value,
+    m = top.value,
+    { x, r, mine, steps } = useTopSteps(),
+    run = running.value,
+    here = t === 0,
     n = r?.n || '',
     fit = n.length > 46 ? 's' : n.length > 26 ? 'm' : 'l',
     todo = steps.map((s, i) => ({ s, i })).filter((x) => !x.s.st),
-    // three steps in full; a phone opens the others in place, a laptop counts them
-    [opened, setOpened] = useState(''),
-    [one, setOne] = useState(''),
-    all = phone && opened === r?.key,
-    // a short phone says the first step in full and numbers the next ones: a tap on a number says that step in its place
-    row = short && !all && todo.length > 1,
-    shown = all ? todo : todo.slice(0, row ? 1 : 3),
-    left = todo.length - shown.length,
-    picked = row ? todo.slice(1, 3).find((x) => x.s.id === one) : undefined;
+    shown = todo.slice(0, 3),
+    left = todo.length - shown.length;
   // another day: its name and the two times, said short, so that the line stays clear of the wheel's numbers
   const span = (a: number, b: number) => {
     const A = clock(a),
@@ -276,18 +330,10 @@ function Centre({ pad, phone, short, rings }: { pad: number; phone: boolean; sho
             </button>
           </h2>
           {subName(r.s) && !n.includes(subName(r.s)) && <p class="of">{subName(r.s)}</p>}
-          {mine && (!!r.sp || steps.some((s) => s.st)) && (
-            <p class="of progress">
-              {[
-                r.sp ? `${long(r.sp)} done` : '',
-                steps.length ? `${steps.filter((s) => s.st).length} of ${steps.length} steps` : '',
-                `${long(r.b - r.a)} left`,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </p>
+          {mine && !(phone && saysMore(steps, n)) && progress(r, steps) && (
+            <p class="of progress">{progress(r, steps)}</p>
           )}
-          {steps.length > 0 && (
+          {!phone && steps.length > 0 && (
             <ol class="plan-steps">
               {shown.map(({ s, i }) => (
                 <li key={s.id}>
@@ -297,38 +343,10 @@ function Centre({ pad, phone, short, rings }: { pad: number; phone: boolean; sho
                   </span>
                 </li>
               ))}
-              {picked && (
-                <li key={picked.s.id} id="step-said">
-                  <b>{picked.i + 1}</b>
-                  <span>
-                    <Inline t={picked.s.n} />
-                  </span>
-                </li>
-              )}
-              {row && (
-                <li class="step-row">
-                  {todo.slice(1, 3).map(({ s, i }) => (
-                    <button type="button" key={s.id} aria-expanded={one === s.id} aria-label={`Step ${i + 1}: ${s.n}`} onClick={() => setOne(one === s.id ? '' : s.id)}>
-                      {i + 1}
-                    </button>
-                  ))}
-                  {todo.length > 3 && (
-                    <button type="button" aria-label={`${todo.length - 3} more ${todo.length === 4 ? 'step' : 'steps'}`} onClick={() => setOpened(r!.key)}>
-                      +{todo.length - 3}
-                    </button>
-                  )}
-                </li>
-              )}
-              {!row && left > 0 && (
+              {left > 0 && (
                 <li class="more">
                   <b>+</b>
-                  {phone ? (
-                    <button type="button" onClick={() => setOpened(r!.key)}>
-                      {left} more {left === 1 ? 'step' : 'steps'}
-                    </button>
-                  ) : (
-                    <span>{left} more</span>
-                  )}
+                  <span>{left} more</span>
                 </li>
               )}
             </ol>

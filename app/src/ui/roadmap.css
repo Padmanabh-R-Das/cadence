@@ -713,7 +713,7 @@ textarea.in.short {
 }
 @media (max-width: 759px) {
   .road-act.stick {
-    bottom: calc(env(safe-area-inset-bottom) + 62px);
+    bottom: var(--tabs-h, 62px);
   }
   .road-title {
     max-width: none;

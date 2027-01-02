@@ -1,42 +1,67 @@
 /* Cadence on a phone. Everything that is only so on a phone stands here, under .ph: one part at a time, the title in the bar,
    the switch and the days of the week always within reach. Loaded pages bring their own rules later, so each rule here is one step stronger. */
 .app.ph {
-  --bar: calc(env(safe-area-inset-top) + 52px);
+  --bar: calc(env(safe-area-inset-top) + 46px);
   padding-top: 0;
 }
 html:has(.app.ph) {
-  scroll-padding: 112px 0 96px;
+  scroll-padding: 100px 0 120px;
+}
+body:has(.app.ph) {
+  --tabs-h: calc(env(safe-area-inset-bottom) + 56px);
+}
+body.head-away:has(.app.ph) {
+  --tabs-h: calc(env(safe-area-inset-bottom) + 45px);
 }
 
-/* the bar: a title, a plus and the menu. It stays */
+/* the bar: no slab. At the head of a page it is only words on the sky; read on, and it slides away; turn back, and it is
+   there again, on glass */
 .app.ph .bar {
   position: sticky;
   top: 0;
   height: var(--bar);
-  padding: env(safe-area-inset-top) 10px 0 12px;
-  gap: 4px;
+  padding: env(safe-area-inset-top) 6px 0 8px;
+  gap: 2px;
   margin: 0;
-  background: var(--ground);
+  background: none;
+  box-shadow: none;
   -webkit-text-size-adjust: 100%;
+  transition: transform 0.2s;
+}
+body.read-on .app.ph .bar {
+  background: var(--ground);
+}
+body.head-away .app.ph .bar:not(:has(:focus-visible)) {
+  transform: translateY(-101%);
 }
 .app.ph .bar-n {
-  font: 600 var(--t7)/1.1 var(--serif);
+  font: 600 var(--t6)/1.3 var(--serif);
   letter-spacing: -0.01em;
-  margin-left: 8px;
+  margin-left: 4px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
 }
 .app.ph .clock-now {
-  font-size: var(--t4);
+  order: -1;
+  font-size: var(--t3);
   font-weight: 600;
   white-space: nowrap;
-  margin-left: 8px;
+  margin-left: 4px;
+}
+.app.ph .bar .home {
+  order: -2;
 }
 .app.ph .tool {
   min-width: 44px;
   height: 44px;
+  background: none;
+  box-shadow: none;
+}
+.app.ph .me .face {
+  width: 32px;
+  height: 32px;
 }
 .app.ph main h1:not(.day-panel h1) {
   position: absolute;
@@ -47,46 +72,76 @@ html:has(.app.ph) {
   white-space: nowrap;
 }
 
-/* the five parts at the thumb: letters that never touch each other */
+/* the five parts at the thumb: letters that never touch each other. Read on, and only their signs stay */
 .app.ph .tabs {
   grid-auto-columns: minmax(0, 1fr);
-  padding-inline: 2px;
+  padding: 4px 2px calc(env(safe-area-inset-bottom) + 4px);
   -webkit-text-size-adjust: 100%;
 }
 .app.ph .tab {
   min-width: 0;
+  min-height: 48px;
+  padding: 3px 1px 1px;
+  align-content: center;
   font-size: min(var(--t1), 3.4vw);
-  padding-inline: 1px;
 }
-
-/* one part at a time */
+body.head-away .app.ph .tab {
+  min-height: 44px;
+  padding-block: 0;
+  gap: 0;
+  font-size: 0;
+}
+body.head-away .app.ph .tab svg {
+  width: 24px;
+  height: 24px;
+}
+/* one part at a time: words in a row, a line under the chosen one */
 .ph-switch {
   position: sticky;
   top: var(--bar);
   z-index: 5;
-  margin: 0 -16px 10px;
-  padding: 6px 12px 8px;
-  background: var(--ground);
+  margin: 0 -16px 8px;
+  padding: 0 10px;
   -webkit-text-size-adjust: 100%;
+  transition: transform 0.2s, visibility 0.2s;
 }
-.ph-switch .seg {
+body.read-on .ph-switch {
+  background: var(--ground);
+}
+body.head-away .app.ph:not(.today) .ph-switch:not(:has(:focus-visible)) {
+  transform: translateY(calc(-100% - var(--bar)));
+  visibility: hidden;
+}
+.app.ph .ph-switch .seg {
   overflow: visible;
+  max-width: none;
+  gap: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
 }
-.ph-switch .seg button {
+.app.ph .ph-switch .seg button {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 40px;
-  padding: 4px 6px;
+  min-height: 44px;
+  padding: 2px 4px;
   font-size: min(var(--t3), 3.9vw);
+  text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
+  border-radius: 0;
+  background: none;
 }
+.app.ph .ph-switch .seg button[aria-pressed='true'] {
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--sun);
+}
+/* on Today the switch stands in the page, between the wheel and the list */
 .app.today .ph-switch {
-  margin: 0 0 10px;
+  position: static;
+  margin: 0 0 8px;
   padding-inline: 0;
-}
-.app.ph.today .ph-switch {
-  background: linear-gradient(var(--ground) 85%, transparent);
+  background: none;
 }
 
 /* Today: rows of one glance, and the parts as a sheet of cards, two beside each other */
@@ -185,11 +240,16 @@ html:has(.app.ph) {
 .app.ph .part-nav {
   position: sticky;
   top: var(--bar);
+  transition: top 0.2s;
   z-index: 3;
   margin: 0 -18px;
   padding: 2px 18px;
   background: var(--card);
   border-radius: 16px 16px 0 0;
+}
+
+body.head-away .app.ph .part-nav {
+  top: env(safe-area-inset-top);
 }
 
 /* the running clock: the wheel is gone at once, the clock comes at once, nothing slides through anything */
@@ -218,9 +278,13 @@ html:has(.app.ph) {
 .app.ph.week .wk .ph-switch {
   margin-bottom: 0;
 }
+body.head-away .app.ph .wk-strip {
+  top: env(safe-area-inset-top);
+}
 .app.ph .wk-strip {
   position: sticky;
-  top: calc(var(--bar) + 60px);
+  top: calc(var(--bar) + 44px);
+  transition: top 0.2s;
   z-index: 4;
   margin: 0 -16px 10px;
   padding: 4px 10px 6px;
@@ -231,9 +295,9 @@ html:has(.app.ph) {
   -webkit-text-size-adjust: 100%;
 }
 .app.ph .wk-strip button {
-  padding: 5px 0 6px;
-  gap: 2px;
-  min-height: 52px;
+  padding: 3px 0 4px;
+  gap: 0;
+  min-height: 46px;
   align-content: center;
   overflow: hidden;
 }
@@ -344,53 +408,26 @@ html:has(.app.ph) {
   grid-template-columns: 46px minmax(0, 1fr) auto;
 }
 
-/* the thumb dock: one bar over the tabs with the live action */
+/* the thumb dock: one row sitting on the tabs, one zone with them, holding the live action */
 .app.ph ~ .thumb {
   position: fixed;
   z-index: 6;
-  left: calc(env(safe-area-inset-left) + 8px);
-  right: calc(env(safe-area-inset-right) + 8px);
-  bottom: calc(env(safe-area-inset-bottom) + 68px);
+  left: 0;
+  right: 0;
+  bottom: var(--tabs-h);
   display: grid;
   gap: 4px;
-  padding: 6px;
-  border-radius: 16px;
+  padding: 5px calc(env(safe-area-inset-right) + 8px) 4px calc(env(safe-area-inset-left) + 8px);
+  border-radius: 14px 14px 0 0;
   background: var(--card);
   box-shadow:
-    0 0 0 1px var(--rim),
-    var(--lift-big);
+    0 -1px 0 var(--rim),
+    0 -14px 30px -22px rgb(20 14 6 / 0.5);
   animation: come 0.18s;
   -webkit-text-size-adjust: 100%;
 }
 .app.ph ~ .thumb.away {
   display: none;
-}
-.app.ph ~ .thumb .thumb-top {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.app.ph ~ .thumb .thumb-top .icon {
-  width: 44px;
-  height: 44px;
-  margin-block: -6px -2px;
-}
-.app.ph ~ .thumb .thumb-name {
-  flex: 1;
-  min-width: 0;
-  min-height: 32px;
-  margin-block: -2px 0;
-  padding: 0 8px;
-  text-align: left;
-  font-weight: 600;
-  font-size: var(--t3);
-}
-.app.ph ~ .thumb .thumb-name span {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .app.ph ~ .thumb .thumb-row,
 .app.ph ~ .thumb .thumb-park {
@@ -402,23 +439,31 @@ html:has(.app.ph) {
   display: none;
 }
 .app.ph ~ .thumb .btn {
-  min-height: 48px;
+  min-height: 46px;
   padding-inline: 13px;
 }
 .app.ph ~ .thumb .thumb-done {
+  flex: none;
+  min-width: 76px;
+  padding-inline: 8px;
+}
+.app.ph ~ .thumb .thumb-done:only-of-type {
   flex: 1;
-  min-width: 0;
-  padding-inline: 6px;
+}
+.app.ph ~ .thumb .thumb-float {
+  width: 40px;
+  height: 46px;
 }
 .app.ph ~ .thumb .thumb-time {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 48px;
-  padding: 0 2px;
-  font: 700 var(--t4) / 1 var(--font);
+  gap: 8px;
+  min-height: 46px;
+  padding: 0;
+  text-align: left;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 .app.ph ~ .thumb .thumb-time .dial {
   position: relative;
@@ -427,24 +472,39 @@ html:has(.app.ph) {
   width: 36px;
   height: 36px;
 }
-.app.ph ~ .thumb .thumb-time b.over {
+.app.ph ~ .thumb .thumb-say {
+  display: grid;
+  min-width: 0;
+}
+.app.ph ~ .thumb .thumb-say b {
+  font: 700 var(--t4) / 1.15 var(--font);
+  white-space: nowrap;
+}
+.app.ph ~ .thumb .thumb-say b.over {
   color: var(--plum);
+}
+.app.ph ~ .thumb .thumb-name {
+  font-size: var(--t2);
+  color: var(--soft);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .app.ph ~ .thumb .thumb-park input {
   flex: 1;
   min-width: 0;
-  min-height: 48px;
+  min-height: 46px;
 }
 .app.ph ~ .thumb .thumb-park .icon {
   width: 44px;
-  height: 48px;
+  height: 46px;
 }
-/* nothing running: the step's name on glass, and a small Start beside it. The amber slab is kept for a running clock. */
+/* nothing running, and Today's own Start is out of sight: a slim strip stands in for it */
 .app.ph ~ .thumb.idle {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding-left: 14px;
+  padding-left: calc(env(safe-area-inset-left) + 14px);
 }
 .app.ph ~ .thumb.idle.away {
   display: none;
@@ -460,44 +520,46 @@ html:has(.app.ph) {
   min-height: 44px;
   padding-inline: 20px;
 }
-/* on the narrowest phones the time stands under its ring, so that Done stays wide */
+/* on the narrowest phones the ring steps aside for the words and the buttons */
 @media (max-width: 359px) {
-  .app.ph ~ .thumb .thumb-time {
-    flex-direction: column;
-    justify-content: center;
-    gap: 2px;
-    min-width: 46px;
-    font-size: var(--t2);
-  }
   .app.ph ~ .thumb .thumb-time .dial,
-  .app.ph ~ .thumb .thumb-time .dial svg {
-    width: 26px;
-    height: 26px;
+  .app.ph ~ .thumb .thumb-float {
+    display: none;
   }
   .app.ph ~ .thumb .btn {
-    padding-inline: 11px;
+    padding-inline: 10px;
+  }
+  .app.ph ~ .thumb .thumb-done {
+    min-width: 62px;
   }
 }
 /* introductions point at the page: the dock waits */
 body.touring .app.ph ~ .thumb {
   visibility: hidden;
 }
-/* the tabs, the dock and a little air: everything scrolls clear */
+/* the tabs, the dock and a little air: everything scrolls clear. (The figure is the tabs at their full height, so that the
+   page doesn't change its length as they shrink) */
 body.has-dock .app.ph main {
-  padding-bottom: calc(env(safe-area-inset-bottom) + 68px + var(--thumb-h, 64px) + 12px);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 56px + var(--thumb-h, 56px) + 12px);
 }
 body.has-dock .app.ph ~ [role='status'] .toast {
-  bottom: calc(env(safe-area-inset-bottom) + var(--thumb-h, 64px) + 74px);
+  bottom: calc(var(--tabs-h) + var(--thumb-h, 56px) + 8px);
+}
+body.has-dock:has(.app.ph) .app.ph .tabs {
+  box-shadow: none;
 }
 :root[data-look='living'] .app.ph ~ .thumb {
-  background: var(--veil);
+  background: var(--card);
 }
 @media (forced-colors: active) {
   .app.ph ~ .thumb {
-    border: 2px solid;
+    border-top: 2px solid;
   }
   .app.ph ~ .thumb .dial {
     forced-color-adjust: none;
+  }
+  .app.ph .ph-switch .seg button[aria-pressed='true'] {
+    border-bottom: 3px solid Highlight;
   }
 }
 
@@ -518,16 +580,6 @@ body.has-dock .app.ph ~ [role='status'] .toast {
   color: var(--act);
 }
 
-.app.ph .ph-switch .seg {
-  max-width: none;
-}
-.app.ph .ph-switch .seg button {
-  text-align: center;
-}
-.app.ph .ph-switch .seg button[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--k, var(--sun)) 17%, var(--card));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k, var(--sun)) 38%, transparent);
-}
 .app.ph .notes:empty {
   display: none;
 }
@@ -605,13 +657,14 @@ body:has(.app.ph) .sheet {
 /* under the living sky the bars that stay are glass, each on a layer behind its words: a filter on the bar itself would take
    the tabs, which are fixed inside it, along */
 :root[data-look='living'] .app.ph .bar,
-:root[data-look='living'] .app.ph .ph-switch,
+:root[data-look='living'] body.read-on .app.ph .bar,
+:root[data-look='living'] body.read-on .app.ph .ph-switch,
 :root[data-look='living'] .app.ph .wk-strip {
   background: none;
   box-shadow: none;
 }
-:root[data-look='living'] .app.ph .bar::before,
-:root[data-look='living'] .app.ph .ph-switch::before,
+:root[data-look='living'] body.read-on .app.ph .bar::before,
+:root[data-look='living'] body.read-on .app.ph:not(.today) .ph-switch::before,
 :root[data-look='living'] .app.ph .wk-strip::before {
   content: '';
   position: absolute;
@@ -640,15 +693,6 @@ body:has(.app.ph) .sheet {
 :root[data-look='living'] body:has(.app.ph) .sheet {
   background: var(--sheet-bg);
 }
-/* Today's switch is narrower than the page: its glass goes the whole width, so no box with edges shows */
-:root[data-look='living'] .app.ph.today .ph-switch::before {
-  inset: 0 -16px;
-}
-:root[data-look='living'] .app.ph.today .ph-switch::before {
-  -webkit-mask-image: linear-gradient(transparent, #000 10px, #000 75%, transparent);
-  mask-image: linear-gradient(transparent, #000 10px, #000 75%, transparent);
-}
-
 /* Today on a phone: the day's list begins on the first screen. Three steps are said in full, and the
    notices stand under the list (a break that asks for an answer stays above it) */
 .app.ph .today-page {
@@ -684,7 +728,7 @@ body:has(.app.ph) .sheet {
   flex: 2.2;
 }
 body:not(.has-dock) .app.ph ~ [role='status'] .toast {
-  bottom: calc(env(safe-area-inset-bottom) + 66px);
+  bottom: calc(var(--tabs-h) + 8px);
 }
 .app.ph .seg button,
 .app.ph .chip,
@@ -699,30 +743,8 @@ body:not(.has-dock) .app.ph ~ [role='status'] .toast {
   min-height: 44px;
 }
 
-/* a short phone (up to 700 px high): step 1 in full, the next ones as numbers at the thumb, less air around them */
-.app.ph .plan-steps .step-row {
-  gap: 10px;
-  margin-left: 36px;
-}
-.app.ph .plan-steps .step-row button {
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: 10px;
-  font-weight: 600;
-  color: var(--act);
-  background: var(--well);
-  box-shadow: inset 0 0 0 1px var(--rim);
-}
-.app.ph .plan-steps .step-row button[aria-expanded='true'] {
-  box-shadow: inset 0 0 0 2px var(--act);
-}
+/* a short phone (up to 700 px high): less air around the middle */
 @media (max-height: 700px) {
-  .app.ph .plan-steps {
-    gap: 5px;
-    margin-top: 7px;
-  }
   .app.ph .centre {
     padding-bottom: 0;
   }
@@ -737,7 +759,6 @@ body:not(.has-dock) .app.ph ~ [role='status'] .toast {
   }
   .app.ph.today .ph-switch {
     margin-bottom: 2px;
-    padding-block: 3px 4px;
   }
   .app.ph .day-panel > header {
     padding-top: 7px;
@@ -758,11 +779,8 @@ body:not(.has-dock) .app.ph ~ [role='status'] .toast {
   }
 }
 
-/* Week: the next day is named under the day's list and stays over the tabs while the list is read */
+/* Week: the next day is named under the day's list */
 .app.ph .wk-next {
-  position: sticky;
-  z-index: 3;
-  bottom: calc(env(safe-area-inset-bottom) + 72px);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -771,14 +789,10 @@ body:not(.has-dock) .app.ph ~ [role='status'] .toast {
   padding: 0 14px;
   border-radius: 12px;
   text-align: left;
-  /* solid under the see-through card, or the list reads through it */
-  background: linear-gradient(var(--card), var(--card)), var(--ground);
+  background: var(--card);
   box-shadow:
     0 0 0 1px var(--rim),
     var(--lift);
-}
-body.has-dock .app.ph .wk-next {
-  bottom: calc(env(safe-area-inset-bottom) + var(--thumb-h, 64px) + 74px);
 }
 .app.ph .wk-next span {
   flex: 1;
@@ -819,4 +833,160 @@ body.has-dock .app.ph .wk-next {
   grid-row: 1;
   width: 44px;
   height: 44px;
+}
+
+/* the middle of the wheel says what, when and the two answers. Its steps are a card of their own, right under the wheel */
+.app.ph .centre {
+  min-height: 0;
+}
+.app.ph .centre h2.l {
+  font-size: var(--t8);
+}
+.app.ph .centre h2.m {
+  font-size: var(--t7);
+}
+.app.ph .centre h2.s {
+  font-size: var(--t6);
+}
+.app.ph .mids {
+  display: grid;
+  align-content: start;
+}
+.app.ph .steps-card {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 10px;
+  padding: 10px 14px 4px;
+  border-radius: 16px;
+  text-align: left;
+  background: var(--hi), var(--card);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--lift);
+}
+.app.ph .steps-card > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.app.ph .steps-card h2 {
+  font: 700 var(--t4) / 1.3 var(--font);
+}
+.app.ph .steps-card small {
+  color: var(--soft);
+  text-align: right;
+}
+.app.ph .steps-card .plan-steps {
+  margin: 8px 0 6px;
+}
+.app.ph .steps-card:not(:has(.steps-all)) {
+  padding-bottom: 8px;
+}
+.app.ph .steps-all {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: var(--t3);
+  color: var(--act);
+  border-top: 1px solid var(--line);
+}
+
+/* More: under a page's row, its views, each one tap away */
+.ph-views.ph-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 0 10px 34px;
+}
+.sheet:has(.ph-views) .ph-views .chip {
+  min-height: 44px;
+  width: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app.ph .bar,
+  .app.ph .part-nav,
+  .app.ph .wk-strip,
+  .ph-switch {
+    transition: none;
+  }
+}
+
+/* the strip of days, like the other bars: on the sky at the head of the page, on glass once it is read on */
+body:not(.read-on) .app.ph .wk-strip,
+:root[data-look='living'] body:not(.read-on) .app.ph .wk-strip {
+  background: none;
+  box-shadow: none;
+}
+:root[data-look='living'] body:not(.read-on) .app.ph .wk-strip::before {
+  display: none;
+}
+/* away from Today the sun and moon stand behind the bar's buttons and read as one more button: only the sky stays */
+body:has(.app.ph:not(.today)) .skyl > :is(.sun, .moon) {
+  visibility: hidden;
+}
+/* the day's header: its date and the moved chip side by side, the sum under both */
+.app.ph .day-panel > header:has(.moved-chip) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.app.ph .day-panel > header:has(.moved-chip) p {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+.app.ph .day-panel > header .moved-chip {
+  margin: 0;
+}
+/* a page's own line, waiting behind "?", stands at the left of the row */
+.app.ph .mo-head {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+/* read on, the bars are solid: a see-through bar over running text reads as two things lying on each other */
+body.read-on .app.ph .bar,
+:root[data-look='living'] body.read-on .app.ph .bar,
+body.read-on .app.ph:not(.today) .ph-switch,
+body.read-on .app.ph .wk-strip {
+  background: var(--ground);
+}
+:root[data-look='living'] body.read-on .app.ph .bar::before,
+:root[data-look='living'] body.read-on .app.ph:not(.today) .ph-switch::before,
+:root[data-look='living'] body.read-on .app.ph .wk-strip::before {
+  background: var(--ground);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* the dock's own row is for the four things; "Keep it on top" stands on the clock page */
+@media (max-width: 499px) {
+  .app.ph ~ .thumb .thumb-float {
+    display: none;
+  }
+}
+/* what a row belongs to wraps as one line of words, its mark in front */
+.app.ph .dl .t small {
+  display: block;
+}
+.app.ph .dl .t small i {
+  display: inline-block;
+  margin-right: 7px;
+}
+/* the foot is one solid zone: the dock and the tabs never let the page's words show through */
+.app.ph .tabs,
+.app.ph ~ .thumb,
+:root[data-look='living'] .app.ph .tabs,
+:root[data-look='living'] .app.ph ~ .thumb {
+  background: linear-gradient(var(--card), var(--card)), var(--ground);
+}
+.app.ph .part-nav::before,
+:root[data-look='living'] .app.ph .part-nav::before {
+  background: linear-gradient(var(--card), var(--card)), var(--ground);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.app.ph .did-show {
+  margin-top: 0;
 }

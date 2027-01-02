@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { today } from '../data/store';
+import { phone } from './phone';
 import { firstSeen, retired, see } from '../model/hints';
 
 const shelf = () => localStorage;
@@ -26,3 +27,12 @@ export function Hint({ id, days, about, cls, known, children }: { id: string; da
     </div>
   );
 } // prettier-ignore
+/** A page's line about itself. A phone has little room, so there it is said for a few days and then waits behind "?". */
+export const Lead = ({ id, about, children }: { id: string; about: string; children: ComponentChildren }) =>
+  phone.value ? (
+    <Hint id={'lead-' + id} days={3} about={about}>
+      {children}
+    </Hint>
+  ) : (
+    <p>{children}</p>
+  );

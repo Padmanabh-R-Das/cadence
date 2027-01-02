@@ -1,4 +1,5 @@
 // Today's problems, what comes back, and a problem that is on no list.
+import { Hint } from './hint';
 import { signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import { answerOn, backDay } from '../model/parts/answers';
@@ -121,7 +122,11 @@ export function Today() {
           );
         })}
       </ul>
-      {ph && says && <p class="hint">{says}</p>}
+      {ph && says && (
+        <Hint id="lead-practice-minutes" days={3} about="What the numbers mean" cls="hint">
+          {says}
+        </Hint>
+      )}
       {!p.on && <Off />}
       {p.on && !p.items.length && (
         <p class="none">

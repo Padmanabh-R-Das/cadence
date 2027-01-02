@@ -51,7 +51,7 @@
   flex: 1;
 }
 .after-card.ph {
-  bottom: calc(env(safe-area-inset-bottom) + 66px);
+  bottom: calc(var(--tabs-h, 56px) + 8px);
 }
 body.has-after [role='status'] .toast {
   bottom: calc(env(safe-area-inset-bottom) + var(--after-h, 140px) + 28px);

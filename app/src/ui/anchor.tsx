@@ -1,4 +1,5 @@
 // Cadence-Anchor: what a student keeps beside the degree, area by area. Each area has its own pages, written by hand or by the student's AI.
+import { Lead } from './hint';
 import { signal } from '@preact/signals';
 import { more } from '../data/more';
 import { change, newId, today } from '../data/store';
@@ -120,8 +121,9 @@ export function Anchor() {
       <header class="mo-head">
         <div>
           <h1>Cadence-Anchor</h1>
-          <p>What holds you steady beside your degree: health, languages, arts, earning.</p>
-          <p>What you keep beside your degree, each with its own rules, plan and notes.</p>
+          <Lead id="anchor" about="What Cadence-Anchor is">
+            What holds you steady beside your degree: health, languages, arts, earning. Each area has its own rules, plan and notes.
+          </Lead>
         </div>
         <Btn onClick={() => openSheet('A new area', () => <AreaForm />)}>Add an area</Btn>
       </header>

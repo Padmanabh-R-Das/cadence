@@ -18,8 +18,9 @@ import { Thumb } from './thumb';
 import { AfterCard } from './after';
 import { SAVED, Side } from './side';
 import { DESK, folded, view } from './size';
-import { phone } from './phone';
+import { phone, showPart } from './phone';
 import './phone.css';
+import './phonebars';
 import { flipSound, soundOn } from './sound';
 import { Today } from './today';
 import { Sky } from './sky';
@@ -48,6 +49,11 @@ const SAY: Record<string, string> = {
   anchor: 'What holds you steady beside your degree: health, languages, arts, earning.',
   log: 'What each day became',
 };
+/** The views inside a page that stands behind More. */
+const VIEWS: Record<string, [string, string][]> = {
+  roadmap: [['map', 'Star map'], ['next', 'What is next'], ['time', 'Timeline']],
+  log: [['days', 'Days'], ['words', 'Your words'], ['week', 'Looking back'], ['share', 'Report']],
+}; // prettier-ignore
 const Further = ({ at }: { at: string }) => (
   <ul class="menu">
     {NAMES.filter(([k]) => !THUMB.includes(k)).map(([k, n]) => (
@@ -60,6 +66,13 @@ const Further = ({ at }: { at: string }) => (
           </span>
           <Icon n="on" size={18} />
         </button>
+        {VIEWS[k] && (
+          <div class="ph-views" role="group" aria-label={`Views of ${n}`}>
+            {VIEWS[k].map(([v, name]) => (
+              <button type="button" class="chip" key={v} onClick={() => { closeSheet(true); showPart(k, v); location.hash = '#' + k; }}>{name}</button>
+            ))}
+          </div>
+        )}
       </li>
     ))}
     <li key="settings">
@@ -254,6 +267,36 @@ export function App() {
     u = user.value;
   const nudge =
     canSignIn && !u && !wasSignedIn() && t === 'today' && gap(world.value.me.made, today.value) >= 2 && !hushed.value;
+  const tabs = (
+    <nav class="tabs" aria-label="Parts of Cadence">
+                  {TABS.filter(([k]) => THUMB.includes(k)).map(([k, n]) => (
+                    <a
+                      key={k}
+                      class="tab"
+                      href={`#${k}`}
+                      aria-current={k === t ? 'page' : undefined}
+                      onClick={() => {
+                        // a second tap on the part that is open leads back to its beginning
+                        if (k !== t) return;
+                        if (opened.value) openPart('');
+                        scrollTo({ top: 0, behavior: smooth() });
+                      }}
+                    >
+                      <Icon n={k} />
+                      {n}
+                    </a>
+                  ))}
+                  <button
+                    type="button"
+                    class="tab"
+                    aria-current={THUMB.includes(t) ? undefined : 'page'}
+                    onClick={() => openSheet('More of Cadence', () => <Further at={t} />)}
+                  >
+                    <Icon n="more" />
+                    More
+                  </button>
+                </nav>
+  );
   const now = today.value,
     desk = view.value.w >= DESK,
     small = desk && (folded.value || (t === 'today' && large.value && !!running.value));
@@ -267,34 +310,7 @@ export function App() {
             <a class="home" href="#today" aria-label="Cadence, Today">
               <Logo />
             </a>
-            <nav class="tabs" aria-label="Parts of Cadence">
-              {TABS.filter(([k]) => THUMB.includes(k)).map(([k, n]) => (
-                <a
-                  key={k}
-                  class="tab"
-                  href={`#${k}`}
-                  aria-current={k === t ? 'page' : undefined}
-                  onClick={() => {
-                    // a second tap on the part that is open leads back to its beginning
-                    if (k !== t) return;
-                    if (opened.value) openPart('');
-                    scrollTo({ top: 0, behavior: smooth() });
-                  }}
-                >
-                  <Icon n={k} />
-                  {n}
-                </a>
-              ))}
-              <button
-                type="button"
-                class="tab"
-                aria-current={THUMB.includes(t) ? undefined : 'page'}
-                onClick={() => openSheet('More of Cadence', () => <Further at={t} />)}
-              >
-                <Icon n="more" />
-                More
-              </button>
-            </nav>
+            {!phone.value && tabs}
             {(phone.value ? t !== 'today' : !THUMB.includes(t)) && (
               <b class="bar-n">{NAMES.find(([k]) => k === t)![1]}</b>
             )}
@@ -368,6 +384,7 @@ export function App() {
             </div>
           )}
         </main>
+        {phone.value && tabs}
       </div>
       {phone.value ? <Thumb here={t === 'today' && !opened.value} /> : <Mini here={t === 'today'} />}
       <AfterCard />

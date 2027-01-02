@@ -291,7 +291,7 @@ export function Wheel({ size, band }: { size: number; band: number }) {
   // a turn: measuring in the middle of one makes the browser lay the page out again.
   const read = useRef<{ words: { left: number; right: number; top: number; bottom: number }[]; cx: number; cy: number; nums: SVGTextElement[] } | null>(null);
   const measure = (el: HTMLElement) => {
-    const words = [...(el.closest('.stage')?.querySelectorAll('.centre .when, .centre h2 button, .centre h2:not(:has(button)), .centre .cd-face') || [])].map((w) => {
+    const words = [...(el.closest('.stage')?.querySelectorAll('.centre .when, .centre h2 button, .centre h2:not(:has(button)), .centre .of, .centre .cd-face') || [])].map((w) => {
         const r = document.createRange();
         r.selectNodeContents(w);
         return r.getBoundingClientRect();
@@ -337,8 +337,13 @@ export function Wheel({ size, band }: { size: number; band: number }) {
         clearWords(now() + have);
       },
       a = requestAnimationFrame(again),
-      b = setTimeout(again, 450);
+      b = setTimeout(again, 450),
+      // the middle is redrawn on its own too (a title arriving, letters loading): the numbers are checked again then
+      mid = box.current?.closest('.stage')?.querySelector('.centre'),
+      sized = mid && typeof ResizeObserver === 'function' ? new ResizeObserver(again) : null;
+    if (mid) sized?.observe(mid);
     return () => {
+      sized?.disconnect();
       cancelAnimationFrame(a);
       clearTimeout(b);
     };
