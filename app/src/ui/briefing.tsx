@@ -20,6 +20,7 @@ import './more.css';
 import { datesAhead } from './parts';
 import { FindLine } from './research';
 import { ScreenDay } from './screen';
+import { Sources } from './sources';
 import { Fold, Text } from './text';
 
 const allDates = signal(false);
@@ -156,6 +157,7 @@ export function Briefing() {
               <a href="#research">All findings</a>
             </section>
           )}
+          <Sources />
           {older.slice(0, 14).map((x, i) => (
             <Fold key={x.id} n={i ? shortDate(x.d) : `The briefing of ${shortDate(x.d)}`} side={x.by || undefined}>
               <Text t={x.t} />

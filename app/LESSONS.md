@@ -508,3 +508,24 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `app/src/model/movedwhy.ts`, `model/taskrules.ts`, `model/planner.ts`, `ui/moved.tsx`, `tests/movedwhy.test.ts`.
 - **Why ids:** a test can ask for `busy` without caring how it is worded, and a change of wording can't change the logic.
 - **Try it:** add a fifth kind of rule. How many files must know about it, and which test fails first?
+
+## 69. A web page may not reach into your computer unasked
+
+- **What changed:** Cadence talks to a small program on the student's laptop at `127.0.0.1`, but only after they press Connect. A code shown on both screens pairs the two, and a token is needed for everything after.
+- **Where:** `app/src/data/companion.ts`, `companion/cadcomp/server.py`.
+- **Why:** any website can try `127.0.0.1`, and any program can listen there. So the server checks `Host` and `Origin`, and the person checks the code. Chrome also asks before a public page may reach the local network, so a silent probe would be a puzzling question on a stranger's screen.
+- **Try it:** remove the `Host` check. What can a page now do if its own domain name is made to point at 127.0.0.1?
+
+## 70. A command that arrives late is a different command
+
+- **What changed:** the laptop's "stop" names the clock it means (its row and when it started), and a "start" that has waited more than 90 seconds is thrown away.
+- **Where:** `obey` in `app/src/data/companion.ts`, `STALE_START` in `companion/cadcomp/server.py`.
+- **Why:** between sending and doing, the student may have stopped that clock and started another, or shut the lid for the night. Each side checks that the world is still the one the command was written for.
+- **Try it:** which of `start`, `stop`, `step` and `screen` are safe to receive twice, and why?
+
+## 71. Free sources are the ones that say yes to your page
+
+- **What changed:** Briefing reads contests, judge results, GitHub activity and feeds straight from the browser, with no server and no AI, and says when each was last read.
+- **Where:** `app/src/model/sources.ts`, `data/sources.ts`, `ui/sources.tsx`, `connect-src` in `app/vite.config.ts`.
+- **Why:** a browser hands a page another site's answer only if that site allows it (CORS), and our own policy (CSP) names who may be asked. LeetCode, CodeChef and YouTube feeds send no such permission, so they are left out rather than routed through somebody's proxy.
+- **Try it:** open a blocked feed in a tab, then `fetch` it from Cadence's console. Why does one work and not the other?

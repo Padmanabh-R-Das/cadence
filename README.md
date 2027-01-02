@@ -16,6 +16,7 @@ A day planner for students of computer science, AI, data science and IT. It answ
 | Folder | What it holds |
 |---|---|
 | `app/` | The app: TypeScript, Preact and Vite, with Firebase for accounts. `app/WORKING.md` tells how it is built and what must stay. |
+| `companion/` | Optional: a program for your own computer (automatic sessions, steps, screen time), the direct path for your own AI, and the `/coach` skill. `companion/README.md`. |
 | `data/contests.json` | A calendar of programming contests, refreshed by a robot every few hours. |
 | the other files here | The first version, from before December 2026. `index.html` only sends people to the new address and takes their plan along. |
 

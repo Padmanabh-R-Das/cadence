@@ -51,7 +51,7 @@ function policy(): Plugin {
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
     "img-src 'self' data: https://*.googleusercontent.com https://avatars.githubusercontent.com",
-    "connect-src 'self' https://*.googleapis.com https://padmanabh-r-das.github.io https://api.github.com https://raw.githubusercontent.com https://codeforces.com",
+    "connect-src 'self' https://*.googleapis.com https://padmanabh-r-das.github.io https://api.github.com https://raw.githubusercontent.com https://codeforces.com https://dev.to https://*.github.io http://127.0.0.1:47616",
     'frame-src https://*.firebaseapp.com',
     "manifest-src 'self'",
     "worker-src 'self'",

@@ -15,6 +15,7 @@ import { openPlanText } from '../plan-text';
 import { openRemind } from './remind';
 import { Install, installed } from './install';
 import { Data } from './data';
+import { linkSays, openCompanion } from '../companion';
 
 const SYNC: Record<string, string> = {
   off: '',
@@ -74,6 +75,7 @@ function Menu() {
           s="Works with ChatGPT, Gemini, Claude or any other"
           onClick={() => openAI()}
         />
+        <Item t="Laptop companion" s={linkSays()} onClick={openCompanion} />
         <Item t="My plan as text" s="To copy, to send, or for your AI to read" onClick={() => openPlanText()} />
         <Item t="Phone reminders" s="A ring on this device, or in your calendar" onClick={openRemind} />
         <Item t="History" s="See what changed, and take it back" onClick={() => openSheet('History', () => <Hist />)} />
