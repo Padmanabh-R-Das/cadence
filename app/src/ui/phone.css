@@ -95,6 +95,20 @@ body.head-away .app.ph .tab svg {
   width: 24px;
   height: 24px;
 }
+/* a session running adds the dock, so under it the tabs keep to their signs and the page keeps its room */
+body:has(.app.ph ~ .thumb:not(.idle, .away)) {
+  --tabs-h: calc(env(safe-area-inset-bottom) + 45px);
+}
+body:has(.app.ph ~ .thumb:not(.idle, .away)) .app.ph .tab {
+  min-height: 44px;
+  padding-block: 0;
+  gap: 0;
+  font-size: 0;
+}
+body:has(.app.ph ~ .thumb:not(.idle, .away)) .app.ph .tab svg {
+  width: 24px;
+  height: 24px;
+}
 /* one part at a time: words in a row, a line under the chosen one */
 .ph-switch {
   position: sticky;
@@ -287,7 +301,7 @@ body.head-away .app.ph .wk-strip {
   transition: top 0.2s;
   z-index: 4;
   margin: 0 -16px 10px;
-  padding: 4px 10px 6px;
+  padding: 2px 10px 3px;
   gap: 2px;
   border-radius: 0;
   background: var(--ground);
@@ -295,9 +309,9 @@ body.head-away .app.ph .wk-strip {
   -webkit-text-size-adjust: 100%;
 }
 .app.ph .wk-strip button {
-  padding: 3px 0 4px;
+  padding: 1px 0 2px;
   gap: 0;
-  min-height: 46px;
+  min-height: 44px;
   align-content: center;
   overflow: hidden;
 }
@@ -417,7 +431,7 @@ body.head-away .app.ph .wk-strip {
   bottom: var(--tabs-h);
   display: grid;
   gap: 4px;
-  padding: 5px calc(env(safe-area-inset-right) + 8px) 4px calc(env(safe-area-inset-left) + 8px);
+  padding: 3px calc(env(safe-area-inset-right) + 8px) 2px calc(env(safe-area-inset-left) + 8px);
   border-radius: 14px 14px 0 0;
   background: var(--card);
   box-shadow:
