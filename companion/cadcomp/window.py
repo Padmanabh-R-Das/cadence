@@ -28,8 +28,16 @@ class Desktop:
         """Ask on this computer whether Cadence shows the same pairing code."""
         raise NotImplementedError
 
-    def hotkey(self, on_switch) -> None:
-        """Ctrl+Alt+F: ask what is being switched to, then call on_switch(text, minutes). Returns at once."""
+    def hotkey(self, on_switch, on_open=None) -> None:
+        """Ctrl+Alt+F: ask what is being switched to, then call on_switch(text, minutes). Ctrl+Alt+Space: on_open().
+        Returns at once."""
+
+    def open_panel(self, url: str, agent: str = "") -> None:
+        """The companion panel in a small window of its own, or the one already open brought to the front.
+        `agent` is the browser Cadence is paired from."""
+
+    def terminal(self, program: str, text: str, folder: str) -> None:
+        """A terminal window running `program "text"` in `folder`."""
 
     def start_at_login(self) -> None:
         """Nothing: the installer does it."""

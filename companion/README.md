@@ -16,12 +16,42 @@ and no server of anyone's.
   words), the subjects and topics, the repositories and folders, the file open in the editor, then the kind of window.
   Without the extension, a browser's tab title says which site it is.
 - **Messages** (never in a quiet time or a pause, none about another subject during a lock): "Next: task, time" two
-  minutes before a block; "Still on …?" with Back to it and Switch; "Stopped: …, n min kept"; "Time is up", which is
-  answered in Cadence.
+  minutes before a block; "Still on …?" with Back to it and Switch; "Stopped: …, n min kept"; "Time is up" with
+  Finished, +10 min and Stop here. Clicking a message opens the panel.
 - **The Laptop view** in Cadence (Today, "Where your time went", or Settings): now, the day, seven days, "What is
   this?", steps to confirm, settings. Answers, quiet times, nudge and stop times and pauses travel with the plan; folders,
   repositories and judge names stay in the laptop's `config.json`.
 - **Version:** `VERSION`. Cadence is built with it and says when a laptop runs an older one.
+
+## Talking to it (1.2)
+**Open it** with Ctrl+Alt+Space, the Start menu's "Cadence companion", "Open the companion" in the Laptop view, or a
+click on any of its messages. It is a small window of Chrome or Edge at Cadence's `#companion`. It needs the browser
+profile in which Cadence was connected; another one shows "Connect this computer".
+
+It shows what is on now, buttons (Start next, Stop, Switch to, Pause, Break, Done with step), and today's messages.
+A message and its notification are one: answering either answers both.
+
+**Tell me** reads short English, with no AI. Names of tasks and steps are matched loosely.
+
+| Say | What happens |
+| --- | --- |
+| `start`, `start segment tree` | the next block, or the task you mean |
+| `switch to lab record`, `switch to lunch for 45 min` | another task; or something else, and no nudges for that long |
+| `done`, `done with the test cases` | ticks a step as your own word |
+| `break 10` | stops the clock, and calls you back |
+| `pause 30`, `resume`, `stop` | no messages and no automatic clock; back on; stop the clock |
+| `quiet till 7`, `quiet for 1 h` | no messages |
+| `what's next`, `how much today`, `where did my time go` | tells you |
+| `I'm on youtube for DSA` | remembers what that site is |
+| `help` | this list, in short |
+
+**It also speaks first**, at most once an hour and never in a quiet time or a pause: a first line for the day, free time
+when a block ends with nothing for two hours, three lines at the day's end, and "What is …?" for a site it can't place.
+
+**Ask the coach (AI)** appears only when the `claude` command is on this computer. It opens a terminal with
+`/coach` and what you typed, in your first code folder. Quote marks and shell signs are removed first.
+
+Messages are kept in `time.db` on this computer. A companion older than 1.2.0 can't do this; Cadence says to update.
 
 ## Upgrade (Windows)
 `git pull`, then `powershell -ExecutionPolicy Bypass -File companion\install.ps1`, then reload the extension in
@@ -42,6 +72,7 @@ for the companion only after the student pressed Connect. Only today's plan is e
 
 ## Files
 `cadcomp/engine.py` (start, nudge, stop), `match.py` (is this the task?), `evidence.py` (steps), `store.py` (time),
+`talk.py` (what is typed), `buddy.py` (the conversation), `panel.py` (its window),
 `server.py` (the link), `win32.py` (the only Windows code; `window.py` is its shape), `importer.py` (old focus.db).
 Data: `%USERPROFILE%\.cadence\companion` (config.json, rules.json, time.db). Tests: `python -m unittest discover -s tests`.
 

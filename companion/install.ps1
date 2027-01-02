@@ -121,6 +121,15 @@ $s.Save()
 # through Explorer, so that it runs on its own and not inside the app that ran this script
 Start-Process -FilePath explorer.exe -ArgumentList "`"$lnk`""
 
+# the Start menu: the companion panel in a small window of its own (also Ctrl+Alt+Space)
+$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Cadence companion.lnk'
+$m = (New-Object -ComObject WScript.Shell).CreateShortcut($menu)
+$m.TargetPath = $pyw
+$m.Arguments = '-m cadcomp panel'
+$m.WorkingDirectory = $dst
+$m.Description = 'Talk to the Cadence companion'
+$m.Save()
+
 $db = Join-Path $oldFocus 'data\focus.db'
 if (-not $upgrade -and (Test-Path $db)) {
     Start-Sleep -Seconds 4

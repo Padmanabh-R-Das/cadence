@@ -611,3 +611,38 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `ANSWERS` and `understands` in `app/src/model/companion.ts`, `Pick` in `app/src/ui/laptop.tsx`, `AS` in `companion/cadcomp/link.py`, `companion/cadcomp/find.py`, `quiet_of` in `config.py`.
 - **Why:** a setting that starts empty and needs a typed path stays empty. Quiet times are now written as texts, because Windows PowerShell 5.1 does not reliably write a list inside a list back.
 - **Try it:** an old companion is sent a rule with "research". What does `apply_prefs` do with it, and why is the chip faded?
+
+## 95. A message and its notification are one thing
+
+- **What changed:** the companion keeps each thing it says as a row with an id, its choices and its answer. A notification's button and a chip in the new panel (`#companion`) answer that row, once, so one shows what the other did.
+- **Where:** `companion/cadcomp/buddy.py` (`tell`, `answer`), the `talk` table in `store.py`, `Bubbles` in `app/src/ui/buddy.tsx`.
+- **Why:** two copies of a question can be answered twice, or differently.
+- **Try it:** answer "Time is up" in the panel, then press the button on the old notification. What does it say?
+
+## 96. A small grammar can be enough
+
+- **What changed:** "Tell me" reads short English with a handful of patterns and matches task names loosely ("seg tree" finds "Segment tree practice"). No AI, so it works for everyone, offline, and says the same thing every time.
+- **Where:** `companion/cadcomp/talk.py` (`parse`, `best`), `companion/tests/test_talk.py`.
+- **Why:** a wrong guess that stops a clock is worse than "I didn't catch that".
+- **Try it:** add "how long till the break" to `parse`, and write its test first.
+
+## 97. Say first, but rarely
+
+- **What changed:** the companion may speak first: the day's first line, free time, the day's close, an unplaced site. One an hour at most, never in a quiet time or a pause, and the close counts minutes, never tasks.
+- **Where:** `tick` in `buddy.py`; `due` and `tomorrow` in `wirePlan` (`app/src/model/companion.ts`).
+- **Why:** a helper that talks often is switched off.
+- **Try it:** which of these messages would you miss if it went? Check with the tests what stops it repeating.
+
+## 98. Words from a text box never reach a shell as they are
+
+- **What changed:** "Ask the coach (AI)" puts the typed words into a terminal command. Everything a shell could read as its own (quotes, `&`, `|`, `%`, `;`) is taken out first.
+- **Where:** `UNSAFE` and `ask` in `buddy.py`, `terminal` in `win32.py`.
+- **Why:** Windows reads a command line twice when the program is a `.cmd` file, so quoting alone is not enough.
+- **Try it:** what would `a" & calc & "` have done without this?
+
+## 99. A narrow window is not a phone
+
+- **What changed:** the panel is 420 px wide on a laptop, narrower than the phone limit. It decides "this is only a look at the laptop" by the finger (`pointer: coarse`) and no pairing, not by width.
+- **Where:** `away` in `app/src/ui/buddy.tsx`.
+- **Why:** the screenshot at the window's real size showed the phone's read-only card on the laptop.
+- **Try it:** what else in Cadence asks "is it narrow?" when it means "is it a phone?"
