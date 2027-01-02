@@ -26,3 +26,23 @@ for the companion only after the student pressed Connect. Only today's plan is e
 `cadcomp/engine.py` (start, nudge, stop), `match.py` (is this the task?), `evidence.py` (steps), `store.py` (time),
 `server.py` (the link), `win32.py` (the only Windows code; `window.py` is its shape), `importer.py` (old focus.db).
 Data: `%USERPROFILE%\.cadence\companion` (config.json, rules.json, time.db). Tests: `python -m unittest discover -s tests`.
+
+## Kept and dropped
+
+**From the old focus tracker.** Kept: time by app, site, file and kind, its rules, reading a Claude chat's or Samsung
+Notes' title, the phone over adb, blocking in locks, Ctrl+Alt+F, the coach's notifications, and its history (imported).
+Dropped:
+- the dashboard on 47615, the cards and popups (`mind.py`), the pages and `mcsync`: Cadence is the screen now
+- time boxes by item and difficulty (`work.py`), progress and ticking by time: Cadence plans the time, and time
+  never closes a task
+- the reader of Claude Code sessions, and keeping YouTube subscriptions open: not re-made
+
+**From the old `/coach` skill.** Kept: hints only, the budgets, checkpoints, check table, hint ladder, solution study,
+learn and done steps, the journal, `profile.md` and blind re-attempts. Dropped:
+- reading Mission Control's plan and filing ticks in its inbox: `cadence_ai.py` reads and writes Cadence
+- its own notifier tie-in with the tracker's time boxes: the companion runs the nudges
+- ticking solved problems and asking about time spent: Cadence and the companion do it
+- the long instructions for fetching a statement through a browser: one line now, to keep tokens low
+
+It was re-made from a backup of the skill dated 8 December. Anything added to the skill after that is not in it; the
+installer backs the current one up first.
