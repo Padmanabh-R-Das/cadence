@@ -33,7 +33,7 @@ async function main() {
   // The opening picture: the C comes in from the left edge of the screen, its dot from the right edge, then it fades over the
   // app, which is already there and takes taps and keys at once. Each part is its own layer in index.html, so the browser
   // moves it even while this start-up work keeps the page busy. Any tap or key ends it; it is gone by about 1.05 s. With
-  // reduced motion: a fade.
+  // motion turned off nothing travels: the tile, the C and the dot appear in place one after another, and the dot glows.
   const wait = document.getElementById('wait');
   if (wait) {
     wait.style.pointerEvents = 'none';
@@ -48,7 +48,7 @@ async function main() {
     };
     addEventListener('pointerdown', gone, true);
     addEventListener('keydown', gone, true);
-    setTimeout(gone, matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : Math.max(0, 790 - performance.now()));
+    setTimeout(gone, Math.max(0, (matchMedia('(prefers-reduced-motion: reduce)').matches ? 700 : 790) - performance.now()));
   }
   keepTime();
   void readLink();
