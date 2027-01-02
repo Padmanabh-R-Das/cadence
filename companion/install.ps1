@@ -12,6 +12,9 @@ $dst = Join-Path $env:USERPROFILE 'Cadence\companion'
 $data = Join-Path $env:USERPROFILE '.cadence\companion'
 $startup = [Environment]::GetFolderPath('Startup')
 
+$upgrade = Test-Path (Join-Path $dst 'cadcomp')
+$new = (Get-Content (Join-Path $src 'VERSION') -Raw).Trim()
+
 $py = (Get-Command python.exe -ErrorAction Stop).Source
 $pyw = Join-Path (Split-Path $py) 'pythonw.exe'
 if (-not (Test-Path $pyw)) { throw "pythonw.exe not found next to $py" }
@@ -22,6 +25,14 @@ Get-CimInstance Win32_Process -Filter "Name = 'pythonw.exe' OR Name = 'python.ex
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 
 # backups first. If a copy fails, the script stops here.
+if ($upgrade -and (Test-Path $data)) {
+    # settings, rules and history stay where they are; a copy is kept from before this upgrade
+    $kept = Join-Path $data "backup-$stamp"
+    New-Item -ItemType Directory -Force $kept | Out-Null
+    Get-ChildItem $data -File | Where-Object { $_.Name -match '\.(json|db|db-wal|db-shm)$' } |
+        ForEach-Object { Copy-Item $_.FullName -Destination $kept }
+    Write-Output "Upgrading to $new. Settings, rules and history stay (copy: $kept)."
+}
 foreach ($old in @($oldFocus, $oldCoach)) {
     if (Test-Path $old) {
         $bak = "$old.backup-$stamp"
@@ -74,12 +85,16 @@ $s.Save()
 Start-Process -FilePath explorer.exe -ArgumentList "`"$lnk`""
 
 $db = Join-Path $oldFocus 'data\focus.db'
-if (Test-Path $db) {
+if (-not $upgrade -and (Test-Path $db)) {
     Start-Sleep -Seconds 4
     Push-Location $dst
     try { & $py -m cadcomp import $db } finally { Pop-Location }
     Write-Output 'Old history is queued. It reaches the Log once Cadence is connected.'
 }
-Write-Output "Installed in $dst. Settings and data: $data"
-Write-Output "Chrome: chrome://extensions, Developer mode, remove 'Mission Control Focus', Load unpacked: $dst\extension"
-Write-Output 'Cadence: Settings, Laptop companion, Connect.'
+Write-Output "Installed version $new in $dst. Settings and data: $data"
+if ($upgrade) {
+    Write-Output 'Chrome: chrome://extensions, press the reload arrow on Cadence Companion. Cadence reconnects by itself.'
+} else {
+    Write-Output "Chrome: chrome://extensions, Developer mode, remove 'Mission Control Focus', Load unpacked: $dst\extension"
+    Write-Output 'Cadence: Settings, Laptop companion, Connect.'
+}

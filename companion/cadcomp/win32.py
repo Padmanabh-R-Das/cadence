@@ -8,17 +8,16 @@ import os
 import subprocess
 import threading
 
-from .window import Desktop
+from .window import Desktop, toast_xml
 
 NO_WINDOW = 0x08000000
 MB_YESNO, MB_ICONQUESTION, MB_TOPMOST, MB_SETFOREGROUND, IDYES = 0x4, 0x20, 0x40000, 0x10000, 6
 TOAST = r"""
 $ErrorActionPreference = 'Stop'
 [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] | Out-Null
-$x = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
-$t = $x.GetElementsByTagName('text')
-$t.Item(0).AppendChild($x.CreateTextNode($env:CC_TITLE)) | Out-Null
-$t.Item(1).AppendChild($x.CreateTextNode($env:CC_BODY)) | Out-Null
+[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom, ContentType=WindowsRuntime] | Out-Null
+$x = New-Object Windows.Data.Xml.Dom.XmlDocument
+$x.LoadXml($env:CC_XML)
 [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe').Show([Windows.UI.Notifications.ToastNotification]::new($x))
 """
 
@@ -93,9 +92,9 @@ class Windows(Desktop):
         return {"app": exe, "title": buf.value, "idle": self._idle(), "locked": exe == "lockapp.exe", "hwnd": hwnd,
                 "audible": False}
 
-    def notify(self, title: str, body: str) -> None:
-        # the words go in as environment variables, never into the script's text
-        env = dict(os.environ, CC_TITLE=title[:120], CC_BODY=body[:300])
+    def notify(self, title: str, body: str, link: str = "", buttons: tuple = ()) -> None:
+        # the words go in as an environment variable, never into the script's text
+        env = dict(os.environ, CC_XML=toast_xml(title, body, link, buttons))
         try:
             subprocess.Popen(["powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", TOAST],
                              env=env, creationflags=NO_WINDOW)

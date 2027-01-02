@@ -10,6 +10,23 @@ and no server of anyone's.
 - Keeps time by task, kind, app, site and file, and puts the day's totals into Cadence's Log.
 - The Chrome extension (`extension/`) reports the tab in front and closes what a lock blocks.
 
+## What it does with the plan (1.1)
+- **Which task is this window?** In order: the student's own answer to "What is this?", the rules (their `rules.json`
+  first, the built-in ones behind), the block planned for this minute, any task of today (its link, its problem, its
+  words), the subjects and topics, the repositories and folders, the file open in the editor, then the kind of window.
+  Without the extension, a browser's tab title says which site it is.
+- **Messages** (never in a quiet time or a pause, none about another subject during a lock): "Next: task, time" two
+  minutes before a block; "Still on …?" with Back to it and Switch; "Stopped: …, n min kept"; "Time is up", which is
+  answered in Cadence.
+- **The Laptop view** in Cadence (Today, "Where your time went", or Settings): now, the day, seven days, "What is
+  this?", steps to confirm, settings. Answers, quiet times, nudge and stop times and pauses travel with the plan; folders,
+  repositories and judge names stay in the laptop's `config.json`.
+- **Version:** `VERSION`. Cadence is built with it and says when a laptop runs an older one.
+
+## Upgrade (Windows)
+`git pull`, then `powershell -ExecutionPolicy Bypass -File companion\install.ps1`, then reload the extension in
+`chrome://extensions`. Settings, rules, history and the pairing stay; a copy of the data is kept first.
+
 ## Install (Windows)
 1. `powershell -ExecutionPolicy Bypass -File install.ps1` (optional: `-Folders`, `-Repos`, `-Codeforces`, `-LeetCode`).
 2. Chrome: `chrome://extensions`, Developer mode, Load unpacked: `%USERPROFILE%\Cadence\companion\extension`.

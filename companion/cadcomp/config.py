@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -46,6 +47,21 @@ def load_config(data: Path | None = None) -> dict:
     for k, v in own.items():
         cfg[k] = {**cfg[k], **v} if isinstance(v, dict) and isinstance(cfg.get(k), dict) else v
     return cfg
+
+
+def hm_text(windows: list) -> list[str]:
+    return [f"{a}-{b}" for a, b in windows]
+
+
+def windows_of(text: list) -> list[list[str]]:
+    """["18:15-19:15"] as [["18:15","19:15"]]; anything else is left out."""
+    ok = re.compile(r"^([01]?\d|2[0-3]):[0-5]\d$")
+    out = []
+    for s in text[:12]:
+        a, _, b = str(s).partition("-")
+        if ok.match(a.strip()) and ok.match(b.strip()):
+            out.append([a.strip(), b.strip()])
+    return out
 
 
 def rules_file(data: Path) -> Path:

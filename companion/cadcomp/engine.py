@@ -5,6 +5,8 @@ Cadence's clock (in the plan it sends) is the truth about what runs. The engine 
 """
 from __future__ import annotations
 
+import time
+
 from .config import in_quiet
 from .match import still_on, words
 
@@ -29,6 +31,33 @@ class Engine:
         self.asked_stop = None        # since of the clock we asked to stop
         self.asked_start = 0.0
         self.switch: dict | None = None
+        self.paused_until = 0.0
+        self.told: set = set()        # "next" and "time is up", each said once
+
+    def heads_up(self, now: float, plan: dict, quiet: bool) -> list[tuple]:
+        """Two minutes before a planned block, and when the running one's time is over."""
+        if quiet or now < self.paused_until:
+            return []
+        out: list[tuple] = []
+        lt = time.localtime(now)
+        flip = int(str(plan.get("flip") or "03:00").split(":")[0])
+        minute = (lt.tm_hour + (24 if lt.tm_hour < flip else 0)) * 60 + lt.tm_min
+        clock, locked = plan.get("clock"), set(plan.get("lockSubjects") or [])
+        for r in plan.get("rows", []):
+            key = (plan.get("today"), r["key"], r.get("a"))
+            if r.get("done") or key in self.told or not 0 < r.get("a", 0) - minute <= 2:
+                continue
+            if (clock and clock["key"] == r["key"]) or (locked and r.get("subject") and r["subject"] not in locked):
+                continue
+            self.told.add(key)
+            out.append(("next", r["key"], r["a"]))
+        if clock and clock.get("planned"):
+            over = now - (clock["since"] / 1000 + clock["planned"] * 60)
+            key = ("over", clock["since"])
+            if 0 <= over < 300 and key not in self.told:
+                self.told.add(key)
+                out.append(("timeup", clock["key"]))
+        return out
 
     def declare(self, now: float, text: str, minutes: int, plan: dict) -> list[tuple]:
         """"I am switching to something else on purpose" (Ctrl+Alt+F)."""
@@ -62,6 +91,15 @@ class Engine:
         quiet = in_quiet(now, self.quiet)
         clock = plan.get("clock")
         rows = {r["key"]: r for r in plan.get("rows", [])}
+        said = self.heads_up(now, plan, quiet)
+        if now < self.paused_until:
+            # paused: no message, no start and no stop
+            self.candidate, self.away_since, self.nudged = None, None, False
+            self.clock = dict(clock) if clock else None
+            return []
+        return said + self._judge_tick(now, plan, sample, kind, matched, gap, last, quiet, clock, rows)
+
+    def _judge_tick(self, now, plan, sample, kind, matched, gap, last, quiet, clock, rows) -> list[tuple]:
         if self.switch and now >= self.switch["until"]:
             self.switch = None
         # a session that went without our asking was stopped by the student: leave that work alone for a while
@@ -97,7 +135,7 @@ class Engine:
                 return [("stop", clock["key"], clock["since"], self.away_since)]
             if away >= self.nudge_after and not self.nudged and not quiet:
                 self.nudged = True
-                return [("nudge", row.get("title", "your session"), round((self.stop_after - away) / 60))]
+                return [("nudge", row.get("title", "your session"), max(1, round((self.stop_after - away) / 60)), clock["key"])]
             return []
 
         # nothing runs: start once the work of a planned row has been in front for a while

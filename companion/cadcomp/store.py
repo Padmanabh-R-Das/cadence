@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 import threading
+import time
 from pathlib import Path
 
 from .classify import PRODUCTIVE, file_of
@@ -19,6 +20,7 @@ CREATE TABLE IF NOT EXISTS phone(id INTEGER PRIMARY KEY, day TEXT, start REAL, e
 KIND = {"study": "Study", "gyan": "Study", "dsa": "Problems", "research": "Research", "build": "Building",
         "side": "Side work", "system": "Claude and system", "tinkering": "Claude and system", "tool": "Tools",
         "fun": "Fun", "comms": "Messages", "private": "Private"}
+SHELL = {"chrome.exe", "msedge.exe", "brave.exe", "firefox.exe", ""}
 APPS = {"claude.exe": "Claude", "code.exe": "VS Code", "chrome.exe": "Chrome", "msedge.exe": "Edge",
         "explorer.exe": "File Explorer", "windowsterminal.exe": "Terminal", "pycharm64.exe": "PyCharm"}
 
@@ -27,9 +29,39 @@ def app_name(exe: str) -> str:
     return APPS.get(exe, (exe or "").removesuffix(".exe").capitalize())
 
 
-def summarise(spans: list[dict], day: str) -> dict:
+def timeline(spans: list[dict], flip: str = "03:00", most: int = 60) -> list[str]:
+    """The day as stretches: "minute|minutes|kind|off plan|task or subject". No title and no address."""
+    first = int(flip.split(":")[0])
+    parts: list[dict] = []
+    for s in sorted(spans, key=lambda x: x.get("start") or 0):
+        sec, cat = s.get("active") or 0, s.get("cat")
+        if sec <= 0 or cat in ("away", "automation", "ignore"):
+            continue
+        kind = KIND.get(cat, "Other")
+        label = "" if cat == "private" else (s.get("task") or s.get("subject") or "")
+        off = 1 if s.get("verdict") in ("off", "drift") else 0
+        p = parts[-1] if parts else None
+        if p and (p["kind"], p["label"], p["off"]) == (kind, label, off) and s["start"] - p["end"] <= 180:
+            p["sec"] += sec
+            p["end"] = s["end"]
+        else:
+            parts.append({"start": s["start"], "end": s["end"], "sec": sec, "kind": kind, "label": label, "off": off})
+    parts = [p for p in parts if p["sec"] >= 45]
+    if len(parts) > most:
+        keep = {id(p) for p in sorted(parts, key=lambda p: -p["sec"])[:most]}
+        parts = [p for p in parts if id(p) in keep]
+    out = []
+    for p in parts:
+        t = time.localtime(p["start"])
+        minute = (t.tm_hour + (24 if t.tm_hour < first else 0)) * 60 + t.tm_min
+        label = p["label"].replace("|", " ")[:60]
+        out.append(f"{minute}|{max(1, round(p['sec'] / 60))}|{p['kind']}|{p['off']}|{label}")
+    return out
+
+
+def summarise(spans: list[dict], day: str, flip: str = "03:00") -> dict:
     """The day in the shape Cadence's Log keeps: minutes by kind, subject, site, task, app and file."""
-    kinds, subjects, sites, tasks, apps, files = ({} for _ in range(6))
+    kinds, subjects, sites, tasks, apps, files, unknown = ({} for _ in range(7))
     total = drift = best = stretch = 0.0
     hops, prev, prev_end = 0, None, None
 
@@ -39,7 +71,7 @@ def summarise(spans: list[dict], day: str) -> dict:
 
     for s in sorted(spans, key=lambda x: x.get("start") or 0):
         sec, cat = s.get("active") or 0, s.get("cat")
-        if sec <= 0 or cat in ("away", "automation"):
+        if sec <= 0 or cat in ("away", "automation", "ignore"):
             continue
         total += sec
         add(kinds, KIND.get(cat, "Other"), sec)
@@ -50,6 +82,11 @@ def summarise(spans: list[dict], day: str) -> dict:
             add(apps, app_name(s.get("app")), sec)
             add(files, file_of(s.get("title") or ""), sec)
             add(tasks, s.get("task"), sec)
+        if cat == "other":       # what "What is this?" asks about: a site, or a program that is not a browser
+            if s.get("domain"):
+                add(unknown, "site:" + s["domain"], sec)
+            elif (s.get("app") or "") not in SHELL:
+                add(unknown, "app:" + s["app"], sec)
         if s.get("verdict") in ("off", "drift"):
             drift += sec
         group = KIND.get(cat, "Other")
@@ -71,7 +108,8 @@ def summarise(spans: list[dict], day: str) -> dict:
     return {"date": day, "minutes": round(total / 60), "by_kind": mins(kinds), "by_subject": mins(subjects),
             "by_site": mins(sites), "by_task": mins(tasks), "by_app": mins(apps), "by_file": mins(files),
             "drift": round(drift / 60), "best": round(best / 60),
-            "hops": round(hops / (total / 3600)) if total >= 3600 else 0, "noticed": noticed}
+            "hops": round(hops / (total / 3600)) if total >= 3600 else 0, "noticed": noticed,
+            "unknown": dict(sorted(mins(unknown).items(), key=lambda x: -x[1])[:8]), "timeline": timeline(spans, flip)}
 
 
 class Store:
@@ -108,8 +146,20 @@ class Store:
         cols = ["start", "end", "active", "app", "title", "url", "domain", "cat", "subject", "task", "verdict"]
         return [dict(zip(cols, r)) for r in self.q(f"SELECT {','.join(cols)} FROM spans WHERE day=? ORDER BY start", (day,))]
 
-    def summary(self, day: str) -> dict:
-        s = summarise(self.spans(day), day)
+    def teach(self, match: str, value: str, cat: str, subject, task, since_day: str):
+        """An answer to "What is this?" also corrects the last days."""
+        col = "domain" if match == "site" else "app"
+        where = f"day>=? AND {col}=?" + (" AND domain=''" if col == "app" else "")
+        if cat == "private":
+            self.x(f"UPDATE spans SET cat='private', app='', title='', url='', domain='', subject=NULL, task=NULL "
+                   f"WHERE {where}", (since_day, value))
+        else:
+            self.x(f"UPDATE spans SET cat=?, subject=COALESCE(?, subject), task=COALESCE(?, task) WHERE {where}",
+                   (cat, subject, task, since_day, value))
+        self.span = None
+
+    def summary(self, day: str, flip: str = "03:00") -> dict:
+        s = summarise(self.spans(day), day, flip)
         phone = self.q("SELECT COALESCE(SUM(end-start),0) FROM phone WHERE day=?", (day,))[0][0]
         if phone >= 60:
             s["noticed"].append(f"Phone: {round(phone / 60)} min, not counted above.")
@@ -118,7 +168,6 @@ class Store:
     # used by phone.py
     def event(self, kind, data, ts=None):
         import json
-        import time
         from .config import planner_day
         ts = ts or time.time()
         self.x("INSERT INTO events(ts, day, kind, data) VALUES (?,?,?,?)", (ts, planner_day(ts), kind, json.dumps(data)))

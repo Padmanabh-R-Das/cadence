@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Cadence Companion",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Tells the Cadence companion on this computer which tab is in front, notes accepted submissions and finished videos, and closes what a lock blocks.",
   "permissions": ["tabs", "alarms", "tabGroups", "storage"],
   "host_permissions": ["http://127.0.0.1:47616/*"],

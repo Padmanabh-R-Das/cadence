@@ -4,19 +4,20 @@
   "subjects": {},
   "rules": [
     {"cat": "tool", "tag": "cadence", "domain": ["cadence-today.web.app"]},
-    {"cat": "tool", "tag": "files", "app": ["explorer.exe", "windowsterminal.exe", "cmd.exe", "powershell.exe"]},
+    {"cat": "tool", "tag": "files", "app": ["explorer.exe", "windowsterminal.exe", "cmd.exe", "powershell.exe", "searchhost.exe", "searchapp.exe", "shellexperiencehost.exe", "startmenuexperiencehost.exe", "systemsettings.exe", "taskmgr.exe", "snippingtool.exe", "screenclippinghost.exe", "openwith.exe", "pickerhost.exe"]},
     {"cat": "tool", "tag": "search", "domain": ["google.com", "bing.com", "duckduckgo.com"], "url": ["/search", "?q="]},
     {"cat": "tool", "tag": "ai", "domain": ["claude.ai", "chatgpt.com", "gemini.google.com", "perplexity.ai"]},
     {"cat": "tool", "tag": "ai", "app": ["claude.exe", "chatgpt.exe"]},
     {"cat": "fun", "tag": "shorts", "domain": ["youtube.com"], "url": ["/shorts/"]},
     {"cat": "dsa", "tag": "practice", "domain": ["leetcode.com", "codeforces.com", "cses.fi", "codechef.com", "atcoder.jp", "geeksforgeeks.org", "takeuforward.org", "neetcode.io"]},
-    {"cat": "study", "tag": "course", "domain": ["classroom.google.com", "nptel.ac.in", "onlinecourses.nptel.ac.in", "coursera.org", "ocw.mit.edu", "khanacademy.org", "developer.mozilla.org", "docs.python.org", "en.cppreference.com"]},
-    {"cat": "study", "tag": "code", "app": ["code.exe", "pycharm64.exe", "idea64.exe", "clion64.exe", "devcpp.exe"]},
-    {"cat": "study", "tag": "notes", "app": ["obsidian.exe", "onenote.exe", "samsungnotes.exe", "xodo.exe", "acrobat.exe", "sumatrapdf.exe"]},
+    {"cat": "study", "tag": "course", "domain": ["classroom.google.com", "nptel.ac.in", "onlinecourses.nptel.ac.in", "coursera.org", "ocw.mit.edu", "khanacademy.org", "developer.mozilla.org", "docs.python.org", "en.cppreference.com", "study.iitm.ac.in", "swayam.gov.in", "docs.google.com", "drive.google.com", "developer.android.com", "en.wikipedia.org", "w3schools.com", "tutorialspoint.com", "cp-algorithms.com", "visualgo.net"]},
+    {"cat": "study", "tag": "classroom", "domain": ["meet.google.com", "zoom.us", "teams.microsoft.com"]},
+    {"cat": "study", "tag": "code", "app": ["code.exe", "pycharm64.exe", "idea64.exe", "clion64.exe", "devcpp.exe", "devenv.exe", "rstudio.exe", "jupyter-lab.exe", "arduino ide.exe", "cursor.exe", "windsurf.exe", "sublime_text.exe", "notepad++.exe", "eclipse.exe", "studio64.exe"]},
+    {"cat": "study", "tag": "notes", "app": ["obsidian.exe", "onenote.exe", "samsungnotes.exe", "xodo.exe", "acrobat.exe", "sumatrapdf.exe", "winword.exe", "powerpnt.exe", "excel.exe", "notepad.exe", "foxitpdfreader.exe", "notion.exe", "zoom.exe", "ms-teams.exe"]},
     {"cat": "study", "tag": "code", "domain": ["github.com", "colab.research.google.com", "kaggle.com", "stackoverflow.com"]},
-    {"cat": "comms", "domain": ["web.whatsapp.com", "mail.google.com", "discord.com", "web.telegram.org"]},
+    {"cat": "comms", "domain": ["web.whatsapp.com", "mail.google.com", "discord.com", "web.telegram.org", "outlook.live.com", "outlook.office.com", "messenger.com", "slack.com"]},
     {"cat": "comms", "app": ["whatsapp.exe", "whatsapp.root.exe", "discord.exe", "telegram.exe"]},
-    {"cat": "fun", "domain": ["youtube.com", "instagram.com", "facebook.com", "x.com", "twitter.com", "reddit.com", "netflix.com", "primevideo.com", "hotstar.com"], "title": ["re:^(?!.*(lecture|tutorial|course|leetcode|algorithm|python|c\\+\\+|calculus|programming)).*$"]},
+    {"cat": "fun", "domain": ["youtube.com", "instagram.com", "facebook.com", "x.com", "twitter.com", "reddit.com", "netflix.com", "primevideo.com", "hotstar.com"], "title": ["re:^(?!.*(lecture|tutorial|course|one shot|playlist|leetcode|algorithm|python|c\\+\\+|calculus|programming)).*$"]},
     {"cat": "study", "tag": "video", "domain": ["youtube.com"]}
   ]
 }

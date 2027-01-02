@@ -161,8 +161,9 @@ class Server(ThreadingHTTPServer):
         super().server_bind()
 
 
-def serve(hub: Hub, origins: list[str], port: int, extension=None) -> Server:
-    """`extension` answers the Chrome extension and the command line: extension(path, body) -> dict or None."""
+def serve(hub: Hub, origins: list[str], port: int, extension=None, cadence=None, act=None) -> Server:
+    """`extension` answers the Chrome extension and the command line, `cadence` the paired app (both
+    (path, body) -> dict or None), and `act` a button of a notification: act(nonce) -> (address, page)."""
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "cadence-companion"
@@ -220,6 +221,8 @@ def serve(hub: Hub, origins: list[str], port: int, extension=None) -> Server:
             origin = self.headers.get("Origin", "")
             if not self._host_ok():
                 return self._send({"error": "host"}, 403)
+            if u.path == "/act" and self.command == "GET":
+                return self._act(u, origin)
             if u.path.startswith("/cadence/"):
                 return self._cadence(u, origin, body)
             # the extension, and this computer's own command line (which sends no Origin)
@@ -229,6 +232,21 @@ def serve(hub: Hub, origins: list[str], port: int, extension=None) -> Server:
                 return self._send({"error": "forbidden"}, 403)
             got = extension(u.path, body) if extension else None
             return self._send(got, 200) if got is not None else self._send({"error": "not found"}, 404)
+
+        def _act(self, u, origin):
+            # a click in a notification opens this: no web page may send it, and its one-time word is the key
+            if origin or self.headers.get("Sec-Fetch-Site", "none") not in ("none",) or not act:
+                return self._send({"error": "forbidden"}, 403)
+            where, page = act(parse_qs(u.query).get("n", [""])[0])
+            data = page.encode()
+            self.send_response(302 if where else 200)
+            if where:
+                self.send_header("Location", where)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
 
         def _cadence(self, u, origin, body):
             path, post = u.path[9:], self.command == "POST"
@@ -250,14 +268,16 @@ def serve(hub: Hub, origins: list[str], port: int, extension=None) -> Server:
                 hub.set_plan(body.get("plan"))
                 hub.ack(body.get("done") or [])
                 wait = body.get("wait")
-                return self._send({"commands": hub.wait(min(25, max(0, wait if isinstance(wait, (int, float)) else 0)))})
+                got = hub.wait(min(25, max(0, wait if isinstance(wait, (int, float)) else 0)))
+                return self._send({"commands": got, "v": VERSION})
             if path == "plan":
                 hub.set_plan(body.get("plan"))
                 return self._send({"ok": True})
             if path == "unpair":
                 hub.unpair(who)
                 return self._send({"ok": True})
-            return self._send({"error": "not found"}, 404)
+            got = cadence(path, body) if cadence else None
+            return self._send(got) if got is not None else self._send({"error": "not found"}, 404)
 
     srv = Server(("127.0.0.1", port), Handler)
     threading.Thread(target=srv.serve_forever, daemon=True, name="http").start()

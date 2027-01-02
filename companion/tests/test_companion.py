@@ -14,14 +14,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import cadence_ai  # noqa: E402
-from cadcomp import evidence, match  # noqa: E402
+from cadcomp import VERSION, evidence, link, match  # noqa: E402
 from cadcomp.app import Companion, load_rules  # noqa: E402
-from cadcomp.classify import Classifier, file_of, problem_key  # noqa: E402
+from cadcomp.classify import Classifier, file_of, problem_key, url_from_title  # noqa: E402
 from cadcomp.config import DEFAULTS, in_quiet, planner_day  # noqa: E402
 from cadcomp.engine import Engine  # noqa: E402
 from cadcomp.importer import read_days  # noqa: E402
 from cadcomp.server import Hub, serve  # noqa: E402
-from cadcomp.window import Desktop  # noqa: E402
+from cadcomp.store import summarise  # noqa: E402
+from cadcomp.window import Desktop, toast_xml  # noqa: E402
 
 NOON = time.mktime((2027, 1, 2, 12, 0, 0, 0, 0, -1))
 ROW = {"key": "task:k1", "title": "Segment tree practice", "subject": "DSA", "a": 720, "minutes": 60, "done": False,
@@ -254,8 +255,9 @@ class Fake(Desktop):
     def sample(self):
         return dict(self.now)
 
-    def notify(self, title, body):
+    def notify(self, title, body, link="", buttons=()):
         self.said.append(title)
+        self.notes = getattr(self, "notes", []) + [(title, body, link, buttons)]
 
     def confirm(self, code):
         return self.answer
@@ -280,7 +282,7 @@ class Link(unittest.TestCase):
         self.fake = Fake()
         self.t = NOON
         self.c = Companion(self.fake, Path(self.dir.name), clock=lambda: self.t)
-        self.srv = serve(self.c.hub, [ORIGIN], 0, self.c.extension)
+        self.srv = serve(self.c.hub, [ORIGIN], 0, self.c.extension, self.c.cadence, self.c.act)
         self.port = self.srv.server_address[1]
 
     def tearDown(self):
@@ -300,6 +302,13 @@ class Link(unittest.TestCase):
 
     def auth(self):
         return {"Origin": ORIGIN, "Authorization": "Bearer " + self.pair()["token"]}
+
+    def test_act_and_view(self):
+        h = self.auth()
+        self.assertEqual(req(self.port, "/cadence/view", {}, {"Origin": ORIGIN})[0], 401)
+        self.assertEqual(req(self.port, "/cadence/view", {}, h)[2]["v"], VERSION)
+        self.assertEqual(req(self.port, "/act?n=zz", headers={"Origin": ORIGIN})[0], 403)
+        self.assertEqual(req(self.port, "/act?n=zz", headers={"Sec-Fetch-Site": "cross-site"})[0], 403)
 
     def test_preflight(self):
         code, h, _ = req(self.port, "/cadence/sync", headers={"Origin": ORIGIN}, method="OPTIONS")
@@ -321,13 +330,13 @@ class Link(unittest.TestCase):
     def test_plan_in_command_out_screen_time(self):
         h = self.auth()
         sync = lambda done=(): req(self.port, "/cadence/sync", {"plan": plan(), "done": list(done), "wait": 0}, h)[2]  # noqa: E731
-        self.assertEqual(sync(), {"commands": []})
+        self.assertEqual(sync(), {"commands": [], "v": VERSION})
         for _ in range(20):
             self.t += 5
             self.c.tick()
         cmds = sync()["commands"]
         self.assertIn(("start", "task:k1"), [(c["type"], c.get("key")) for c in cmds])
-        self.assertEqual(sync([c["id"] for c in cmds]), {"commands": []})
+        self.assertEqual(sync([c["id"] for c in cmds])["commands"], [])
         for _ in range(60):
             self.t += 5
             self.c.tick()
@@ -357,6 +366,177 @@ class Link(unittest.TestCase):
         self.assertFalse(self.c.verdict("https://www.instagram.com/x", "x", self.t)["block"])
         self.c.hub.set_plan(plan())
         self.assertFalse(self.c.verdict("https://www.reddit.com/", "r", self.t)["block"])
+
+def planned(a, minutes, key, title, subject=None, **kw):
+    return {"key": key, "title": title, "subject": subject, "a": a, "minutes": minutes, "done": False, "steps": [], **kw}
+
+
+DAY = {**plan(), "rows": [
+    planned(720, 60, "code:cf-2074B", "Codeforces 2074B", None, url="https://codeforces.com/problemset/problem/2074/B"),
+    planned(800, 45, "task:two", "Two Sum in C++", "Data Structures"),
+    planned(900, 45, "learn:t1", "Pointers and memory", "Programming in C", source="NPTEL C course|https://nptel.ac.in/courses/106105171"),
+    planned(1000, 60, "task:site", "Portfolio website", None)],
+    "subjects": [{"n": "Data Structures", "sh": "DSA", "topics": ["Segment trees", "Binary search"]},
+                 {"n": "Programming in C", "sh": "PIC", "topics": ["Pointers and memory"]},
+                 {"n": "Calculus", "sh": "MA", "topics": ["Limits and continuity"]}]}
+CHROME = " - Google Chrome"
+# (program, window title, address the extension reports, minutes, what it should be): invented, but as a day goes
+SET = [
+    ("code.exe", "two_sum.cpp - Code", "", 40, "Study"),
+    ("chrome.exe", "Problem - 2074B - Codeforces" + CHROME, "", 35, "Problems"),
+    ("chrome.exe", "NPTEL :: Computer Science - Introduction to C" + CHROME, "", 45, "Study"),
+    ("chrome.exe", "Segment Trees in one shot | Striver - YouTube" + CHROME, "", 40, "Study"),
+    ("chrome.exe", "Limits and Continuity | Lecture 4 - YouTube" + CHROME, "https://www.youtube.com/watch?v=c", 30, "Study"),
+    ("chrome.exe", "(3) WhatsApp" + CHROME, "", 20, "Messages"),
+    ("chrome.exe", "Instagram" + CHROME, "", 25, "Fun"),
+    ("chrome.exe", "Funny clips - YouTube" + CHROME, "", 20, "Fun"),
+    ("chrome.exe", "someone/portfolio: my site" + CHROME, "", 15, "Building"),
+    ("winword.exe", "Lab record.docx - Word", "", 30, "Study"),
+    ("applicationframehost.exe", "Calculator", "", 5, "Other"),
+    ("chrome.exe", "Some unknown page" + CHROME, "", 20, "Other"),
+    ("chrome.exe", "IITM BS: Week 3" + CHROME, "", 35, "Study"),
+    ("chrome.exe", "Claude" + CHROME, "", 25, "Claude and system"),
+    ("searchhost.exe", "Search", "", 5, "Tools"),
+]
+
+
+def judged(app, title, url, learned=(), rows=DAY, minute=730, repos=("/x/portfolio",)):
+    return link.judge(CLS, rows, {"app": app, "title": title, "url": url}, minute, list(learned), list(repos))
+
+
+class TheDay(unittest.TestCase):
+    def test_other_shrinks(self):
+        from cadcomp.store import KIND
+        got = {t: KIND.get(judged(a, t, u)[1]["cat"], "Other") for a, t, u, _, _ in SET}
+        for a, t, u, _, want in SET:
+            if want == "Claude and system":
+                want = "Tools"
+            self.assertEqual(got[t], want, t)
+        other = sum(m for _, t, _, m, _ in SET if got[t] == "Other")
+        self.assertLess(other / sum(x[3] for x in SET), 0.07)
+
+    def test_order_now_then_today_then_subject(self):
+        cpp = lambda minute: judged("code.exe", "two_sum.cpp - Code", "", minute=minute)[2]  # noqa: E731
+        self.assertEqual(cpp(810)[0], "task:two")
+        _, kind, found = judged("chrome.exe", "Problem - 2074B - Codeforces" + CHROME, "", minute=810)
+        self.assertEqual((found[0], kind["cat"]), ("code:cf-2074B", "dsa"))
+        _, kind, found = judged("chrome.exe", "Binary search - GeeksforGeeks" + CHROME, "")
+        self.assertEqual(kind["subject"], "Data Structures")
+        s, _, _ = judged("chrome.exe", "NPTEL :: C" + CHROME, "")
+        self.assertEqual(s["url"], "https://nptel.ac.in/")
+        self.assertEqual(url_from_title("code.exe", "NPTEL"), "")
+
+    def test_the_open_file_is_found_in_the_folders(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "Calculus").mkdir()
+            (Path(d) / "Calculus" / "hw.py").write_text("x = 1\n")
+            _, kind, _ = link.judge(CLS, DAY, {"app": "code.exe", "title": "hw.py - Code", "url": ""}, 0, [], [],
+                                    link.Files([d]))
+            self.assertEqual(kind["subject"], "Calculus")
+
+    def test_an_answer_becomes_a_rule(self):
+        rule = {"m": "site", "v": "hackerrank.com", "as": "study", "subject": "Data Structures"}
+        _, kind, _ = judged("chrome.exe", "x", "https://www.hackerrank.com/x", [rule])
+        self.assertEqual((kind["cat"], kind["subject"]), ("study", "Data Structures"))
+        _, kind, found = judged("game.exe", "Game", "", [{"m": "app", "v": "game.exe", "as": "task", "task": "Portfolio website"}])
+        self.assertEqual(found, ["task:site"])
+        self.assertTrue(judged("x.exe", "y", "", [{"m": "app", "v": "x.exe", "as": "private"}])[1]["private"])
+
+    def test_timeline_and_unknown(self):
+        spans = [{"start": NOON, "end": NOON + 600, "active": 600, "cat": "study", "task": "T", "verdict": "on"},
+                 {"start": NOON + 600, "end": NOON + 900, "active": 300, "cat": "other", "domain": "a.example", "verdict": "off"},
+                 {"start": NOON + 900, "end": NOON + 960, "active": 60, "cat": "ignore"}]
+        x = summarise(spans, "2027-01-02")
+        self.assertEqual(x["timeline"], ["720|10|Study|0|T", "730|5|Other|1|"])
+        self.assertEqual((x["unknown"], x["minutes"], x["drift"]), ({"site:a.example": 5}, 15, 5))
+
+
+class Proactive(unittest.TestCase):
+    setUp, tearDown = None, None
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.fake, self.t = Fake(), NOON
+        self.c = Companion(self.fake, Path(self.dir.name), clock=lambda: self.t)
+        self.fake.now = sample("applicationframehost.exe", "Calculator")
+
+    def tearDown(self):
+        self.c.store.db.close()
+        self.dir.cleanup()
+
+    def run_for(self, seconds):
+        for _ in range(seconds // 5):
+            self.t += 5
+            self.c.tick()
+
+    def row(self, **kw):
+        return planned(730, 30, "task:n", "Read chapter 2", "DSA", url="https://example.org/ch2", **kw)
+
+    def test_next_two_minutes_before_and_once(self):
+        self.c.hub.set_plan(plan(rows=[self.row()]))
+        self.run_for(470)
+        self.assertEqual(self.fake.said, [])
+        self.run_for(400)
+        self.assertEqual(self.fake.said, ["Next: Read chapter 2, 12:10"])
+        self.assertEqual(self.fake.notes[0][2], "https://example.org/ch2")
+
+    def test_not_in_quiet_or_another_subjects_lock_or_pause(self):
+        for prefs, extra in (({"quiet": ["12:00-13:00"]}, {}), ({}, {"lockSubjects": ["Calculus"]}),
+                             ({"pauseUntil": (NOON + 3600) * 1000}, {})):
+            self.tearDown()
+            self.setUp()
+            self.c.hub.set_plan({**plan(rows=[self.row()]), "prefs": {"rules": [], **prefs}, **extra})
+            self.run_for(900)
+            self.assertEqual(self.fake.said, [], (prefs, extra))
+
+    def test_nudge_names_the_task_and_switch_declares(self):
+        row = {**ROW, "url": "https://example.org/seg"}
+        self.c.hub.set_plan(plan({"key": "task:k1", "since": int(self.t * 1000), "planned": 60}, [row]))
+        self.run_for(400)
+        (title, body, url, buttons), stop = self.fake.notes[0], self.fake.notes[1]
+        self.assertEqual((title, url, [b[0] for b in buttons]),
+                         ("Still on Segment tree practice?", "https://example.org/seg", ["Back to it", "Switch"]))
+        self.assertEqual(stop[:2], ("Stopped: Segment tree practice", "0 min kept."))
+        nonce = buttons[1][1].split("n=")[1]
+        self.assertIn("Switched on purpose", self.c.act(nonce)[1])
+        self.assertIsNotNone(self.c.engine.switch)
+        self.assertIn("already used", self.c.act(nonce)[1])
+
+    def test_time_up_asks_in_cadence_only(self):
+        self.fake.now = WORK
+        self.c.hub.set_plan(plan({"key": "task:k1", "since": int((self.t - 59 * 60) * 1000), "planned": 60}))
+        self.run_for(180)
+        self.assertEqual(self.fake.said, ["Time is up: Segment tree practice"])
+        self.assertTrue(self.fake.notes[0][2].endswith("#today"))
+
+    def test_settings_from_cadence_and_restart(self):
+        self.c.hub.set_plan({**plan(), "prefs": {"rules": [{"m": "app", "v": "applicationframehost.exe", "as": "fun"}],
+                                                 "nudge": 4, "stop": 8, "quiet": ["18:15-19:15"]}})
+        self.run_for(10)
+        again = Companion(self.fake, Path(self.dir.name), clock=lambda: self.t)
+        self.assertEqual((again.cfg["nudgeAfterSeconds"], again.cfg["stopAfterSeconds"], again.cfg["quiet"]),
+                         (240, 480, [["18:15", "19:15"]]))
+        self.assertEqual(again.learned[0]["as"], "fun")
+        again.store.db.close()
+        self.assertEqual(self.c.save_settings({"folders": [self.dir.name, "/no/such"], "codeforces": "a b<"}),
+                         {"ok": False, "missing": ["/no/such"]})
+        self.assertEqual((self.c.cfg["folders"], self.c.cfg["codeforces"]), ([self.dir.name], "ab"))
+
+    def test_an_answer_corrects_the_days_before_it(self):
+        self.c.hub.set_plan(plan())
+        self.run_for(300)
+        self.assertIn("app:applicationframehost.exe", self.c.view()["day"]["unknown"])
+        self.c.hub.set_plan({**plan(), "prefs": {"rules": [{"m": "app", "v": "applicationframehost.exe", "as": "tools"}]}})
+        self.c.apply_prefs(self.t)
+        day = self.c.view()["day"]
+        self.assertEqual((day["unknown"], list(day["by_kind"])), ({}, ["Tools"]))
+
+    def test_notification_xml_opens_web_addresses_only(self):
+        x = toast_xml('A <b> "t"', "b", "javascript:x", (("Go", "http://127.0.0.1:1/act?n=1&x"), ("No", "file:///c")))
+        import xml.dom.minidom
+        d = xml.dom.minidom.parseString(x)
+        self.assertEqual(len(d.getElementsByTagName("action")), 1)
+        self.assertFalse(d.documentElement.getAttribute("launch"))
 
 
 class Helper(unittest.TestCase):

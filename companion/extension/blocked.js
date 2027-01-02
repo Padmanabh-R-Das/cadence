@@ -3,12 +3,18 @@ const q = new URLSearchParams(location.search);
 const from = q.get('from') || '';
 const title = q.get('title') || '';
 const $ = (id) => document.getElementById(id);
+const web = (u) => /^https?:\/\//.test(u);
 
-$('now').textContent = q.get('now') || 'Back to the plan';
+const hour = new Date().getHours();
+document.documentElement.dataset.hour = hour < 5 || hour >= 20 ? 'night' : hour < 8 ? 'dawn' : hour >= 17 ? 'dusk' : 'day';
+
 $('why').textContent = q.get('why') || '';
-$('locks').textContent = q.get('locks') ? 'Lock: ' + q.get('locks') : '';
-$('page').textContent = title ? title + ' (' + from + ')' : from;
-$('study').textContent = "It's study: allow " + (q.get('allow') || '20') + ' min';
+const until = q.get('until') ? new Date(q.get('until') + 'T00:00').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}) : '';
+$('locks').textContent = q.get('locks') ? 'Lock: ' + q.get('locks') + (until ? ', until ' + until : '') : '';
+$('locks').hidden = !q.get('locks');
+$('page').textContent = title || from;
+$('back').textContent = q.get('task') ? 'Back to ' + q.get('task') : 'Back to the plan';
+$('need').textContent = 'I need this page (' + (q.get('allow') || '20') + ' min)';
 
 async function post(path, body) {
   const r = await fetch(API + path, {
@@ -16,17 +22,19 @@ async function post(path, body) {
   });
   return r.json();
 }
+const gone = () => { $('msg').textContent = 'The companion is not running.'; };
 
-$('back').onclick = () => chrome.tabs.getCurrent((t) => t && chrome.tabs.remove(t.id));
-$('study').onclick = async () => {
+$('back').onclick = () => { if (web(q.get('back') || '')) location.replace(q.get('back')); };
+$('close').onclick = () => chrome.tabs.getCurrent((t) => t && chrome.tabs.remove(t.id));
+$('need').onclick = async () => {
   try {
-    await post('/allow', {url: from, title, reason: 'study'});
-    location.replace(from);
-  } catch (e) { $('msg').textContent = 'The companion is not running.'; }
+    await post('/allow', {url: from, title, reason: 'need'});
+    if (web(from)) location.replace(from);
+  } catch (e) { gone(); }
 };
 $('rest').onclick = async () => {
   try {
     await post('/switch', {text: 'Break', minutes: 15, rest: true});
-    location.replace(from);
-  } catch (e) { $('msg').textContent = 'The companion is not running.'; }
+    if (web(from)) location.replace(from);
+  } catch (e) { gone(); }
 };

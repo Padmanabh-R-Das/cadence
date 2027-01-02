@@ -38,6 +38,7 @@ async function report() {
     const q = new URLSearchParams({
       from: tab.url, title: tab.title || '', why: v.why || '', now: v.now || '',
       locks: (v.locks || []).join(', '), allow: String(v.allowMinutes || 20),
+      until: v.until || '', task: v.task || '', back: v.back || '',
     });
     chrome.tabs.update(tab.id, {url: BLOCKED + '?' + q.toString()});
   }

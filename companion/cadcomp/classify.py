@@ -52,6 +52,46 @@ def file_of(title: str) -> str | None:
     return m.group(1).strip() if m else None
 
 
+BROWSERS = {"chrome.exe", "msedge.exe", "brave.exe", "firefox.exe"}
+_TAIL = re.compile(r"\s+[-\u2013\u2014]\s+(?:google chrome|microsoft\u200b? edge|brave|mozilla firefox)\s*$", re.I)
+# what a tab's title says about its site, for a browser whose address is not known (no extension, or not yet)
+_SITES = [(re.compile(p, re.I), u) for p, u in (
+    (r"^(?:problem - )?(\d+)([a-z]\d?)\b.* - codeforces$", "https://codeforces.com/problemset/problem/{0}/{1}"),
+    (r"\bcodeforces$", "https://codeforces.com/"),
+    (r"\bleetcode$", "https://leetcode.com/"),
+    (r"\b(?:cses|geeksforgeeks|codechef|atcoder)\b", "https://cses.fi/"),
+    (r"- youtube$", "https://www.youtube.com/watch"),
+    (r"\bnptel\b|\bswayam\b", "https://nptel.ac.in/"),
+    (r"\biitm\b|iit madras", "https://study.iitm.ac.in/"),
+    (r"google classroom|^classroom$", "https://classroom.google.com/"),
+    (r"^(?:\(\d+\) )?whatsapp", "https://web.whatsapp.com/"),
+    (r"- gmail$|\binbox \(\d+\)", "https://mail.google.com/"),
+    (r"\binstagram\b", "https://www.instagram.com/"),
+    (r"\breddit\b|: r/\w+", "https://www.reddit.com/"),
+    (r"/ x$", "https://x.com/"),
+    (r"\bnetflix\b", "https://www.netflix.com/"),
+    (r"\bgithub\b|^[\w.-]+/[\w.-]+: ", "https://github.com/"),
+    (r"stack overflow", "https://stackoverflow.com/"),
+    (r"google (?:docs|sheets|slides)$", "https://docs.google.com/"),
+    (r"(?:^|- )(?:claude)$", "https://claude.ai/"),
+    (r"\bchatgpt\b", "https://chatgpt.com/"),
+    (r"^cadence\b|\u00b7 cadence$", "https://cadence-today.web.app/"),
+    (r"- google search$", "https://www.google.com/search"),
+)]
+
+
+def url_from_title(app: str, title: str) -> str:
+    """A stand-in address from a browser's window title, or '' when the title names no known site."""
+    if (app or "").lower() not in BROWSERS:
+        return ""
+    t = re.sub(r"\s+and \d+ more pages?.*$", "", _TAIL.sub("", title or "")).strip()
+    for rx, url in _SITES:
+        m = rx.search(t)
+        if m:
+            return url.format(*[g.upper() for g in m.groups() if g]) if "{0}" in url else url
+    return ""
+
+
 def _pat(p: str):
     return re.compile(p[3:], re.I) if p.startswith("re:") else p.lower()
 

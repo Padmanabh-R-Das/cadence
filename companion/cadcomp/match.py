@@ -13,6 +13,13 @@ second half next new assignment lab task work notes note problem problems questi
 course sheet day week page pages again do""".split())
 
 
+VIDEO = ("youtube.com", "youtu.be")
+JUDGES = ("leetcode.com", "codeforces.com", "cses.fi", "codechef.com", "atcoder.jp", "geeksforgeeks.org",
+          "takeuforward.org", "neetcode.io")
+COURSE_SITES = JUDGES + ("nptel.ac.in", "onlinecourses.nptel.ac.in", "study.iitm.ac.in", "seek.study.iitm.ac.in",
+                         "classroom.google.com", "coursera.org", "ocw.mit.edu", "khanacademy.org")
+
+
 def words(text: str) -> set[str]:
     t = (text or "").lower().replace("c++", "cpp")
     # a plain plural counts as its word ("trees" is "tree")
@@ -47,14 +54,17 @@ def score(row: dict, sample: dict, kind: dict) -> int:
     if key.startswith(("code:", "again:")):
         if problem_key(url, title) == key.split(":", 1)[1]:
             return 100
-    if kind["cat"] in ("fun", "comms"):
+    video = domain_of(url) in VIDEO
+    if kind["cat"] == "comms" or (kind["cat"] == "fun" and not (video and kind.get("tag") != "shorts")):
         return 0
     here = words(title) | words(urlparse(url).path if url else "")
     name = words(row.get("title", "").removeprefix("Solve again: "))
     both = name & here
     if len(both) >= 2:
         return 60 + min(30, 10 * len(both))
-    if both and (kind["cat"] in PRODUCTIVE or kind.get("tag") == "ai") and any(len(w) >= 5 for w in both):
+    if kind["cat"] == "fun":          # a video that is not plainly the task's stays what it was
+        return 0
+    if both and (kind["cat"] in PRODUCTIVE or kind["cat"] == "other" or kind.get("tag") == "ai") and any(len(w) >= 5 for w in both):
         return 50
     subject = (row.get("subject") or "").lower()
     if subject and kind["cat"] in PRODUCTIVE:
@@ -66,26 +76,34 @@ def score(row: dict, sample: dict, kind: dict) -> int:
     sw = words(source_name)
     if len(sw) >= 2 and sw <= here:
         return 40
+    # a course site or a judge, while what is planned comes from that very place
+    d = domain_of(url)
+    if d and d in COURSE_SITES and d in {domain_of(str(row.get("url") or "")), domain_of(source_url.strip())}:
+        return 40
+    if key.startswith(("code:", "again:")) and d in JUDGES:
+        return 30
     return 0
 
 
 def matches(rows: list[dict], sample: dict, kind: dict, minute: int) -> list[str]:
-    """The keys of the open rows this window is work for: the surest first, then the one planned nearest to now."""
+    """The keys of the open rows this window is work for: its own link or problem first, then the task planned for
+    this very minute, then any task of today, the surest first and the one planned nearest to now."""
     found = []
     for r in rows:
         if r.get("done"):
             continue
         s = score(r, sample, kind)
         if s:
-            found.append((-s, abs(r.get("a", 0) - minute), r["key"]))
-    return [k for _, _, k in sorted(found)]
+            now = r.get("a", 0) <= minute < r.get("a", 0) + r.get("minutes", 0)
+            found.append((s < 100, not now, -s, abs(r.get("a", 0) - minute), r["key"]))
+    return [f[-1] for f in sorted(found)]
 
 
 def still_on(row: dict, sample: dict, kind: dict, matched: list[str]) -> bool:
     """While a session runs: its own work, the tools that go with any work, or study of the same subject or of none."""
     if row["key"] in matched:
         return True
-    if kind["cat"] == "tool" or kind.get("private"):
+    if kind["cat"] in ("tool", "ignore") or kind.get("private"):
         return True
     if kind["cat"] in PRODUCTIVE:
         s = (kind.get("subject") or "").lower()
