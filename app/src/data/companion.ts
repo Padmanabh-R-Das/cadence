@@ -98,7 +98,19 @@ export function answer(c: Extract<Command, { type: 'confirm' }>, yes: boolean) {
 }
 
 let running = false,
-  sent = '';
+  sent = '',
+  first = true;
+/** Only one tab talks to the laptop. It tells the other tabs how the link stands, so none of them waits on "looking". */
+const tabs = typeof BroadcastChannel === 'function' ? new BroadcastChannel('cadence-companion') : null;
+const tell = () => tabs?.postMessage({ link: link.value, at: lastSync.value });
+tabs?.addEventListener('message', (e: MessageEvent) => {
+  const m = e.data as { link?: Link; at?: number; ask?: 1 };
+  if (m.ask) return running && tell();
+  if (!running && m.link) {
+    link.value = m.link;
+    if (m.at) lastSync.value = m.at;
+  }
+});
 const done: string[] = [];
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -110,7 +122,8 @@ async function talk() {
     try {
       const p = current();
       sent = JSON.stringify(p);
-      const r = await ask('/cadence/sync', { plan: p, done: done.splice(0), wait: 25 }, 40000);
+      const r = await ask('/cadence/sync', { plan: p, done: done.splice(0), wait: first ? 0 : 25 }, 40000);
+      first = false;
       if (r.status === 401) {
         forget();
         break;
@@ -119,6 +132,7 @@ async function talk() {
       const j = (await r.json()) as { commands?: Command[] };
       link.value = 'connected';
       lastSync.value = Date.now();
+      tell();
       pause_ = 5000;
       for (const c of j.commands || []) {
         try {
@@ -130,17 +144,30 @@ async function talk() {
       await wait(250);
     } catch {
       link.value = 'absent';
+      tell();
       await wait(pause_);
       pause_ = Math.min(60000, pause_ * 2);
     }
   }
   running = false;
 }
+let queued = false;
 function run() {
-  if (running || !local(TOKEN)) return;
-  running = true;
-  if (navigator.locks) void navigator.locks.request('cadence-companion', () => talk());
-  else void talk();
+  if (running || queued || !local(TOKEN)) return;
+  if (navigator.locks) {
+    queued = true;
+    // another tab may hold the link: ask it how things stand, and take over when it closes
+    tabs?.postMessage({ ask: 1 });
+    void navigator.locks.request('cadence-companion', () => {
+      queued = false;
+      running = true;
+      first = true;
+      return talk();
+    });
+  } else {
+    running = true;
+    void talk();
+  }
 }
 /** Called once at the start. */
 export function watchCompanion() {

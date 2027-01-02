@@ -570,3 +570,9 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** the scrollbar rules near the top of `app/src/styles.css`; the old per-area rules came out of `roadmap-metro.css`, `roadmap-time.css` and `subjects.css`.
 - **Rule for every new screen:** never style a scrollbar in a section's own file. The one rule in `styles.css` covers it.
 - **Try it:** in the developer tools, add `scrollbar-width: thin` to an element with no `scrollbar-color` and see the look change.
+
+## 79. One tab talks to the laptop; every tab knows how it stands
+
+- **What changed:** with Cadence open in two tabs, only one may talk to the laptop companion (a Web Lock makes sure of that). The other tabs waited on that lock and showed "Laptop companion · looking…" for ever, with Connect greyed out. Now the tab that holds the link tells the others how it stands over a `BroadcastChannel`, a tab that opens asks, and when the holding tab closes another takes over. The first question to the laptop also comes back at once (`wait: 0`), so "connected" shows in a moment instead of after up to 25 seconds.
+- **Where:** `run()`, `talk()` and the `tabs` channel in `app/src/data/companion.ts`.
+- **Try it:** open Cadence in two tabs, open Settings → Laptop companion in the second, and close the first.
