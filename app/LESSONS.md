@@ -611,3 +611,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `ANSWERS` and `understands` in `app/src/model/companion.ts`, `Pick` in `app/src/ui/laptop.tsx`, `AS` in `companion/cadcomp/link.py`, `companion/cadcomp/find.py`, `quiet_of` in `config.py`.
 - **Why:** a setting that starts empty and needs a typed path stays empty. Quiet times are now written as texts, because Windows PowerShell 5.1 does not reliably write a list inside a list back.
 - **Try it:** an old companion is sent a rule with "research". What does `apply_prefs` do with it, and why is the chip faded?
+
+## 84. Two tracks that teach the same idea should say so
+
+- **What changed:** each A2Z step in Practice now says where the same idea is used in contests ("In contests: USACO Guide Silver: binary search, then CSES Sorting and Searching"). Linked lists and tries have no such line, since contests rarely need them. The CP path's steps also list the CPI video classes, the NPTEL Getting Started with Competitive Programming course and cp-algorithms, and the Codeforces track points to CP-31 as the full ladder.
+- **Where:** `USE` in `app/src/content/tracks.ts`, `use` on `TrackStep` and `StepView` in `app/src/model/parts/practice.ts`, the step card in `app/src/ui/practice-track.tsx`.
+- **Why:** DSA and CP were two lists that never met. Learning a topic once and then using it at once in both is what makes them one package.
+- **Try it:** `USE` is matched to the steps by position. What breaks if takeUforward adds a step in the middle, and how could the match be made by name instead?

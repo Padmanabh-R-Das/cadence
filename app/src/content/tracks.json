@@ -1497,7 +1497,7 @@
  },
  "cf": {
   "n": "Codeforces ladder",
-  "what": "Solving unseen problems by rating, from 800 to 1400.",
+  "what": "A starter set by rating, 800 to 1400. For the full ladder, 31 problems at each rating from 800 to 1900, follow the CP-31 sheet (TLE Eliminators).",
   "url": "https://codeforces.com/problemset",
   "of": 91,
   "steps": [
