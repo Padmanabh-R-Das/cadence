@@ -382,3 +382,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **What changed:** up to 700 px of height the crown is trimmed, the numbers sit close under the rim, step 1 is said in full and the next ones are 44 px numbered buttons that open in place. The line of another day is shorter ("Tomorrow, 10:00–10:45 AM"), and a number that would stand under the words fades while its tick stays. A phone's wheel turns 9° for an hour instead of 15°, with half-hour ticks.
 - **Where:** `app/src/ui/wheel.tsx` (`minsPerDeg`, `clearWords`), `app/src/ui/stage.tsx` (`Centre`), the end of `app/src/ui/phone.css`.
 - **Try it:** `clearWords` works out where each number is from its angle instead of asking the page for it. Why does that matter while the wheel is being dragged?
+
+## 52. The thumb dock: one bar for the live action
+
+- **What was wrong:** on a phone Done and Stop stood in the middle of the screen, Park was 1.7 screens down, and on other pages the small clock covered the lists.
+- **What changed:** a phone has one bar over the tabs (`ui/thumb.tsx`). Nothing running: "Start" with the next task. A clock running: the time (a tap leads to the clock), Done, Stop and Park, whose field opens above the keyboard. Away from the clock it also names the task. It steps aside for sheets, introductions, the keyboard of another field, and Today's own Start button while that is in sight. A wider screen keeps the small clock in the corner.
+- **Where:** `app/src/ui/thumb.tsx`, `app/src/ui/phone.css`, `park` in `app/src/ui/hour.tsx`.
+- **Try it:** the Park field is un-hidden and focused inside the tap, before any state changes. What would a phone do if the focus came one render later?

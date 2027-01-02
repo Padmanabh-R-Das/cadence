@@ -344,12 +344,163 @@ html:has(.app.ph) {
   grid-template-columns: 46px minmax(0, 1fr) auto;
 }
 
-/* what lies over the page */
-.app.ph ~ .mini {
-  bottom: calc(env(safe-area-inset-bottom) + 72px);
-  left: 10px;
-  right: 10px;
-  max-width: none;
+/* the thumb dock: one bar over the tabs with the live action */
+.app.ph ~ .thumb {
+  position: fixed;
+  z-index: 6;
+  left: calc(env(safe-area-inset-left) + 8px);
+  right: calc(env(safe-area-inset-right) + 8px);
+  bottom: calc(env(safe-area-inset-bottom) + 68px);
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--rim),
+    var(--lift-big);
+  animation: come 0.18s;
+  -webkit-text-size-adjust: 100%;
+}
+.app.ph ~ .thumb.away {
+  display: none;
+}
+.app.ph ~ .thumb .thumb-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.app.ph ~ .thumb .thumb-top .icon {
+  width: 44px;
+  height: 44px;
+  margin-block: -6px -2px;
+}
+.app.ph ~ .thumb .thumb-name {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  margin-block: -2px 0;
+  padding: 0 8px;
+  text-align: left;
+  font-weight: 600;
+  font-size: var(--t3);
+}
+.app.ph ~ .thumb .thumb-name span,
+.app.ph ~ .thumb .thumb-start span {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.app.ph ~ .thumb .thumb-row,
+.app.ph ~ .thumb .thumb-park {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.app.ph ~ .thumb .thumb-park[hidden] {
+  display: none;
+}
+.app.ph ~ .thumb .btn {
+  min-height: 48px;
+  padding-inline: 13px;
+}
+.app.ph ~ .thumb .thumb-done {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 6px;
+}
+.app.ph ~ .thumb .thumb-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 2px;
+  font: 700 var(--t4) / 1 var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.app.ph ~ .thumb .thumb-time .dial {
+  position: relative;
+  flex: none;
+  display: grid;
+  width: 36px;
+  height: 36px;
+}
+.app.ph ~ .thumb .thumb-time b.over {
+  color: var(--plum);
+}
+.app.ph ~ .thumb .thumb-park input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+}
+.app.ph ~ .thumb .thumb-park .icon {
+  width: 44px;
+  height: 48px;
+}
+.app.ph ~ .thumb .thumb-start {
+  min-width: 0;
+  justify-content: center;
+}
+/* on the narrowest phones the time stands under its ring, so that Done stays wide */
+@media (max-width: 359px) {
+  .app.ph ~ .thumb .thumb-time {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 46px;
+    font-size: var(--t2);
+  }
+  .app.ph ~ .thumb .thumb-time .dial,
+  .app.ph ~ .thumb .thumb-time .dial svg {
+    width: 26px;
+    height: 26px;
+  }
+  .app.ph ~ .thumb .btn {
+    padding-inline: 11px;
+  }
+}
+/* introductions point at the page: the dock waits */
+body.touring .app.ph ~ .thumb {
+  visibility: hidden;
+}
+body.has-dock .app.ph main {
+  padding-bottom: 190px;
+}
+body.has-dock .app.ph ~ [role='status'] .toast {
+  bottom: calc(env(safe-area-inset-bottom) + var(--thumb-h, 64px) + 74px);
+}
+:root[data-look='living'] .app.ph ~ .thumb {
+  background: var(--veil);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+}
+@media (forced-colors: active) {
+  .app.ph ~ .thumb {
+    border: 2px solid;
+  }
+  .app.ph ~ .thumb .dial {
+    forced-color-adjust: none;
+  }
+}
+
+/* Back to the day stands at the head of the clock, in the corner the round face leaves free */
+.app.ph .clock .to-day {
+  position: absolute;
+  z-index: 3;
+  top: -6px;
+  left: calc((var(--D) - 100vw) / 2 + 8px);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  min-width: 44px;
+  padding-right: 6px;
+  font-weight: 600;
+  font-size: var(--t3);
+  color: var(--act);
 }
 
 .app.ph .ph-switch .seg {
@@ -513,7 +664,7 @@ body:has(.app.ph) .sheet {
 /* the phone's reach: Start and Not today share the row by weight, the toast clears the tab bar, and every control is a 44px target */
 .app.ph .row.go .btn { flex: 1; }
 .app.ph .row.go .btn.main { flex: 2.2; }
-body:not(.has-mini) .app.ph ~ [role='status'] .toast { bottom: calc(env(safe-area-inset-bottom) + 66px); }
+body:not(.has-dock) .app.ph ~ [role='status'] .toast { bottom: calc(env(safe-area-inset-bottom) + 66px); }
 .app.ph .seg button,
 .app.ph .chip,
 .app.ph .mini-btn,

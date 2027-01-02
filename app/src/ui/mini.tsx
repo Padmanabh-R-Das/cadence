@@ -82,7 +82,7 @@ function Small({ out }: { out?: boolean }) {
     </div>
   );
 }
-/** In the corner while the student looks at anything else in Cadence. */
+/** In the corner while the student looks at anything else in Cadence. A phone has the thumb dock instead (thumb.tsx). */
 export function Mini({ here }: { here: boolean }) {
   const on = !!running.value && !(here && large.value) && !floating.value;
   useEffect(() => void document.body.classList.toggle('has-mini', on), [on]);

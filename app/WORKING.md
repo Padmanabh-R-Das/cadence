@@ -44,6 +44,7 @@ Where a road will not get the student there, `model/parts/verdicts.ts` says so (
 
 A phone (below 760 px) is not the laptop page made narrow. `ui/phone.tsx` and `ui/phone.css` hold what is different:
 
+- The thumb dock (`ui/thumb.tsx`) stands over the tabs on every page and holds the live action: Start, or time, Done, Stop and Park. It does all that the small clock of a wider screen does; whatever is added to one belongs in the other.
 - One part at a time. `PageSwitch` stands under the title and stays there; each page lists its parts (`partOf`, `showPart`). A laptop shows the same parts beside each other.
 - The page's title is in the bar, the bar stays, and a second tap on the open tab leads to its beginning. Each tab is found where it was left. Pages change at once: a cross-fade of two pages reads as a fault on a small screen.
 - A tap may close a sheet and open a page. `closeSheet` steps back in the history only when nothing else was opened, so pages may be opened right after it. Test such taps with real taps, not by setting the address.

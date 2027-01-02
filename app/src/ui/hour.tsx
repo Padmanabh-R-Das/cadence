@@ -371,6 +371,12 @@ export function Did({ r }: { r: Row }) {
     </section>
   );
 }
+/** A doubt or a thought that pulls away is kept under Doubts, with what it came from, and the work goes on. */
+export const park = (r: Row, v: string) =>
+  change(
+    [{ b: 'tasks', id: newId('d'), f: { k: 'doubt', n: v, d: today.value, s: r.s || null, ref: r.ref?.[0] || null } }],
+    'Parked under Doubts. Go on working',
+  );
 export function Counts({ r }: { r: Row }) {
   const l = stepsOf(r),
     n = l.filter((x) => x.st === 2).length,
@@ -378,14 +384,14 @@ export function Counts({ r }: { r: Row }) {
     left = planned(r) - spent.value,
     learn = !!r.s && r.kind !== 'task',
     src = sourceFor(r.s, r.ref?.[0]),
-    park = useRef<HTMLInputElement>(null);
+    field = useRef<HTMLInputElement>(null);
   // on a laptop the P key goes to the Park field, from anywhere that is not a field already
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (e.key !== 'p' || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
       e.preventDefault();
-      park.current?.focus();
+      field.current?.focus();
     };
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
@@ -436,31 +442,24 @@ export function Counts({ r }: { r: Row }) {
         class="park"
         onSubmit={(e) => {
           e.preventDefault();
-          const v = park.current!.value.trim();
+          const v = field.current!.value.trim();
           if (!v) return;
-          change(
-            [
-              {
-                b: 'tasks',
-                id: newId('d'),
-                f: { k: 'doubt', n: v, d: today.value, s: r.s || null, ref: r.ref?.[0] || null },
-              },
-            ],
-            'Parked under Doubts. Go on working',
-          );
-          park.current!.value = '';
+          park(r, v);
+          field.current!.value = '';
         }}
       >
         <label>
           <b>Stuck, or a thought that pulls you away?</b>
-          <input ref={park} class="in" placeholder="Park it here and go on" maxLength={200} aria-keyshortcuts="p" />
+          <input ref={field} class="in" placeholder="Park it here and go on" maxLength={200} aria-keyshortcuts="p" />
           {!phone.value && <small class="soft">Press P to write it</small>}
         </label>
       </form>
       <div class="hour-tools">
-        <Btn tight onClick={() => (large.value = false)}>
-          Back to the day
-        </Btn>
+        {!phone.value && (
+          <Btn tight onClick={() => (large.value = false)}>
+            Back to the day
+          </Btn>
+        )}
         {canFloat && (
           <Btn tight onClick={openMini}>
             Keep it on top

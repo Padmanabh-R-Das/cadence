@@ -14,6 +14,7 @@ import { Btn, closeSheet, glide, Icon, Logo, openSheet, Sheets, sheets, smooth, 
 import { openMenu } from './menu';
 import { large, running } from './live';
 import { Mini } from './mini';
+import { Thumb } from './thumb';
 import { SAVED, Side } from './side';
 import { DESK, folded, view } from './size';
 import { phone } from './phone';
@@ -82,7 +83,7 @@ addEventListener('hashchange', () => {
   if (!phone.value) return glide(go);
   left[tab.value] = scrollY;
   go();
-  const y = (!opened.value && left[tab.value]) || 0;
+  const y = (!opened.value && !(tab.value === 'today' && large.value && running.value) && left[tab.value]) || 0; // the clock is shown from its head
   if (y) requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' })));
 });
 
@@ -343,7 +344,7 @@ export function App() {
           )}
         </main>
       </div>
-      <Mini here={t === 'today' && !(phone.value && opened.value)} />
+      {phone.value ? <Thumb here={t === 'today' && !opened.value} /> : <Mini here={t === 'today'} />}
       <Tour />
       {over}
     </>

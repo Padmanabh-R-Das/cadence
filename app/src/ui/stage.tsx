@@ -166,6 +166,12 @@ export function Stage() {
       {(on || !gone) && c && (
         <div class={`hour ${on ? '' : 'leaving'}`}>
           <div class="clock">
+            {phone && (
+              <button type="button" class="to-day" aria-label="Back to the day" onClick={() => (large.value = false)}>
+                <Icon n="back" size={18} />
+                Day
+              </button>
+            )}
             <Face size={D} secs={spent.value} whole={planned(c)} steps={stepsOf(c)} />
             <Middle r={c} small={!three} />
           </div>
