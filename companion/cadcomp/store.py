@@ -15,6 +15,9 @@ CREATE TABLE IF NOT EXISTS spans(
   app TEXT, title TEXT, url TEXT, domain TEXT, cat TEXT, subject TEXT, task TEXT, verdict TEXT);
 CREATE INDEX IF NOT EXISTS spans_day ON spans(day);
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, ts REAL, day TEXT, kind TEXT, data TEXT);
+CREATE TABLE IF NOT EXISTS talk(
+  id INTEGER PRIMARY KEY, uid TEXT UNIQUE, day TEXT, ts REAL, who TEXT, kind TEXT, text TEXT, choices TEXT, data TEXT,
+  url TEXT, until REAL, answered TEXT);
 CREATE TABLE IF NOT EXISTS phone(id INTEGER PRIMARY KEY, day TEXT, start REAL, end REAL, pkg TEXT, UNIQUE(pkg, start));
 """
 KIND = {"study": "Study", "gyan": "Study", "dsa": "Problems", "research": "Research", "build": "Building",

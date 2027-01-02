@@ -113,3 +113,13 @@ describe('free courses and sheets on catalog steps', () => {
     expect(cp.steps.map((s) => s.n).slice(0, 2)).toEqual(['Contest basics', 'Rating ladder']);
   });
 });
+
+describe('A2Z steps point to their use in contests', () => {
+  it('the steps that have a CP use name a USACO Guide part, and linked lists and tries have none', async () => {
+    const { A2Z_TRACK } = await import('../src/content/tracks');
+    const use = A2Z_TRACK.steps.map((s) => s.use || '');
+    expect(use.filter(Boolean).every((u) => u.includes('USACO Guide'))).toBe(true);
+    expect(A2Z_TRACK.steps.find((s) => s.n === 'Linked-List')?.use).toBeUndefined();
+    expect(A2Z_TRACK.steps.find((s) => s.n === 'Graphs')?.use).toMatch(/Dijkstra/);
+  });
+});

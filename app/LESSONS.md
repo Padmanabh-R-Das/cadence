@@ -612,9 +612,57 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why:** a setting that starts empty and needs a typed path stays empty. Quiet times are now written as texts, because Windows PowerShell 5.1 does not reliably write a list inside a list back.
 - **Try it:** an old companion is sent a rule with "research". What does `apply_prefs` do with it, and why is the chip faded?
 
-## 90. In the dark, depth is light
+## 85. In the dark, depth is light
 
 - **What changed:** the dark look has one palette of night ink, plain and under the living sky. Each step nearer is lighter: ground, card, control, floating panel. Cards stand forward from the night, the warm brown patches are gone, chosen items are clearly lit, and the setting sun is a soft glow. The light look is unchanged, pixel for pixel.
 - **Where:** the `data-theme='dark'` blocks in `app/src/styles.css`, the timetable's study time in `app/src/ui/week.css`.
 - **Why:** on a dark page a shadow hardly shows, so a card darker than its sky looks like a hole. And a little amber mixed into navy makes brown: on dark, a highlight is a lighter surface, and amber stays for the rail, the words and the button.
 - **Try it:** set `--card` in the living dark block to `rgb(18 20 32 / .8)`, the old value, and open Briefing. Then run `npx vitest run tests/sky.test.ts` after making `--card` much lighter. Which test would have to guard it?
+
+## 86. A message and its notification are one thing
+
+- **What changed:** the companion keeps each thing it says as a row with an id, its choices and its answer. A notification's button and a chip in the new panel (`#companion`) answer that row, once, so one shows what the other did.
+- **Where:** `companion/cadcomp/buddy.py` (`tell`, `answer`), the `talk` table in `store.py`, `Bubbles` in `app/src/ui/buddy.tsx`.
+- **Why:** two copies of a question can be answered twice, or differently.
+- **Try it:** answer "Time is up" in the panel, then press the button on the old notification. What does it say?
+
+## 87. A small grammar can be enough
+
+- **What changed:** "Tell me" reads short English with a handful of patterns and matches task names loosely ("seg tree" finds "Segment tree practice"). No AI, so it works for everyone, offline, and says the same thing every time.
+- **Where:** `companion/cadcomp/talk.py` (`parse`, `best`), `companion/tests/test_talk.py`.
+- **Why:** a wrong guess that stops a clock is worse than "I didn't catch that".
+- **Try it:** add "how long till the break" to `parse`, and write its test first.
+
+## 88. Say first, but rarely
+
+- **What changed:** the companion may speak first: the day's first line, free time, the day's close, an unplaced site. One an hour at most, never in a quiet time or a pause, and the close counts minutes, never tasks.
+- **Where:** `tick` in `buddy.py`; `due` and `tomorrow` in `wirePlan` (`app/src/model/companion.ts`).
+- **Why:** a helper that talks often is switched off.
+- **Try it:** which of these messages would you miss if it went? Check with the tests what stops it repeating.
+
+## 89. Words from a text box never reach a shell as they are
+
+- **What changed:** "Ask the coach (AI)" puts the typed words into a terminal command. Everything a shell could read as its own (quotes, `&`, `|`, `%`, `;`) is taken out first.
+- **Where:** `UNSAFE` and `ask` in `buddy.py`, `terminal` in `win32.py`.
+- **Why:** Windows reads a command line twice when the program is a `.cmd` file, so quoting alone is not enough.
+- **Try it:** what would `a" & calc & "` have done without this?
+
+## 90. A narrow window is not a phone
+
+- **What changed:** the panel is 420 px wide on a laptop, narrower than the phone limit. It decides "this is only a look at the laptop" by the finger (`pointer: coarse`) and no pairing, not by width.
+- **Where:** `away` in `app/src/ui/buddy.tsx`.
+- **Why:** the screenshot at the window's real size showed the phone's read-only card on the laptop.
+- **Try it:** what else in Cadence asks "is it narrow?" when it means "is it a phone?"
+
+## 91. Two tracks that teach the same idea should say so
+
+- **What changed:** each A2Z step in Practice now says where the same idea is used in contests ("In contests: USACO Guide Silver: binary search, then CSES Sorting and Searching"). Linked lists and tries have no such line, since contests rarely need them. The CP path's steps also list the CPI video classes, the NPTEL Getting Started with Competitive Programming course and cp-algorithms, and the Codeforces track points to CP-31 as the full ladder.
+- **Where:** `USE` in `app/src/content/tracks.ts`, `use` on `TrackStep` and `StepView` in `app/src/model/parts/practice.ts`, the step card in `app/src/ui/practice-track.tsx`.
+- **Why:** DSA and CP were two lists that never met. Learning a topic once and then using it at once in both is what makes them one package.
+- **Try it:** `USE` is matched to the steps by position. What breaks if takeUforward adds a step in the middle, and how could the match be made by name instead?
+
+## 92. The strip under a phone's tabs belongs to Chrome
+- **What changed:** the manifest's `theme_color` is now the dark of the night tabs (Prince chose it: a dark strip by day is better than a light one at night), and `color_scheme_dark` adds a dark `background_color` for phones in dark mode. The light splash stays for light phones.
+- **Where:** `app/public/manifest.webmanifest`.
+- **Why:** in an installed web app on Android, Chrome paints the system bar under the page from the manifest's one `theme_color`, which was the light paper colour, so a dark Cadence had a light strip under its tabs. A page can't reach that bar at run time (the `theme-color` meta tag only colours the top bar). `color_scheme_dark` (in the manifest standard since April 2026) lets a browser that supports it use the dark colour when the phone is in dark mode.
+- **Try it:** put the phone in dark mode, open the installed Cadence a day later (Chrome updates an installed app's manifest on its own schedule) and look under the tabs.

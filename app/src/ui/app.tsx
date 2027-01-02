@@ -41,6 +41,8 @@ const TABS = [
   ['log', 'Log', later(() => import('./log'), 'Log')],
   // opened from Today and from Settings, so it stands in no list of parts
   ['laptop', 'Laptop', later(() => import('./laptop'), 'Laptop')],
+  // the companion's small window, without the rest of the app around it
+  ['companion', 'Cadence companion', later(() => import('./buddy'), 'Buddy')],
 ] as const;
 /** On a phone four parts stand at the thumb. The others are one tap further. */
 const THUMB = ['today', 'week', 'subjects', 'practice'];
@@ -89,7 +91,7 @@ const Further = ({ at }: { at: string }) => (
     </li>
   </ul>
 ); // prettier-ignore
-const NAMES = TABS.filter(([k]) => k !== 'laptop').map(([k, n]) => [k, n] as const);
+const NAMES = TABS.filter(([k]) => k !== 'laptop' && k !== 'companion').map(([k, n]) => [k, n] as const);
 type Tab = (typeof TABS)[number][0];
 const fromHash = (): Tab => {
   const h = location.hash.slice(1);
@@ -219,7 +221,9 @@ export function App() {
   // each part has its own title, so a tab, a bookmark and a screen reader say where you are
   useEffect(() => {
     const n = TABS.find(([k]) => k === at)?.[1];
-    document.title = !planned || at === 'today' || !n ? 'Cadence: know what to study today' : `${n} · Cadence`;
+    // the laptop finds the companion's open window again by this exact title
+    if (at === 'companion') document.title = 'Cadence companion';
+    else document.title = !planned || at === 'today' || !n ? 'Cadence: know what to study today' : `${n} · Cadence`;
   }, [at, planned]);
   if (!ready.value) return null;
   const over = (
@@ -267,6 +271,14 @@ export function App() {
   const t = tab.value,
     [, , View] = TABS.find(([k]) => k === t)!,
     u = user.value;
+  if (t === 'companion')
+    return (
+      <>
+        <View />
+        <AfterCard />
+        {over}
+      </>
+    );
   const nudge =
     canSignIn && !u && !wasSignedIn() && t === 'today' && gap(world.value.me.made, today.value) >= 2 && !hushed.value;
   const tabs = (

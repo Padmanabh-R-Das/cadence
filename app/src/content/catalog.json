@@ -1085,6 +1085,11 @@
          "t": "USACO Guide: Bronze",
          "url": "https://usaco.guide/bronze",
          "org": "USACO Guide"
+        },
+        {
+         "t": "CPI Bronze self-study video classes",
+         "url": "https://joincpi.org/bronze-video-classes",
+         "org": "Competitive Programming Initiative"
         }
        ]
       },
@@ -1128,6 +1133,11 @@
          "org": "USACO Guide"
         },
         {
+         "t": "CPI Silver self-study video classes",
+         "url": "https://joincpi.org/silver-video-classes",
+         "org": "Competitive Programming Initiative"
+        },
+        {
          "t": "CSES Problem Set",
          "url": "https://cses.fi/problemset/",
          "org": "CSES"
@@ -1166,6 +1176,16 @@
          "t": "Codeforces EDU courses (ITMO Academy)",
          "url": "https://codeforces.com/edu/courses",
          "org": "Codeforces"
+        },
+        {
+         "t": "NPTEL: Getting Started with Competitive Programming (IIT Gandhinagar)",
+         "url": "https://nptel.ac.in/courses/106106231",
+         "org": "NPTEL"
+        },
+        {
+         "t": "cp-algorithms, the reference for each algorithm",
+         "url": "https://cp-algorithms.com/",
+         "org": "cp-algorithms"
         }
        ]
       },

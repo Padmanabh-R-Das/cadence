@@ -1,6 +1,6 @@
 // What Cadence and the laptop companion say to each other, as data. No network and no storage here (data/companion.ts).
 
-import { isDate } from './dates';
+import { addDays, isDate } from './dates';
 import { put } from './more';
 import type { Lock, Row } from './planner';
 import type { Step } from './steps';
@@ -33,6 +33,9 @@ export interface WirePlan {
   lockInfo: { n: string; d: string }[];
   /** the subjects those locks belong to: no message about another one while they hold */
   lockSubjects: string[];
+  /** exams and deadlines of the next four days, and the first thing planned tomorrow: for what the laptop says first */
+  due?: { n: string; d: string }[];
+  tomorrow?: string;
   /** names only, so that the laptop can tell what a window is about. It goes to this computer and nowhere else */
   subjects: { n: string; sh: string; topics: string[]; source?: string }[];
   prefs: LaptopPrefs;
@@ -136,6 +139,20 @@ export const unknownOf = (l: [string, number][], rules: LaptopRule[]) =>
       v = n.slice(i + 1);
     return (m === 'site' || m === 'app') && v && !rules.some((r) => r.m === m && r.v === v) ? [{ m, v, min }] : [];
   });
+/** Whether the companion of this version can be talked to (the panel's messages, "Tell me", breaks). */
+export const talks = (version: string) => !!version && !newer('1.2.0', version);
+/** One message of the companion, or one line of the student's. */
+export interface Bubble {
+  id: string;
+  at: number;
+  who: 'me' | 'buddy';
+  kind: string;
+  text: string;
+  /** what "Back to it" and "Start" open, when there is something */
+  url: string;
+  answered: string | null;
+  choices: { id: string; label: string }[];
+}
 /** Whether version `a` is later than `b`. */
 export function newer(a: string, b: string) {
   const x = a.trim().split('.').map(Number),
@@ -145,8 +162,14 @@ export function newer(a: string, b: string) {
 }
 export type Command = { id: string } & (
   | { type: 'start'; key: string }
-  | { type: 'stop'; key: string; since: number; until: number }
-  | { type: 'step'; key: string; step: string; name: string }
+  | { type: 'stop'; key: string; since: number; until: number; why?: 'asked' }
+  /** `word`: the student said so, which is a tick and never "shown" */
+  | { type: 'step'; key: string; step: string; name: string; word?: boolean }
+  /** the answer to "Time is up", given on the laptop */
+  | { type: 'end'; key: string; since: number; how: 'done' | 'more' | 'stop' }
+  | { type: 'pause'; until: number }
+  | { type: 'teach'; rule: LaptopRule }
+  | { type: 'answered'; key: string; step: string }
   | { type: 'confirm'; key: string; step: string; name: string; evidence: string }
   | { type: 'solved'; problem: string; title: string; alone: boolean }
   | { type: 'screen'; day: ScreenDay }
@@ -176,7 +199,10 @@ export function wirePlan(
   clock: { key: string; since: number; planned: number } | null,
   locks: Lock[] = [],
   prefs: LaptopPrefs = { rules: [] },
+  tomorrow = '',
 ): WirePlan {
+  const until = addDays(today, 4),
+    near = (d?: string | null) => !!d && d >= today && d <= until;
   const out: WireRow[] = rows
     .filter((r) => r.type === 'session' && !r.sat)
     .slice(0, 30)
@@ -227,6 +253,11 @@ export function wirePlan(
         source: s.src || undefined,
       })),
     prefs,
+    due: [...w.dated.filter((e) => near(e.d)), ...w.tasks.filter((t) => !t.d && !t.own && near(t.due))]
+      .map((e) => ({ n: e.n, d: String('due' in e && e.due ? e.due : e.d) }))
+      .sort((a, b) => a.d.localeCompare(b.d))
+      .slice(0, 6),
+    tomorrow: tomorrow || undefined,
   };
 }
 
