@@ -79,6 +79,7 @@
 }
 .wk-cols > section > div {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   align-content: start;
   padding-top: 10px;
@@ -788,3 +789,6 @@
 .sec.short .sec-why .hint + .hint {
   margin-top: 6px;
 }
+
+/* everything in a day's column wraps a long word, even where a title sets its own wrapping */
+.wk-cols > section * { overflow-wrap: anywhere; min-width: 0; }
