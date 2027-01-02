@@ -1,6 +1,7 @@
 // The small part of accounts that every screen may look at. The heavy part (cloud.ts) is loaded only when it is needed.
 import { signal } from '@preact/signals';
 import { accountsOn } from '../config';
+import type { Link } from './bridge';
 
 /** locked: the plan is locked and this device doesn't have its code yet. */
 export type SyncState = 'off' | 'starting' | 'synced' | 'saving' | 'offline' | 'refused' | 'locked';
@@ -16,7 +17,7 @@ export interface Person {
 }
 export const user = signal<Person | null>(null);
 export const checked = signal(false);
-export const bridge = signal<{ key: string; exp: number; write: boolean } | null>(null);
+export const bridge = signal<Link | null>(null);
 
 type Cloud = typeof import('./cloud');
 export const cloud = signal<Cloud | null>(null);

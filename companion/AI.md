@@ -2,23 +2,48 @@
 
 ## The path
 ```
-your program  --HTTPS-->  Firestore  bridge/<key>            (a copy of the plan, written by Cadence)
-                                     bridge/<key>/inbox/NN   (your changes)
-Cadence, open and signed in on any device, takes each message once, checks every change (app/src/model/ops.ts),
+your program  --HTTPS-->  Firestore  bridge/<id>             (a sealed copy of the plan, written by Cadence)
+                                     bridge/<id>/inbox/NN    (your changes, sealed)
+Cadence, open and signed in on any device, takes each message once, opens it, checks every change (app/src/model/ops.ts),
 applies the good ones, lists them under "What changed" as your AI's, each with Undo, and syncs them to every device.
 ```
+
+## What is stored, and how it is sealed (version 2)
+From the 43-character key, with SHA-256:
+
+| made | from |
+|---|---|
+| `<id>`, the document's name | base64url of SHA-256(`cadence-bridge-id\|` + key), 43 characters |
+| the 32-byte sealing key | SHA-256(`cadence-bridge-seal\|` + key) |
+
+The snapshot and every message are sealed with AES-256-GCM: a random 12-byte nonce, `<id>` as associated data.
+`bridge/<id>` holds `owner, at, exp, write, v: 2, c, n` and an inbox document holds `at, c, n` (`c` is the ciphertext with
+its tag, `n` the nonce, both base64). The same is written twice: `app/src/data/bridge.ts` (WebCrypto) and
+`cadence_ai.py` (its own AES and GCM, standard library only). `companion/tests/seal_vectors.json` holds them together.
+
 Security:
-- The key is 256 random bits. Holding it allows two things only: reading that copy of the plan and leaving changes
-  (if the student allowed writing). It is not a sign-in and gives no way into the account.
+- The key is 256 random bits. It is never sent to the database: whoever can read the database sees only sealed text.
+- Holding the key allows two things only: reading that copy of the plan and leaving changes (if the student allowed
+  writing). It is not a sign-in and gives no way into the account. The copy holds no name and no email.
 - It expires within a year, and "Disconnect" in Cadence ends it at once.
-- It stays in a local file (`~/.cadence/key`, or `--key-file`), readable by its owner. `cadence_ai.py` never prints it,
-  and sends it nowhere but Firestore. Never paste it into a chat.
-- The copy holds no name and no email. It is not sealed even when the plan is locked, so make a key only if that is fine.
-- The database rules (app/firestore.rules) allow nothing new for this: no rule was changed.
+- It stays in a local file (`~/.cadence/key`, or `--key-file`), readable by its owner. `cadence_ai.py` never prints it.
+  Never paste it into a chat.
+- The student's own plan item keeps the key (that is how each device seals the copy). If the plan is not locked, whoever
+  can read the plan itself can read the key too, and the plan.
+
+## Keys made before sealing (version 1)
+Version 1 kept the plan as plain text in `bridge/<key>`. When Cadence opens with such a key it makes the sealed copy,
+writes both and watches both inboxes, so a script that has not been updated keeps working. An updated `cadence_ai.py`
+reads the sealed copy, and answers `{"do":"sealed"}` (in the inbox place named `sealed`, which a read-only key may fill
+too). Cadence then removes the old copy and its inbox. Until the sealed copy exists, the script reads the old one and
+says: "Cadence hasn't sealed this copy yet; open Cadence once".
+
+**Update every copy of `cadence_ai.py` that uses the key at the same time.** The first updated one to read ends the old
+copy, and an old script left in another folder then says the key is no longer known.
 
 ## Setting up
-1. Cadence: Settings, Change the plan with AI, "My AI should know how to do this by itself", "I run my own script",
-   "Let it read and change my plan", then "Copy only the key".
+1. Cadence: Settings, Change the plan with AI, "I run my own script and want a key", "Let it read and change my plan",
+   then "Copy only the key".
 2. `python cadence_ai.py login` and paste it.
 3. `python cadence_ai.py read`
 

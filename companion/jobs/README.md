@@ -8,3 +8,7 @@ no browser tab, no link and no Apply. Before installing them:
 3. The job's computer must reach `firestore.googleapis.com` (add it to the allowed addresses if there is such a list).
 4. In RULES.md, replace "READ THE PLAN" and "CHANGE THE PLAN" with the shared part below (the prompts carry it too).
    Outboxes and the single "#ai=" link are no longer used.
+
+The plan the jobs read is a sealed copy (see AI.md). If Cadence says the script still reads the old one, replace
+`cadence_ai.py` in this folder and in `$HOME/Cadence/companion/` at the same time: the first new one to read removes the
+old copy.

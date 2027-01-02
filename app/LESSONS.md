@@ -611,3 +611,18 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `ANSWERS` and `understands` in `app/src/model/companion.ts`, `Pick` in `app/src/ui/laptop.tsx`, `AS` in `companion/cadcomp/link.py`, `companion/cadcomp/find.py`, `quiet_of` in `config.py`.
 - **Why:** a setting that starts empty and needs a typed path stays empty. Quiet times are now written as texts, because Windows PowerShell 5.1 does not reliably write a list inside a list back.
 - **Try it:** an old companion is sent a rule with "research". What does `apply_prefs` do with it, and why is the chip faded?
+
+## 100. Name a document by a hash of the secret, not by the secret
+
+- **What changed:** the copy of the plan for your own script is sealed. Its name in the database and its sealing key are two different SHA-256 hashes of your key, and the plan and every message are AES-256-GCM boxes. The database never sees the key.
+- **Where:** `app/src/data/bridge.ts`, `match /bridge/{key}` in `app/firestore.rules`, `gcm_seal` and `derive` in `companion/cadence_ai.py`.
+- **Why:** when the id is the key and the text is plain, one wrong rule or one look at the database gives away both.
+- **Try it:** the two hashes start with different words (`cadence-bridge-id|`, `cadence-bridge-seal|`). What could someone who sees the id do if they were the same?
+
+## 101. Change a format while old programs still run
+
+- **What changed:** a key made before sealing gets its sealed copy when Cadence opens, and both are written until the new script says "sealed". Then the old copy goes.
+- **Where:** `refresh` and `retire` in `app/src/data/bridge.ts`, `fetch` in `companion/cadence_ai.py`.
+- **Why:** the app updates itself, a script in a folder does not. The side that updates last has to be the one that says when.
+- **Try it:** `refresh` makes a sealed copy only while the server still has the old one. Which revoked key would come back without that check?
+

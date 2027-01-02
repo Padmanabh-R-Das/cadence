@@ -733,6 +733,9 @@ export function readOps(list: unknown[], by = 'ai'): Read {
         continue;
       }
       ok.push({ say: `Remove the weekly time "${x.n}"`, changes: [{ b: 'setup', id: x.id, f: { del: 1 } }] });
+    } else if (what === 'sealed') {
+      // the student's script saying it reads the sealed copy (data/bridge.ts). It changes nothing in the plan.
+      continue;
     } else if (what === 'add_goal') {
       if (title.length < 3 || w.goals.some((g) => String(g.n).toLowerCase() === title.toLowerCase())) {
         no(title.length < 3 ? 'it has no title' : 'you already have this goal');

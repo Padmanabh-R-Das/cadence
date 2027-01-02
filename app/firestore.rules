@@ -42,28 +42,51 @@ service cloud.firestore {
     // The codes. They are made by hand in the console, and no app can read, list or write them.
     match /class10Invites/{code} { allow read, write: if false; }
 
-    // "Connect your AI": whoever holds the 43-character key may read one snapshot and suggest changes, until it expires or is revoked.
+    // "Connect your AI": a copy of the plan for the student's own script, and an inbox for its changes, until it expires or is revoked.
+    // Version 2 is sealed on the device (app/src/data/bridge.ts): the id is a hash of the key, c and n are AES-256-GCM.
+    // Version 1 (plain, the id is the key) stays writable only until a student's old script has been updated.
     match /bridge/{key} {
-      function good() {
+      function head() {
         return key.matches('^[A-Za-z0-9_-]{43}$')
-          && d().keys().hasOnly(['owner', 'at', 'exp', 'write', 'snap'])
           && d().owner == request.auth.uid
           && d().at == request.time && d().write is bool
-          && d().exp is timestamp && d().exp <= request.time + duration.value(370, 'd')
+          && d().exp is timestamp && d().exp <= request.time + duration.value(370, 'd');
+      }
+      function plain() {
+        return d().keys().hasOnly(['owner', 'at', 'exp', 'write', 'snap'])
           && d().snap is string && d().snap.size() <= 120000;
+      }
+      // c is base64 of the sealed text (up to 120,000 characters, some of several bytes); n is 12 bytes in base64
+      function shut() {
+        return d().keys().hasOnly(['owner', 'at', 'exp', 'write', 'v', 'c', 'n'])
+          && d().get('v', 0) == 2
+          && d().c is string && d().c.size() <= 480000
+          && d().n is string && d().n.size() == 16;
       }
       allow get: if resource == null || resource.data.exp > request.time || me(resource.data.owner);
       allow list: if false;
-      allow create: if request.auth != null && good();
-      allow update: if request.auth != null && good() && resource.data.owner == request.auth.uid;
+      allow create: if request.auth != null && head() && (plain() || shut());
+      allow update: if request.auth != null && resource.data.owner == request.auth.uid && head()
+        && (resource.data.get('v', 1) == 2 ? shut() : plain());
       allow delete: if resource != null && me(resource.data.owner);
       match /inbox/{slot} {
         function parent() { return get(/databases/$(db)/documents/bridge/$(key)).data; }
+        function message() {
+          return parent().get('v', 1) == 2
+            ? d().keys().hasOnly(['at', 'c', 'n'])
+              && d().c is string && d().c.size() <= 220000
+              && d().n is string && d().n.size() == 16
+            : d().keys().hasOnly(['at', 'ops']) && d().ops is string && d().ops.size() <= 40000;
+        }
         allow read, delete: if request.auth != null && parent().owner == request.auth.uid;
         allow create: if slot.matches('^[0-4][0-9]$')
           && parent().write && parent().exp > request.time
-          && d().keys().hasOnly(['at', 'ops']) && d().at == request.time
-          && d().ops is string && d().ops.size() <= 40000;
+          && d().at == request.time && message();
+        // one more place, for the script to say "I read the sealed copy now", which a read-only key must be able to say.
+        // It is too small for a change, and Cadence applies nothing it finds there.
+        allow create: if slot == 'sealed'
+          && parent().get('v', 1) == 2 && parent().exp > request.time
+          && d().at == request.time && message() && d().c.size() <= 80;
       }
     }
 

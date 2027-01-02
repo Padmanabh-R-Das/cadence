@@ -7,13 +7,17 @@
     python cadence_ai.py write --dry-run -  check only
 
 The key comes from Cadence (Settings, Change the plan with AI, "My AI should know...", "I run my own script").
-It lives in a local file, by default ~/.cadence/key, and is never printed. See AI.md.
+It lives in a local file, by default ~/.cadence/key, and is never printed. The copy of the plan it opens is sealed with
+AES-256-GCM, and the key itself is never sent to the database. See AI.md.
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
 import getpass
+import hashlib
+import hmac
 import json
 import os
 import random
@@ -67,7 +71,7 @@ def rest_base() -> str:
     base = os.environ.get("CADENCE_REST")
     if not base:
         return REST
-    # the key is part of the address, so another address is only ever this computer (a test database)
+    # an old key is part of the address, so another address is only ever this computer (a test database)
     if urlparse(base).hostname not in ("127.0.0.1", "localhost"):
         raise Trouble("CADENCE_REST may only point at this computer.")
     return base.rstrip("/")
@@ -85,38 +89,211 @@ def http(method: str, url: str, body: dict | None = None) -> tuple[int, dict]:
         raise Trouble("Cadence could not be reached. Check the connection.") from None
 
 
-def fetch(key: str) -> dict:
-    """The snapshot, with when it was made and whether changes are allowed."""
-    code, doc = http("GET", f"{rest_base()}/bridge/{key}")
+# ── the seal ─────────────────────────────────────────────────────────────
+# The copy of the plan is sealed with AES-256-GCM (app/src/data/bridge.ts does the same in the browser). Written out here
+# because this program must run where nothing can be installed. Both the document's name and the sealing key are made
+# from the Cadence key with SHA-256, so the database never sees the key itself.
+def derive(key: str) -> tuple[str, bytes]:
+    """(the document's name, the 32-byte sealing key)"""
+    name = hashlib.sha256(b"cadence-bridge-id|" + key.encode()).digest()
+    return (base64.urlsafe_b64encode(name).decode().rstrip("=")[:43],
+            hashlib.sha256(b"cadence-bridge-seal|" + key.encode()).digest())
+
+
+def _xtime(a: int) -> int:
+    return ((a << 1) ^ (0x1B if a & 0x80 else 0)) & 0xFF
+
+
+def _tables() -> tuple[list[int], list[list[int]]]:
+    """The AES S-box, and the four tables that do a whole round a byte at a time."""
+    power, log = [1] * 255, [0] * 256
+    for i in range(1, 255):
+        power[i] = power[i - 1] ^ _xtime(power[i - 1])  # times 3
+    for i, v in enumerate(power):
+        log[v] = i
+    box = []
+    for x in range(256):
+        v = power[(255 - log[x]) % 255] if x else 0
+        r = v
+        for n in range(1, 5):
+            r ^= ((v << n) | (v >> (8 - n))) & 0xFF
+        box.append(r ^ 0x63)
+    first = [(_xtime(v) << 24) | (v << 16) | (v << 8) | (_xtime(v) ^ v) for v in box]
+    return box, [[((w >> r) | (w << (32 - r))) & 0xFFFFFFFF for w in first] for r in (0, 8, 16, 24)]
+
+
+_SBOX, _ROUND = _tables()
+
+
+def _word(w: int) -> int:
+    return (_SBOX[w >> 24] << 24) | (_SBOX[(w >> 16) & 255] << 16) | (_SBOX[(w >> 8) & 255] << 8) | _SBOX[w & 255]
+
+
+def _schedule(key: bytes) -> list[int]:
+    w = [int.from_bytes(key[i:i + 4], "big") for i in range(0, 32, 4)]
+    rcon = 1
+    for i in range(8, 60):
+        t = w[i - 1]
+        if i % 8 == 0:
+            t = _word(((t << 8) | (t >> 24)) & 0xFFFFFFFF) ^ (rcon << 24)
+            rcon = _xtime(rcon)
+        elif i % 8 == 4:
+            t = _word(t)
+        w.append(w[i - 8] ^ t)
+    return w
+
+
+def _encrypt(w: list[int], block: int) -> int:
+    """One block of AES-256, as a 128-bit number. GCM never needs the way back."""
+    t0, t1, t2, t3 = _ROUND
+    a, b, c, d = (((block >> s) & 0xFFFFFFFF) ^ w[i] for i, s in enumerate((96, 64, 32, 0)))
+    for k in range(4, 56, 4):
+        a, b, c, d = (t0[a >> 24] ^ t1[(b >> 16) & 255] ^ t2[(c >> 8) & 255] ^ t3[d & 255] ^ w[k],
+                      t0[b >> 24] ^ t1[(c >> 16) & 255] ^ t2[(d >> 8) & 255] ^ t3[a & 255] ^ w[k + 1],
+                      t0[c >> 24] ^ t1[(d >> 16) & 255] ^ t2[(a >> 8) & 255] ^ t3[b & 255] ^ w[k + 2],
+                      t0[d >> 24] ^ t1[(a >> 16) & 255] ^ t2[(b >> 8) & 255] ^ t3[c & 255] ^ w[k + 3])
+    out = 0
+    for i, (x, y, z, v) in enumerate(((a, b, c, d), (b, c, d, a), (c, d, a, b), (d, a, b, c))):
+        out = (out << 32) | (((_SBOX[x >> 24] << 24) | (_SBOX[(y >> 16) & 255] << 16)
+                              | (_SBOX[(z >> 8) & 255] << 8) | _SBOX[v & 255]) ^ w[56 + i])
+    return out
+
+
+def _ghash_table(h: int) -> list[list[int]]:
+    """h times every byte in every one of the 16 places, so that a block costs 16 look-ups."""
+    bits = []
+    for _ in range(128):
+        bits.append(h)
+        h = (h >> 1) ^ (0xE1 << 120 if h & 1 else 0)
+    table = []
+    for place in range(16):
+        row = [0] * 256
+        for n in range(1, 256):
+            low = n & -n
+            row[n] = row[n ^ low] ^ bits[place * 8 + 8 - low.bit_length()]
+        table.append(row)
+    return table
+
+
+def _stream(w: list[int], nonce: bytes, data: bytes) -> bytes:
+    start = (int.from_bytes(nonce, "big") << 32) | 1
+    out = bytearray()
+    for i in range(0, len(data), 16):
+        part = data[i:i + 16]
+        pad = _encrypt(w, start + 1 + i // 16).to_bytes(16, "big")[:len(part)]
+        out += (int.from_bytes(part, "big") ^ int.from_bytes(pad, "big")).to_bytes(len(part), "big")
+    return bytes(out)
+
+
+def _tag(w: list[int], nonce: bytes, sealed: bytes, aad: bytes) -> bytes:
+    table = _ghash_table(_encrypt(w, 0))
+    y = 0
+    lengths = (len(aad) * 8).to_bytes(8, "big") + (len(sealed) * 8).to_bytes(8, "big")
+    for part in (aad, sealed, lengths):
+        for i in range(0, len(part), 16):
+            x = (y ^ int.from_bytes(part[i:i + 16].ljust(16, b"\0"), "big")).to_bytes(16, "big")
+            y = 0
+            for row, byte in zip(table, x):
+                y ^= row[byte]
+    return (y ^ _encrypt(w, (int.from_bytes(nonce, "big") << 32) | 1)).to_bytes(16, "big")
+
+
+def gcm_seal(key: bytes, nonce: bytes, plain: bytes, aad: bytes = b"") -> bytes:
+    """AES-256-GCM: the sealed bytes with the 16-byte tag after them, as WebCrypto lays them out."""
+    if len(key) != 32 or len(nonce) != 12:
+        raise ValueError("AES-256-GCM takes a 32-byte key and a 12-byte nonce")
+    w = _schedule(key)
+    sealed = _stream(w, nonce, plain)
+    return sealed + _tag(w, nonce, sealed, aad)
+
+
+def gcm_open(key: bytes, nonce: bytes, box: bytes, aad: bytes = b"") -> bytes:
+    if len(key) != 32 or len(nonce) != 12 or len(box) < 16:
+        raise ValueError("not a sealed text")
+    w = _schedule(key)
+    sealed, tag = box[:-16], box[-16:]
+    if not hmac.compare_digest(tag, _tag(w, nonce, sealed, aad)):
+        raise ValueError("the seal does not match")
+    return _stream(w, nonce, sealed)
+
+
+def seal_text(key: str, text: str) -> dict:
+    name, k = derive(key)
+    nonce = os.urandom(12)
+    box = gcm_seal(k, nonce, text.encode(), name.encode())
+    return {"c": base64.b64encode(box).decode(), "n": base64.b64encode(nonce).decode()}
+
+
+def open_text(key: str, c: str, n: str) -> str:
+    name, k = derive(key)
+    return gcm_open(k, base64.b64decode(n), base64.b64decode(c), name.encode()).decode()
+
+
+NOT_SEALED = "Cadence hasn't sealed this copy yet; open Cadence once"
+
+
+def _get(path: str) -> tuple[int, dict]:
+    return http("GET", f"{rest_base()}/{path}")
+
+
+def fetch(key: str, signal: bool = True) -> dict:
+    """The snapshot, with when it was made, whether changes are allowed and whether it was sealed."""
+    sealed = True
+    code, doc = _get(f"bridge/{derive(key)[0]}")
+    if code == 404:  # a key from before sealing, which Cadence has not been opened with since
+        sealed = False
+        code, doc = _get(f"bridge/{key}")
     if code == 404:
         raise Trouble("This key is no longer known: it was revoked or replaced in Cadence.")
     if code == 403:
         raise Trouble("This key has expired or was revoked. Make a new one in Cadence.")
     if code != 200:
         raise Trouble(f"Cadence answered {code}.")
+    if not sealed:
+        print(NOT_SEALED, file=sys.stderr)
     f = doc.get("fields", {})
+    text = lambda name: f.get(name, {}).get("stringValue") or ""
     try:
-        snap = json.loads(f.get("snap", {}).get("stringValue") or "{}")
+        snap = json.loads(open_text(key, text("c"), text("n")) if sealed else text("snap") or "{}")
     except ValueError:
         raise Trouble("The plan could not be read.") from None
-    return {"snap": snap, "at": f.get("at", {}).get("timestampValue", ""),
-            "write": bool(f.get("write", {}).get("booleanValue"))}
+    got = {"snap": snap, "at": f.get("at", {}).get("timestampValue", ""),
+           "write": bool(f.get("write", {}).get("booleanValue")), "sealed": sealed}
+    # Cadence notes in the sealed copy that the old, unsealed one still exists. Saying "sealed" lets it remove that one.
+    if sealed and signal and snap.get("old_copy"):
+        try:
+            _put(key, "sealed", _message(key, [{"do": "sealed"}], True))
+        except Trouble:
+            pass  # reading worked: it is said again next time
+    return got
 
 
-def send(key: str, ops: list) -> str:
-    """Puts one message in the inbox. Returns its slot."""
-    base = rest_base()
+def _message(key: str, ops: list, sealed: bool) -> dict:
     text = json.dumps(ops, ensure_ascii=False, separators=(",", ":"))
-    root = base.split("/v1/", 1)[1]
-    for slot in random.sample(range(50), 50):
-        name = f"{root}/bridge/{key}/inbox/{slot:02d}"
-        code, _ = http("POST", f"{base}:commit", {"writes": [{
-            "update": {"name": name, "fields": {"ops": {"stringValue": text}}},
-            "currentDocument": {"exists": False},
-            "updateTransforms": [{"fieldPath": "at", "setToServerValue": "REQUEST_TIME"}],
-        }]})
+    parts = seal_text(key, text) if sealed else {"ops": text}
+    return {k: {"stringValue": v} for k, v in parts.items()}
+
+
+def _put(key: str, slot: str, fields: dict) -> int:
+    """Makes one inbox document, only if that place is free. "ops" is the old copy's field."""
+    base = rest_base()
+    box = key if "ops" in fields else derive(key)[0]
+    name = f"{base.split('/v1/', 1)[1]}/bridge/{box}/inbox/{slot}"
+    return http("POST", f"{base}:commit", {"writes": [{
+        "update": {"name": name, "fields": fields},
+        "currentDocument": {"exists": False},
+        "updateTransforms": [{"fieldPath": "at", "setToServerValue": "REQUEST_TIME"}],
+    }]})[0]
+
+
+def send(key: str, ops: list, sealed: bool = True) -> str:
+    """Puts one message in the inbox. Returns its slot."""
+    fields = _message(key, ops, sealed)
+    for n in random.sample(range(50), 50):
+        slot = f"{n:02d}"
+        code = _put(key, slot, fields)
         if code == 200:
-            return f"{slot:02d}"
+            return slot
         if code == 409:  # the slot is taken: try another
             continue
         if code == 403:
@@ -361,7 +538,8 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             try:
                 key = load_key(a.key_file)
-                snap = fetch(key)["snap"]
+                got = fetch(key, signal=not a.dry_run)
+                snap = got["snap"]
             except Trouble:
                 if not a.dry_run:
                     raise
@@ -373,7 +551,7 @@ def main(argv: list[str] | None = None) -> int:
             if a.dry_run:
                 print(f"OK, {len(ops)} change(s) would be sent:\n" + "\n".join(json.dumps(o, ensure_ascii=False) for o in ops))
             else:
-                slot = send(key, ops)
+                slot = send(key, ops, got["sealed"])
                 print(f"Sent {len(ops)} change(s) (message {slot}). Cadence applies them when it is open, with Undo. "
                       "Check with: read --section applied")
     except Trouble as e:

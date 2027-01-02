@@ -54,6 +54,7 @@ import { bridge, checked, lockOn, rememberSignedIn, state, user } from './accoun
 import { read, remove, write } from './local';
 import { joinGuest, keepable } from './merge';
 import { isSealed, keepKey, keyFrom, LOCK_ID, lockItem, newCode, newSalt, openAll, opens, same, seal, sealAll, takeKey, type LockItem } from './lock';
+import { create, derive, drop, linkOf, opened, refresh, retire, type Io } from './bridge';
 import * as store from './store';
 import { forget } from './store';
 
@@ -455,6 +456,8 @@ function stop() {
   chain = Promise.resolve();
   store.whenChanged(null);
   clearTimeout(timer);
+  unwatch();
+  lastSnap = '';
 }
 
 /** Opens the plan of whoever is signed in, bringing along what was made on this device before signing in. */
@@ -601,12 +604,31 @@ export async function deleteAccount() {
 // ── connect your AI ──────────────────────────────────────────────────────
 const KEY = 'bridge';
 let lastSnap = '',
-  stopInbox: Unsubscribe | null = null;
+  stopInbox: (() => void) | null = null,
+  watching = '';
+/** The few things bridge.ts asks of the database. */
+const io: Io = {
+  has: async (p) => (await getDocFromServer(doc(db, p))).exists(),
+  set: (p, f) => setDoc(doc(db, p), stamped(f)),
+  update: (p, f) => updateDoc(doc(db, p), stamped(f)),
+  remove: (p) => deleteDoc(doc(db, p)),
+  list: async (p) => (await getDocsFromServer(collection(db, p))).docs.map((d) => d.id),
+  take: (p) => claim(doc(db, p)),
+};
+const stamped = (f: Record<string, unknown>) => ({
+  ...f,
+  ...(typeof f.exp === 'number' ? { exp: Timestamp.fromMillis(f.exp) } : {}),
+  at: serverTimestamp(),
+});
 export async function loadBridge() {
-  const x = store.buckets.value.setup?.[KEY];
-  bridge.value = x && !x.del && x.key ? { key: String(x.key), exp: Number(x.exp), write: x.write === 1 } : null;
+  bridge.value = linkOf(store.buckets.value.setup?.[KEY]);
   return bridge.value;
 }
+const mark = (f: Record<string, number | string | null>) => {
+  store.change([{ b: 'setup', id: KEY, f: { k: 'bridge', ...f } }]);
+  return loadBridge();
+};
+/** A new connection has only the sealed copy. */
 export async function connectAI(snap: string, canWrite: boolean) {
   await disconnectAI();
   const key = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))
@@ -614,69 +636,85 @@ export async function connectAI(snap: string, canWrite: boolean) {
       .replace(/\//g, '_')
       .replace(/=/g, ''),
     exp = Date.now() + 365 * 864e5;
-  await setDoc(doc(db, 'bridge', key), {
-    owner: current,
-    at: serverTimestamp(),
-    exp: Timestamp.fromMillis(exp),
-    write: canWrite,
-    snap,
-  });
-  store.change([{ b: 'setup', id: KEY, f: { k: 'bridge', key, exp, write: canWrite ? 1 : 0 } }]);
+  await create(io, { key, exp, write: canWrite, v2: true, old: false }, current, snap);
   lastSnap = snap;
-  return loadBridge();
+  return mark({ key, exp, write: canWrite ? 1 : 0, v: 2, old: null });
 }
 export async function disconnectAI() {
   const b = await loadBridge();
-  stopInbox?.();
-  stopInbox = null;
+  unwatch();
   if (!b) return;
-  try {
-    const box = await getDocsFromServer(collection(db, 'bridge', b.key, 'inbox'));
-    for (const d of box.docs) await deleteDoc(d.ref);
-    await deleteDoc(doc(db, 'bridge', b.key));
-  } catch {
-    /* already gone */
-  }
+  await drop(io, b);
   store.change([{ b: 'setup', id: KEY, f: { key: null, del: 1 } }]);
   bridge.value = null;
   lastSnap = '';
 }
-/** updateDoc, never setDoc: a phone that was offline must not bring a revoked key back to life. */
 export async function refreshSnapshot(snap: string) {
   const b = bridge.value;
-  if (!b || snap === lastSnap || !current) return;
-  lastSnap = snap;
+  if (!b || !current) return;
+  const now = `${b.v2} ${b.old} ${snap}`;
+  if (now === lastSnap) return;
+  lastSnap = now;
   try {
-    await updateDoc(doc(db, 'bridge', b.key), { snap, at: serverTimestamp() });
+    // an old key gets its sealed copy the first time, and from then on both are written
+    if (await refresh(io, b, current, snap)) await mark({ v: 2, old: 1 });
   } catch {
-    /* next time */
+    lastSnap = ''; // next time
   }
 }
 /** Takes one message out of the inbox. With two devices open, only one of them gets it. */
 const claim = (r: DocumentReference) =>
   runTransaction(db, async (tx) => {
     const s = await tx.get(r);
-    if (!s.exists()) return '';
+    if (!s.exists()) return null;
     tx.delete(r);
-    return String(s.data().ops || '');
+    return s.data() as Record<string, unknown>;
   });
-export function watchInbox(apply: (ops: string) => void) {
+function unwatch() {
   stopInbox?.();
+  stopInbox = null;
+  watching = '';
+}
+/** Watches the sealed inbox, and the old one too for as long as the old copy exists. */
+export function watchInbox(apply: (ops: string) => void) {
   const b = bridge.value;
-  if (!b) return;
-  stopInbox = onSnapshot(
-    collection(db, 'bridge', b.key, 'inbox'),
-    (s) => {
-      for (const c of s.docChanges())
-        if (c.type === 'added')
-          void claim(c.doc.ref)
-            .then((ops) => {
-              if (ops) apply(ops);
-            })
-            .catch(() => {});
-    },
-    () => {},
-  );
+  if (!b) return unwatch();
+  const sig = `${b.key} ${b.v2} ${b.old}`;
+  if (sig === watching) return;
+  unwatch();
+  watching = sig;
+  const stops: Unsubscribe[] = [];
+  let off = false;
+  stopInbox = () => {
+    off = true;
+    for (const f of stops) f();
+  };
+  const watch = (id: string, sealed: boolean) =>
+    stops.push(
+      onSnapshot(
+        collection(db, 'bridge', id, 'inbox'),
+        (s) => {
+          for (const c of s.docChanges())
+            if (c.type === 'added')
+              void claim(c.doc.ref)
+                .then(async (m) => {
+                  const got = await opened(b, sealed, m);
+                  // the place named "sealed" is open to a read-only key too, so nothing in it is ever applied
+                  if (got.ops && c.doc.id !== 'sealed') apply(got.ops);
+                  if (got.signal && b.old && (await retire(io, b, apply))) await mark({ old: null });
+                })
+                .catch(() => {});
+        },
+        () => {
+          watching = ''; // tried again at the next change
+        },
+      ),
+    );
+  if (b.old) watch(b.key, false);
+  if (b.v2)
+    void derive(b.key).then((d) => {
+      if (!off) watch(d.id, true);
+    });
 }
 
 // ── share a subject ──────────────────────────────────────────────────────

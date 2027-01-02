@@ -137,6 +137,45 @@ describe('connect your AI', () => {
     await assertFails(setDoc(doc(as('ravi'), 'bridge/' + KEY), b()));
     await assertFails(setDoc(doc(as(), 'bridge/' + KEY), b()));
   });
+
+  // version 2: the id is a hash of the key, and the plan and the messages are sealed
+  const ID = 'i'.repeat(43),
+    NONCE = 'AAAAAAAAAAAAAAAA';
+  const s2 = (f = {}) => {
+    const { snap: _, ...rest } = b();
+    return { ...rest, v: 2, c: 'Y2lwaGVy', n: NONCE, ...f };
+  };
+  const box = (f = {}) => ({ at: serverTimestamp(), c: 'Y2lwaGVy', n: NONCE, ...f });
+  it('takes a sealed copy and sealed messages, and no plain ones', async () => {
+    const mine = doc(as('asha'), 'bridge/' + ID);
+    await assertSucceeds(setDoc(mine, s2()));
+    await assertSucceeds(getDoc(doc(as(), 'bridge/' + ID)));
+    await assertSucceeds(updateDoc(mine, { c: 'bmV3', n: NONCE, at: serverTimestamp() }));
+    await assertFails(updateDoc(mine, { snap: 'plain', at: serverTimestamp() }));
+    await assertFails(setDoc(mine, b())); // never back to plain
+    await assertFails(setDoc(mine, s2({ c: 'x'.repeat(480001) })));
+    await assertFails(setDoc(mine, s2({ n: 'short' })));
+    await assertFails(setDoc(mine, s2({ v: 3 })));
+    await assertFails(setDoc(doc(as(), 'bridge/' + ID), s2()));
+    await assertSucceeds(setDoc(doc(as(), `bridge/${ID}/inbox/07`), box()));
+    await assertFails(setDoc(doc(as(), `bridge/${ID}/inbox/07`), box())); // a taken slot
+    await assertFails(setDoc(doc(as(), `bridge/${ID}/inbox/08`), { at: serverTimestamp(), ops: '[]' }));
+    await assertFails(setDoc(doc(as(), `bridge/${ID}/inbox/08`), box({ c: 'x'.repeat(220001) })));
+    await assertSucceeds(getDocs(collection(as('asha'), `bridge/${ID}/inbox`)));
+    await assertFails(getDocs(collection(as(), `bridge/${ID}/inbox`)));
+  });
+  it('lets a read-only key say only that it reads the sealed copy', async () => {
+    await assertSucceeds(setDoc(doc(as('asha'), 'bridge/' + ID), s2({ write: false })));
+    await assertFails(setDoc(doc(as(), `bridge/${ID}/inbox/01`), box()));
+    await assertFails(setDoc(doc(as(), `bridge/${ID}/inbox/sealed`), box({ c: 'x'.repeat(81) })));
+    await assertSucceeds(setDoc(doc(as(), `bridge/${ID}/inbox/sealed`), box()));
+    await assertSucceeds(deleteDoc(doc(as('asha'), `bridge/${ID}/inbox/sealed`)));
+  });
+  it('has no place named "sealed" on an old copy', async () => {
+    await assertSucceeds(setDoc(doc(as('asha'), 'bridge/' + KEY), b()));
+    await assertFails(setDoc(doc(as(), `bridge/${KEY}/inbox/sealed`), box()));
+    await assertFails(setDoc(doc(as(), `bridge/${KEY}/inbox/03`), box()));
+  });
 });
 
 describe('share a subject', () => {
