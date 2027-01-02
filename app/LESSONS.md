@@ -473,3 +473,24 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `.sj-two` and `.sj-two > :first-child` in `app/src/ui/subjects.css`.
 - **Why padding with a matching negative margin:** the padding gives the shadows room inside the scrolling box, and the negative margin keeps the cards where they were on the page.
 - **Try it:** take out the `mask-image` and scroll the list: what does the top edge look like now?
+
+## 64. Ask once, at the moment it is known
+
+- **What changed:** how a practice problem went is asked where the work happens: at Done, at Stop, or at the tick in Today. That one answer writes the list's progress, "comes back", the day's line, the Log and the notebook's line. Practice shows it and offers "Change"; its own answer buttons wait behind "Solved outside Cadence?".
+- **Where:** `app/src/model/parts/answers.ts`, `mark` in `data/practice.ts`, `ui/record.tsx`, `ui/after.tsx`, the row in `ui/today.tsx`.
+- **Why:** two screens that ask the same thing will sooner or later hold two answers. One of them has to own the question, and the others only read.
+- **Try it:** tick a practice row in Today, then open Practice and the Log. How many times were you asked?
+
+## 65. A button's words are part of the data
+
+- **What changed:** "Not yet" was read as "I haven't done it yet" and kept as a failed try. The answers now say "Solved alone", "Solved with help" and "Tried, not solved", and "Haven't done it" records nothing.
+- **Where:** `HOWS` in `app/src/ui/record.tsx`, `needsCheck` in `model/parts/answers.ts`.
+- **Why:** nothing later can tell a wrong tap from a true one. The words and one question before an unusual write are where it can be stopped.
+- **Try it:** read each label as somebody who did nothing today. Which could they press by mistake?
+
+## 66. Never make up a number
+
+- **What changed:** an answer without a clock used to log the planned minutes. It now logs the problem with no time, and "not started" takes back the lines no clock ran for.
+- **Where:** `endRun` in `app/src/model/run.ts`, `withdrawn` in `model/parts/answers.ts`.
+- **Why:** a planned time and a worked time are different facts. A Log that mixes them can't be trusted for either.
+- **Try it:** in `tests/answers.test.ts`, which test would fail if `endRun` went back to `planned`?

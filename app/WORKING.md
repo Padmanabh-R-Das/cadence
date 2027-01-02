@@ -53,6 +53,10 @@ A phone (below 760 px) is not the laptop page made narrow. `ui/phone.tsx` and `u
 - Columns of dates and numbers do not grow with the phone's letters; text to be read does. Check every change at 320, 360 and 412 px, and with letters at 130 %.
 - Every rule in `phone.css` begins with `.app.ph`, because pages load their own styles later.
 
+## Practice results
+
+A result is asked once, in Today: when a problem's session ends (Done or Stop) or when its row is ticked. `mark` (`data/practice.ts`) and `end` (`data/session.ts`) are the only writers outside the AI bridge, and `model/parts/answers.ts` reads the answer the same way for every screen. Practice and the Log show it; they don't ask again. Practice's own answers are for "Change" and for work done outside Cadence, behind that label. Minutes come only from a clock or from what the student types.
+
 ## The student's own AI
 
 - An AI proposes and the student applies. The way without a key comes first: the address `#text` shows the plan, `#ai=` with percent-encoded JSON opens the proposed changes for review (`ui/address.ts`, `openProposal`). Never apply anything from an address by itself.
