@@ -18,7 +18,7 @@ DEFAULTS = {
     "nudgeAfterSeconds": 180,
     "stopAfterSeconds": 300,
     "holdMinutes": 15,
-    "quiet": [],              # [["18:15", "19:15"]]: no message and no automatic start
+    "quiet": [],              # [["18:15", "19:15"]] or ["18:15-19:15"]: no message and no automatic start
     "folders": [],            # saved files here are evidence
     "repos": [],              # git repositories whose commits are evidence
     "codeforces": "",
@@ -46,6 +46,7 @@ def load_config(data: Path | None = None) -> dict:
         return cfg
     for k, v in own.items():
         cfg[k] = {**cfg[k], **v} if isinstance(v, dict) and isinstance(cfg.get(k), dict) else v
+    cfg["quiet"] = quiet_of(cfg["quiet"])
     return cfg
 
 
@@ -62,6 +63,24 @@ def windows_of(text: list) -> list[list[str]]:
         if ok.match(a.strip()) and ok.match(b.strip()):
             out.append([a.strip(), b.strip()])
     return out
+
+
+def quiet_of(q) -> list[list[str]]:
+    """Quiet times as config.json may hold them: pairs, "18:15-19:15" texts, or what Windows PowerShell 5.1 can make of
+    a list of pairs ({"value": [...], "Count": n})."""
+    def flat(x):
+        return x.get("value") if isinstance(x, dict) else x
+
+    q = flat(q)
+    if not isinstance(q, list):
+        return []
+    text = []
+    for w in map(flat, q):
+        if isinstance(w, str):
+            text.append(w)
+        elif isinstance(w, list) and len(w) == 2:
+            text.append(f"{w[0]}-{w[1]}")
+    return windows_of(text)
 
 
 def rules_file(data: Path) -> Path:

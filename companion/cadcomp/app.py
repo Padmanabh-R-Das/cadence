@@ -9,7 +9,7 @@ import time
 import traceback
 from pathlib import Path
 
-from . import VERSION, evidence, link, match
+from . import VERSION, evidence, find, link, match
 from .classify import BROWSERS, PRODUCTIVE, Classifier, domain_of, problem_key
 from .config import HERE, hm_text, in_quiet, load_config, planner_day, rules_file, windows_of
 from .engine import Engine
@@ -69,6 +69,8 @@ class Companion:
         self.acts: dict = {}                  # one-time words of notification buttons
         self.ext_at = 0.0
         self.now_view: dict = {}
+        self.user_home = Path.home()
+        self.found_at, self.found = 0.0, {}
         self.port = self.cfg["port"]
         self._settle()
 
@@ -473,11 +475,19 @@ class Companion:
             n = dict(self.now_view)
         n["min"] = int((now - n.pop("since", now)) // 60)
         cfg = self.cfg
+        # with a list still empty, offer what is on this computer, so that no path has to be typed
+        extra = {} if cfg["folders"] and cfg["repos"] else {"found": self.look_for_code(now)}
         return {"v": VERSION, "now": n, "day": self.store.summary(day, plan["flip"]),
                 "extension": now - self.ext_at < 300, "paused": int(self.engine.paused_until * 1000) if now < self.engine.paused_until else 0,
                 "settings": {"folders": cfg["folders"], "repos": cfg["repos"], "codeforces": cfg["codeforces"],
                              "leetcode": cfg["leetcode"], "quiet": hm_text(cfg["quiet"]),
-                             "nudge": round(cfg["nudgeAfterSeconds"] / 60), "stop": round(cfg["stopAfterSeconds"] / 60)}}
+                             "nudge": round(cfg["nudgeAfterSeconds"] / 60), "stop": round(cfg["stopAfterSeconds"] / 60),
+                             **extra}}
+
+    def look_for_code(self, now) -> dict:
+        if not self.found or now - self.found_at >= 600:
+            self.found_at, self.found = now, find.find(self.user_home)
+        return self.found
 
     def save_settings(self, body: dict) -> dict:
         """Folders, repositories and judge names: paths of this computer, so they stay in its own config.json."""

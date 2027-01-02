@@ -51,20 +51,57 @@ New-Item -ItemType Directory -Force $dst, $data | Out-Null
 Get-ChildItem $src | Where-Object { $_.Name -notin @('tests', '__pycache__', 'jobs') } |
     ForEach-Object { Copy-Item $_.FullName -Destination $dst -Recurse -Force }
 
-# your old rules and quiet times, once
+# quiet times as "HH:MM-HH:MM" texts: Windows PowerShell 5.1 does not write a list inside a list back reliably
+function Get-QuietText($q) {
+    # asked by property name: "$q.value" on a list would ask every item in it
+    if ($q -and $q.PSObject.Properties['value']) { $q = $q.value }
+    foreach ($w in $q) {
+        if ($w -is [string]) { if ($w -match '^\s*\d{1,2}:\d\d\s*-\s*\d{1,2}:\d\d\s*$') { [string]$w } }
+        else {
+            $pair = @($(if ($w.PSObject.Properties['value']) { $w.value } else { $w }))
+            if ($pair.Count -eq 2) { "$($pair[0])-$($pair[1])" }
+        }
+    }
+}
+
+# your old rules, and your old quiet times while there are none here
 $rules = Join-Path $data 'rules.json'
 if (-not (Test-Path $rules) -and (Test-Path (Join-Path $oldFocus 'rules.json'))) { Copy-Item (Join-Path $oldFocus 'rules.json') $rules }
 $cfgFile = Join-Path $data 'config.json'
 $cfg = @{}
-if (Test-Path $cfgFile) { (Get-Content $cfgFile -Raw | ConvertFrom-Json).psobject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value } }
+if (Test-Path $cfgFile) { (Get-Content $cfgFile -Raw -Encoding UTF8 | ConvertFrom-Json).psobject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value } }
 $oldCfg = Join-Path $oldFocus 'config.json'
-if (-not $cfg.ContainsKey('quiet') -and (Test-Path $oldCfg)) {
-    $o = Get-Content $oldCfg -Raw -Encoding UTF8 | ConvertFrom-Json
-    if ($o.quiet) { $cfg['quiet'] = $o.quiet }
-    if (Test-Path (Join-Path $env:USERPROFILE 'MissionControl\platform-tools\adb.exe')) { $cfg['phone'] = @{ enabled = $true } }
+$quiet = @(Get-QuietText $cfg['quiet'])
+if (Test-Path $oldCfg) {
+    if (-not $quiet.Count) {
+        $o = Get-Content $oldCfg -Raw -Encoding UTF8 | ConvertFrom-Json
+        $quiet = @(Get-QuietText $o.quiet)
+    }
+    if (-not $cfg.ContainsKey('phone') -and (Test-Path (Join-Path $env:USERPROFILE 'MissionControl\platform-tools\adb.exe'))) { $cfg['phone'] = @{ enabled = $true } }
 }
+if ($quiet.Count) { $cfg['quiet'] = [string[]]$quiet }
 if ($Folders) { $cfg['folders'] = @($Folders) }
 if ($Repos) { $cfg['repos'] = @($Repos) }
+# nothing given and nothing set: look for the code, so that nobody has to type a path
+$needFolders = -not @($cfg['folders'] | Where-Object { $_ }).Count
+$needRepos = -not @($cfg['repos'] | Where-Object { $_ }).Count
+if ($needFolders -or $needRepos) {
+    try {
+        Push-Location $dst
+        try { $found = (& $py -m cadcomp find) | ConvertFrom-Json } finally { Pop-Location }
+        if ($needFolders -and @($found.folders).Count) {
+            $cfg['folders'] = [string[]]@($found.folders)
+            Write-Output "Found your code in: $($cfg['folders'] -join ', ')"
+        }
+        if ($needRepos -and @($found.repos).Count) {
+            $cfg['repos'] = [string[]]@($found.repos)
+            Write-Output "Found these git repositories: $($cfg['repos'] -join ', ')"
+        }
+        Write-Output 'You can change these in Cadence: Laptop, Settings.'
+    } catch {
+        Write-Output 'Could not look for your code. Add the folders in Cadence: Laptop, Settings.'
+    }
+}
 if ($Codeforces) { $cfg['codeforces'] = $Codeforces }
 if ($LeetCode) { $cfg['leetcode'] = $LeetCode }
 [IO.File]::WriteAllText($cfgFile, ($cfg | ConvertTo-Json -Depth 8))

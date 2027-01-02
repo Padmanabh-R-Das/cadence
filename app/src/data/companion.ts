@@ -54,6 +54,8 @@ export interface LaptopView {
     quiet: string[];
     nudge: number;
     stop: number;
+    /** code on this laptop, offered while a list above is empty (companion 1.1.1) */
+    found?: { folders: string[]; repos: string[] };
   };
 }
 export const laptop = signal<LaptopView | null>(null);

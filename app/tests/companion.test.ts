@@ -2,12 +2,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  ANSWERS,
   keptMinutes,
+  knownHandle,
   laptopPrefs,
   newer,
   ruleId,
   screenChange,
   stretches,
+  understands,
   unknownOf,
   wirePlan,
 } from '../src/model/companion';
@@ -202,5 +205,24 @@ describe('the Laptop view', () => {
     expect(newer(repo, '1.0.0')).toBe(true);
     expect(newer(repo, repo)).toBe(false);
     expect(newer('1.9.0', '1.10.0')).toBe(false);
+  });
+});
+
+describe('What is this?', () => {
+  const NEW = ['problems', 'research', 'side', 'system'];
+  const usable = (v: string) => ANSWERS.map(([k]) => k).filter((k) => understands(k, v));
+  it('offers the four new kinds only to a companion that knows them', () => {
+    expect(ANSWERS).toHaveLength(12);
+    for (const v of ['', '1.0.0', '1.1.0']) {
+      expect(usable(v)).toHaveLength(8);
+      expect(usable(v).some((k) => NEW.includes(k))).toBe(false);
+    }
+    for (const v of ['1.1.1', '1.2.0', '2.0.0\n']) expect(usable(v)).toHaveLength(12);
+  });
+  it('suggests the Codeforces handle Cadence already knows', () => {
+    const miles = [{ ref: 'dsa' }, { ref: 'cf:from_plan' }];
+    expect(knownHandle('followed', miles)).toBe('followed');
+    expect(knownHandle('', miles)).toBe('from_plan');
+    expect(knownHandle(' ', [{ ref: 'cf:' }, {}])).toBe('');
   });
 });

@@ -604,3 +604,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `CatalogStep` in `app/src/content/catalog.ts`, the cp path in `app/src/content/catalog.json`, `Explain` in `app/src/ui/roadmap-explain.tsx`.
 - **Why:** the best CP material is text courses and problem sheets, and a field called `videos` would have mislabelled them.
 - **Try it:** the new step went in second. Why is that safe for a star saved earlier, when stars remember steps by name?
+
+## 84. Offer every answer the other side can tell apart
+
+- **What changed:** "What is this?" now has a chip for each of the twelve kinds the companion measures, a field for a subject that is not in the plan, and each answer can be changed by tapping it. The four new ones are faded until the laptop app is 1.1.1 or newer. Folders and repositories are found by the companion and offered with check boxes, and the installer fills them when none were given.
+- **Where:** `ANSWERS` and `understands` in `app/src/model/companion.ts`, `Pick` in `app/src/ui/laptop.tsx`, `AS` in `companion/cadcomp/link.py`, `companion/cadcomp/find.py`, `quiet_of` in `config.py`.
+- **Why:** a setting that starts empty and needs a typed path stays empty. Quiet times are now written as texts, because Windows PowerShell 5.1 does not reliably write a list inside a list back.
+- **Try it:** an old companion is sent a rule with "research". What does `apply_prefs` do with it, and why is the chip faded?

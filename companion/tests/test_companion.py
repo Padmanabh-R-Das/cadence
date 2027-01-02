@@ -15,9 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import cadence_ai  # noqa: E402
 from cadcomp import VERSION, evidence, link, match  # noqa: E402
+from cadcomp.find import find  # noqa: E402
 from cadcomp.app import Companion, load_rules  # noqa: E402
 from cadcomp.classify import Classifier, file_of, problem_key, url_from_title  # noqa: E402
-from cadcomp.config import DEFAULTS, in_quiet, planner_day  # noqa: E402
+from cadcomp.config import DEFAULTS, in_quiet, load_config, planner_day  # noqa: E402
 from cadcomp.engine import Engine  # noqa: E402
 from cadcomp.importer import read_days  # noqa: E402
 from cadcomp.server import Hub, serve  # noqa: E402
@@ -442,6 +443,12 @@ class TheDay(unittest.TestCase):
         self.assertEqual(found, ["task:site"])
         self.assertTrue(judged("x.exe", "y", "", [{"m": "app", "v": "x.exe", "as": "private"}])[1]["private"])
 
+    def test_every_kind_can_be_taught(self):
+        for said, cat in (("problems", "dsa"), ("research", "research"), ("side", "side"), ("system", "system"),
+                          ("building", "build"), ("messages", "comms")):
+            _, kind, _ = judged("chrome.exe", "x", "https://kinds.example/x", [{"m": "site", "v": "kinds.example", "as": said}])
+            self.assertEqual(kind["cat"], cat, said)
+
     def test_timeline_and_unknown(self):
         spans = [{"start": NOON, "end": NOON + 600, "active": 600, "cat": "study", "task": "T", "verdict": "on"},
                  {"start": NOON + 600, "end": NOON + 900, "active": 300, "cat": "other", "domain": "a.example", "verdict": "off"},
@@ -449,6 +456,59 @@ class TheDay(unittest.TestCase):
         x = summarise(spans, "2027-01-02")
         self.assertEqual(x["timeline"], ["720|10|Study|0|T", "730|5|Other|1|"])
         self.assertEqual((x["unknown"], x["minutes"], x["drift"]), ({"site:a.example": 5}, 15, 5))
+
+
+class Finding(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.home = Path(self.dir.name)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def make(self, *paths):
+        for p in paths:
+            (self.home / p).mkdir(parents=True, exist_ok=True)
+
+    def bare(self, p):
+        self.make(p + "/objects")
+        (self.home / p / "HEAD").write_text("ref: refs/heads/main")
+
+    def got(self, kind, **kw):
+        return {Path(p).relative_to(self.home).as_posix() for p in find(self.home, **kw)[kind]}
+
+    def test_code_folders_and_repositories(self):
+        self.make("Documents/Code/app/.git", "PycharmProjects", "thing/.git", "OneDrive/Documents/notes/.git",
+                  "Documents/a/b/c/.git", "Documents/a/b/c2/d/e/.git", "AppData/x/.git", "w/node_modules/m/.git",
+                  ".hidden/y/.git", "w/.venv/z/.git")
+        self.bare("Documents/.code-sync/proj.git")
+        self.bare("Documents/backup.git")
+        self.make("Documents/fake.git")
+        self.assertEqual(self.got("folders"), {"Documents/Code", "PycharmProjects", "thing", "OneDrive/Documents/notes"})
+        # three below home, Documents or OneDrive\Documents; nothing hidden, installed or bare only in name
+        self.assertEqual(self.got("repos"), {"Documents/Code/app", "thing", "OneDrive/Documents/notes", "Documents/a/b/c",
+                                             "Documents/.code-sync/proj.git", "Documents/backup.git"})
+
+    def test_capped(self):
+        self.make(*[f"r{i}/.git" for i in range(25)])
+        self.assertEqual((len(self.got("repos")), len(self.got("folders"))), (20, 20))
+        self.assertEqual(self.got("repos", seconds=-1), set())
+
+    def test_the_view_offers_them_while_the_lists_are_empty(self):
+        self.make("home/Projects", "data")
+        c = Companion(Fake(), self.home / "data", clock=lambda: NOON)
+        c.user_home = self.home / "home"
+        self.assertEqual(c.view()["settings"]["found"]["folders"], [str(self.home / "home" / "Projects")])
+        c.save_settings({"folders": [str(self.home)], "repos": [str(self.home)]})
+        self.assertNotIn("found", c.view()["settings"])
+        c.store.db.close()
+
+    def test_quiet_times_in_every_shape(self):
+        want = [["18:15", "19:15"], ["23:00", "03:30"]]
+        for q in (want, ["18:15-19:15", "23:00-03:30"], {"value": want, "Count": 2},
+                  [{"value": want[0], "Count": 2}, "23:00-03:30", "nonsense", ["x"]]):
+            (self.home / "config.json").write_text(json.dumps({"quiet": q}), encoding="utf-8-sig")
+            self.assertEqual(load_config(self.home)["quiet"], want, q)
 
 
 class Proactive(unittest.TestCase):

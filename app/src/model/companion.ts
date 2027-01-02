@@ -41,10 +41,45 @@ export interface WirePlan {
 export interface LaptopRule {
   m: 'site' | 'app';
   v: string;
-  as: 'study' | 'task' | 'fun' | 'tools' | 'private' | 'ignore';
+  as:
+    | 'study'
+    | 'task'
+    | 'fun'
+    | 'tools'
+    | 'private'
+    | 'ignore'
+    | 'problems'
+    | 'building'
+    | 'research'
+    | 'side'
+    | 'system'
+    | 'messages';
   subject?: string;
   task?: string;
 }
+/** Every answer there is, in the order shown: one for each kind the companion measures. */
+export const ANSWERS: [LaptopRule['as'], string][] = [
+  ['study', 'Study'],
+  ['problems', 'Practice problems'],
+  ['building', 'Building (my own project)'],
+  ['research', 'Research or reading'],
+  ['task', 'A task'],
+  ['side', 'Side work'],
+  ['system', 'Claude and system'],
+  ['messages', 'Messages'],
+  ['tools', 'Tools'],
+  ['fun', 'Fun'],
+  ['private', 'Private'],
+  ['ignore', 'Ignore'],
+];
+const SINCE_111: LaptopRule['as'][] = ['problems', 'research', 'side', 'system'];
+/** Whether the companion of this version ('' when none was heard) understands the answer. */
+export const understands = (as: LaptopRule['as'], version: string) =>
+  !SINCE_111.includes(as) || (!!version && !newer('1.1.1', version));
+/** The Codeforces handle Cadence already knows: the one followed in the Briefing, else one a milestone is read from. */
+export const knownHandle = (followed: string, miles: { ref?: string | null }[]) =>
+  followed.trim() || miles.find((m) => m.ref?.startsWith('cf:') && m.ref.length > 3)?.ref!.slice(3) || '';
+
 /** Set in Cadence, on any device, and obeyed by the laptop. A field that was never set leaves the laptop's own. */
 export interface LaptopPrefs {
   rules: LaptopRule[];

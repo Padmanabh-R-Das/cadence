@@ -1,4 +1,4 @@
-"""python -m cadcomp [run | status | switch "words" [minutes] | import focus.db]"""
+"""python -m cadcomp [run | status | switch "words" [minutes] | import focus.db | find]"""
 from __future__ import annotations
 
 import json
@@ -24,6 +24,10 @@ def main(argv=None) -> int:
         from .app import Companion
         from .win32 import Windows
         Companion(Windows(), home()).run()
+        return 0
+    if cmd == "find":
+        from .find import find
+        print(json.dumps(find()))      # plain ASCII, so that PowerShell reads any folder name right
         return 0
     try:
         if cmd == "status":

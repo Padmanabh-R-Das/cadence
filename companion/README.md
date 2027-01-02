@@ -28,7 +28,8 @@ and no server of anyone's.
 `chrome://extensions`. Settings, rules, history and the pairing stay; a copy of the data is kept first.
 
 ## Install (Windows)
-1. `powershell -ExecutionPolicy Bypass -File install.ps1` (optional: `-Folders`, `-Repos`, `-Codeforces`, `-LeetCode`).
+1. `powershell -ExecutionPolicy Bypass -File install.ps1` (optional: `-Folders`, `-Repos`, `-Codeforces`, `-LeetCode`; without
+   the first two it looks for your code folders and git repositories itself, and prints what it took).
 2. Chrome: `chrome://extensions`, Developer mode, Load unpacked: `%USERPROFILE%\Cadence\companion\extension`.
 3. Open Cadence, Settings, Laptop companion, Connect. Allow the browser's local network question, then answer Yes on
    the laptop if the code matches.

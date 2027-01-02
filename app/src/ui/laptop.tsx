@@ -3,9 +3,20 @@
 import { useEffect, useState } from 'preact/hooks';
 import repoVersion from '../../../companion/VERSION?raw';
 import * as link_ from '../data/companion';
+import { parts } from '../data/parts';
 import { plan } from '../data/plan';
+import { mine } from '../data/sources';
 import { buckets, logOf, tick, today, world } from '../data/store';
-import { laptopPrefs, newer, stretches, unknownOf, type LaptopRule } from '../model/companion';
+import {
+  ANSWERS,
+  knownHandle,
+  laptopPrefs,
+  newer,
+  stretches,
+  understands,
+  unknownOf,
+  type LaptopRule,
+} from '../model/companion';
 import { addDays, clock, dayShort, long, shortDate } from '../model/dates';
 import { pairs, type Screen } from '../model/more';
 import { Btn, Chips, val } from './kit';
@@ -314,16 +325,12 @@ function Week() {
   );
 }
 
-const AS: [LaptopRule['as'], string][] = [
-  ['study', 'Study'],
-  ['task', 'A task'],
-  ['fun', 'Fun'],
-  ['tools', 'Tools'],
-  ['private', 'Private'],
-  ['ignore', 'Ignore'],
-];
-function Question({ m, v, min }: { m: 'site' | 'app'; v: string; min: number }) {
+/** The answers for one site or program, with the second row for a subject or a task. */
+function Pick({ m, v, now, done }: { m: 'site' | 'app'; v: string; now?: LaptopRule; done?: () => void }) {
   const [more, setMore] = useState<'' | 'study' | 'task'>(''),
+    [other, setOther] = useState(''),
+    version = link_.version.value || link_.laptop.value?.v || '',
+    off = ANSWERS.map(([k]) => k).filter((k) => !understands(k, version)),
     subjects = world.value.subs.filter((s) => !s.off).map((s) => s.n),
     tasks = [
       ...new Set([
@@ -331,29 +338,91 @@ function Question({ m, v, min }: { m: 'site' | 'app'; v: string; min: number }) 
         ...world.value.tasks.filter((t) => !t.d).map((t) => t.n),
       ]),
     ].slice(0, 12),
-    list = more === 'study' ? subjects : tasks;
+    list = more === 'task' ? tasks : subjects;
+  const teach = (r: Partial<LaptopRule> & Pick<LaptopRule, 'as'>) => {
+    link_.teach({ m, v, ...r });
+    done?.();
+  };
   const pick = (as: LaptopRule['as']) => {
-    if ((as === 'study' && subjects.length) || as === 'task')
-      return setMore(more === as ? '' : (as as 'study' | 'task'));
-    link_.teach({ m, v, as });
+    if (as === 'study' || as === 'task') return setMore(more === as ? '' : as);
+    teach({ as });
   };
   return (
-    <div class="lp-ask">
-      <p>
-        <b>{m === 'app' ? v.replace(/\.exe$/, '') : v}</b>
-        <span class="soft">{long(min)}</span>
-      </p>
-      <Chips label={`What is ${v}?`} options={AS} value={more || null} onPick={pick} />
+    <>
+      <Chips label={`What is ${v}?`} options={ANSWERS} off={off} value={more || now?.as || null} onPick={pick} />
+      {off.length > 0 && (
+        <p class="soft">{version ? 'Update the laptop app to use these' : 'Connect the laptop app to use these'}: the faded ones.</p>
+      )}
       {more && (
         <Chips
           label={more === 'study' ? 'For which subject' : 'For which task'}
-          value={null}
+          value={(more === 'study' ? now?.subject : now?.task) || null}
           options={list.map((n): [string, string] => [n, n])}
-          onPick={(n) => link_.teach({ m, v, as: more, ...(more === 'study' ? { subject: n } : { task: n }) })}
+          onPick={(n) => teach({ as: more, ...(more === 'study' ? { subject: n } : { task: n }) })}
         />
       )}
+      {more === 'study' && (
+        <form
+          class="lp-other"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (other.trim()) teach({ as: 'study', subject: other.trim().slice(0, 60) });
+          }}
+        >
+          <input
+            class="in"
+            aria-label="Another subject"
+            placeholder="Another subject"
+            maxLength={60}
+            value={other}
+            onInput={(e) => setOther(val(e))}
+          />
+          <Btn tight onClick={() => other.trim() && teach({ as: 'study', subject: other.trim().slice(0, 60) })}>
+            Add
+          </Btn>
+          {!subjects.length && (
+            <Btn tight kind="bare" onClick={() => teach({ as: 'study' })}>
+              No subject
+            </Btn>
+          )}
+        </form>
+      )}
       {more === 'task' && !tasks.length && <p class="soft">No open task to choose.</p>}
+    </>
+  );
+}
+const named = (m: string, v: string) => (m === 'app' ? v.replace(/\.exe$/, '') : v);
+function Question({ m, v, min }: { m: 'site' | 'app'; v: string; min: number }) {
+  return (
+    <div class="lp-ask">
+      <p>
+        <b>{named(m, v)}</b>
+        <span class="soft">{long(min)}</span>
+      </p>
+      <Pick m={m} v={v} />
     </div>
+  );
+}
+function Answer({ r }: { r: LaptopRule }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <li class="stack tight">
+      <div class="row apart keep">
+        <button type="button" class="lp-was grow" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <b>{named(r.m, r.v)}</b>{' '}
+          <small class="soft">{r.subject || r.task || ANSWERS.find(([k]) => k === r.as)?.[1]}</small>
+          <small class="lp-change">Change</small>
+        </button>
+        <Btn tight kind="bare" onClick={() => link_.unteach(r)}>
+          Remove
+        </Btn>
+      </div>
+      {open && (
+        <div class="lp-ask">
+          <Pick m={r.m} v={r.v} now={r} done={() => setOpen(false)} />
+        </div>
+      )}
+    </li>
   );
 }
 function Ask() {
@@ -372,14 +441,7 @@ function Ask() {
           <summary>Your answers · {rules.length}</summary>
           <ul class="stack tight">
             {rules.map((r) => (
-              <li key={r.m + r.v} class="row apart keep">
-                <span class="grow">
-                  <b>{r.v}</b> <small class="soft">{r.subject || r.task || AS.find(([k]) => k === r.as)?.[1]}</small>
-                </span>
-                <Btn tight kind="bare" onClick={() => link_.unteach(r)}>
-                  Remove
-                </Btn>
-              </li>
+              <Answer key={r.m + r.v} r={r} />
             ))}
           </ul>
         </details>
@@ -534,16 +596,53 @@ function Folders() {
     [r, setR] = useState(s.repos.join('\n')),
     [cf, setCf] = useState(s.codeforces),
     [lc, setLc] = useState(s.leetcode),
-    [said, setSaid] = useState('');
+    [said, setSaid] = useState(''),
+    // offered only for a list the laptop has nothing in
+    found = [
+      ...(s.folders.length ? [] : (s.found?.folders ?? []).map((p) => ['f', p] as const)),
+      ...(s.repos.length ? [] : (s.found?.repos ?? []).map((p) => ['r', p] as const)),
+    ],
+    [left, setLeft] = useState<string[]>([]),
+    handle = knownHandle(mine.value.cf, parts.value.miles);
+  const use = () => {
+    const add = (kind: 'f' | 'r', had: string) =>
+      [...new Set([...lines(had), ...found.filter(([k, p]) => k === kind && !left.includes(k + p)).map((x) => x[1])])].join(
+        '\n',
+      );
+    setF(add('f', f));
+    setR(add('r', r));
+    setSaid('Added below. Press "Save on the laptop" to keep them.');
+  };
   const lines = (t: string) =>
     t
       .split('\n')
       .map((x) => x.trim())
       .filter(Boolean);
   return (
-    <details class="rules">
+    <details class="rules" open={found.length > 0}>
       <summary>Folders, repositories and judges</summary>
       <div class="stack tight">
+        {found.length > 0 && (
+          <div class="say stack tight" role="group" aria-label="Found on this laptop">
+            <b>Found on this laptop</b>
+            {found.map(([k, p]) => (
+              <label class="lp-found" key={k + p}>
+                <input
+                  type="checkbox"
+                  checked={!left.includes(k + p)}
+                  onChange={() => setLeft(left.includes(k + p) ? left.filter((x) => x !== k + p) : [...left, k + p])}
+                />
+                <span>
+                  {p}
+                  <small class="soft">{k === 'f' ? 'Folder' : 'Git repository'}</small>
+                </span>
+              </label>
+            ))}
+            <Btn tight onClick={use}>
+              Use these
+            </Btn>
+          </div>
+        )}
         <label class="field">
           <span>Folders whose saved files count, one a line</span>
           <textarea class="in" value={f} onInput={(e) => setF(val(e))} />
@@ -562,6 +661,11 @@ function Folders() {
             <input class="in" value={lc} onInput={(e) => setLc(val(e))} />
           </label>
         </div>
+        {!cf.trim() && handle && (
+          <Btn tight onClick={() => setCf(handle)}>
+            Use your Codeforces handle: {handle}
+          </Btn>
+        )}
         <Btn
           onClick={() =>
             void link_.saveFolders({ folders: lines(f), repos: lines(r), codeforces: cf, leetcode: lc }).then(setSaid)

@@ -45,6 +45,14 @@
 .lp-ask > p { display: flex; justify-content: space-between; gap: 10px; overflow-wrap: anywhere; }
 .lp-ask .chips { gap: 7px; }
 .lp-ask .chip { min-height: 40px; padding: 5px 12px; }
+.lp-ask .chip:disabled { opacity: .45; box-shadow: 0 0 0 1px var(--rim); cursor: default; }
+.lp-other { display: flex; flex-wrap: wrap; gap: 7px; }
+.lp-other .in { flex: 1 1 160px; width: auto; min-height: 42px; }
+.lp-was { text-align: left; min-height: 40px; min-width: 0; overflow-wrap: anywhere; }
+.lp-change { margin-left: 8px; text-decoration: underline; color: var(--soft); }
+.lp-found { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; overflow-wrap: anywhere; }
+.lp-found input { width: 20px; height: 20px; accent-color: var(--sun); }
+.lp-found small { display: block; }
 .lp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .lp-quiet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
 .lp textarea.in { min-height: 70px; }

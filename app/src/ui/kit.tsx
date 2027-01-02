@@ -129,11 +129,14 @@ export function Chips<T extends string | number>({
   value,
   onPick,
   label,
+  off,
 }: {
   options: [T, string][];
   value: T[] | T | null;
   onPick: (v: T) => void;
   label: string;
+  /** shown, but can't be picked now */
+  off?: T[];
 }) {
   const on = (v: T) => (Array.isArray(value) ? value.includes(v) : value === v);
   return (
@@ -144,6 +147,7 @@ export function Chips<T extends string | number>({
           key={String(v)}
           class={`chip ${on(v) ? 'on' : ''}`}
           aria-pressed={on(v)}
+          disabled={off?.includes(v)}
           onClick={() => onPick(v)}
         >
           {Array.isArray(value) && on(v) && <span class="chip-x" aria-hidden="true">✓</span>}

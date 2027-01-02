@@ -16,7 +16,8 @@ CODE_APPS = {"code.exe", "cursor.exe", "windsurf.exe", "pycharm64.exe", "idea64.
 HARD_FUN = ("instagram.com", "facebook.com", "x.com", "twitter.com", "reddit.com", "netflix.com", "primevideo.com",
             "hotstar.com", "snapchat.com")
 AS = {"study": "study", "fun": "fun", "tools": "tool", "private": "private", "ignore": "ignore", "task": "study",
-      "building": "build", "messages": "comms"}
+      "building": "build", "messages": "comms",
+      "problems": "dsa", "research": "research", "side": "side", "system": "system"}
 
 
 class Files:
