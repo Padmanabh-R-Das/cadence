@@ -612,7 +612,14 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why:** a setting that starts empty and needs a typed path stays empty. Quiet times are now written as texts, because Windows PowerShell 5.1 does not reliably write a list inside a list back.
 - **Try it:** an old companion is sent a rule with "research". What does `apply_prefs` do with it, and why is the chip faded?
 
-## 105. The strip under a phone's tabs belongs to Chrome
+## 105. Two tracks that teach the same idea should say so
+
+- **What changed:** each A2Z step in Practice now says where the same idea is used in contests ("In contests: USACO Guide Silver: binary search, then CSES Sorting and Searching"). Linked lists and tries have no such line, since contests rarely need them. The CP path's steps also list the CPI video classes, the NPTEL Getting Started with Competitive Programming course and cp-algorithms, and the Codeforces track points to CP-31 as the full ladder.
+- **Where:** `USE` in `app/src/content/tracks.ts`, `use` on `TrackStep` and `StepView` in `app/src/model/parts/practice.ts`, the step card in `app/src/ui/practice-track.tsx`.
+- **Why:** DSA and CP were two lists that never met. Learning a topic once and then using it at once in both is what makes them one package.
+- **Try it:** `USE` is matched to the steps by position. What breaks if takeUforward adds a step in the middle, and how could the match be made by name instead?
+
+## 106. The strip under a phone's tabs belongs to Chrome
 - **What changed:** the web app manifest gained `color_scheme_dark`, a dark `theme_color` and `background_color` for phones in dark mode.
 - **Where:** `app/public/manifest.webmanifest`.
 - **Why:** in an installed web app on Android, Chrome paints the system bar under the page from the manifest's one `theme_color`, which was the light paper colour, so a dark Cadence had a light strip under its tabs. A page can't reach that bar at run time (the `theme-color` meta tag only colours the top bar). `color_scheme_dark` (in the manifest standard since April 2026) lets a browser that supports it use the dark colour when the phone is in dark mode.

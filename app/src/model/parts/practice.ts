@@ -31,6 +31,8 @@ export const openUrl = (x: Prob) => x.free?.[0]?.url || x.look || x.url;
 export interface TrackStep {
   n: string;
   why: string;
+  /** where the same idea is used in contests (A2Z only): one line */
+  use?: string;
   list: Prob[];
 }
 export interface TrackDef {
@@ -213,6 +215,7 @@ export interface StepView {
   i: number;
   n: string;
   why: string;
+  use?: string;
   of: number;
   alone: number;
   help: number;
@@ -362,6 +365,7 @@ export function trackView(def: TrackDef, w: World, parts: Parts, today: string, 
       i: i + 1,
       n: s.n,
       why: s.why,
+      ...(s.use ? { use: s.use } : {}),
       of,
       alone,
       help: n('help') + n('team'),
