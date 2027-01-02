@@ -508,3 +508,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `app/src/model/movedwhy.ts`, `model/taskrules.ts`, `model/planner.ts`, `ui/moved.tsx`, `tests/movedwhy.test.ts`.
 - **Why ids:** a test can ask for `busy` without caring how it is worded, and a change of wording can't change the logic.
 - **Try it:** add a fifth kind of rule. How many files must know about it, and which test fails first?
+
+## 69. Equal tokens can still give unequal screens
+
+- **What changed:** every shared element had the same colours on both widths, and the phone still looked different. The differences were between elements that do one job under two names: the tabs and the column, the view switch and the segmented control, the week's rows and its cards, the sticky bars and the sky. Those now take one rule or one token (`--nav`, `--head`). The bar's height had also taken the name `--bar`, which was the toast's colour.
+- **Where:** `app/src/styles.css` (`--nav`, `--head`, `[data-at]`), `app/src/ui/phone.css`, `app/src/ui/sky.tsx` (`--sky-low`), `tests/sky.test.ts`.
+- **Why:** comparing class by class finds nothing when the two screens build a role out of different classes. Match by what it does, and look at the pictures.
+- **Try it:** list the ways this app shows "this one is chosen". Which token does each use?

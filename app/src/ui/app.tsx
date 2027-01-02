@@ -58,7 +58,7 @@ const Further = ({ at }: { at: string }) => (
   <ul class="menu">
     {NAMES.filter(([k]) => !THUMB.includes(k)).map(([k, n]) => (
       <li key={k}>
-        <button type="button" aria-current={k === at ? 'page' : undefined} onClick={() => { closeSheet(true); location.hash = '#' + k; }}>
+        <button type="button" data-at={k} aria-current={k === at ? 'page' : undefined} onClick={() => { closeSheet(true); location.hash = '#' + k; }}>
           <Icon n={k} size={22} />
           <span>
             {n}
@@ -289,6 +289,7 @@ export function App() {
                   <button
                     type="button"
                     class="tab"
+                    data-at={THUMB.includes(t) ? undefined : t}
                     aria-current={THUMB.includes(t) ? undefined : 'page'}
                     onClick={() => openSheet('More of Cadence', () => <Further at={t} />)}
                   >

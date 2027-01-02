@@ -18,6 +18,8 @@
   --on: #1c1c1a; --on-soft: #53524c; --thread: #d6d5cd; --glow: transparent; --dusk: transparent; --dusk-low: #f3f3f0;
   --sun-mark: #cf8a2a; --s0: #2f6496; --s1: #64509e; --s2: #984067; --s3: #6c6a1c; --s4: #20714f; --s5: #266f7a; --s6: #615f55; --s7: #a9503d;
   --hi: none; --lamp: radial-gradient(1000px 460px at 50% -240px, rgb(255 255 255 / .9), transparent 70%); --lift: 0 1px 2px rgb(40 38 30 / .05), 0 14px 30px -24px rgb(40 38 30 / .38); --lift-big: 0 2px 4px rgb(40 38 30 / .05), 0 26px 56px -28px rgb(40 38 30 / .42); --sheen: transparent;
+  /* where one moves about (the column, the tabs) and a bar that stays over running text */
+  --nav: var(--frame); --head: var(--ground);
   color-scheme: light;
 }
 :root[data-theme='dark'] {
@@ -563,7 +565,7 @@ dialog { color: inherit; }
 .trk-bar { position: relative; display: flex; height: 6px; border-radius: 3px; background: var(--hole); overflow: hidden; } .trk-bar u { flex: none; } .trk-bar:has(> s) { overflow: visible; } .trk-bar s { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); border-radius: 1px; }
 
 /* ── the column on the left ── */
-.dock { position: fixed; z-index: 6; inset: 0 auto 0 0; width: 244px; display: flex; flex-direction: column; gap: 14px; padding: 18px 12px 12px; background: var(--frame); box-shadow: 1px 0 0 var(--line); overflow-x: hidden; overflow-y: auto; transition: width .3s cubic-bezier(.3, .7, .2, 1); }
+.dock { position: fixed; z-index: 6; inset: 0 auto 0 0; width: 244px; display: flex; flex-direction: column; gap: 14px; padding: 18px 12px 12px; background: var(--nav); box-shadow: 1px 0 0 var(--line); overflow-x: hidden; overflow-y: auto; transition: width .3s cubic-bezier(.3, .7, .2, 1); }
 .side-home { display: flex; align-items: center; gap: 10px; padding: 2px 8px; text-decoration: none; color: var(--text); font: 700 var(--t6)/1 var(--font); letter-spacing: -.01em; } .side-home svg { width: 30px; height: 30px; border-radius: 8px; flex: none; }
 .side-add { min-height: 40px; margin: 0 4px; justify-content: flex-start; padding: 6px 12px; font-size: var(--t3); }
 .dock nav { display: grid; gap: 2px; }
@@ -639,8 +641,9 @@ h1, .logo, .side-home b, .centre h2, .sheet > header h2, .day-panel h1, .bigbar 
 .m-tile { fill: var(--paper); } .m-form { stroke: var(--text); } .m-one { fill: var(--sun-mark); } .mark { box-shadow: 0 0 0 1px var(--line), var(--lift) !important; }
 /* every part of Cadence has a colour of its own, on its sign in the column and on its page */
 .side-tab, .tab { --k: var(--sun); }
-[href='#briefing'], .app.briefing { --k: var(--s7); } [href='#week'], .app.week { --k: var(--s0); } [href='#subjects'], .app.subjects { --k: var(--s1); } [href='#practice'], .app.practice { --k: var(--s4); } [href='#roadmap'], .app.roadmap { --k: var(--s5); } [href='#research'], .app.research { --k: var(--s2); } [href='#anchor'], .app.anchor { --k: var(--s3); } [href='#log'], .app.log { --k: var(--s0); }
-.side-tab svg { color: var(--k); } .side-tab[aria-current] { color: var(--text); font-weight: 600; background: color-mix(in srgb, var(--k) 13%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 20%, transparent); } .tab[aria-current] { color: var(--k); }
+[href='#briefing'], .app.briefing, [data-at='briefing'] { --k: var(--s7); } [href='#week'], .app.week, [data-at='week'] { --k: var(--s0); } [href='#subjects'], .app.subjects, [data-at='subjects'] { --k: var(--s1); } [href='#practice'], .app.practice, [data-at='practice'] { --k: var(--s4); } [href='#roadmap'], .app.roadmap, [data-at='roadmap'] { --k: var(--s5); } [href='#research'], .app.research, [data-at='research'] { --k: var(--s2); } [href='#anchor'], .app.anchor, [data-at='anchor'] { --k: var(--s3); } [href='#log'], .app.log, [data-at='log'] { --k: var(--s0); }
+.side-tab svg, .tab svg, .menu [data-at] > svg:first-child { color: var(--k); } .tab:not([href], [aria-current]) svg { color: inherit; }
+.side-tab[aria-current], .tab[aria-current] { color: var(--text); font-weight: 600; background: color-mix(in srgb, var(--k) 13%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 20%, transparent); }
 /* a small heading over a group: plain words, quiet, in amber only where it names the present */
 .eb, .book .entries h3, .side-dates h2, .group > h3, .wl-plan h3 { font: 600 var(--t3)/1.35 var(--font); color: var(--soft); }
 .side-dates h2 { font-size: var(--t1); color: var(--faint); }
@@ -749,9 +752,11 @@ body.touring .app .notes { display: none; } /* the room they held goes too, so t
    the page scrolls under are nearly solid instead. At a glance the same */
 :root[data-look='living'][data-lite] { --glass-nav: rgb(255 255 255 / .94); --frost: none; }
 :root[data-look='living'][data-lite][data-theme='dark'] { --glass-nav: rgb(12 13 22 / .95); --frost: none; }
+/* the column and the tabs are one glass; a bar that stays is the colour of the sky where it stands (sky.tsx) */
+:root[data-look='living'] { --nav: var(--glass-side); --head: var(--sky-top, var(--ground)); }
 /* the ground goes: the sky is painted behind everything, and this colour only shows where the page is pulled past its end */
 :root[data-look='living'] { background: var(--sky-top, var(--ground)); }
-:root[data-look='living'] .dock { background: var(--glass-side); box-shadow: 1px 0 0 var(--glass-edge); }
+:root[data-look='living'] .dock { box-shadow: 1px 0 0 var(--glass-edge); }
 /* Glass is the see-through fill and its bright edge. Nothing lies behind these but the sky, which is smooth already:
    blurring it showed nothing, and was the largest cost of every frame in which something moved. Only the strips that the
    page scrolls under blur what is behind them (--frost: the tabs here, the bar and the switches in phone.css). */
@@ -831,6 +836,12 @@ body.touring .app .notes { display: none; } /* the room they held goes too, so t
   [aria-selected='true'] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
+  }
+  /* the system's colours on the signs of the parts too, so that none is lost on its ground */
+  .side-tab svg,
+  .tab svg,
+  .menu [data-at] > svg:first-child {
+    color: inherit !important;
   }
   .cells i,
   .sj-one i {
