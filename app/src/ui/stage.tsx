@@ -230,7 +230,9 @@ function Centre({ pad, phone, short, rings }: { pad: number; phone: boolean; sho
         ? other
           ? `${day[0].toUpperCase()}${day.slice(1)}, ${span(r!.a, r!.b)}`
           : `${x.day === 0 && x.r.a <= minute.value && minute.value < x.r.b ? 'Now' : 'Next'}, ${clock(r!.a)} to ${clock(r!.b)}`
-        : `${dayWord(m)}, ${clock(((m % DAY) + DAY) % DAY)}`;
+        : x.a <= m && m < x.b
+          ? `${dayWord(m)}, ${span(r!.a, r!.b)}` // the block under the needle: its name below, its own times here
+          : `${dayWord(m)}, ${clock(((m % DAY) + DAY) % DAY)}`;
   const inside = x && (here || (x.a <= m && m < x.b));
   // the day is over: the wheel holds what it became. Turned away from now, the middle reads the wheel again.
   const over = here && !run ? dayClose(world.value, plan.value.today, minute.value, plan.value.days[0].rows, !!plan.value.days[0].off) : null;

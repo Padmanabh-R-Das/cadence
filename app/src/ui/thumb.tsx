@@ -81,7 +81,7 @@ export function Thumb({ here }: { here: boolean }) {
     box = useRef<HTMLDivElement>(null),
     offers = !!r || !!next,
     park_ = parking.value && !!r,
-    away = !offers || !!sheets.value.length || (onClock && asking.value) || (typing && !park_) || (over > 0 && !park_) || (!r && inSight);
+    away = !offers || !!sheets.value.length || (onClock && (asking.value || clock.value?.state === 'forgotten')) || (typing && !park_) || (over > 0 && !park_) || (!r && inSight);
   // the page keeps room under its last line, and a message stands above the dock
   useEffect(() => {
     document.body.classList.toggle('has-dock', offers);
@@ -103,7 +103,7 @@ export function Thumb({ here }: { here: boolean }) {
   return (
     <div
       ref={box}
-      class={`thumb ${away ? 'away' : ''} ${park_ ? 'parking' : ''}`}
+      class={`thumb ${r ? '' : 'idle'} ${away ? 'away' : ''} ${park_ ? 'parking' : ''}`}
       style={over && park_ ? { bottom: `${over + 6}px` } : undefined}
       role="group"
       aria-label={r ? `Running: ${r.n}` : 'Next'}
@@ -195,20 +195,22 @@ export function Thumb({ here }: { here: boolean }) {
         </div>
       )}
       {!r && next && (
-        <button
-          type="button"
-          class="btn main wide thumb-start"
-          onClick={() => {
-            buzz();
-            backToNow();
-            begin(next);
-            toClock();
-          }}
-        >
-          <span>
-            {next.sp ? 'Go on' : 'Start'}: {next.n}
-          </span>
-        </button>
+        <>
+          <span class="thumb-next">{next.n}</span>
+          <button
+            type="button"
+            class="btn main thumb-start"
+            aria-label={`${next.sp ? 'Go on' : 'Start'}: ${next.n}`}
+            onClick={() => {
+              buzz();
+              backToNow();
+              begin(next);
+              toClock();
+            }}
+          >
+            {next.sp ? 'Go on' : 'Start'}
+          </button>
+        </>
       )}
     </div>
   );

@@ -13,7 +13,7 @@ import type { Word } from '../model/show';
 import { Book, opened } from './book';
 import { PageSwitch, partOf, phone } from './phone';
 import { begin, close, goOn, large, restOf, stepsOf } from './live';
-import { backToNow, blocks, colourOf, preview, turn } from './wheel';
+import { backToNow, blocks, colourOf, preview, sample, turn } from './wheel';
 import { dayClose } from '../model/close';
 import { effect } from '@preact/signals';
 import { DESK, view } from './size';
@@ -318,18 +318,26 @@ function MovedChip() {
     </button>
   );
 }
+/** The wheel holds the day's close: the list and its header do not say again that nothing is left. */
+const useClosed = () => {
+  const p = plan.value,
+    d = p.days[0];
+  return !!dayClose(world.value, p.today, minute.value, d.rows, !!d.off) && !running.value && !turn.value;
+};
 /** The day as a list, beside the wheel on a laptop and under it on a phone. */
 export function DayPanel() {
   const p = plan.value,
     d = p.days[0],
     open = d.rows.filter((r) => r.type === 'session' && !r.done),
     mins = open.reduce((a, r) => a + r.b - r.a, 0),
-    list = useRef<HTMLDivElement>(null);
+    list = useRef<HTMLDivElement>(null),
+    closed = useClosed();
   // the row of the hour under the wheel's needle lights up while the wheel is held. A class, not a redraw: it changes often.
   useEffect(
     () =>
       effect(() => {
-        const m = preview.value,
+        // (the sky is painted in steps of ten minutes; the row goes by the same minute as the wheel's middle)
+        const m = preview.value === null ? null : (sample.value?.now ?? minute.value) + turn.value,
           x = m === null ? null : blocks().find((b) => b.r.type !== 'busy' && b.a <= m && m < b.b),
           key = x?.r.key.split('@')[0];
         // tomorrow's rows only stand here on a laptop
@@ -356,7 +364,9 @@ export function DayPanel() {
             ? 'A day off. Everything has moved on.'
             : open.length
               ? `${long(mins)} of study, until ${clock(open[open.length - 1].b)}`
-              : 'Nothing is left for today.'}
+              : closed
+                ? '' // the day's close, above, says it
+                : 'Nothing is left for today.'}
         </p>
         <MovedChip />
       </header>
@@ -483,8 +493,7 @@ export function HourList() {
     open = d.rows.filter((r) => r.type === 'session' && !r.done),
     next = p.days.slice(1).find((x) => x.rows.some((r) => r.type === 'session')),
     first = next?.rows.find((r) => r.type === 'session'),
-    // when the wheel already holds the day's close, the list does not say it again
-    closed = !!dayClose(world.value, p.today, minute.value, d.rows, !!d.off) && !running.value && !turn.value;
+    closed = useClosed();
   if (d.off)
     return (
       <div class="stack">

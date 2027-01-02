@@ -70,17 +70,22 @@ function Why({ v }: { v: Verdict }) {
   );
 } // prettier-ignore
 
-const One = ({ v }: { v: Verdict }) => (
+/** short: the card over the map says the claim in one line and "Add road"; everything else is behind "Explain". */
+const One = ({ v, short }: { v: Verdict; short?: boolean }) => (
   <li>
-    <p class="check-say">{v.say}</p>
+    <p class="check-say">{short ? v.claim : v.say}</p>
     {/* on a phone the reasons and sources wait behind "Explain", so the card stays short */}
-    <div class="check-more">
+    {!short && <div class="check-more">
       <p>{v.why}</p>
       <p>What leads there: {v.lead}</p>
       <From l={sourcesOf(v)} />
-    </div>
+    </div>}
     <div class="row">
-      {v.fix && <Btn tight kind="main" onClick={() => apply(v, v.fix!)}>{v.fix.label}</Btn>}
+      {v.fix && (
+        <Btn tight kind="main" label={short && v.fix.path ? `Add road. ${v.fix.label}` : undefined} onClick={() => apply(v, v.fix!)}>
+          {short && v.fix.path ? 'Add road' : v.fix.label}
+        </Btn>
+      )}
       <Btn tight onClick={() => openSheet('Why this check', () => <Why v={v} />)}>Explain</Btn>
       <Btn tight kind="bare" onClick={() => run(notNow(v, parts.value, today.value))}>Not now</Btn>
     </div>
@@ -100,7 +105,7 @@ export function CheckCard() {
         <h3>Check on your roads</h3>
       </header>
       <ul class="sort-list check-list">
-        {l.map((v) => <One key={v.id} v={v} />)}
+        {l.map((v) => <One key={v.id} v={v} short />)}
       </ul>
     </div>
   ) : null;

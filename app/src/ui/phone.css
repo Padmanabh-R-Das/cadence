@@ -385,8 +385,7 @@ html:has(.app.ph) {
   font-weight: 600;
   font-size: var(--t3);
 }
-.app.ph ~ .thumb .thumb-name span,
-.app.ph ~ .thumb .thumb-start span {
+.app.ph ~ .thumb .thumb-name span {
   display: block;
   min-width: 0;
   overflow: hidden;
@@ -440,9 +439,26 @@ html:has(.app.ph) {
   width: 44px;
   height: 48px;
 }
+/* nothing running: the step's name on glass, and a small Start beside it. The amber slab is kept for a running clock. */
+.app.ph ~ .thumb.idle {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding-left: 14px;
+}
+.app.ph ~ .thumb.idle.away {
+  display: none;
+}
+.app.ph ~ .thumb .thumb-next {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  font-size: var(--t3);
+}
 .app.ph ~ .thumb .thumb-start {
-  min-width: 0;
-  justify-content: center;
+  min-height: 44px;
+  padding-inline: 20px;
 }
 /* on the narrowest phones the time stands under its ring, so that Done stays wide */
 @media (max-width: 359px) {
@@ -466,8 +482,9 @@ html:has(.app.ph) {
 body.touring .app.ph ~ .thumb {
   visibility: hidden;
 }
+/* the tabs, the dock and a little air: everything scrolls clear */
 body.has-dock .app.ph main {
-  padding-bottom: 190px;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 68px + var(--thumb-h, 64px) + 12px);
 }
 body.has-dock .app.ph ~ [role='status'] .toast {
   bottom: calc(env(safe-area-inset-bottom) + var(--thumb-h, 64px) + 74px);

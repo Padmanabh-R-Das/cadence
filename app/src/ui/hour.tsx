@@ -152,7 +152,7 @@ export function Middle({ r, small }: { r: Row; small: boolean }) {
 export const Act = () =>
   running.value?.state === 'forgotten' ? (
     <Forgotten />
-  ) : (
+  ) : phone.value ? null : ( // on a phone the dock holds Done and Stop (thumb.tsx): one place, at the thumb
     <div class="act">
       <Btn kind="main" onClick={() => (asking.value = true)}>
         Done

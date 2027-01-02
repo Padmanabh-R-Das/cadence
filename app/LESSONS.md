@@ -386,7 +386,7 @@ What was changed, why it works, and one small thing to try. Read one when there 
 ## 52. The thumb dock: one bar for the live action
 
 - **What was wrong:** on a phone Done and Stop stood in the middle of the screen, Park was 1.7 screens down, and on other pages the small clock covered the lists.
-- **What changed:** a phone has one bar over the tabs (`ui/thumb.tsx`). Nothing running: "Start" with the next task. A clock running: the time (a tap leads to the clock), Done, Stop and Park, whose field opens above the keyboard. Away from the clock it also names the task. It steps aside for sheets, introductions, the keyboard of another field, and Today's own Start button while that is in sight. A wider screen keeps the small clock in the corner.
+- **What changed:** a phone has one bar over the tabs (`ui/thumb.tsx`). Nothing running: the next task's name with a small "Start". On the phone's clock page the dock holds the only Done and Stop. A clock running: the time (a tap leads to the clock), Done, Stop and Park, whose field opens above the keyboard. Away from the clock it also names the task. It steps aside for sheets, introductions, the keyboard of another field, and Today's own Start button while that is in sight. A wider screen keeps the small clock in the corner.
 - **Where:** `app/src/ui/thumb.tsx`, `app/src/ui/phone.css`, `park` in `app/src/ui/hour.tsx`.
 - **Try it:** the Park field is un-hidden and focused inside the tap, before any state changes. What would a phone do if the focus came one render later?
 

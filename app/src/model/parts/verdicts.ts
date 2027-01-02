@@ -31,6 +31,8 @@ export interface Verdict {
   goal: string | null;
   level: 'off' | 'risk';
   say: string;
+  /** the same in one short line, for the card over the map; `say` and the reasons are behind "Explain" */
+  claim: string;
   why: string;
   lead: string;
   src: Src | null;
@@ -71,6 +73,7 @@ export const stepAfterGoal: Rule = (g, steps, { today }) => {
     goal: g.id,
     level: 'off',
     say: `This won't get you to “${g.n}” in time, because “${s.n}” is dated after it.`,
+    claim: `“${g.n}”: a step is dated after it`,
     why: `The goal's date is ${day(by!)}; this step's is ${day(s.by!)}${late.length > 1 ? `, and other steps stand after it too` : ''}.`,
     lead: to > today ? `“${s.n}” has to be done by ${day(to)}, or the goal needs a later date.` : 'Give the goal a later date, or let the step go.',
     src: null,
@@ -88,6 +91,7 @@ export const tooSlow: Rule = (g, _steps, { stars, today }) => {
     goal: g.id,
     level: 'risk',
     say: `At your pace you won't reach “${g.n}” by ${day(g.by!)}.`,
+    claim: `“${g.n}”: too slow at this pace`,
     why: `From your own last six weeks: ${f.basis}`,
     lead: `Cut or merge steps, or give this goal more time each week: at ${rate} ${rate === 1 ? 'step' : 'steps'} a week you need ${Math.ceil(f.late / 7)} more weeks.`,
     src: null,
@@ -104,6 +108,7 @@ export const pilingUp: Rule = (g, steps, { today }) => {
     goal: g.id,
     level: 'risk',
     say: `This won't get you to “${g.n}” while steps keep passing their date.`,
+    claim: `“${g.n}”: steps keep passing their date`,
     why: `${missed.length} steps on this road are past their date. From your own plan.`,
     lead: `Give each a new day or let it go, starting with “${missed[0].n}”.`,
     src: null,
@@ -148,6 +153,7 @@ export const timeElsewhere: Rule = (g, steps, c) => {
     goal: g.id,
     level: 'off',
     say: `Most of your time (${areaName(idle[0][0])}) is going to areas none of your goals need. It won't move “${g.n}”.`,
+    claim: `“${g.n}”: your time goes elsewhere`,
     why: `From the minutes you logged in the last four weeks. Less than a fifth went to ${[...mine].map(areaName).join(', ')}.`,
     lead: `The next step of this road: “${next.n}”.`,
     src: null,
@@ -174,6 +180,7 @@ export const noSteps: Rule = (g, steps) => {
     goal: g.id,
     level: 'off',
     say: `This won't get you to “${g.n}”, because no step leads to it yet.`,
+    claim: `“${g.n}”: no step leads to it yet`,
     why: 'A goal is reached by steps with dates, and this one has none.',
     lead: p ? `Start from a ready path in ${areaName(p.area)} and untick what you don't need.` : 'Pick a path from all areas, or add your own steps.',
     src: null,
@@ -198,6 +205,7 @@ export const gsoc: Rule = (g, steps, { today }) => {
     goal: g.id,
     level: 'off',
     say: "This won't get you into GSoC: the application closes on 15–30 March and nothing on this road builds contributions or a proposal before then.",
+    claim: 'GSoC: this road won’t get you in yet',
     why: `GSoC 2027 contributor applications run 15–30 March 2027 (18:00 UTC); organisations are announced 18 February.${year > 2027 ? ` These dates are from the 2027 timeline and may change for ${year}.` : ''}`,
     lead: 'Contribute to one organisation before February (GSoC advises talking to an organisation before sending pull requests) and write the proposal in early March.',
     src: GSOC,
@@ -243,6 +251,7 @@ export const income: Rule = (g, steps, c) => {
     goal: g.id,
     level: 'risk',
     say: `A usual placement alone is unlikely to reach this: ₹${x.lakh} lakh a year is above the median of every institute listed${above.length ? ` except ${above.map((m) => m[0]).join(' and ')}` : ''}.`,
+    claim: `₹${x.lakh} lakh: a usual placement may fall short`,
     why: `${x.monthly ? `In hand is lower than CTC, so this needs a CTC of more than ₹${x.lakh} lakh a year. ` : ''}Median CTC a year, all branches, class of 2024-25, from each institute's own NIRF 2026 filing: ${MEDIANS.map(([n, v, note]) => `${n} ₹${v} lakh${note}`).join('; ')}.`,
     lead: "Roads with documented entry routes to higher-paying roles: quant firms (Optiver takes India-based students through the July–August placement-office internship season) and the Goldman Sachs India Summer Analyst programme (applications opened 1 July 2026). Cadence has no source on which road pays most, so it doesn't claim one.",
     src: NIRF,
@@ -261,6 +270,7 @@ export const interviews: Rule = (g, steps, c) => {
     goal: g.id,
     level: 'off',
     say: 'Coding interviews for internships test data structures and algorithms, and nothing on this road prepares for them.',
+    claim: `“${g.n}”: no interview practice yet`,
     why: `No step under “${g.n}” is in data structures and algorithms.`,
     lead: `The “DSA for interviews” road, which begins: ${first.map((x) => x[0].toLowerCase()).join('; ')}.`,
     src: c.catalog?.areas.find((a) => a.id === 'algo')?.paths.find((p) => p.id === 'dsa')?.now?.sources[0] || null,
