@@ -632,11 +632,9 @@ p.act {
     /* room for the cards' shadows and the chosen card's edge, so nothing is cut against the scrollbar */
     padding: 12px 12px 40px 4px; margin: -12px -12px 0 -4px;
     /* the bar appears only while the pointer is on the list; a soft fade at the head and foot says there is more */
-    scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color .2s;
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 36px), transparent);
     mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 36px), transparent);
   }
-  .sj-two > :first-child:hover, .sj-two > :first-child:focus-within { scrollbar-color: var(--rim) transparent; }
 }
 
 .edit-topic summary {

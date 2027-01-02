@@ -563,3 +563,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `app/src/styles.css` (`--nav`, `--head`, `[data-at]`), `app/src/ui/phone.css`, `app/src/ui/sky.tsx` (`--sky-low`), `tests/sky.test.ts`.
 - **Why:** comparing class by class finds nothing when the two screens build a role out of different classes. Match by what it does, and look at the pictures.
 - **Try it:** list the ways this app shows "this one is chosen". Which token does each use?
+
+## 78. One scrollbar for the whole app
+
+- **What changed:** the star map and the timeline showed Chrome's plain grey scrollbar with arrows, because setting `scrollbar-width` on them made Chrome ignore Cadence's own `::-webkit-scrollbar` look. Now every scrolling area uses the standard `scrollbar-width: thin` and `scrollbar-color` in the theme's own ink, with no arrows and no grey track. The areas you pan by dragging (the star map, the timeline, the Subjects list) show their bar only while the pointer is on them.
+- **Where:** the scrollbar rules near the top of `app/src/styles.css`; the old per-area rules came out of `roadmap-metro.css`, `roadmap-time.css` and `subjects.css`.
+- **Rule for every new screen:** never style a scrollbar in a section's own file. The one rule in `styles.css` covers it.
+- **Try it:** in the developer tools, add `scrollbar-width: thin` to an element with no `scrollbar-color` and see the look change.

@@ -1,7 +1,7 @@
 /* The star map as a metro map, its card and the checks' marks. Colours are the subjects' and the one amber. */
 .sm { overflow: visible; }
 .mt { position: relative; }
-.mt-box { overflow: auto; max-height: min(70vh, 760px); touch-action: pan-x pan-y; cursor: grab; position: relative; margin-top: 8px; outline-offset: -2px; scrollbar-width: thin; }
+.mt-box { overflow: auto; max-height: min(70vh, 760px); touch-action: pan-x pan-y; cursor: grab; position: relative; margin-top: 8px; outline-offset: -2px; }
 .mt-box.dragging { cursor: grabbing; user-select: none; }
 .mt-space { position: relative; margin: 0 8px 0 10px; }
 .mt-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }

@@ -5,7 +5,7 @@
 .tl-zoom button { width: 40px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: 9px; font-size: var(--t5); font-weight: 600; }
 .tl-zoom button:disabled { opacity: 0.4; }
 .tl-zoom output { min-width: 64px; text-align: center; font-size: var(--t3); font-weight: 600; }
-.tl-box { position: relative; height: clamp(420px, 70vh, 820px); overflow: auto; touch-action: pan-x pan-y; cursor: grab; scrollbar-width: thin; contain: strict; }
+.tl-box { position: relative; height: clamp(420px, 70vh, 820px); overflow: auto; touch-action: pan-x pan-y; cursor: grab; contain: strict; }
 .tl-box.dragging { cursor: grabbing; user-select: none; }
 .tl-in { position: relative; overflow: hidden; }
 .tl-heads { position: sticky; top: 0; z-index: 4; height: 34px; margin-bottom: -34px; }
