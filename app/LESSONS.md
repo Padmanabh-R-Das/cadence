@@ -368,3 +368,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **What changed:** the back of a turned leaf is a veil of 93 % over the sky, so the page underneath printed through its text. The left page is inert while a page is open, so it now waits out the turn and fades (`.book.open > .left`), and the open page on the right stays as it was. The sheet header takes the sheet's own colour (96 %) instead of plain white, so it no longer reads as a box. The roadmap check card sits on the veil, and the wheel's hour labels use the soft ink; both are tested at every quarter hour of the sky.
 - **Where:** `app/src/styles.css` (the `.book.open > .left` rule, `--sheet-top`, `.check-card`), `app/src/ui/roadmap-checks.tsx`, `app/src/ui/wheel.tsx`, and the two new cases in `app/tests/sky.test.ts`.
 - **Try it:** why does the fade apply to `.left` and not to `.right`, when both sit under the same leaf? Open a roadmap page and look at which of the two is the page you are reading.
+
+## 50. A redesign can lose words, so count them
+
+- **What was wrong:** to fit the sky on a phone, Today had cut each step at two lines, shown two of them, pushed "work has moved" below the day list, and the clock's four first cards had become two, which then stood over Go on.
+- **What changed:** three steps are said in full, and the day list still begins on the first screen. While the notice is unanswered, the day's header carries "3 moved · See". The two lost sentences are lines under the fields they speak of, for the first week (`ui/hint.tsx`, the rule in `model/hints.ts`). The cards after a first session stand under Go on and let taps through.
+- **Where:** `app/src/ui/today.tsx` (`MovedChip`), `app/src/ui/stage.tsx`, `app/src/ui/tour.tsx` (`under`), `app/src/ui/hour.tsx`, `app/src/ui/phone.css`.
+- **Try it:** the card's overlay covers the whole screen. Which two CSS lines let a tap reach the button under it, and keep the card's own buttons working?

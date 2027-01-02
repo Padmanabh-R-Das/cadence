@@ -483,7 +483,7 @@ body:has(.app.ph) .sheet {
   mask-image: linear-gradient(transparent, #000 10px, #000 75%, transparent);
 }
 
-/* Today on a phone: the day's list begins on the first screen. The two steps are two lines each until they are opened, and the
+/* Today on a phone: the day's list begins on the first screen. Three steps are said in full, and the
    notices stand under the list (a break that asks for an answer stays above it) */
 .app.ph .today-page {
   display: flex;
@@ -494,11 +494,20 @@ body:has(.app.ph) .sheet {
   margin: 12px 0 0;
   width: 100%;
 }
-.app.ph .plan-steps:not(.all) li > span {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+/* something moved: the chip stands beside the date, and the day's sum goes under both */
+.app.ph .day-panel > header:has(.moved-chip) {
+  align-items: center;
+  padding-block: 7px 8px;
+  row-gap: 0;
+}
+.app.ph .day-panel > header .moved-chip {
+  margin: -8px -8px -8px auto;
+  min-height: 44px;
+  padding-inline: 14px;
+}
+.app.ph .day-panel > header:has(.moved-chip) p {
+  order: 1;
+  width: 100%;
 }
 
 /* the phone's reach: Start and Not today share the row by weight, the toast clears the tab bar, and every control is a 44px target */

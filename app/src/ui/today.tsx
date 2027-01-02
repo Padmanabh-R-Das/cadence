@@ -295,6 +295,27 @@ function Line({ r, now }: { r: ListRow; now: boolean }) {
     </li>
   );
 }
+/** What the plan moved that the student hasn't answered yet. What happened today is news at any time, what yesterday left over
+ *  only until the first work is done. */
+const unread = () => {
+  const p = plan.value,
+    kept = p.days[0].rows.some((r) => r.done);
+  return { kept, gone: movedNews.value.filter((x) => !kept || x.from.d === p.today) };
+};
+const seeMoved = () => {
+  openSheet('What moved', () => <Moved />);
+  readMoves();
+};
+/** On a phone the notice waits under the list, so the day's header says that something moved. */
+function MovedChip() {
+  const { kept, gone } = unread();
+  if (!phone.value || !gone.length || (away.value >= 2 && !kept)) return null;
+  return (
+    <button type="button" class="chip moved-chip" onClick={seeMoved}>
+      {gone.length} moved · See
+    </button>
+  );
+}
 /** The day as a list, beside the wheel on a laptop and under it on a phone. */
 export function DayPanel() {
   const p = plan.value,
@@ -321,6 +342,7 @@ export function DayPanel() {
               ? `${long(mins)} of study, until ${clock(open[open.length - 1].b)}`
               : 'Nothing is left for today.'}
         </p>
+        <MovedChip />
       </header>
       <div class="day-list" ref={list}>
         <HourList />
@@ -332,9 +354,7 @@ export function DayPanel() {
 export function Today() {
   const p = plan.value,
     w = world.value,
-    kept = p.days[0].rows.some((r) => r.done),
-    // what happened today is news at any time, what yesterday left over only until the first work is done
-    gone = movedNews.value.filter((x) => !kept || x.from.d === p.today),
+    { kept, gone } = unread(),
     over = semesterOver(w, p.today),
     news = lateNews(w, p),
     msg = Object.values(buckets.value.setup || {}).find(
@@ -372,14 +392,7 @@ export function Today() {
                   : `${gone[0].n} and ${gone.length - 1} more have found a new place.`}
               </span>
               <span class="row keep" style={{ gap: 0 }}>
-                <Btn
-                  kind="bare"
-                  tight
-                  onClick={() => {
-                    openSheet('What moved', () => <Moved />);
-                    readMoves();
-                  }}
-                >
+                <Btn kind="bare" tight onClick={seeMoved}>
                   See
                 </Btn>
                 <Btn kind="bare" tight label="OK, I know what moved" onClick={readMoves}>

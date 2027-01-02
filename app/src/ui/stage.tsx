@@ -193,9 +193,9 @@ function Centre({ pad, phone }: { pad: number; phone: boolean }) {
     n = r?.n || '',
     fit = n.length > 46 ? 's' : n.length > 26 ? 'm' : 'l',
     todo = steps.map((s, i) => ({ s, i })).filter((x) => !x.s.st),
-    // a phone shows two steps, so that the day's list is on the first screen; a tap opens the others in place
+    // three steps in full; a phone opens the others in place, a laptop counts them
     [opened, setOpened] = useState(''),
-    shown = phone ? (opened === r?.key ? todo : todo.slice(0, 2)) : todo.slice(0, 3),
+    shown = phone && opened === r?.key ? todo : todo.slice(0, 3),
     left = todo.length - shown.length;
   const when = !x
     ? ''
@@ -238,7 +238,7 @@ function Centre({ pad, phone }: { pad: number; phone: boolean }) {
             </p>
           )}
           {steps.length > 0 && (
-            <ol class={`plan-steps ${opened === r.key ? 'all' : ''}`}>
+            <ol class="plan-steps">
               {shown.map(({ s, i }) => (
                 <li key={s.id}>
                   <b>{i + 1}</b>

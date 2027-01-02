@@ -19,6 +19,7 @@ import { FreeVideos } from './videos';
 import { chime } from './sound';
 import { openMini, canFloat } from './mini';
 import { phone } from './phone';
+import { Hint } from './hint';
 
 export const mmss = (s: number) =>
   s >= 5400
@@ -364,6 +365,9 @@ export function Did({ r }: { r: Row }) {
           <Icon n="plus" />
         </button>
       </form>
+      <Hint id="own-steps" days={7} about="About your own steps" cls="first-week">
+        Add your own steps here. With Change you rename, reorder or remove any step. They all count.
+      </Hint>
     </section>
   );
 }
@@ -468,6 +472,11 @@ export function Counts({ r }: { r: Row }) {
           </Btn>
         )}
       </div>
+      <Hint id="keep-sight" days={7} about="About the small clock" cls="first-week">
+        {phone.value
+          ? 'Back to the day keeps the clock at your thumb, with Done, Stop and Park.'
+          : 'Back to the day makes the clock small in a corner. On a laptop it can also stay on top of every other window.'}
+      </Hint>
     </section>
   );
 }

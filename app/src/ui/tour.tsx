@@ -19,6 +19,8 @@ interface Stop {
   page?: string;
   /** What the card must never cover besides its target, such as the title it talks about. */
   clear?: string;
+  /** The card stands under this, so that it stays free to tap: Go on, after a first session. */
+  under?: string;
   /** A stop that waits for the student to do it: it goes on by itself once this is true, and has no Next. */
   wait?: () => boolean;
 }
@@ -33,8 +35,8 @@ const TOURS: Record<string, Stop[]> = {
   ],
   // offered after a first session, never over a running countdown
   hour: [
-    { at: '.centre .when', t: 'Two rings, two truths', s: 'In the clock, the outer ring was time, which never closes a task. The inner ring has one piece for each step, and only the steps close it.' },
-    { at: '.row.go, .centre', t: 'Tap, then show', s: 'In the clock, tap a step when it is done. Show it, with three answers or three lines, and its piece turns green. Back to the day keeps the clock small while you work.' },
+    { at: '.centre .when', under: '.centre .row.go', t: 'Two rings, two truths', s: 'In the clock, the outer ring was time, which never closes a task. The inner ring has one piece for each step, and only the steps close it.' },
+    { at: '.row.go, .centre', under: '.centre .row.go', t: 'Tap, then show', s: 'In the clock, tap a step when it is done. Show it, with three answers or three lines, and its piece turns green. Back to the day keeps the clock small while you work.' },
   ],
   // the first five minutes, by doing: each card waits for the thing it asks for
   first: [
@@ -137,6 +139,10 @@ export function Tour() {
   // One introduction at a time: no card over a running countdown, and while one shows, the notices and cards of the page
   // wait out of sight (styles.css)
   const shows = !!x && !sheets.value.length && !running.value;
+  // Go on was tapped straight past the cards about the clock: they were seen
+  useEffect(() => {
+    if (x?.id === 'hour' && running.value) end(true);
+  }, [x?.id, !!running.value]);
   useEffect(() => {
     document.body.classList.toggle('touring', shows);
     return () => document.body.classList.remove('touring');
@@ -173,9 +179,18 @@ function Card({ id, i }: { id: string; i: number }) {
         cw = c.offsetWidth;
       // Places to try, in order: below, above, right, left, then the bottom of the screen. A place is taken only if the card
       // fits the screen and covers neither what it points at nor what the stop asks to keep clear (like the task's title).
-      const keep = [r, ...(s.clear ? [...document.querySelectorAll<HTMLElement>(s.clear)].map((x) => x.getBoundingClientRect()) : [])],
+      const clear = [s.clear, s.under].filter(Boolean).join(),
+        keep = [r, ...(clear ? [...document.querySelectorAll<HTMLElement>(clear)].map((x) => x.getBoundingClientRect()) : [])],
         mid = (w: number) => Math.min(W - w - 12, Math.max(12, r.left + r.width / 2 - w / 2)),
+        below = s.under ? document.querySelector(s.under)?.getBoundingClientRect() : undefined,
         tries: [number, number][] = [
+          // under the buttons first, then over the words of the middle, so that Go on is never covered
+          ...(below?.width
+            ? ([
+                [mid(cw), below.bottom + gap],
+                [mid(cw), below.top - gap - ch],
+              ] as [number, number][])
+            : []),
           [mid(cw), low + gap],
           [mid(cw), top - gap - ch],
           [r.right + gap + 8, Math.max(12, Math.min(H - ch - 12, r.top))],
@@ -186,7 +201,7 @@ function Card({ id, i }: { id: string; i: number }) {
         hits = (x: number, y: number) =>
           keep.some((k) => k.width && !(x + cw <= k.left || x >= k.right || y + ch <= k.top || y >= k.bottom)),
         fits = (x: number, y: number) => x >= 8 && y >= 8 && x + cw <= W - 8 && y + ch <= H - 8,
-        [cx, cy] = tries.find(([x, y]) => fits(x, y) && !hits(x, y)) || tries.find(([x, y]) => fits(x, y)) || tries[4];
+        [cx, cy] = tries.find(([x, y]) => fits(x, y) && !hits(x, y)) || tries.find(([x, y]) => fits(x, y)) || [12, H - ch - 24];
       set({ x: Math.max(4, r.left - 8), y: top, w: Math.min(W - 8, r.width + 16), h: low - top, cx, cy });
     };
     const bring = () => {
@@ -222,7 +237,7 @@ function Card({ id, i }: { id: string; i: number }) {
   }, []);
   const last = i + 1 === l.length;
   return (
-    <div class={`tour ${s.wait ? 'doing' : ''}`} role="dialog" aria-label={s.t}>
+    <div class={`tour ${s.wait || s.under ? 'doing' : ''} ${s.under ? 'soft-spot' : ''}`} role="dialog" aria-label={s.t}>
       {p && (
         <i
           class={`spot ${s.round && p.h > 60 ? 'round' : ''}`}
