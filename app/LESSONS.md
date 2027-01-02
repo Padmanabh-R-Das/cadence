@@ -466,3 +466,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** the dark `--card` and `--glass-side` in `app/src/styles.css`, `.day-panel` in the light look, and `@keyframes tick-in`.
 - **Why density, not blur:** blur recomputes everything behind a surface on every frame the page moves; a denser colour costs nothing, and over a smooth sky the eye can't tell them apart.
 - **Try it:** in the developer tools, set `--card` back to `.62` at night and look at the "Settling in" card.
+
+## 63. The gap between the two halves of Subjects
+
+- **What changed:** on a laptop, the list of subjects had a grey scrollbar pressed against its cards, which cut their right edge and shadows. The list now has room around its cards, the scrollbar shows only while the pointer is on the list (or a key is inside it), and a soft fade at its top and foot says there is more. The gap between the list and the open subject grew from 20 to 28 px.
+- **Where:** `.sj-two` and `.sj-two > :first-child` in `app/src/ui/subjects.css`.
+- **Why padding with a matching negative margin:** the padding gives the shadows room inside the scrolling box, and the negative margin keeps the cards where they were on the page.
+- **Try it:** take out the `mask-image` and scroll the list: what does the top edge look like now?
