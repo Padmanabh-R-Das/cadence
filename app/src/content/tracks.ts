@@ -72,6 +72,30 @@ const WHY = [
   'Primes, powers and other number tools that contests use.',
 ];
 
+/** Where each step of the sheet is used in competitive programming: the USACO Guide module and CSES part to go on with. */
+const USE = [
+  'USACO Guide General and Bronze (time complexity, simulation, complete search), CSES Introductory, CP-31 at 800.',
+  'USACO Guide Bronze: sorting, sets and maps.',
+  'USACO Guide Silver: prefix sums.',
+  'USACO Guide Silver: prefix sums with counting maps.',
+  'USACO Guide Silver: binary search, then CSES Sorting and Searching.',
+  '',
+  'USACO Guide Bronze: complete search with recursion.',
+  '',
+  'USACO Guide Silver: intro to bitwise operators.',
+  'USACO Guide Bronze and Silver: greedy, greedy with sorting.',
+  'USACO Guide Silver two pointers, Gold sliding window.',
+  'USACO Guide Gold: stacks.',
+  'USACO Guide Silver: intro to tree algorithms.',
+  'USACO Guide Gold: more operations on sorted sets.',
+  'USACO Guide Silver: priority queues.',
+  'USACO Guide Silver graph traversal and flood fill, then Gold: BFS, disjoint sets, topological sort, Dijkstra, MST. CSES Graph Algorithms.',
+  'USACO Guide Gold dynamic programming modules, CSES Dynamic Programming.',
+  '',
+  'USACO Guide Gold: hashing.',
+  'USACO Guide Gold: divisibility, modular arithmetic, combinatorics.',
+];
+
 export const A2Z_TRACK: TrackDef = {
   id: 'a2z',
   n: 'Striver A2Z',
@@ -81,6 +105,7 @@ export const A2Z_TRACK: TrackDef = {
   steps: STEPS.map((n, i) => ({
     n,
     why: WHY[i] || '',
+    ...(USE[i] ? { use: USE[i] } : {}),
     list: PROBLEMS.filter((p) => p.step === i + 1).map((p) => ({
       key: p.key,
       n: p.n,

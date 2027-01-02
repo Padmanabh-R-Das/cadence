@@ -1,4 +1,7 @@
-/* Tasks and the road: the few to check, and a step's tasks. Amber stays the only accent. */
+/* Tasks and the road: the few to check, the card of checks, and a step's tasks. Amber stays the only accent. */
+.sort-card { margin: 12px 20px; padding: 12px 16px; border-radius: 12px; background: var(--raise); display: grid; gap: 4px; }
+.sort-card h3 { font-size: var(--t5); }
+.app.ph .sort-card { margin: 10px 12px 0; padding: 12px; }
 .sort-list > li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .sort-list > li:first-child { border-top: 0; }
 .sort-list .to { font-size: var(--t3); color: var(--soft); }

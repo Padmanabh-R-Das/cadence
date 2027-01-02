@@ -130,21 +130,6 @@ export function ahead(all: Star[], id: string): Set<string> {
   return seen;
 }
 
-// ── the tree ─────────────────────────────────────────────────────────────
-/** One dot of the tree: the middle, a branch, a line of steps, or a star. */
-export interface Dot {
-  id: string;
-  k: 'root' | 'branch' | 'line' | 'star';
-  n: string;
-  up: string;
-  /** the number of its colour */
-  c: number;
-  star?: Star;
-  seed?: boolean;
-  /** from the middle: how far (0 to 1, the leaves stand on 1), and in which direction */
-  r: number;
-  a: number;
-}
 export interface Branch {
   id: string;
   n: string;
@@ -170,45 +155,5 @@ export function branches(stars: Star[], heads: { id: string; n: string; seed?: b
     if (one.length) lines.push({ id: h.id + '/one', n: '', l: sort(one) });
     out.push({ id: h.id, n: h.n, star, seed: h.seed, lines, all });
   }
-  return out;
-} // prettier-ignore
-/**
- * The tree as it is drawn: the middle, the goals around it, their lines, and the steps on the outer ring, where their names have room.
- * Every branch keeps at least four places, so that a small one does not crowd its neighbour.
- */
-export function tree(l: Branch[], one = false): Dot[] {
-  const out: Dot[] = [{ id: 'root', k: 'root', n: '', up: '', c: 0, r: 0, a: 0 }],
-    slots: (string | null)[] = [];
-  // the small goals stand between the large ones, so that no two of them crowd each other
-  const few = (b: Branch) => b.all.length < 3,
-    large = l.filter((b) => !few(b)),
-    small = l.filter(few),
-    round = l.length < 4 ? l : [...Array(Math.max(large.length, small.length)).keys()].flatMap((i) => [large[i], small[i]].filter(Boolean));
-  round.forEach((b, i) => {
-    if (i && !one) slots.push(null);
-    const leaves = b.lines.flatMap((x) => x.l.map((y) => y.id)),
-      pad = Math.max(0, 4 - leaves.length);
-    for (let j = 0; j < pad >> 1; j++) slots.push(null);
-    if (one) b.lines.forEach((x, j) => (j && slots.push(null), slots.push(...x.l.map((y) => y.id))));
-    else slots.push(...leaves);
-    for (let j = pad >> 1; j < pad; j++) slots.push(j === pad >> 1 && !leaves.length ? '+' + b.id : null);
-  });
-  const step = (2 * Math.PI) / Math.max(1, slots.length),
-    at = new Map<string, number>();
-  slots.forEach((id, i) => id && at.set(id, -Math.PI / 2 + (i + 0.5) * step));
-  const mid = (ids: string[]) => (at.get(ids[0])! + at.get(ids[ids.length - 1])!) / 2;
-  l.forEach((b, i) => {
-    const ids = b.lines.flatMap((x) => x.l.map((y) => y.id)),
-      split = b.lines.length > 1 || one,
-      // a goal with little around it stands further out, so that the names in the middle have room
-      far = ids.length < 3 ? 0.7 : 0.52;
-    if (!one) out.push({ id: b.id, k: 'branch', n: b.n, up: 'root', c: i, star: b.star, seed: b.seed, r: far, a: ids.length ? mid(ids) : at.get('+' + b.id)! });
-    for (const [j, x] of b.lines.entries()) {
-      const c = one ? j : i,
-        own = split && !!x.n;
-      if (own) out.push({ id: x.id, k: 'line', n: x.n, up: one ? 'root' : b.id, c, seed: b.seed, r: one ? 0.5 : 0.77, a: mid(x.l.map((y) => y.id)) });
-      for (const y of x.l) out.push({ id: y.id, k: 'star', n: y.n, up: own ? x.id : one ? 'root' : b.id, c, star: y, seed: b.seed, r: 1, a: at.get(y.id)! });
-    }
-  });
   return out;
 } // prettier-ignore

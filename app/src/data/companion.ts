@@ -7,7 +7,9 @@ import {
   laptopPrefs,
   ruleId,
   screenChange,
+  talks,
   wirePlan,
+  type Bubble,
   type Command,
   type LaptopRule,
   type ScreenDay,
@@ -15,7 +17,7 @@ import {
 } from '../model/companion';
 import { solved } from './actions';
 import { plan } from './plan';
-import { clock, edit, pause, start, view } from './session';
+import { clock, edit, end, more, pause, start, view } from './session';
 import { buckets, change, hasPlan, logOf, ready, toast, today, world } from './store';
 
 const HOME = 'http://127.0.0.1:47616',
@@ -92,8 +94,10 @@ const current = (): WirePlan => {
     c && { key: c.key, since: c.since, planned: c.planned },
     plan.value.locks,
     laptopPrefs(buckets.value.setup),
+    plan.value.days[1]?.rows.find((r) => r.type === 'session')?.n,
   );
 };
+const inPanel = () => typeof location === 'object' && location.hash === '#companion';
 const row = (key: string) => todayRows().find((r) => r.key === key && r.type === 'session' && !r.done);
 
 /** Does one thing the laptop asks for. Anything that no longer fits what is on the screen is left alone. */
@@ -102,18 +106,34 @@ export function obey(c: Command) {
     const r = row(c.key);
     if (!r || clock.value) return;
     start(r);
-    toast.value = { text: `Your laptop started: ${r.n}`, act: { label: 'Stop', run: () => pause(0) }, at: Date.now() };
+    // in the companion's panel the conversation says it, and Stop is right there
+    if (!inPanel())
+      toast.value = { text: `Your laptop started: ${r.n}`, act: { label: 'Stop', run: () => pause(0) }, at: Date.now() };
   } else if (c.type === 'stop') {
     const now = clock.value;
     if (!now || now.key !== c.key || now.since !== c.since) return;
     const m = keptMinutes(now.since, c.until, now.ran),
-      step = pause(m);
-    toast.value = { text: `Stopped by your laptop: you were away. ${m} min kept`, step, at: Date.now() };
+      step = pause(m),
+      why = c.why === 'asked' ? 'Stopped, as you asked' : 'Stopped by your laptop: you were away';
+    if (!(c.why === 'asked' && inPanel())) toast.value = { text: `${why}. ${m} min kept`, step, at: Date.now() };
   } else if (c.type === 'step') {
     const r = row(c.key),
       s = r && view(r).steps.find((x) => x.id === c.step && x.n === c.name);
-    if (!r || !s || s.st >= 2) return;
-    edit(r, { do: 'mark', id: s.id, st: 2 });
+    if (!r || !s || s.st >= (c.word ? 1 : 2)) return;
+    edit(r, { do: 'mark', id: s.id, st: c.word ? 1 : 2 });
+  } else if (c.type === 'end') {
+    const now = clock.value,
+      r = row(c.key);
+    if (!now || now.key !== c.key || now.since !== c.since) return;
+    if (c.how === 'more') more(10);
+    else if (c.how === 'stop' || !r) pause();
+    else end(r, { word: null, whole: r.kind === 'task' });
+  } else if (c.type === 'pause') {
+    if ((laptopPrefs(buckets.value.setup).pauseUntil || 0) !== c.until) setLaptop({ pu: c.until });
+  } else if (c.type === 'teach') {
+    teach(c.rule);
+  } else if (c.type === 'answered') {
+    confirms.value = confirms.value.filter((x) => x.key !== c.key || x.step !== c.step);
   } else if (c.type === 'confirm') {
     if (!confirms.value.some((x) => x.key === c.key && x.step === c.step)) confirms.value = [...confirms.value, c];
   } else if (c.type === 'solved') {
@@ -129,6 +149,40 @@ export function obey(c: Command) {
 export function answer(c: Extract<Command, { type: 'confirm' }>, yes: boolean) {
   confirms.value = confirms.value.filter((x) => x !== c);
   if (yes) obey({ id: c.id, type: 'step', key: c.key, step: c.step, name: c.name });
+  // the same question in the companion's panel is answered with it
+  if (talks(version.value)) void say({ reply: { id: `step-${c.key}-${c.step}`, choice: yes ? 'yes' : 'no' } });
+}
+
+/** The conversation with the companion (1.2.0 and later), as its laptop keeps it. */
+export const bubbles = signal<Bubble[]>([]);
+export const coachThere = signal(false);
+export const laptopPause = signal(0);
+/** Reads the messages, or says something first: a typed line, a chip, a button's name, a question for the coach. */
+export async function say(
+  body?: { say: string } | { did: string } | { ask: string } | { open: true } | { reply: { id: string; choice: string } },
+): Promise<{ ok: boolean; url: string } | null> {
+  if (!local(TOKEN)) return null;
+  try {
+    const r = await ask('/cadence/talk', body);
+    if (r.status === 401) forget();
+    if (r.status === 404 && !body) await look(); // an older companion: learn its version
+    if (!r.ok) return null;
+    const j = (await r.json()) as {
+      v: string;
+      ok: boolean;
+      url: string;
+      ai: boolean;
+      paused: number;
+      bubbles: Bubble[];
+    };
+    version.value = j.v;
+    bubbles.value = j.bubbles;
+    coachThere.value = j.ai;
+    laptopPause.value = j.paused;
+    return j;
+  } catch {
+    return null;
+  }
 }
 
 let running = false,
@@ -284,6 +338,7 @@ export function forget() {
   link.value = 'off';
   laptop.value = null;
   confirms.value = [];
+  bubbles.value = [];
 }
 /** Pairs with the companion: a code is shown here and on the laptop, and the student says yes there. */
 export async function pair() {

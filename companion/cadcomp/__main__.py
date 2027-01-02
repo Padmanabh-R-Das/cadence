@@ -1,4 +1,4 @@
-"""python -m cadcomp [run | status | switch "words" [minutes] | import focus.db | find]"""
+"""python -m cadcomp [run | status | switch "words" [minutes] | panel | import focus.db | find]"""
 from __future__ import annotations
 
 import json
@@ -24,6 +24,12 @@ def main(argv=None) -> int:
         from .app import Companion
         from .win32 import Windows
         Companion(Windows(), home()).run()
+        return 0
+    if cmd == "panel":          # the Start menu's shortcut: works whether or not the companion is running
+        from .app import CADENCE
+        from .win32 import Windows
+        origins = load_config()["origins"]
+        Windows().open_panel((origins[0].rstrip("/") + "/" if origins else CADENCE) + "#companion")
         return 0
     if cmd == "find":
         from .find import find

@@ -10,6 +10,7 @@ import traceback
 from pathlib import Path
 
 from . import VERSION, evidence, find, link, match
+from .buddy import Buddy, hm
 from .classify import BROWSERS, PRODUCTIVE, Classifier, domain_of, problem_key
 from .config import HERE, hm_text, in_quiet, load_config, planner_day, rules_file, windows_of
 from .engine import Engine
@@ -72,6 +73,8 @@ class Companion:
         self.user_home = Path.home()
         self.found_at, self.found = 0.0, {}
         self.port = self.cfg["port"]
+        self.version = VERSION
+        self.buddy = Buddy(self)
         self._settle()
 
     def _json(self, name, other):
@@ -93,7 +96,13 @@ class Companion:
         self.cfg = cfg
         e = self.engine
         e.quiet, e.nudge_after, e.stop_after = cfg["quiet"], cfg["nudgeAfterSeconds"], cfg["stopAfterSeconds"]
-        e.paused_until = float(p.get("pauseUntil") or 0) / 1000
+        said = self.buddy.state
+        e.paused_until = float(said["pause"] if "pause" in said else p.get("pauseUntil") or 0) / 1000
+        e.quiet_until = self.buddy.quiet_until()
+
+    def muted(self, now: float) -> bool:
+        """A quiet time or a pause: nothing is said first."""
+        return in_quiet(now, self.cfg["quiet"]) or now < self.engine.quiet_until or now < self.engine.paused_until
 
     def apply_prefs(self, now: float):
         got = (self.hub.plan or {}).get("prefs")
@@ -104,9 +113,17 @@ class Companion:
         prefs = {k: got[k] for k in ("quiet", "nudge", "stop", "pauseUntil") if k in got}
         with self.mu:
             if prefs != self.prefs:
+                if prefs.get("pauseUntil") != self.prefs.get("pauseUntil") and "pause" in self.buddy.state:
+                    del self.buddy.state["pause"]          # Cadence's newer word on the pause stands
+                    self.buddy.save()
                 self.prefs = prefs
                 (self.data / "prefs.json").write_text(json.dumps(prefs), encoding="utf-8")
                 self._settle()
+            mine = self.buddy.state.get("rules") or []
+            left = [m for m in mine if not any((r["m"], r["v"]) == (m["m"], m["v"]) for r in rules)]
+            if left != mine:                               # Cadence has them now
+                self.buddy.state["rules"] = left
+                self.buddy.save()
             if rules != self.learned:
                 new = [r for r in rules if r not in self.learned]
                 self.learned = rules
@@ -153,13 +170,18 @@ class Companion:
             lt = time.localtime(now)
             flip_h = int(plan["flip"].split(":")[0])
             minute = (lt.tm_hour + (24 if lt.tm_hour < flip_h else 0)) * 60 + lt.tm_min
-            s, kind, matched = link.judge(self.cls, plan, s, minute, self.learned, self.cfg["repos"], self.files)
+            known = [*self.buddy.state.get("rules", []), *self.learned]
+            s, kind, matched = link.judge(self.cls, plan, s, minute, known, self.cfg["repos"], self.files)
             s["title"] = raw_title
-            if not in_quiet(now, self.cfg["quiet"]) or plan.get("clock"):
+            if not (in_quiet(now, self.cfg["quiet"]) or now < self.engine.quiet_until) or plan.get("clock"):
                 self._do(self.engine.tick(now, plan, s, kind, matched), now)
             else:
                 self.engine.last = now
             self._keep(now, s, kind, plan, matched)
+            try:
+                self.buddy.tick(now, s)
+            except Exception:  # noqa: BLE001  a word it could not say never ends the tracking
+                self.log("message error\n" + traceback.format_exc())
         if now - self.evidence_at >= EVIDENCE_EVERY:
             self.evidence_at = now
             self.look_for_evidence(now)
@@ -235,6 +257,7 @@ class Companion:
         return self.home_url()
 
     def act_url(self, do: str, key: str = "") -> str:
+        """A notification's button: one word, for one message, once."""
         now = self.clock()
         self.acts = {n: a for n, a in self.acts.items() if a[2] > now}
         n = secrets.token_urlsafe(18)
@@ -242,20 +265,24 @@ class Companion:
         return f"http://127.0.0.1:{self.port}/act?n={n}"
 
     def act(self, nonce: str) -> tuple[str, str]:
-        """A click on a notification's button, once."""
+        """A click on a notification's button, once. The panel shows it answered."""
         now = self.clock()
         with self.mu:
-            do, _key, until = self.acts.pop(nonce, ("", "", 0))
-            if do != "switch" or until < now:
-                return "", small_page("This button was already used", "Nothing changed.", self.home_url())
-            self._do(self.engine.declare(now, "Something else", 30, self.plan(now)), now)
-            self.store.event("switch", {"from": "notification", "minutes": 30}, now)
-        return "", small_page("Switched on purpose", "Nothing nudges you for 30 minutes.", self.home_url())
+            do, uid, until = self.acts.pop(nonce, ("", "", 0))
+            got = self.buddy.answer(uid, do) if do and until >= now else None
+        if not got:
+            return "", small_page("This button was already used", "Nothing changed.", self.home_url())
+        if do == "switch":
+            return "", small_page("Switched on purpose", "Nothing nudges you for 30 minutes.", self.home_url())
+        if got["url"]:
+            return got["url"], ""
+        return "", small_page("Done", "Your answer is in the companion.", self.buddy.panel_url())
 
     def _do(self, actions, now):
-        quiet = in_quiet(now, self.cfg["quiet"])
+        quiet = in_quiet(now, self.cfg["quiet"]) or now < self.engine.quiet_until
         plan = self.plan(now)
         rows = {r["key"]: r for r in plan.get("rows", [])}
+        tell = self.buddy.tell
         for a in actions:
             if a[0] == "start":
                 self.hub.push({"type": "start", "key": a[1]}, "start")
@@ -264,22 +291,20 @@ class Companion:
                 if not quiet:
                     kept = max(0, int((a[3] - a[2] / 1000) // 60))
                     title = rows.get(a[1], {}).get("title", "your session")
-                    url = self.task_url(rows.get(a[1]))
-                    self.desktop.notify(f"Stopped: {title}", f"{kept} min kept.", url, (("Back to it", url),))
+                    tell("stopped", f"Stopped: {title}", f"{kept} min kept.", ("back",), self.task_url(rows.get(a[1])))
             elif quiet:
                 continue
             elif a[0] == "nudge":
-                url = self.task_url(rows.get(a[3]))
-                self.desktop.notify(f"Still on {a[1]}?", f"It stops in {a[2]} min.", url,
-                                    (("Back to it", url), ("Switch", self.act_url("switch", a[3]))))
+                tell("nudge", f"Still on {a[1]}?", f"It stops in {a[2]} min.", ("back", "switch"),
+                     self.task_url(rows.get(a[3])))
             elif a[0] == "next":
                 r = rows.get(a[1], {})
-                at = f"{(a[2] // 60) % 24}:{a[2] % 60:02d}"
-                self.desktop.notify(f"Next: {r.get('title', '')}, {at}", f"{r.get('minutes', 0)} min", self.task_url(r),
-                                    (("Open", self.task_url(r)),))
+                tell("next", f"Next: {r.get('title', '')}, {hm(a[2])}", f"{r.get('minutes', 0)} min", ("start", "skip"),
+                     self.task_url(r), {"key": a[1]})
             elif a[0] == "timeup":
-                self.desktop.notify(f"Time is up: {rows.get(a[1], {}).get('title', 'your session')}",
-                                    "How did it go? Answer in Cadence.", self.home_url())
+                clock = plan.get("clock") or {}
+                tell("timeup", f"Time is up: {rows.get(a[1], {}).get('title', 'your session')}", "How did it go?",
+                     ("done", "more", "stop"), data={"since": clock.get("since")}, ttl=7200)
 
     def switch(self, text: str, minutes: int = 30) -> dict:
         now = self.clock()
@@ -305,10 +330,10 @@ class Companion:
             self.log(f"coach nudges not loaded: {type(e).__name__}")
 
     def coach_tick(self, now, sample):
-        if in_quiet(now, self.cfg["quiet"]) or now < self.engine.paused_until or sample.get("locked") or sample.get("idle", 0) >= self.cfg["idleSeconds"]:
+        if self.muted(now) or sample.get("locked") or sample.get("idle", 0) >= self.cfg["idleSeconds"]:
             return
         try:
-            self.coach.check(self.coach_state, self.desktop.notify)
+            self.coach.check(self.coach_state, self.buddy.notice)
             (self.data / "coach_state.json").write_text(json.dumps(self.coach_state), encoding="utf-8")
         except (Exception, SystemExit) as e:  # noqa: BLE001  no repository yet, or no history
             self.log(f"coach nudges: {type(e).__name__}")
@@ -357,6 +382,7 @@ class Companion:
                 c = {"type": "step" if f["sure"] else "confirm", "key": f["row"], "step": f["step"], "name": f["name"]}
                 if not f["sure"]:
                     c["evidence"] = f["why"]
+                    self.buddy.confirm_step(f)
                 self.hub.push(c, f"step-{f['row']}-{f['step']}")
 
     # -- screen time
@@ -512,6 +538,9 @@ class Companion:
         return {"ok": not missing, "missing": missing}
 
     def cadence(self, path: str, body: dict) -> dict | None:
+        if path == "talk":
+            self.apply_prefs(self.clock())
+            return self.buddy.talk(body)
         if path == "view":
             return self.view()
         if path == "settings":
@@ -530,7 +559,7 @@ class Companion:
         except OSError:
             self.log("the port is taken: another companion is running")
             return
-        self.desktop.hotkey(self.switch)
+        self.desktop.hotkey(self.switch, self.buddy.open)
         self.load_coach(Path.home() / ".claude" / "skills" / "coach" / "scripts")
         if self.cfg["sense"].get("enabled"):
             try:

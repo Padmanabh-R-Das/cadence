@@ -1,4 +1,4 @@
-// Zoom and drag for the map and the timeline. The box scrolls natively (one finger, trackpad, scrollbar); two fingers,
+// Zoom and drag for the star map; the timeline takes its drag from here too. The box scrolls natively (one finger, trackpad, scrollbar); two fingers,
 // Ctrl or Cmd with the wheel, a trackpad pinch and the buttons zoom around the point under them. While fingers move only a
 // transform changes; the page is laid out anew once, when they let go.
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
@@ -8,9 +8,6 @@ interface Opt {
   set: (z: number) => void;
   min: number;
   max: number;
-  /** "y": only heights grow (the timeline), "xy": the whole drawing (the map) */
-  axis: 'xy' | 'y';
-  pad?: number;
 }
 export function useZoom(o: Opt) {
   const box = useRef<HTMLDivElement>(null),
@@ -34,10 +31,9 @@ export function useZoom(o: Opt) {
       b = box.current;
     if (!a || !b) return;
     anchor.current = null;
-    const k = o.z / a.z,
-      pad = o.pad || 0;
-    if (o.axis === 'xy') b.scrollLeft = a.cx * k - a.px;
-    b.scrollTop = (a.cy - pad) * k + pad - a.py;
+    const k = o.z / a.z;
+    b.scrollLeft = a.cx * k - a.px;
+    b.scrollTop = a.cy * k - a.py;
   }, [o.z]);
   useEffect(() => {
     const b = box.current!;
@@ -52,7 +48,7 @@ export function useZoom(o: Opt) {
       const el = inner.current;
       if (!el || !live) return;
       el.style.transformOrigin = `${b.scrollLeft + live.x}px ${b.scrollTop + live.y}px`;
-      el.style.transform = now.current.axis === 'y' ? `scaleY(${live.k})` : `scale(${live.k})`;
+      el.style.transform = `scale(${live.k})`;
     };
     const end = () => {
       if (!live) return;

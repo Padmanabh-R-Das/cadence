@@ -30,9 +30,9 @@ Decided by Prince on 26 December 2026, after he put it beside his old Cadence: c
 
 ## The star map and the timeline (Roadmap)
 
-The map comes first on both widths; nothing but its own head stands above it. The areas of the map and their paths come from `content/catalog.json`, which is loaded late; after changing it run `npm run catalog`, which writes the small `content/catalog-index.ts`. A new area also needs its words in `model/parts/domains.ts`.
+The star map and the timeline are one page (`StarMap` in `ui/roadmap-map.tsx`): the same filters, areas, checks, panel (laptop) and list (phone); only the drawing in the middle differs. A change to what stands around it belongs there, not in a drawing. The areas of the map and their paths come from `content/catalog.json`, which is loaded late; after changing it run `npm run catalog`, which writes the small `content/catalog-index.ts`. A new area also needs its words in `model/parts/domains.ts`.
 
-`model/parts/stars.ts` joins goals, milestones and ladder steps by what has to come first. The student's own choice lives in `pq` (a list of ids) on that item; without it the order is worked out. A ladder step that is also a milestone is one star. `model/parts/metro.ts` gives every station its place as a metro map, with no name over another and no line through a name (tests hold this); `ui/roadmap-metro.tsx` draws it for phone and laptop alike, with its road names in view, pan and zoom (`ui/roadmap-zoom.ts`). `model/parts/timeline.ts` and `ui/roadmap-time.tsx` are the vertical timeline: what shows depends on the zoom, and only what is near the window is drawn. One hover card (`ui/roadmap-card.tsx`) serves both; a tap opens the whole of it (`About`). A check is a mark on its station and an entry in "Checks · N", never a block above the map.
+`model/parts/stars.ts` joins goals, milestones and ladder steps by what has to come first. The student's own choice lives in `pq` (a list of ids) on that item; without it the order is worked out. A ladder step that is also a milestone is one star. The star map is a night sky in both looks: `model/parts/sky.ts` gives every road its own constellation, with no name over another (tests hold this), and `ui/roadmap-sky.tsx` draws it, with pan and zoom from `ui/roadmap-zoom.ts`. The timeline is a lane per road along a month axis on a wide screen and a list by month on a phone (`model/parts/timeline.ts`, `ui/roadmap-time.tsx`). One hover card (`ui/roadmap-card.tsx`) serves both; a tap shows the whole of it (`About`). `scripts/roadmap-wrap.py` checks very long names in a browser.
 
 Tasks are placed by `sorting()` in `model/parts/sort.ts`. A sure one is placed without asking and **nothing is written**: every screen of the Roadmap reads `roadWorld` from `data/road.ts`, not `world`. The student's `way` or `nw` always wins, only unsure ones are asked ("N to check"), and only the student's tick (`fin`) lets a task finish a step.
 
@@ -87,6 +87,14 @@ On a laptop the wheel's middle lists all the task's steps. Beside the day panel 
 
 On a phone the wheel's middle holds the current task and two buttons; its steps are a card under the wheel, "Steps · N", with two shown (one up to 700 px high) and "Show all". When nothing is left, the middle of the wheel holds the day's close (`model/close.ts`): two rings, tomorrow's first block, one button, and no score. A line that explains is said for a few days and then waits behind "?" (`ui/hint.tsx`). Introductions come one at a time and never over a running countdown; every section and action is there from the first day.
 
+## The dark look
+
+Night ink, not warm black, and one palette for plain and the living sky. Depth is lightness: a nearer surface is lighter, with a faint top edge instead of a shadow. Don't tint a dark surface with amber (it turns brown); a highlight is `--now-low` or `--tint`, both cool. A new colour gets its dark value in the token blocks of `styles.css`, not in a section's file. `--veil` keeps a two-digit alpha (`tests/sky.test.ts` reads it).
+
 ## Standing design rule: scrollbars
 
 Every scrollbar in Cadence looks the same: thin, in the theme's ink (`--rim`, `--edge` on hover), with no arrows and no grey track. One rule in `src/styles.css` does this for the whole app. Areas you pan by dragging show their bar only while the pointer is on them. Never add `scrollbar-width` or `scrollbar-color` in a section's own CSS; if an area needs its bar hidden, add it to the pan-area list in `styles.css`. Check every new screen in a real Chrome, where headless runs hide scrollbars.
+
+## The companion's panel
+
+`#companion` (`ui/buddy.tsx`) stands without the app's bar or column, and its `document.title` must stay exactly "Cadence companion": the laptop finds its open window by it. What the companion says and hears is in `companion/cadcomp/buddy.py`; the app only draws it (`say` in `data/companion.ts`) and hides it for a companion older than 1.2.0 (`talks`).

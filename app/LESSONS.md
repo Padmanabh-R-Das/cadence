@@ -612,14 +612,14 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Why:** a setting that starts empty and needs a typed path stays empty. Quiet times are now written as texts, because Windows PowerShell 5.1 does not reliably write a list inside a list back.
 - **Try it:** an old companion is sent a rule with "research". What does `apply_prefs` do with it, and why is the chip faded?
 
-## 100. Name a document by a hash of the secret, not by the secret
+## 85. Name a document by a hash of the secret, not by the secret
 
 - **What changed:** the copy of the plan for your own script is sealed. Its name in the database and its sealing key are two different SHA-256 hashes of your key, and the plan and every message are AES-256-GCM boxes. The database never sees the key.
 - **Where:** `app/src/data/bridge.ts`, `match /bridge/{key}` in `app/firestore.rules`, `gcm_seal` and `derive` in `companion/cadence_ai.py`.
 - **Why:** when the id is the key and the text is plain, one wrong rule or one look at the database gives away both.
 - **Try it:** the two hashes start with different words (`cadence-bridge-id|`, `cadence-bridge-seal|`). What could someone who sees the id do if they were the same?
 
-## 101. Change a format while old programs still run
+## 86. Change a format while old programs still run
 
 - **What changed:** a key made before sealing gets its sealed copy when Cadence opens, and both are written. When a new script says "sealed", Settings offers "Remove the unsealed copy", and it goes only when the student says so.
 - **Where:** `refresh` and `retire` in `app/src/data/bridge.ts`, `fetch` in `companion/cadence_ai.py`.
@@ -627,9 +627,105 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Try it:** `refresh` makes a sealed copy only while the server still has the old one. Which revoked key would come back without that check?
 
 
-## 102. A fixed box hides what overflows it from `offsetHeight`
+## 87. A fixed box hides what overflows it from `offsetHeight`
 
 - **What changed:** on a laptop the wheel's middle lists every step, the done ones ticked. Only when the fixed column can't hold them all does "N more" appear, and it is a button that opens the rest in place.
 - **Where:** `Centre` in `app/src/ui/stage.tsx`, `.desk .mids:has(> .centre.open)` in `app/src/styles.css`.
 - **Why:** "1 more" that can't be tapped names something and then hides it.
 - **Try it:** the column was clamped to its box, so `offsetHeight` said it fitted. Which property tells the truth? Why did the opened column need padding and not a margin?
+
+## 88. Change the one thing that was asked
+
+- **What was wrong:** "switch the drawing" was read as "redesign the page". The zoom choice, the key, the checks card and the panel moved or went with it.
+- **Where:** `StarMap` in `src/ui/roadmap-map.tsx` is now the page around both forms; `Sky` and `TimeLine` are only drawings with the same properties (`DrawingProps`).
+- **Why:** when two views share one shell, they cannot drift apart.
+- **Try it:** tap an area chip, then switch to Timeline. Which line of code carries the choice across?
+
+## 89. A picture people already know needs no explaining
+
+- **What changed:** the metro map became a night sky: a constellation per road, lines in the order of what comes first, a bright star for the goal.
+- **Where:** `src/model/parts/sky.ts`, `src/ui/roadmap-sky.tsx`.
+- **Why:** "star map" already means something to everyone. Dots that are lit, pulsing or faint say done, next and later.
+- **Try it:** `inOrder` keeps a chain together by using a pile, not a queue. Change `pop` to `shift` and look at the lines.
+
+## 90. Make overlap impossible instead of repairing it
+
+- **What changed:** every star has a column of its own width, and a row is as tall as its longest name (two lines at most). On the timeline a lane has three rows at most; the rest is gathered into a "+N".
+- **Where:** `sky` in `src/model/parts/sky.ts`; `pack` and `chips` in `timeline.ts` do the same for marks that are close in time.
+- **Why:** a rule that holds by construction needs no search for a free place, and a test can check it at every width.
+- **Try it:** make the name width `sx - 4` and run `npx vitest run tests/roadmap-layout.test.ts`.
+
+## 91. A night sky that costs nothing while it stands still
+
+- **What changed:** the stars behind are CSS gradients, painted once. Only the ring of a next star moves, by `transform` and `opacity`.
+- **Where:** `src/ui/roadmap-sky.css`.
+- **Why:** those two can be moved without laying out or painting the page again. With reduced motion or `data-lite` the ring stands still.
+- **Try it:** in the browser's Performance panel, record five idle seconds on the star map. Which kinds of work appear?
+
+## 92. A short class name is already somebody's
+
+- **What was wrong:** the map's box was called `sk`, which the living sky behind the page already used.
+- **Where:** it is `skm` now (`roadmap-sky.css`).
+- **Why:** CSS names are shared by the whole app, whichever file they are written in.
+- **Try it:** search the built CSS for a class of two letters. How many files could have claimed it?
+
+## 93. In the dark, depth is light
+
+- **What changed:** the dark look has one palette of night ink, plain and under the living sky. Each step nearer is lighter: ground, card, control, floating panel. Cards stand forward from the night, the warm brown patches are gone, chosen items are clearly lit, and the setting sun is a soft glow. The light look is unchanged, pixel for pixel.
+- **Where:** the `data-theme='dark'` blocks in `app/src/styles.css`, the timetable's study time in `app/src/ui/week.css`.
+- **Why:** on a dark page a shadow hardly shows, so a card darker than its sky looks like a hole. And a little amber mixed into navy makes brown: on dark, a highlight is a lighter surface, and amber stays for the rail, the words and the button.
+- **Try it:** set `--card` in the living dark block to `rgb(18 20 32 / .8)`, the old value, and open Briefing. Then run `npx vitest run tests/sky.test.ts` after making `--card` much lighter. Which test would have to guard it?
+
+## 94. A message and its notification are one thing
+
+- **What changed:** the companion keeps each thing it says as a row with an id, its choices and its answer. A notification's button and a chip in the new panel (`#companion`) answer that row, once, so one shows what the other did.
+- **Where:** `companion/cadcomp/buddy.py` (`tell`, `answer`), the `talk` table in `store.py`, `Bubbles` in `app/src/ui/buddy.tsx`.
+- **Why:** two copies of a question can be answered twice, or differently.
+- **Try it:** answer "Time is up" in the panel, then press the button on the old notification. What does it say?
+
+## 95. A small grammar can be enough
+
+- **What changed:** "Tell me" reads short English with a handful of patterns and matches task names loosely ("seg tree" finds "Segment tree practice"). No AI, so it works for everyone, offline, and says the same thing every time.
+- **Where:** `companion/cadcomp/talk.py` (`parse`, `best`), `companion/tests/test_talk.py`.
+- **Why:** a wrong guess that stops a clock is worse than "I didn't catch that".
+- **Try it:** add "how long till the break" to `parse`, and write its test first.
+
+## 96. Say first, but rarely
+
+- **What changed:** the companion may speak first: the day's first line, free time, the day's close, an unplaced site. One an hour at most, never in a quiet time or a pause, and the close counts minutes, never tasks.
+- **Where:** `tick` in `buddy.py`; `due` and `tomorrow` in `wirePlan` (`app/src/model/companion.ts`).
+- **Why:** a helper that talks often is switched off.
+- **Try it:** which of these messages would you miss if it went? Check with the tests what stops it repeating.
+
+## 97. Words from a text box never reach a shell as they are
+
+- **What changed:** "Ask the coach (AI)" puts the typed words into a terminal command. Everything a shell could read as its own (quotes, `&`, `|`, `%`, `;`) is taken out first.
+- **Where:** `UNSAFE` and `ask` in `buddy.py`, `terminal` in `win32.py`.
+- **Why:** Windows reads a command line twice when the program is a `.cmd` file, so quoting alone is not enough.
+- **Try it:** what would `a" & calc & "` have done without this?
+
+## 98. A narrow window is not a phone
+
+- **What changed:** the panel is 420 px wide on a laptop, narrower than the phone limit. It decides "this is only a look at the laptop" by the finger (`pointer: coarse`) and no pairing, not by width.
+- **Where:** `away` in `app/src/ui/buddy.tsx`.
+- **Why:** the screenshot at the window's real size showed the phone's read-only card on the laptop.
+- **Try it:** what else in Cadence asks "is it narrow?" when it means "is it a phone?"
+
+## 99. Two tracks that teach the same idea should say so
+
+- **What changed:** each A2Z step in Practice now says where the same idea is used in contests ("In contests: USACO Guide Silver: binary search, then CSES Sorting and Searching"). Linked lists and tries have no such line, since contests rarely need them. The CP path's steps also list the CPI video classes, the NPTEL Getting Started with Competitive Programming course and cp-algorithms, and the Codeforces track points to CP-31 as the full ladder.
+- **Where:** `USE` in `app/src/content/tracks.ts`, `use` on `TrackStep` and `StepView` in `app/src/model/parts/practice.ts`, the step card in `app/src/ui/practice-track.tsx`.
+- **Why:** DSA and CP were two lists that never met. Learning a topic once and then using it at once in both is what makes them one package.
+- **Try it:** `USE` is matched to the steps by position. What breaks if takeUforward adds a step in the middle, and how could the match be made by name instead?
+
+## 100. The strip under a phone's tabs belongs to Chrome
+- **What changed:** the manifest's `theme_color` is now the dark of the night tabs (Prince chose it: a dark strip by day is better than a light one at night), and `color_scheme_dark` adds a dark `background_color` for phones in dark mode. The light splash stays for light phones.
+- **Where:** `app/public/manifest.webmanifest`.
+- **Why:** in an installed web app on Android, Chrome paints the system bar under the page from the manifest's one `theme_color`, which was the light paper colour, so a dark Cadence had a light strip under its tabs. A page can't reach that bar at run time (the `theme-color` meta tag only colours the top bar). `color_scheme_dark` (in the manifest standard since April 2026) lets a browser that supports it use the dark colour when the phone is in dark mode.
+- **Try it:** put the phone in dark mode, open the installed Cadence a day later (Chrome updates an installed app's manifest on its own schedule) and look under the tabs.
+
+## 101. The map comes before the notes about it
+- **What changed:** "Check on your roads" now stands under the star map and the timeline instead of above them.
+- **Where:** `StarMap` in `app/src/ui/roadmap-map.tsx`.
+- **Why:** with two or three checks the card pushed the sky below the fold, so the first look at the Roadmap was a list of warnings, not the map. Everything in the card is the same, only lower.
+- **Try it:** open the Roadmap on a laptop with three goals. What is the first thing you see, and is it the thing the page is named for?

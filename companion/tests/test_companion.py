@@ -519,6 +519,7 @@ class Proactive(unittest.TestCase):
         self.fake, self.t = Fake(), NOON
         self.c = Companion(self.fake, Path(self.dir.name), clock=lambda: self.t)
         self.fake.now = sample("applicationframehost.exe", "Calculator")
+        self.c.buddy.state["greeted"] = "2027-01-02"        # the first words of the day are tested in test_talk.py
 
     def tearDown(self):
         self.c.store.db.close()
@@ -537,8 +538,9 @@ class Proactive(unittest.TestCase):
         self.run_for(470)
         self.assertEqual(self.fake.said, [])
         self.run_for(400)
-        self.assertEqual(self.fake.said, ["Next: Read chapter 2, 12:10"])
-        self.assertEqual(self.fake.notes[0][2], "https://example.org/ch2")
+        self.assertEqual(self.fake.said, ["Next: Read chapter 2, 12:10 PM"])
+        self.assertEqual(self.fake.notes[0][2], "https://cadence-today.web.app/#companion")
+        self.assertEqual([b[0] for b in self.fake.notes[0][3]], ["Start", "Not now"])
 
     def test_not_in_quiet_or_another_subjects_lock_or_pause(self):
         for prefs, extra in (({"quiet": ["12:00-13:00"]}, {}), ({}, {"lockSubjects": ["Calculus"]}),
@@ -555,19 +557,20 @@ class Proactive(unittest.TestCase):
         self.run_for(400)
         (title, body, url, buttons), stop = self.fake.notes[0], self.fake.notes[1]
         self.assertEqual((title, url, [b[0] for b in buttons]),
-                         ("Still on Segment tree practice?", "https://example.org/seg", ["Back to it", "Switch"]))
+                         ("Still on Segment tree practice?", "https://cadence-today.web.app/#companion", ["Back to it", "Switch"]))
         self.assertEqual(stop[:2], ("Stopped: Segment tree practice", "0 min kept."))
         nonce = buttons[1][1].split("n=")[1]
         self.assertIn("Switched on purpose", self.c.act(nonce)[1])
         self.assertIsNotNone(self.c.engine.switch)
         self.assertIn("already used", self.c.act(nonce)[1])
 
-    def test_time_up_asks_in_cadence_only(self):
+    def test_time_up_is_answered_in_the_panel(self):
         self.fake.now = WORK
         self.c.hub.set_plan(plan({"key": "task:k1", "since": int((self.t - 59 * 60) * 1000), "planned": 60}))
         self.run_for(180)
         self.assertEqual(self.fake.said, ["Time is up: Segment tree practice"])
-        self.assertTrue(self.fake.notes[0][2].endswith("#today"))
+        self.assertTrue(self.fake.notes[0][2].endswith("#companion"))
+        self.assertEqual([b[0] for b in self.fake.notes[0][3]], ["Finished", "+10 min", "Stop here"])
 
     def test_settings_from_cadence_and_restart(self):
         self.c.hub.set_plan({**plan(), "prefs": {"rules": [{"m": "app", "v": "applicationframehost.exe", "as": "fun"}],

@@ -29,13 +29,15 @@ SEED = """async ([LONG, WORD]) => {
 }"""
 CHECK = """() => {
   const bad = [], name = (e) => (e.closest('[data-id]')?.dataset.id || e.className || e.tagName) + ': ' + e.textContent.slice(0, 30);
-  for (const e of document.querySelectorAll('.mt-n > span, .mt-head button, .tl-main, .tl-card, .road-goals button, .mt-card, dialog[open] h2')) {
-    if (!e.getClientRects().length) continue;
-    if (e.scrollWidth > e.clientWidth + 1 || (e.matches('.tl-main, .mt-head button') && e.scrollHeight > e.clientHeight + 1)) bad.push('spills ' + name(e));
+  for (const e of document.querySelectorAll('.skm-star > span, .skm-con, .tl-mark, .tl-row, .road-goals button, .mt-card, dialog[open] h2')) {
+    // a name on the sky ends in "…" after two lines, and is whole in its card
+    if (!e.getClientRects().length || e.matches('.skm-star > span')) continue;
+    if (e.scrollWidth > e.clientWidth + 1 || (e.matches('.tl-mark, .tl-row, .skm-con') && e.scrollHeight > e.clientHeight + 1)) bad.push('spills ' + name(e));
   }
-  const l = [...document.querySelectorAll('.mt-n > span')].map((e) => [e, e.getBoundingClientRect()]);
+  // the names on the sky, and the marks of each lane of the timeline
+  const l = [...document.querySelectorAll('.skm-star > span, .tl-mark')].filter((e) => getComputedStyle(e).visibility !== 'hidden').map((e) => [e, e.getBoundingClientRect()]);
   for (const [e, a] of l) {
-    if (a.bottom > e.parentElement.getBoundingClientRect().bottom + 1) bad.push('taller than its place ' + name(e));
+    if (e.matches('span') && a.bottom > e.parentElement.getBoundingClientRect().bottom + 1) bad.push('taller than its place ' + name(e));
     for (const [f, b] of l) if (e !== f && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) bad.push('covers ' + name(e));
   }
   if (document.documentElement.scrollWidth > innerWidth) bad.push('page wider than window');
@@ -69,7 +71,7 @@ with sync_playwright() as p:
         tours(pg)
         for view in ['map', 'goal', 'timeline']:
             if view == 'goal':
-                pg.locator('.mt-n[data-id="g1"]').dispatch_event('click')
+                pg.locator('.skm-star[data-id="g1"]').dispatch_event('click')
             if view == 'timeline':
                 pg.keyboard.press('Escape')
                 pg.wait_for_timeout(500)
@@ -77,7 +79,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(700)
             tours(pg)
             n, bad = pg.evaluate(CHECK)
-            seen = n if view != 'timeline' else pg.locator('.tl-card').count()
+            seen = n if view != 'timeline' else pg.locator('.tl-mark, .tl-row').count()
             ok = not bad and not errors and seen
             failed |= not ok
             print(f'{w}x{h} {view}: {"ok" if ok else "FAIL"} ({seen} names) {bad or ""} {errors or ""}')

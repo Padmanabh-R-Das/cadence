@@ -32,6 +32,7 @@ class Engine:
         self.asked_start = 0.0
         self.switch: dict | None = None
         self.paused_until = 0.0
+        self.quiet_until = 0.0       # "quiet for 1 h", asked for in the panel
         self.told: set = set()        # "next" and "time is up", each said once
 
     def heads_up(self, now: float, plan: dict, quiet: bool) -> list[tuple]:
@@ -59,12 +60,13 @@ class Engine:
                 out.append(("timeup", clock["key"]))
         return out
 
-    def declare(self, now: float, text: str, minutes: int, plan: dict) -> list[tuple]:
-        """"I am switching to something else on purpose" (Ctrl+Alt+F)."""
+    def declare(self, now: float, text: str, minutes: int, plan: dict, key: str | None = None) -> list[tuple]:
+        """"I am switching to something else on purpose" (Ctrl+Alt+F, the panel). `key` is the row meant, when it is
+        already known ("" for none of them); otherwise the words are matched against today's tasks."""
         minutes = max(5, min(600, int(minutes or 30)))
         said = words(text)
-        row = next((r for r in plan.get("rows", []) if not r.get("done") and said and
-                    len(said & words(r["title"])) >= min(2, len(words(r["title"])) or 2)), None)
+        row = next((r for r in plan.get("rows", []) if not r.get("done") and (r["key"] == key if key is not None else said
+                    and len(said & words(r["title"])) >= min(2, len(words(r["title"])) or 2))), None)
         clock = plan.get("clock")
         out: list[tuple] = []
         self.away_since, self.nudged = None, False
@@ -88,7 +90,7 @@ class Engine:
     def tick(self, now: float, plan: dict, sample: dict, kind: dict, matched: list[str]) -> list[tuple]:
         gap = now - self.last if self.last is not None else 0
         last, self.last = self.last, now
-        quiet = in_quiet(now, self.quiet)
+        quiet = in_quiet(now, self.quiet) or now < self.quiet_until
         clock = plan.get("clock")
         rows = {r["key"]: r for r in plan.get("rows", [])}
         said = self.heads_up(now, plan, quiet)

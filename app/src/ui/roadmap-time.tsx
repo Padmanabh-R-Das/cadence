@@ -1,219 +1,299 @@
-// The timeline: time runs downward, today is marked, and each road is its own line that leaves the trunk and joins it
-// again at its goal. It zooms from years to days, and the closer it is the more it says: goals, then milestones, then
-// steps, then the tasks planned for a day. Positions are in model/parts/timeline.ts; only what is near the window is drawn.
-import { signal } from '@preact/signals';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { map, roadWorld, stars, theRoad } from '../data/road';
+// The timeline. On a wide screen: months across the top, one lane for every road, each step a dot on its day with its name
+// beside it, goals as flags, and a line through today. On a phone: a list, month by month. It is drawn from the same roads
+// and filters as the star map (model/parts/timeline.ts works out the positions).
+import { useEffect, useLayoutEffect, useMemo, useState } from 'preact/hooks';
+import { phases, theRoad } from '../data/road';
 import { today, world } from '../data/store';
-import { toDate } from '../model/dates';
-import { clampPpd, lay, levelOf, MAX_PPD, MIN_PPD, ticks, type Card, type When } from '../model/parts/timeline';
+import { addDays, gap } from '../model/dates';
+import { byMonth, chips, daysIn, pack, span, ticks, type When } from '../model/parts/timeline';
+import { linesOf } from '../model/parts/sky';
 import type { Star } from '../model/parts/stars';
-import { openExam, openTask } from './forms';
-import { openSheet } from './kit';
-import { dayWord, monthWord } from './roadmap-bits';
-import { goalOf, HoverCard, KIND, openStar, useHover } from './roadmap-card';
-import { ink } from './roadmap-metro';
+import { openExam } from './forms';
+import { dayWord, go, monthWord } from './roadmap-bits';
+import { checksOf, HoverCard, ink, KIND, ListCard, useHover } from './roadmap-card';
+import { yearName } from './roadmap-road';
+import type { DrawingProps } from './roadmap-sky';
 import { useZoom } from './roadmap-zoom';
 import './roadmap-time.css';
 
-const zoom = signal(5);
-const RAIL = 11;
+/** the width of the lane names, of a mark's name, and the height of one line of it; a lane has three rows at most */
+const NAME = 148,
+  LABEL = 140,
+  LINE = 17,
+  ROWS = 3,
+  MORE = 52;
 
-interface Lane {
-  id: string;
-  n: string;
-}
-function read(): { items: When[]; lanes: Lane[] } {
+/** What stands on the timeline: the course itself first, then every road that is drawn. */
+function read(p: DrawingProps): { items: When[]; lanes: { id: string; n: string }[] } {
   const t = today.value,
-    roads = map.value.filter((b) => b.id !== 'exams'),
-    lanes: Lane[] = [{ id: '', n: 'Days and exams' }, ...roads.filter((b) => b.id).map((b) => ({ id: b.id, n: b.n }))],
-    laneOf = new Map<string, string>(),
-    items: When[] = [];
-  for (const b of roads) for (const s of [...b.all, ...(b.star ? [b.star] : [])]) laneOf.set(s.id, b.id);
-  for (const s of stars.value) {
-    const d = (s.is === 'done' && s.on) || s.by;
-    if (d)
-      items.push({ id: s.id, lane: s.k === 'exam' ? '' : laneOf.get(s.id) || '', d, k: s.k, n: s.n, done: s.is === 'done', late: s.is === 'missed' }); // prettier-ignore
-  }
-  const w = roadWorld.value;
-  for (const x of w.tasks) {
-    const d = x.d || x.pd || x.due;
-    if (d && !x.del && !x.rep?.length)
-      items.push({ id: x.id, lane: (x.way && laneOf.get(x.way)) || '', d, k: 'task', n: x.n, done: !!x.d, late: !x.d && !!x.due && x.due < t }); // prettier-ignore
+    r = theRoad.value,
+    items: When[] = [],
+    lanes = [{ id: '', n: 'Your course' }];
+  if (r) {
+    for (const x of phases.value)
+      items.push({ id: `phase:${x.id}`, lane: '', d: x.a, to: x.b, k: 'phase', n: x.n, done: x.is === 'past' });
+    for (const y of r.years.filter((y) => y.i > 1))
+      items.push({ id: `year:${y.i}`, lane: '', d: y.a, k: 'year', n: `${yearName(y.i)} begins`, done: y.a <= t });
+    items.push({ id: 'end', lane: '', d: r.end, k: 'end', n: 'Graduation' });
   }
   for (const e of world.value.dated)
     if (e.k !== 'exam' && e.st !== 'skip') items.push({ id: e.id, lane: '', d: e.d, k: 'event', n: e.n, done: e.d < t });
+  // the road with the nearest open step stands first, so that what comes soon is in sight
+  const next = (b: (typeof p.roads)[number]) => b.all.filter((x) => x.is !== 'done' && x.by).map((x) => x.by!).sort()[0] || b.star?.by || '9'; // prettier-ignore
+  for (const b of [...p.roads].sort((a, c) => next(a).localeCompare(next(c)))) {
+    // exams are part of the course
+    const lane = b.id === 'exams' ? '' : b.id || 'none';
+    if (lane) lanes.push({ id: lane, n: b.n || 'Steps with no goal' });
+    for (const s of [...b.all.filter((x) => x.k !== 'goal'), ...(b.star ? [b.star] : [])])
+      items.push({ id: s.id, lane, d: (s.is === 'done' && s.on) || s.by, k: s.k, n: s.n, done: s.is === 'done', late: s.is === 'missed' }); // prettier-ignore
+  }
   return { items, lanes };
 }
 
-export function TimeLine() {
-  const box = useRef<HTMLDivElement>(null),
-    [size, setSize] = useState({ w: 0, h: 600 }),
-    [top, setTop] = useState(0),
-    ppd = zoom.value,
+/** What a tap on a mark that is no step opens. */
+function openOther(x: When) {
+  const id = x.id.split(':')[1];
+  if (x.k === 'phase') return go('phase', id);
+  if (x.k === 'year') return go('year', id);
+  if (x.k === 'end') return go('year', String(theRoad.value!.years.length));
+  const e = world.value.dated.find((y) => y.id === x.id);
+  if (e) openExam(e);
+}
+
+interface Props extends DrawingProps {
+  zoom: number;
+  whole: () => void;
+  phone: boolean;
+}
+export function TimeLine(p: Props) {
+  const t = today.value,
+    r = theRoad.value,
     hover = useHover(),
+    by = new Map(p.all.map((s) => [s.id, s])),
+    { items, lanes } = useMemo(() => read(p), [p.roads, phases.value, r, world.value.dated, t]),
+    laneInk = (id: string) => (id ? ink(p.hue(id === 'none' ? '' : id)) : 'var(--sky)'),
+    tap = (x: When) => (hover.close(), by.has(x.id) ? p.pick(x.id) : openOther(x)),
+    dim = (x: When) => !!p.keep && by.has(x.id) && !p.keep.has(x.id);
+  const say = (x: When, s?: Star) => {
+    const marks = s && !s.seed ? checksOf(s.id, (id) => by.has(id)) : [];
+    return [
+      x.n,
+      s ? KIND[s.k] : x.k === 'event' ? 'Event' : x.k === 'phase' ? 'A phase' : '',
+      x.d ? dayWord(x.d) + (x.to ? ` to ${dayWord(x.to)}` : '') : 'Not dated yet',
+      x.done ? 'Done' : x.late ? 'Its day has passed' : '',
+      s?.seed ? 'A road you could take' : '',
+      ...marks.map((v) => `Check: ${v.claim}`),
+      s && p.late.has(s.id) ? 'A task is planned after its date' : '',
+    ].filter(Boolean).join('. ');
+  }; // prettier-ignore
+  const attrs = (x: When) => {
+    const s = by.get(x.id);
+    return {
+      type: 'button' as const,
+      'data-id': x.id,
+      'data-card': s ? '' : undefined,
+      'aria-label': say(x, s),
+      onClick: () => tap(x),
+      ...(s ? hover.props(x.id) : {}),
+    };
+  };
+  const warn = (x: When) => {
+    const s = by.get(x.id);
+    return s && !s.seed && (x.late || p.late.has(x.id) || checksOf(x.id, (id) => by.has(id)).length > 0);
+  };
+  const shown = hover.at && by.get(hover.at.id);
+  const card = shown && hover.at && <HoverCard s={shown} all={p.all} r={hover.at.r} keep={hover.keep} leave={hover.leave} close={hover.close} />; // prettier-ignore
+  return p.phone ? (
+    <div class="tl">
+      <List p={p} items={items} lanes={lanes} attrs={attrs} laneInk={laneInk} dim={dim} warn={warn} />
+      {card}
+    </div>
+  ) : (
+    <div class="tl">
+      <Lanes p={p} items={items} lanes={lanes} attrs={attrs} laneInk={laneInk} dim={dim} warn={warn} hover={hover} tap={tap} />
+      {card}
+    </div>
+  );
+} // prettier-ignore
+
+interface Part {
+  p: Props;
+  items: When[];
+  lanes: { id: string; n: string }[];
+  attrs: (x: When) => Record<string, unknown>;
+  laneInk: (id: string) => string;
+  dim: (x: When) => boolean;
+  warn: (x: When) => unknown;
+}
+interface Across extends Part {
+  hover: ReturnType<typeof useHover>;
+  tap: (x: When) => void;
+}
+
+// ── across, with a lane for every road ───────────────────────────────────
+function Lanes({ p, items, lanes, attrs, laneInk, dim, warn, hover, tap }: Across) {
+  const [width, setWidth] = useState(0),
     t = today.value,
-    z = useZoom({ z: ppd, set: (x) => (zoom.value = x), min: MIN_PPD, max: MAX_PPD, axis: 'y', pad: 28 });
+    { box, inner } = useZoom({ z: 1, set: () => {}, min: 1, max: 1 }),
+    r = theRoad.value;
   useEffect(() => {
-    const el = z.box.current!,
-      read = () => setSize({ w: el.clientWidth, h: el.clientHeight }),
+    const read = () => box.current && setWidth(box.current.clientWidth),
       see = new ResizeObserver(read);
     read();
-    see.observe(el);
+    see.observe(box.current!);
     return () => see.disconnect();
   }, []);
-  box.current = z.box.current;
-  const { items, lanes } = useMemo(read, [stars.value, roadWorld.value, t]),
-    wide = size.w >= 820,
-    // on a wide screen every road has its column; on a narrow one the lines run side by side at the left
-    used = lanes.filter((l) => !l.id || items.some((x) => x.lane === l.id)),
-    nth = (id: string) => Math.max(0, used.findIndex((l) => l.id === id)),
-    AXIS = wide ? 64 : 44,
-    colW = wide ? Math.max(176, Math.floor((size.w - AXIS - 8) / used.length)) : 0,
-    rails = AXIS + used.length * RAIL + 6,
-    cardW = wide ? colW - 28 : Math.max(150, size.w - rails - 10),
-    width = wide ? AXIS + colW * used.length : size.w,
-    laneX = (i: number) => (wide ? AXIS + i * colW + 10 : AXIS + 6 + i * RAIL),
-    r = theRoad.value,
-    L = useMemo(
-      () => lay(items, t, ppd, (id) => (wide ? nth(id) : 0), cardW, { from: r?.from, to: r?.to }),
-      [items, t, ppd, wide, cardW, used.length, r?.from, r?.to],
-    ),
-    nowY = L.yOf(t),
-    head = wide ? 34 : 0;
-  // it opens at today, with a little of what lies behind
-  const placed = useRef(false);
+  const { from, to } = span(items, t, { from: r?.from, to: r?.to }),
+    all = gap(from, to),
+    days = daysIn(p.zoom, all),
+    // the last names need room after their day
+    ppd = Math.max(0.05, (width - NAME - (p.zoom > 1 ? 16 : LABEL)) / days),
+    x = (d: string) => gap(from, d) * ppd,
+    track = all * ppd + LABEL,
+    now = x(t),
+    marks = ticks(from, to, ppd),
+    // it opens at today, with a little of what lies behind
+    start = p.zoom > 1 ? Math.max(0, now - (width - NAME) * 0.08) : 0,
+    edge = start + width - NAME;
   useLayoutEffect(() => {
-    if (!size.w || placed.current) return;
-    placed.current = true;
-    z.box.current!.scrollTop = nowY - size.h * 0.2;
-    setTop(z.box.current!.scrollTop);
-  }, [size.w]);
-  useLayoutEffect(() => setTop(z.box.current!.scrollTop), [ppd]);
-  const from = Math.max(0, Math.floor(top / 300) * 300 - 600),
-    to = from + size.h + 1500,
-    seen = L.cards.filter((c) => c.y + c.h >= from && c.y <= to),
-    marks = ticks(L.from, ppd, from, Math.min(to, L.h)),
-    byStar = new Map(stars.value.map((s) => [s.id, s])),
-    // each road's line: from where it leaves the trunk to its goal, where it joins again
-    lines = used.slice(1).map((l, i) => {
-      const mine = items.filter((x) => x.lane === l.id),
-        goal = mine.find((x) => x.k === 'goal'),
-        first = mine.reduce((a, x) => (x.d < a ? x.d : a), t),
-        start = Math.max(8, L.yOf(first) - 36),
-        end = goal ? L.yOf(goal.d) : L.h - 20;
-      return { id: l.id, n: l.n, i: i + 1, x: laneX(i + 1), start, end: Math.max(end, start + 60), joins: !!goal };
-    });
-  const go = (y: number) =>
-    z.box.current!.scrollTo({ top: y - size.h * 0.2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  const tap = (x: When) => {
-    hover.close();
-    const s = byStar.get(x.id);
-    if (s) return s.k === 'exam' ? exam(x.id) : openStar(s);
-    if (x.k === 'task') {
-      const task = world.value.tasks.find((y) => y.id === x.id);
-      if (task) openTask(task);
-    } else exam(x.id);
-  };
-  const exam = (id: string) => {
-    const e = world.value.dated.find((y) => y.id === id);
-    if (e) openExam(e);
-  };
-  /** a folded crowd opens by coming closer; where that can't, as a list */
-  const unfold = (c: Card) =>
-    ppd < 48
-      ? z.zoomTo(ppd * 2.6, undefined, c.at - z.box.current!.scrollTop)
-      : openSheet(dayWord(c.items[0].d), () => (
-          <ul class="tl-crowd">
-            {c.items.map((x) => (
-              <li key={x.id}>
-                <button type="button" onClick={() => tap(x)}><b>{x.n}</b><small>{dayWord(x.d)}</small></button>
+    if (width) box.current!.scrollLeft = start;
+  }, [width, p.zoom]);
+  const rows = lanes.map((lane) => {
+    const mine = items.filter((i) => i.lane === lane.id && i.d),
+      at = mine.map((i) => {
+        const dot = x(i.d!),
+          long = i.k === 'phase' ? Math.max(8, x(i.to!) - dot) : 0,
+          w = i.k === 'phase' ? Math.max(long, LABEL) : LABEL,
+          // a name that would run past the window's edge or the axis ends at its day instead
+          flip = dot >= LABEL && ((dot <= edge && dot + LABEL - 9 > edge) || dot + LABEL - 9 > track),
+          left = flip ? dot - LABEL + (long ? 0 : 9) : long ? dot : dot - 9;
+        return { i, dot, long, left, w: flip && long ? LABEL + long : w, flip, lines: linesOf(i.n, w - 26, 7.6) };
+      }),
+      row = pack(at.map((m) => ({ a: m.left, b: m.left + m.w, first: m.i.k === 'goal' || m.i.k === 'end' })), 6, ROWS),
+      tall: number[] = [];
+    at.forEach((m, k) => row[k] >= 0 && (tall[row[k]] = Math.max(tall[row[k]] || 0, m.lines * LINE + 40)));
+    const top = tall.map((_, k) => 6 + tall.slice(0, k).reduce((a, b) => a + b, 0)),
+      under = 6 + tall.reduce((a, b) => a + b, 0),
+      over = at.filter((_, k) => row[k] < 0),
+      more = chips(over.map((m) => m.dot), MORE).map((c) => ({ x: c.x - 9, l: c.of.map((k) => over[k].i) }));
+    return { lane, h: Math.max(48, under + 6 + (more.length ? 32 : 0)), under, more, at: at.flatMap((m, k) => (row[k] < 0 ? [] : [{ ...m, y: top[row[k]] }])) };
+  }).filter((l) => l.at.length); // prettier-ignore
+  const crowd = rows.flatMap((r) => r.more.map((m) => ({ id: `more:${r.lane.id}:${m.l[0].id}`, l: m.l }))).find((m) => m.id === hover.at?.id); // prettier-ignore
+  const undated = items.filter((i) => !i.d);
+  return (
+    <>
+      <div class="tl-box" ref={box} tabIndex={0} role="group" aria-label="Your roads by date. Arrows move along the time">
+        <div ref={inner} class="tl-in" style={{ width: `${NAME + track}px` }}>
+          <div class="tl-axis" aria-hidden="true">
+            <span class="tl-name" />
+            <div class="tl-track">
+              {marks.map((m, i) => (
+                <span key={m.d} class={`tl-mon ${m.year || !i ? 'year' : ''}`} style={{ left: `${m.x}px` }}>
+                  {(m.year || !i) && <b>{m.d.slice(0, 4)}</b>}
+                  {monthWord(m.d).slice(0, 3)}
+                </span>
+              ))}
+              <span class="tl-today" style={{ left: `${now}px` }}>Today</span>
+            </div>
+          </div>
+          <div class="tl-lanes">
+            <div class="tl-grid" aria-hidden="true" style={{ left: `${NAME}px` }}>
+              {marks.map((m) => <i key={m.d} class={m.year ? 'year' : ''} style={{ left: `${m.x}px` }} />)}
+              <i class="now" style={{ left: `${now}px` }} />
+            </div>
+            {rows.map(({ lane, h, at, more, under }) => (
+              <div class="tl-lane" key={lane.id} style={{ height: `${h}px`, '--c': laneInk(lane.id) }}>
+                <b class="tl-name">{lane.n}</b>
+                <div class="tl-track">
+                  {at.map((m) => (
+                    <button key={m.i.id} {...attrs(m.i)} class={`tl-mark ${m.flip ? 'flip' : ''} ${m.i.k} ${m.i.done ? 'done' : ''} ${m.i.late ? 'late' : ''} ${dim(m.i) ? 'dim' : ''}`} style={{ left: `${m.left}px`, top: `${m.y}px`, width: `${m.w}px` }}>
+                      {m.i.k === 'phase' ? <i class="tl-bar" style={{ width: `${m.long}px` }} /> : <i class="tl-dot" aria-hidden="true">{m.i.done ? '✓' : warn(m.i) ? '!' : ''}</i>}
+                      <span>{m.i.n}</span>
+                      <small>{dayWord(m.i.d!)}</small>
+                    </button>
+                  ))}
+                  {more.map((m) => {
+                    const id = `more:${lane.id}:${m.l[0].id}`;
+                    return (
+                      <button type="button" key={id} class={`tl-more ${m.l.every(dim) ? 'dim' : ''}`} style={{ left: `${m.x}px`, top: `${under}px` }} aria-expanded={hover.at?.id === id}
+                        aria-label={`${m.l.length} more around ${dayWord(m.l[0].d!)}`} {...hover.props(id)} onClick={(e) => hover.open(id, e.currentTarget)}>
+                        +{m.l.length}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      {crowd && <ListCard l={crowd.l.map((i) => ({ id: i.id, n: i.n, when: dayWord(i.d!) }))} r={hover.at!.r} keep={hover.keep} leave={hover.leave} pick={(id) => tap(crowd.l.find((i) => i.id === id)!)} />}
+      {undated.length > 0 && (
+        <div class="tl-undated">
+          <h3>Not dated yet</h3>
+          <ul>
+            {undated.map((i) => (
+              <li key={i.id} style={{ '--c': laneInk(i.lane) }}>
+                <button {...attrs(i)} class={dim(i) ? 'dim' : ''}>{i.n}</button>
               </li>
             ))}
           </ul>
-        ));
-  const sub = (x: When) => {
-    const s = byStar.get(x.id);
-    if (x.k === 'task') return x.done ? 'Done' : 'Planned task';
-    if (x.k === 'event') return 'Event';
-    return s ? [KIND[s.k].replace(/^An? /, ''), s.part > 0 && s.is !== 'done' ? `${Math.round(s.part * 100)}%` : ''].filter(Boolean).join(' · ') : '';
-  };
-  const tickWord = (d: string, k: string) =>
-    k === 'year' ? d.slice(0, 4) : k === 'month' ? monthWord(d).split(' ')[0].slice(0, 3) : String(toDate(d).getDate());
-  const away = !size.w ? 0 : nowY < top + head ? -1 : nowY > top + size.h ? 1 : 0,
-    shown = hover.at && byStar.get(hover.at.id);
-  const merge = (x: number, y: number, down: boolean) => {
-    const a = laneX(0);
-    return down ? `M${a} ${y}C${a} ${y + 18} ${x} ${y + 10} ${x} ${y + 30}` : `M${x} ${y}C${x} ${y + 20} ${a} ${y + 12} ${a} ${y + 30}`;
-  };
+        </div>
+      )}
+    </>
+  );
+} // prettier-ignore
+
+// ── down, month by month ─────────────────────────────────────────────────
+function List({ p, items, lanes, attrs, laneInk, dim, warn }: Part) {
+  const [early, setEarly] = useState(false),
+    t = today.value,
+    until = p.zoom > 1 ? addDays(t, daysIn(p.zoom, 0)) : '9',
+    past = (i: When) => (i.to || i.d!) < t && !(i.late && !i.done),
+    dated = items.filter((i) => i.d),
+    behind = dated.filter(past),
+    beyond = dated.filter((i) => i.d! > until),
+    { months } = byMonth(dated.filter((i) => (early || !past(i)) && i.d! <= until)),
+    undated = items.filter((i) => !i.d),
+    name = (id: string) => lanes.find((l) => l.id === id)?.n || '',
+    mark = months.flatMap((m) => m.items).find((i) => i.d! >= t);
+  const Row = ({ i }: { i: When }) => (
+    <li style={{ '--c': laneInk(i.lane) }}>
+      <button {...attrs(i)} class={`tl-row ${i.k} ${i.done ? 'done' : ''} ${i.late ? 'late' : ''} ${dim(i) ? 'dim' : ''}`}>
+        <i class="tl-dot" aria-hidden="true">{i.done ? '✓' : warn(i) ? '!' : ''}</i>
+        <span>
+          <b>{i.n}</b>
+          <small>{[i.d ? dayWord(i.d) + (i.to ? ` to ${dayWord(i.to)}` : '') : '', name(i.lane)].filter(Boolean).join(' · ')}</small>
+        </span>
+      </button>
+    </li>
+  ); // prettier-ignore
+  const Today = () => <li class="tl-here">Today, {dayWord(t)}</li>;
   return (
-    <div class={`tl page ${wide ? 'wide' : ''}`}>
-      <div class="tl-top">
-        <div class="tl-zoom" role="group" aria-label="Zoom the timeline">
-          <button type="button" aria-label="Zoom out" disabled={ppd <= MIN_PPD} onClick={() => z.zoomTo(clampPpd(ppd / 2.2))}>−</button>
-          <output aria-live="polite">{levelOf(ppd)}</output>
-          <button type="button" aria-label="Zoom in" disabled={ppd >= MAX_PPD} onClick={() => z.zoomTo(clampPpd(ppd * 2.2))}>+</button>
-        </div>
-        <button type="button" class="chip" onClick={() => go(nowY)}>{away < 0 ? '↑ ' : away > 0 ? '↓ ' : ''}Today</button>
-        {r && <small class="soft">Graduation {monthWord(r.end)}</small>}
-      </div>
-      <div class="tl-box" ref={z.box} tabIndex={0} role="group" aria-label="Your roads by date. Plus and minus zoom" onScroll={(e) => (setTop(e.currentTarget.scrollTop), hover.at && hover.close())}>
-        {wide && (
-          <div class="tl-heads" style={{ width: `${width}px` }}>
-            {used.map((l, i) => (
-              <b key={l.id} style={{ left: `${laneX(i) - 4}px`, width: `${colW - 8}px`, '--c': i ? ink(i - 1) : 'var(--sun)' }} title={l.n}>{l.n}</b>
-            ))}
-          </div>
-        )}
-        <div ref={z.inner} class="tl-in" style={{ height: `${L.h}px`, width: `${width}px` }}>
-          {marks.map((m) => (
-            <div key={m.d} class={`tl-tick ${m.k}`} style={{ transform: `translateY(${m.y}px)` }}>
-              <span style={{ width: `${AXIS - 8}px` }}>{tickWord(m.d, m.k)}</span>
-            </div>
-          ))}
-          <i class="tl-trunk" style={{ left: `${laneX(0) - 2}px`, height: `${L.h}px` }} />
-          {lines.map((l) => {
-            const a = l.start + 30,
-              walked = Math.max(a, Math.min(l.end, nowY));
-            return (
-              <div key={l.id} style={{ '--c': ink(l.i - 1) }} title={l.n}>
-                <i class="tl-line walked" style={{ left: `${l.x - 2}px`, top: `${a}px`, height: `${Math.max(0, walked - a)}px` }} />
-                <i class="tl-line" style={{ left: `${l.x - 2}px`, top: `${walked}px`, height: `${Math.max(0, l.end - walked)}px` }} />
-                <svg class="tl-fork" aria-hidden="true">
-                  <path d={merge(l.x, l.start, true)} />
-                  {l.joins && <path d={merge(l.x, l.end, false)} />}
-                </svg>
-              </div>
-            );
-          })}
-          <div class="tl-now" style={{ transform: `translateY(${nowY}px)` }}><span>Today</span></div>
-          {seen.map((c) => {
-            const x = c.items[0],
-              i = nth(x.lane),
-              left = wide ? laneX(c.col) + 14 : rails,
-              s = byStar.get(x.id),
-              g = s && s.k !== 'goal' ? goalOf(s, stars.value) : undefined;
-            return (
-              <div key={c.id} style={{ '--c': i ? ink(i - 1) : 'var(--sun)' }}>
-                <i class={`tl-bead ${x.k} ${x.done ? 'done' : ''}`} style={{ left: `${laneX(i) - 5}px`, top: `${c.at - 5}px` }} />
-                <svg class="tl-tie" aria-hidden="true"><path d={`M${laneX(i) + 5} ${c.at}C${left - 6} ${c.at} ${laneX(i) + 10} ${c.y + 16} ${left} ${c.y + 16}`} /></svg>
-                <div class={`tl-card ${x.k} ${x.done ? 'done' : ''} ${x.late ? 'late' : ''}`} style={{ left: `${left}px`, top: `${c.y}px`, width: `${cardW}px`, height: `${c.h}px` }}>
-                  <button type="button" class="tl-main" data-id={x.id} data-card={s ? '' : undefined} onClick={() => tap(x)} {...(s ? hover.props(x.id) : {})}
-                    aria-label={`${x.n}. ${sub(x)}, ${dayWord(x.d)}${x.late ? ', late' : ''}${g ? `. Leads to ${g.n}` : ''}`}>
-                    <b>{x.k === 'goal' ? '★ ' : ''}{x.n}</b>
-                    <small>{dayWord(x.d)} · {sub(x)}</small>
-                  </button>
-                  {c.items.length > 1 && (
-                    <button type="button" class="tl-more" aria-label={`${c.items.length - 1} more around ${dayWord(x.d)}: come closer`} onClick={() => unfold(c)}>+{c.items.length - 1} more</button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      {shown && hover.at && <HoverCard s={shown as Star} all={stars.value} r={hover.at.r} keep={hover.keep} leave={hover.leave} close={hover.close} />}
-      {!items.length && <p class="none">Nothing has a date yet. A goal with its first step draws the first line.</p>}
+    <div class="tl-list">
+      {behind.length > 0 && (
+        <button type="button" class="mini-btn" aria-expanded={early} onClick={() => setEarly(!early)}>
+          {early ? 'Hide what is behind' : `${behind.length} earlier`}
+        </button>
+      )}
+      {!mark && <ul><Today /></ul>}
+      {months.map((m) => (
+        <section key={m.m}>
+          <h3>{monthWord(`${m.m}-01`)}</h3>
+          <ul>
+            {m.items.flatMap((i) => [...(i === mark ? [<Today key="today" />] : []), <Row key={i.id} i={i} />])}
+          </ul>
+        </section>
+      ))}
+      {beyond.length > 0 && (
+        <button type="button" class="mini-btn" onClick={p.whole}>{`${beyond.length} later: show the whole course`}</button>
+      )}
+      {undated.length > 0 && (
+        <section>
+          <h3>Not dated yet</h3>
+          <ul>{undated.map((i) => <Row key={i.id} i={i} />)}</ul>
+        </section>
+      )}
     </div>
   );
 } // prettier-ignore
