@@ -22,7 +22,7 @@ import { Stage } from './stage';
 import { openMove } from './move';
 import { openPlanText } from './plan-text';
 import { openDay } from './weekday';
-import { Btn, buzz, Chips, closeSheet, glide, Icon, openSheet, say, subName, tint } from './kit';
+import { Btn, buzz, Chips, closeSheet, Icon, openSheet, say, subName, tint } from './kit';
 import { breakNow, breakPicks } from '../model/breaks';
 import { breakLen, lastSitting } from '../model/planner';
 import { more } from '../data/more';
@@ -30,9 +30,11 @@ import { parts } from '../data/parts';
 import { clock as running } from '../data/session';
 import { openPart } from './book';
 
+// A tick or a move is drawn at once, and the mark fills with its own short motion. A crossfade of the whole page (a view
+// transition) took a picture of every pane first, and held a cheap phone for a third of a second.
 const act = (f: () => void) => {
   buzz();
-  glide(f);
+  f();
 };
 
 /** Finished without the clock: the same one question, so that the topic comes back on the right day. */
@@ -324,6 +326,17 @@ const useClosed = () => {
     d = p.days[0];
   return !!dayClose(world.value, p.today, minute.value, d.rows, !!d.off) && !running.value && !turn.value;
 };
+/** Lights the row of the hour under the wheel's needle while the wheel is away from now. */
+function light() {
+  // (the row goes by the same minute as the wheel's middle)
+  const m = preview.value === null ? null : (sample.value?.now ?? minute.value) + turn.value,
+    x = m === null ? null : blocks().find((b) => b.r.type !== 'busy' && b.a <= m && m < b.b),
+    key = x?.r.key.split('@')[0];
+  // tomorrow's rows only stand here on a laptop
+  document.querySelectorAll<HTMLElement>('.day-panel [data-row]').forEach((li) => {
+    li.classList.toggle('lit', !!x && x.day === ('next' in li.dataset ? 1 : 0) && li.dataset.row === key);
+  });
+}
 /** The day as a list, beside the wheel on a laptop and under it on a phone. */
 export function DayPanel() {
   const p = plan.value,
@@ -333,20 +346,9 @@ export function DayPanel() {
     list = useRef<HTMLDivElement>(null),
     closed = useClosed();
   // the row of the hour under the wheel's needle lights up while the wheel is held. A class, not a redraw: it changes often.
-  useEffect(
-    () =>
-      effect(() => {
-        // (the sky is painted in steps of ten minutes; the row goes by the same minute as the wheel's middle)
-        const m = preview.value === null ? null : (sample.value?.now ?? minute.value) + turn.value,
-          x = m === null ? null : blocks().find((b) => b.r.type !== 'busy' && b.a <= m && m < b.b),
-          key = x?.r.key.split('@')[0];
-        // tomorrow's rows only stand here on a laptop
-        document.querySelectorAll<HTMLElement>('.day-panel [data-row]').forEach((li) => {
-          li.classList.toggle('lit', !!x && x.day === ('next' in li.dataset ? 1 : 0) && li.dataset.row === key);
-        });
-      }),
-    [],
-  );
+  useEffect(() => effect(light), []);
+  // the wheel may stay turned while the list is drawn again, which takes the class off: put it back
+  useEffect(light);
   // what is over is above: the list begins with what is now
   useEffect(() => {
     const el = list.current,

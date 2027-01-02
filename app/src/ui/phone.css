@@ -491,8 +491,6 @@ body.has-dock .app.ph ~ [role='status'] .toast {
 }
 :root[data-look='living'] .app.ph ~ .thumb {
   background: var(--veil);
-  -webkit-backdrop-filter: var(--frost);
-  backdrop-filter: var(--frost);
 }
 @media (forced-colors: active) {
   .app.ph ~ .thumb {

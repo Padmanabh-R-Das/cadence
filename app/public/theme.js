@@ -9,6 +9,9 @@
   if (matchMedia('(prefers-reduced-transparency: reduce)').matches) root.dataset.solid = '';
   root.dataset.look = k === 'plain' ? 'plain' : 'living';
   if (k === 'plain') return;
+  // a phone or computer with little to spare gets the same glass without blur (styles.css, data-lite)
+  var n = window.navigator || {};
+  if (n.hardwareConcurrency <= 4 || n.deviceMemory <= 4) root.dataset.lite = '';
   // The sky of this hour behind the opening picture, the same as the app draws it: a copy of skyAt and skyCss in src/model/sky.ts.
   var S = dark
     ? '0 05070f 0c1127 151b3a 1d2450,5 080b1a 141a3e 3a2f5c 7a4a5e,7 0a1024 1a2553 3f3d72 96664f,11 0b1430 1a2f63 2b4a86 4a628f,15 0a122b 1b2a5b 33427a 7a5d63,18 080c1d 1a1f4a 4a2f5f a45a4a,20 060914 121735 2a2450 54325a,24 05070f 0c1127 151b3a 1d2450'

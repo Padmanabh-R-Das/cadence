@@ -1,7 +1,7 @@
 // The top of Today: the great wheel, what stands at its top, and the clock it turns into.
 import { Inline } from './inline';
 import { DESK, panelWidth, room, view } from './size';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { minute, plan } from '../data/plan';
 import { clock, dayName, long, near } from '../model/dates';
 import { Btn, buzz, Icon, subName } from './kit';
@@ -13,7 +13,8 @@ import { offerTour } from './tour';
 import { Hint } from './hint';
 import { Close } from './dayclose';
 import { dayClose } from '../model/close';
-import { world } from '../data/store';
+import { buckets, world } from '../data/store';
+import { arrived } from '../content/checks';
 
 const part = (m: number) =>
   m < 300 ? 'night' : m < 720 ? 'morning' : m < 1020 ? 'afternoon' : m < 1260 ? 'evening' : 'night';
@@ -101,6 +102,17 @@ export function Stage() {
     return () => clearTimeout(t);
   }, [on]);
   const c = r || last.current;
+  // the lists beside the clock are built a picture after it: together they held a cheap phone too long
+  const [rest, setRest] = useState(on);
+  useEffect(() => {
+    if (!on) return;
+    let t = 0;
+    const a = requestAnimationFrame(() => (t = window.setTimeout(() => setRest(true))));
+    return () => {
+      cancelAnimationFrame(a);
+      clearTimeout(t);
+    };
+  }, [on]);
   return (
     <div
       class={`stage ${on ? 'on' : ''} ${phone ? 'phone' : ''}`}
@@ -185,8 +197,8 @@ export function Stage() {
               <Ending r={c} />
             </div>
           )}
-          <Did r={c} />
-          <Counts r={c} />
+          {rest && <Did r={c} />}
+          {rest && <Counts r={c} />}
         </div>
       )}
     </div>
@@ -201,7 +213,8 @@ function Centre({ pad, phone, short, rings }: { pad: number; phone: boolean; sho
     run = running.value,
     here = t === 0,
     mine = !!r && r.type === 'session' && !r.done,
-    steps = r && mine ? stepsOf(r) : [],
+    // worked out again only for another block or new data, not for every step of a turning wheel
+    steps = useMemo(() => (r && mine ? stepsOf(r) : []), [r?.key, x?.d, mine, world.value, buckets.value, arrived.value]),
     n = r?.n || '',
     fit = n.length > 46 ? 's' : n.length > 26 ? 'm' : 'l',
     todo = steps.map((s, i) => ({ s, i })).filter((x) => !x.s.st),

@@ -10,7 +10,7 @@ import { today, world } from '../data/store';
 import { gap, inDays, long, near } from '../model/dates';
 import { phone } from './phone';
 import { openUrl, type Back, type How, type PracticeItem, type Prob } from '../model/parts/practice';
-import { Btn, buzz, Chips, closeSheet, Field, glide, openSheet, val } from './kit';
+import { Btn, buzz, Chips, closeSheet, Field, openSheet, val } from './kit';
 import {
   DaysLeft,
   Dots,
@@ -29,7 +29,7 @@ import {
 export const link = (x: Prob) => ({ n: x.n, url: openUrl(x) });
 const act = (f: () => void) => {
   buzz();
-  glide(f);
+  f();
 };
 const place = (x: PracticeItem) => {
   const d = tracks.value.find((t) => t.id === x.track);

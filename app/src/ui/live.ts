@@ -59,7 +59,9 @@ export const moveStep = (r: Row, id: string, to: number) => edit(r, { do: 'move'
 export const mustOf = (t?: string) => (t && banks(world.value)(t)?.must) || [];
 export const begin = (r: Row) => {
   start(r);
-  large.value = true;
+  // the clock opens one picture later: writing the session and building the clock in one go held a cheap phone too long
+  if (typeof requestAnimationFrame !== 'function') large.value = true;
+  else requestAnimationFrame(() => setTimeout(() => (large.value = !!clock.value)));
 };
 /** The one question at the end. With what was shown, it decides when this comes back, and the student is told. */
 export function close(r: Row, w: Word, minutes?: number) {

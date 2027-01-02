@@ -438,3 +438,24 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `.wk-cols > section` in `app/src/ui/week.css`, the guard in `app/src/styles.css`, and `.sj-two > :first-child` in `app/src/ui/subjects.css`.
 - **Why `minmax(0, 1fr)`:** a grid track left as `auto` is never narrower than its longest unbreakable word. `minmax(0, …)` and `overflow-wrap: anywhere` together let it stay the size it was given.
 - **Try it:** add a task called "a/b/c/d/e/f/g/h/i/j/k" and watch a day in Week, then remove `overflow-wrap` in the developer tools.
+
+## 60. The sky goes by where the wheel stands
+
+- **What changed:** letting go of the turned wheel sent the sky back to the present while the wheel stayed on the later hour. Now the sky, the sun or moon and the lit row follow the wheel's position, and return when it does.
+- **Where:** `shownMinute` in `app/src/model/sky.ts` (tested in `tests/preview.test.ts`), `preview` in `app/src/ui/wheel.tsx`.
+- **Why:** "is a finger down?" was the wrong question. State that two parts show should come from one source, here the wheel's angle.
+- **Try it:** with "reduce motion" on, `shownMinute` returns `undefined` while the wheel is held. How is that different from `null`?
+
+## 61. Moving things without painting them
+
+- **What changed:** the sun and moon are moved with `transform` on every frame of the wheel, the sky's colour is two layers faded with `opacity`, and the stars are made once.
+- **Where:** `app/src/ui/sky.tsx`, `orbs` in `app/src/model/sky.ts`, `.skyl` in `styles.css`.
+- **Why:** the compositor can slide and fade a layer it already has. Changing `left`, `top` or a gradient makes the browser lay out or paint again. The stops of the sky stand on whole hours, so fading one hour's sky over the other gives the exact colour in between.
+- **Try it:** in the developer tools, Rendering → "Paint flashing", turn the wheel, and see what flashes.
+
+## 62. Finding what is slow before changing it
+
+- **What changed:** most of the jitter was not the animation. Question lists were compared again on every change of the plan; large cards blurred a sky that was already smooth; view transitions photographed the whole page.
+- **Where:** `bankSubjects` in `app/src/content/checks.ts`, the glass rules in `styles.css` (`data-lite` for weak devices), `slideTo` in `ui/size.ts`, numbers in `PERF.md`.
+- **Why:** a frame has 16.7 ms. A function that takes 100 ms on a laptop takes most of a second on a cheap phone, however smooth the CSS is.
+- **Try it:** record Start in the Performance panel with the CPU slowed 6×. Which is the longest task, and what is at the bottom of it?

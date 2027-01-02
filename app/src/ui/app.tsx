@@ -10,7 +10,7 @@ import { opened, openPart } from './book';
 import { AddLine, openAdd } from './forms';
 import { bringAll, later } from './later';
 import { LookSwitch } from './look';
-import { Btn, closeSheet, glide, Icon, Logo, openSheet, Sheets, sheets, smooth, Toast } from './kit';
+import { Btn, closeSheet, Icon, Logo, openSheet, Sheets, sheets, smooth, Toast } from './kit';
 import { openMenu } from './menu';
 import { large, running } from './live';
 import { Mini } from './mini';
@@ -90,7 +90,12 @@ addEventListener('hashchange', () => {
     about.value = location.hash === '#about';
     scrollTo(0, 0);
   };
-  if (!phone.value) return glide(go);
+  if (!phone.value) {
+    go();
+    // the new page fades in. Only it is faded: a view transition takes a picture of the whole page, column and sky too
+    requestAnimationFrame(() => document.querySelector('main')?.animate?.({ opacity: [0, 1] }, { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' }));
+    return;
+  }
   left[tab.value] = scrollY;
   go();
   const y = (!opened.value && !(tab.value === 'today' && large.value && running.value) && left[tab.value]) || 0; // the clock is shown from its head

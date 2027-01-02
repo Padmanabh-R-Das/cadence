@@ -11,6 +11,7 @@ import type { Row } from '../model/planner';
 import { at, block, calm, softOf } from './round';
 import { ticking } from './sound';
 import { sideways } from './sideways';
+import { shownMinute, type Box } from '../model/sky';
 import { phone } from './phone';
 import { view } from './size';
 
@@ -116,15 +117,17 @@ const hourName = (h: number) => {
   return x === 0 ? '12 am' : x === 12 ? '12 pm' : String(x % 12);
 };
 
-/** The minute, counted as `top` is, whose sky and row are shown while a hand holds the wheel. null: they show now.
- *  With motion turned off nothing follows the hand: the change comes once, when it lets go, and lasts while the wheel is away. */
+/** The minute, counted as `top` is, whose sky and row are shown while the wheel is away from now. null: they show now.
+ *  The rule is `shownMinute` in model/sky.ts. */
 export const preview = signal<number | null>(null);
 let held = false;
-/** Ten minutes at a time: the sky looks the same in between, and is painted far less often. */
-const shownAt = (m: number) => Math.round(m / 10) * 10;
+function show() {
+  const p = shownMinute(now(), have, want, held, calm());
+  if (p !== undefined) preview.value = p;
+}
 function hold(on: boolean) {
   held = on;
-  if (!on) preview.value = calm() && want ? shownAt(now() + want) : null;
+  if (!on) show();
 }
 
 // ── the turning itself lives outside of Preact: 60 pictures a second need no re-drawing, only one number
@@ -134,6 +137,13 @@ let want = 0,
   back = 0;
 const faces = new Set<(m: number) => void>();
 const now = () => sample.value?.now ?? minute.value;
+/** The minute under the needle, exactly. */
+export const wheelMinute = () => now() + have;
+/** Called on every picture of the wheel's turning, with that minute: what moves with the wheel draws itself from here. */
+export function eachFrame(f: (m: number) => void) {
+  faces.add(f);
+  return () => void faces.delete(f);
+}
 function run() {
   raf = 0;
   const d = want - have;
@@ -146,8 +156,7 @@ function run() {
   }
   const t = Math.abs(have) < 0.5 && !want ? 0 : Math.round(have);
   if (t !== turn.value) turn.value = t;
-  if (held && !calm()) preview.value = shownAt(m);
-  else if (!held && !want) preview.value = null;
+  show();
   faces.forEach((f) => f(m));
   if (have !== want) raf = requestAnimationFrame(run);
 }
@@ -278,19 +287,24 @@ export function Wheel({ size, band }: { size: number; band: number }) {
     }
     return out;
   }, [middle, size, band, per, step2, close]);
-  /** On a phone a number that would stand under the words of the middle steps aside. Its tick stays. */
-  const clearWords = (m: number) => {
-    const el = box.current;
-    if (!el || per === 4) return;
+  // Where the words of the middle and the numbers are. They are read once after the words change, not on every picture of
+  // a turn: measuring in the middle of one makes the browser lay the page out again.
+  const read = useRef<{ words: { left: number; right: number; top: number; bottom: number }[]; cx: number; cy: number; nums: SVGTextElement[] } | null>(null);
+  const measure = (el: HTMLElement) => {
     const words = [...(el.closest('.stage')?.querySelectorAll('.centre .when, .centre h2 button, .centre h2:not(:has(button)), .centre .cd-face') || [])].map((w) => {
         const r = document.createRange();
         r.selectNodeContents(w);
         return r.getBoundingClientRect();
       }),
-      at = el.getBoundingClientRect(),
-      cx = at.left + at.width / 2,
-      cy = at.top + at.height / 2;
-    el.querySelectorAll<SVGTextElement>('text[data-m]').forEach((t) => {
+      at = el.getBoundingClientRect();
+    return { words, cx: at.left + at.width / 2, cy: at.top + at.height / 2, nums: [...el.querySelectorAll<SVGTextElement>('text[data-m]')] };
+  };
+  /** On a phone a number that would stand under the words of the middle steps aside. Its tick stays. */
+  const clearWords = (m: number) => {
+    const el = box.current;
+    if (!el || per === 4) return;
+    const { words, cx, cy, nums } = (read.current ||= measure(el));
+    nums.forEach((t) => {
       const d = t.dataset,
         a = ((Number(d.m) - m) / per) * (Math.PI / 180),
         x = cx + Number(d.r) * Math.sin(a),
@@ -300,7 +314,8 @@ export function Wheel({ size, band }: { size: number; band: number }) {
         hw = k * Number(d.w) + s * Number(d.h),
         hh = s * Number(d.w) + k * Number(d.h),
         under = words.some((w) => x + hw > w.left - 3 && x - hw < w.right + 3 && y + hh > w.top - 2 && y - hh < w.bottom + 2);
-      t.style.opacity = under ? '0' : '';
+      const o = under ? '0' : '';
+      if (t.style.opacity !== o) t.style.opacity = o;
     });
   };
   useEffect(() => {
@@ -317,7 +332,10 @@ export function Wheel({ size, band }: { size: number; band: number }) {
   }, [size, per]);
   // the words change after the wheel has moved, and arrive with a short motion of their own
   useEffect(() => {
-    const again = () => clearWords(now() + have),
+    const again = () => {
+        read.current = null;
+        clearWords(now() + have);
+      },
       a = requestAnimationFrame(again),
       b = setTimeout(again, 450);
     return () => {
@@ -494,6 +512,8 @@ export function Wheel({ size, band }: { size: number; band: number }) {
   );
 }
 
+/** Where the names of the next blocks stand, in the stage's own coordinates: the sun and moon fade under them. */
+export const labels = signal<Box[]>([]);
 /** The next blocks, written outside the rim where they stand. */
 export function Labels({
   size,
@@ -517,6 +537,11 @@ export function Labels({
   const near2 = blocks()
     .filter((x) => x.r.type !== 'busy' && x !== cur && !(cur && x.r.key === cur.r.key && x.a === cur.a) && x.a >= m - 5)
     .slice(0, 5);
+  const stood: Box[] = [];
+  useEffect(() => {
+    if (JSON.stringify(stood) !== JSON.stringify(labels.peek())) labels.value = stood;
+  });
+  useEffect(() => () => void (labels.value = []), []);
   return (
     <>
       {near2.map((x, i) => {
@@ -528,13 +553,16 @@ export function Labels({
         // two names never lie over each other: the next one needs a name's width to the side, or the slope below it
         if (X + 130 > wide || (X - lastX < 190 && deg < 34) || X - lastX < 62) return null;
         lastX = X;
+        const W = Math.min(deg < 34 ? 186 : 210, wide - X - 14);
+        // as tall as its two or three lines; the words begin 7 px in
+        stood.push({ x: X, y: Y - 60, w: W, h: 60 });
         return (
           <button
             type="button"
             onClick={() => onOpen(x.r, x.d)}
             key={x.d + x.r.key + i}
             class="tag"
-            style={{ left: `${X}px`, top: `${Y}px`, width: `${Math.min(deg < 34 ? 186 : 210, wide - X - 14)}px` }}
+            style={{ left: `${X}px`, top: `${Y}px`, width: `${W}px` }}
           >
             <b>{clock(x.r.a)}</b>
             <span>{x.r.sp && !x.r.done ? `${x.r.b - x.r.a} min left, ${x.r.sp} done` : `${x.r.b - x.r.a} min`}</span>

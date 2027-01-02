@@ -11,7 +11,7 @@ import { weekLine, type How, type TrackView } from '../model/parts/practice';
 import { pageView } from '../model/parts/tune';
 import { CodeCheck } from './codecheck';
 import { Contests } from './contests';
-import { Btn, buzz, glide } from './kit';
+import { Btn, buzz } from './kit';
 import { Out, returns, Sec } from './practice-bits';
 import { Notebook, Weak } from './practice-notebook';
 import { ComesBack, link, Off, Today } from './practice-today';
@@ -261,7 +261,7 @@ function Next() {
               onClick={() => {
                 buzz();
                 wentTo.value = '';
-                glide(() => mark(x, h));
+                mark(x, h);
               }}
             >
               {n}

@@ -69,10 +69,60 @@ export function orbAt(hour: number, w: number, top: number) {
 }
 /** The arc laid between lo and hi, stepping over a gap around `needle`: the sun is never behind the red needle. */
 export function orbX(hour: number, lo: number, hi: number, needle: number | null, gap: number) {
-  const t = orbAt(hour, 1, 0).x / 0.84 - 0.08 / 0.84;
+  return arcX(orbAt(hour, 1, 0).x / 0.84 - 0.08 / 0.84, lo, hi, needle, gap);
+}
+/** The same for a share t (0 to 1) of the way along the arc. */
+export function arcX(t: number, lo: number, hi: number, needle: number | null, gap: number) {
   if (needle === null) return lo + (hi - lo) * t;
   const x = lo + (hi - lo - 2 * gap) * t;
   return x > needle - gap ? x + 2 * gap : x;
+}
+const unit = (x: number) => Math.max(0, Math.min(1, x));
+/** Half an hour around 5:30 and 19:00, in which the sun and the moon change places by fading. */
+const DUSK = 0.5;
+/**
+ * The sun and the moon at any hour, each on its own arc: `t` is how far along it (0 to 1) and `a` how strongly it shows.
+ * Around 5:30 and 19:00 one fades out where it set while the other fades in where it rises, so neither ever jumps across
+ * the sky in sight.
+ */
+export function orbs(hour: number) {
+  const h = day(hour),
+    sun = unit(0.5 + (h - 5.5) / DUSK) * unit(0.5 + (19 - h) / DUSK),
+    // hours since the moon rose; the hour or so before its rise counts backwards
+    since = day(h - 19) > 17 ? day(h - 19) - 24 : day(h - 19);
+  return { sun: { t: unit((h - 5.5) / 13.5), a: sun }, moon: { t: unit(since / 10.5), a: 1 - sun } };
+}
+/** The sun steps over the needle (`arcX`). It is faded out while it does, so the step is never seen. */
+export function pastNeedle(t: number, lo: number, hi: number, needle: number | null, gap: number) {
+  if (needle === null || hi - lo <= 2 * gap) return 1;
+  return unit(Math.abs(t - (needle - gap - lo) / (hi - lo - 2 * gap)) / 0.015);
+}
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+/** How strongly a sun or moon of radius r at (x, y) shows beside words: faint where it would lie on them. */
+export function clearOf(x: number, y: number, r: number, words: Box[]) {
+  let a = 1;
+  for (const b of words) {
+    const d = Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h)) - r;
+    a = Math.min(a, 0.12 + 0.88 * unit(d / 28));
+  }
+  return a;
+}
+/**
+ * The minute whose sky and row are shown for a wheel turned `have` minutes away from now and on its way to `want`. It goes
+ * by where the wheel stands, not by whether a hand holds it: away from now it is the hour under the needle, during a turn,
+ * after letting go and on the way back. null: the present. With motion turned off (`still`) nothing follows a hand that
+ * holds the wheel (undefined: leave it as it is), and the change comes once, on letting go.
+ */
+export function shownMinute(now: number, have: number, want: number, held: boolean, still: boolean): number | null | undefined {
+  if (still && held) return undefined;
+  const off = still ? want : have;
+  // ten minutes at a time: the day's row need not be told more often
+  return !want && Math.abs(off) < 0.5 ? null : Math.round((now + off) / 10) * 10;
 }
 /** A number from 0 to 1 that is always the same for n, and in no order: stars placed by a step stood in dotted lines. */
 const rnd = (n: number) => {

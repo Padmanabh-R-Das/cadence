@@ -16,41 +16,37 @@ const kept = () => {
   }
 };
 export const folded = signal(kept());
-/**
- * The width the column takes up, as it slides. The page's left edge slides with CSS (0.3 s, the curve below), so the wheel,
- * which is drawn from this width, has to grow with it frame by frame; taken at once, the wheel jumped before the page moved.
- */
+/** The width the column takes up. */
 export const sideW = signal(folded.value ? FOLDED : FULL);
-const SLIDE = 300;
-/** cubic-bezier(.3, .7, .2, 1), the curve of the slide in styles.css: how far along it is at a share t of the time. */
-export function along(t: number) {
-  if (t <= 0) return 0;
-  if (t >= 1) return 1;
-  const [x1, y1, x2, y2] = [0.3, 0.7, 0.2, 1],
-    b = (a: number, c: number, u: number) => 3 * a * u * (1 - u) ** 2 + 3 * c * u * u * (1 - u) + u ** 3;
-  let lo = 0,
-    hi = 1,
-    u = t;
-  for (let i = 0; i < 24; i++) {
-    u = (lo + hi) / 2;
-    if (b(x1, x2, u) < t) lo = u;
-    else hi = u;
-  }
-  return b(y1, y2, u);
-}
-let slide = 0;
+const SLIDE = 300,
+  /** the curve of the column's own slide in styles.css */
+  CURVE = 'cubic-bezier(.3, .7, .2, 1)';
+/**
+ * The page is laid out at its new width at once, and what moved is then slid and scaled from where it stood, on the
+ * column's own curve. Laying out the page and drawing the wheel anew on every picture of the slide was far too much.
+ */
 function slideTo(to: number) {
-  if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(slide);
-  const from = sideW.value,
-    t0 = performance.now(),
-    still = typeof requestAnimationFrame !== 'function' || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  if (still || from === to) return void (sideW.value = to);
-  const step = (t: number) => {
-    const k = Math.min(1, (t - t0) / SLIDE);
-    sideW.value = Math.round(from + (to - from) * along(k));
-    if (k < 1) slide = requestAnimationFrame(step);
-  };
-  slide = requestAnimationFrame(step);
+  const moving = () => document.querySelector<HTMLElement>('.stage:not(.on) .wheel') || document.querySelector<HTMLElement>('main'),
+    still = typeof document === 'undefined' || !document.querySelector || matchMedia('(prefers-reduced-motion: reduce)').matches,
+    a = still ? null : moving()?.getBoundingClientRect();
+  sideW.value = to;
+  if (!a) return;
+  requestAnimationFrame(() => {
+    const el = moving(),
+      b = el?.getBoundingClientRect();
+    if (!el || !b) return;
+    const dx = a.left + a.width / 2 - (b.left + b.width / 2),
+      go = (x: HTMLElement | null, from: Keyframe) =>
+        x?.animate?.([from, { transform: 'none', transformOrigin: from.transformOrigin }], { duration: SLIDE, easing: CURVE });
+    if (!el.classList.contains('wheel')) return void go(el, { transform: `translateX(${dx}px)` });
+    const deep = el.closest<HTMLElement>('.deep')!,
+      d = deep.getBoundingClientRect();
+    go(deep, {
+      transform: `translateX(${dx}px) scale(${a.width / b.width})`,
+      transformOrigin: `${b.left + b.width / 2 - d.left}px ${b.top - d.top}px`,
+    });
+    for (const x of document.querySelectorAll<HTMLElement>('.stage .mids, .stage .needle')) go(x, { transform: `translateX(${dx}px)` });
+  });
 }
 export function fold(on: boolean) {
   folded.value = on;
