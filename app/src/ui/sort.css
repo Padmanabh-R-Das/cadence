@@ -1,11 +1,9 @@
-/* Tasks and the road: the sorting card above the star map, and a step's tasks. Amber stays the only accent. */
-.sort-card { margin: 12px 20px; padding: 12px 16px; border-radius: 12px; background: var(--raise); display: grid; gap: 4px; }
-.sort-card > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.sort-card h3 { font-size: var(--t5); }
-.sort-card > .mini-btn { justify-self: start; margin: 0 0 0 -8px; }
+/* Tasks and the road: the few to check, and a step's tasks. Amber stays the only accent. */
 .sort-list > li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .sort-list > li:first-child { border-top: 0; }
-.sort-list .to { font-size: var(--t3); }
+.sort-list .to { font-size: var(--t3); color: var(--soft); }
+.sort-sheet > .mini-btn { justify-self: start; }
+.sort-list b { overflow-wrap: anywhere; }
 .sort-list .row { flex-wrap: wrap; gap: 8px; margin-top: 6px; align-items: center; }
 .fin-box { display: flex; gap: 10px; align-items: center; min-height: 40px; font-size: var(--t3); cursor: pointer; }
 .fin-box input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--sun); }
@@ -23,11 +21,8 @@
 .linked .ok { color: var(--ok); font-weight: 600; font-size: var(--t3); }
 .clash-say { display: grid; gap: 6px; margin: 6px 0; font-size: var(--t3); }
 .clash-say .row { flex-wrap: wrap; gap: 8px; margin: 0; }
-.tr-n.clash .body { stroke: var(--late); stroke-width: 2.5; }
 .rl li.clash i { border: 4px solid var(--late); }
-.app.ph .sort-card { margin: 0 0 4px; padding: 12px; }
 /* checks on the roads: where one will not get there, what would, and from where that is known */
-.tr-n.n-branch.clash .body { stroke: var(--late); stroke-width: 2.5; }
 .rl.clash > header b::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; border: 3px solid var(--late); }
 .rl > header small.late, .sm-say .pace.late { color: var(--late); }
 .check-list p { margin: 0; font-size: var(--t3); }

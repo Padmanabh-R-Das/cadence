@@ -1,6 +1,6 @@
-// The star map. On a laptop it is a tree: you in the middle, your goals around you, and on the outer ring every step with its name.
-// Lines through the middle and along the ring say what has to come first. A phone gets its own drawing: rails that run from today to
-// each goal, station by station, under a small picture of the whole. Roads that are not taken yet stand there as seeds.
+// The star map of the Roadmap: every goal, milestone and step is a station on a metro map, and a line says what has to
+// come first. The drawing is roadmap-metro.tsx; here are its filters, what is said about a station and what can be done
+// from the map. Roads that are not taken yet stand there as seeds.
 import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -14,29 +14,25 @@ import { addDays, gap, isDate } from '../model/dates';
 import { aimDay, aimPlan, AIMS, takeAim } from '../model/parts/aims';
 import { grow, plant, type Grown } from '../model/parts/grow';
 import { act } from '../model/parts/shared';
-import { ahead, behind, tree, type Branch, type Dot, type Star } from '../model/parts/stars';
+import { ahead, behind, type Branch, type Star } from '../model/parts/stars';
+import type { Road, Side } from '../model/parts/metro';
+import { loadCatalog } from '../content/catalog';
 import { stepKey, plainName } from '../model/parts/explain';
 import { areaName, areasFor, DOMAINS, domainOf, layers, sectors, type Layer } from '../model/parts/domains';
 import { openExam } from './forms';
 import { Btn, closeSheet, Field, openSheet, say, sheets, val } from './kit';
 import { openAI } from './menu/ai';
-import { Linked, lateStars, SortCard } from './roadmap-sort';
-import { CheckCard, GoalChecks, MilePace } from './roadmap-checks';
+import { Linked, lateStars, SortButton } from './roadmap-sort';
+import { ChecksButton, GoalChecks, MilePace, StepChecks } from './roadmap-checks';
+import { explainStar, KIND, LIT, openStar } from './roadmap-card';
+import { ink, Metro } from './roadmap-metro';
+import { openStep } from './roadmap-forms';
 import { chosen, isWhole, layer, only, resetAll, tap, undoFilter } from './roadmap-filter';
 import { dayWord, go, inFar } from './roadmap-bits';
 import { startAim } from './roadmap-start';
-import { inWords, NotLoaded, openExplain, SourcesToggle, useCatalog } from './roadmap-explain';
+import { inWords, NotLoaded, SourcesToggle, useCatalog } from './roadmap-explain';
 
-const HUES = [0, 4, 2, 1, 5, 7, 3, 6];
-const ink = (c: number) => `var(--s${HUES[c % HUES.length]})`;
 const ideas = signal(false);
-const KIND = { goal: 'A goal', mile: 'A milestone', rung: 'A step', exam: 'An exam' };
-const LIT: Record<Star['is'], string> = {
-  done: 'Reached',
-  next: 'Open to you now',
-  later: 'Waits for what comes before',
-  missed: 'Its day has passed. Choose how to go on',
-};
 const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
 /** Everything that is shown: the student's own branches, and the seeds when they are wanted or when there is nothing else. */
 const shown = (): Branch[] => {
@@ -326,11 +322,6 @@ function About({ s, all, pick, over }: { s: Star; all: Star[]; pick: (id: string
     aim = s.seed ? AIMS.find((a) => a.id === aimOf(s.g)) : null,
     // the ready road behind this star: a seed's, or the goal of one that was taken
     from = aim ? aim.id : s.k === 'goal' ? AIMS.find((a) => a.id === aimOf(s.id))?.id : undefined;
-  const explain = () => {
-    const goal = s.k === 'goal' ? '' : (all.find((x) => x.k === 'goal' && on.has(x.id)) || all.find((x) => x.k === 'goal' && x.id === s.g))?.n || '',
-      line = goal || parts.value.ladders.find((x) => x.id === s.g)?.n || (s.k === 'goal' ? s.n : '');
-    openExplain({ id: s.id, n: s.n, by: s.by, area: domainOf(s, line), goal });
-  };
   const List = ({ l, n }: { l: Star[]; n: string }) =>
     l.length ? (
       <>
@@ -360,7 +351,14 @@ function About({ s, all, pick, over }: { s: Star; all: Star[]; pick: (id: string
           {s.by && s.is !== 'done' && gap(t, s.by) > 0 ? `, ${s.k === 'goal' || s.k === 'exam' ? '' : 'due '}${inFar(gap(t, s.by))}` : ''}
         </p>
       )}
+      {s.k !== 'exam' && (
+        <div class="mt-bar" role="img" aria-label={`${Math.round(s.part * 100)}% done`}>
+          <i style={{ width: `${s.part * 100}%` }} />
+          <span>{Math.round(s.part * 100)}%</span>
+        </div>
+      )}
       {!s.seed && s.k === 'goal' && s.is !== 'done' && <GoalChecks id={s.id} />}
+      {!s.seed && s.k !== 'goal' && <StepChecks id={s.id} />}
       {!s.seed && s.k === 'mile' && <MilePace id={s.id} />}
       {!s.seed && (s.k === 'mile' || s.k === 'rung') && <Linked id={s.id} by={s.is === 'done' ? null : s.by} />}
       {s.k !== 'exam' && (needs.length ? <List n="Comes first" l={needs} /> : !s.seed && s.k !== 'goal' && s.is !== 'done' && <h3>Nothing has to come first. Begin here.</h3>)}
@@ -368,7 +366,8 @@ function About({ s, all, pick, over }: { s: Star; all: Star[]; pick: (id: string
       <List n="Leads to" l={leads} />
       {s.k !== 'exam' && (
         <div class="row">
-          <Btn tight onClick={explain}>Explain this step</Btn>
+          <Btn tight onClick={() => explainStar(s, all)}>Explain this step</Btn>
+          {!s.seed && s.k !== 'goal' && s.is !== 'done' && <Btn tight onClick={() => openStep(s.id, s.n)}>Add to plan</Btn>}
         </div>
       )}
       <div class="row">
@@ -381,7 +380,7 @@ function About({ s, all, pick, over }: { s: Star; all: Star[]; pick: (id: string
           <Btn tight kind="main" onClick={() => { const e = world.value.dated.find((x) => x.id === s.id); if (e) openExam(e); }}>Open it</Btn>
         ) : (
           <>
-            <Btn tight kind="main" onClick={() => { closeSheet(true); if (s.k === 'rung') go('ladder', s.g); else go(s.k as 'goal' | 'mile', s.id); }}>Open it</Btn>
+            <Btn tight kind="main" onClick={() => { closeSheet(true); openStar(s); }}>Open it</Btn>
             <Btn tight onClick={() => openSheet('What comes first', () => <First s={s} />)}>Change what comes first</Btn>
           </>
         )}
@@ -392,127 +391,9 @@ function About({ s, all, pick, over }: { s: Star; all: Star[]; pick: (id: string
   );
 } // prettier-ignore
 
-/**
- * Where the names inside the ring stand. Each tries its places around its dot, the best one first, and takes the one that covers least.
- */
-type Spot = { x: number; y: number; side: 'start' | 'middle' | 'end'; l: string[] };
-const linesOf = (t: string) => {
-  const w = t.split(' '),
-    i = t.length > 17 ? w.findIndex((_, k) => w.slice(0, k + 1).join(' ').length >= t.length / 2 - 2) + 1 : w.length;
-  return [w.slice(0, i).join(' '), w.slice(i).join(' ')].filter(Boolean).map((q) => cut(q, 24));
-};
-function spots(all: Dot[], lines: boolean, pos: Map<string, [number, number]>, middle: string, edge: number): Map<string, Spot> {
-  const dots = all.filter((d) => d.k !== 'star' && (lines || d.k !== 'line') && (d.k === 'root' ? middle : d.n)),
-    out = new Map<string, Spot>(),
-    boxes = new Map<string, number[]>(),
-    // how far a name is from a dot: it must not stand closer to another goal than to its own
-    away = (b: number[], [x, y]: [number, number]) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3])),
-    over = (b: number[], x0: number, y0: number, x1: number, y1: number) => Math.max(0, Math.min(b[2], x1) - Math.max(b[0], x0)) * Math.max(0, Math.min(b[3], y1) - Math.max(b[1], y0));
-  // each name looks for its place a few times, because the ones after it may have taken a better one for both
-  for (let round = 0; round < 5; round++)
-    for (const d of dots) {
-      const big = d.k !== 'line',
-        l = d.k === 'root' ? [cut(middle, 28)] : big ? linesOf(d.n) : [cut(d.n, 22)],
-        wide = Math.max(...l.map((q) => q.length)) * (big ? 8.7 : 6.7),
-        [X, Y] = pos.get(d.id)!,
-        right = Math.cos(d.a) >= 0,
-        up = Math.sin(d.a) < 0,
-        gapX = big ? 14 : 9,
-        tall = l.length * (big ? 18 : 14),
-        at = (side: Spot['side'], y: number): Spot => ({ side, x: side === 'start' ? gapX : side === 'end' ? -gapX : 0, y, l }),
-        side1 = right ? 'start' : 'end',
-        side2 = right ? 'end' : 'start',
-        below = 14 + tall / 2 + (big ? 3 : 0),
-        out1 = up ? -below : below,
-        near = (up ? -1 : 1) * (below - 8),
-        tries = d.k === 'root' ? [at('middle', below + 6), at('middle', -below - 6)] : [at(side1, 0), at('middle', out1), at('middle', -out1), at(side1, near), at(side2, 0), at(side2, near), at(side1, -near), at(side2, -near)];
-      let least = Infinity;
-      tries.forEach((q, i) => {
-        const x0 = X + q.x - (q.side === 'end' ? wide : q.side === 'middle' ? wide / 2 : 0),
-          b = [x0, Y + q.y - tall / 2, x0 + wide, Y + q.y + tall / 2];
-        let cost = i * 6;
-        for (const o of all) {
-          const [x, y] = pos.get(o.id)!;
-          cost += over(b, x - 8, y - 8, x + 8, y + 8) * 6;
-          if (o !== d && o.k !== 'star' && away(b, [x, y]) < (o.k === d.k ? 20 : 9)) cost += 700;
-        }
-        for (const [id, o] of boxes) if (id !== d.id) cost += over(b, o[0] - 4, o[1], o[2] + 4, o[3]) * 2;
-        for (const x of [b[0], b[2]]) cost += Math.max(0, Math.hypot(x, Math.abs(Y + q.y)) - edge + 14) * 30;
-        if (cost < least) {
-          least = cost;
-          out.set(d.id, q);
-          boxes.set(d.id, b);
-        }
-      });
-    }
-  return out;
-} // prettier-ignore
-
-// ── the tree, for a laptop ───────────────────────────────────────────────
-const f = (n: number) => n.toFixed(1);
-function Tree({ l, one, all, at, pick, over, setOver, size, small, keep }: { l: Branch[]; one: boolean; all: Star[]; at: string; pick: (id: string) => void; over: string; setOver: (id: string) => void; size: number; small?: boolean; keep?: Set<string> | null }) {
-  const dots = useMemo(() => tree(l, one), [l, one]),
-    // with many lines on the map their names wait until one goal is chosen
-    crowd = dots.filter((d) => d.k === 'line').length > 8,
-    half = size / 2,
-    R = small ? half - 14 : half - Math.min(178, size * 0.235),
-    pos = new Map(dots.map((d) => [d.id, [d.r * R * Math.cos(d.a), d.r * R * Math.sin(d.a)] as [number, number]])),
-    names = useMemo(() => (small ? new Map<string, Spot>() : spots(dots, !crowd || one, pos, one ? l[0].n : 'Today', R)), [dots, R]),
-    room = Math.floor((half - R - 14) / 6.5),
-    seen = over || (one && at === l[0].id ? '' : at),
-    back = seen ? behind(all, seen) : new Set<string>(),
-    next = seen ? ahead(all, seen) : new Set<string>(),
-    way = (id: string) => id === seen || back.has(id),
-    by = new Map(dots.map((d) => [d.id, d])),
-    root = one ? l[0] : null;
-  // a goal with a check on it carries the same mark as a step in trouble
-  const flagged = new Set(checks.value.map((v) => v.goal)),
-    late = new Set([...lateStars.value, ...flagged]);
-  const calm = by.get(seen)?.k === 'branch'; // a whole goal lights up softly, a single step clearly
-  const goalHere = (id: string) => (root && id === root.id ? 'root' : id);
-  const ties = dots.flatMap((d) =>
-    (d.star?.needs || []).map((n) => ({ a: goalHere(n), b: goalHere(d.id), A: n, B: d.id })).filter((x) => pos.has(x.a) && pos.has(x.b)),
-  );
-  const curve = (x: Dot) => {
-    const u = by.get(x.up)!, m = ((u.r + x.r) / 2) * R, a0 = u.k === 'root' ? x.a : u.a, [x0, y0] = pos.get(u.id)!, [x1, y1] = pos.get(x.id)!;
-    return `M${f(x0)} ${f(y0)}C${f(m * Math.cos(a0))} ${f(m * Math.sin(a0))} ${f(m * Math.cos(x.a))} ${f(m * Math.sin(x.a))} ${f(x1)} ${f(y1)}`;
-  };
-  // from a step to the next one along the ring, everything else in a wide bow through the middle
-  const tie = (a: string, b: string) => {
-    const [x0, y0] = pos.get(a)!, [x1, y1] = pos.get(b)!, turn = Math.abs(Math.atan2(Math.sin(by.get(b)!.a - by.get(a)!.a), Math.cos(by.get(b)!.a - by.get(a)!.a))), k = by.get(a)!.r === 1 && by.get(b)!.r === 1 && turn < 1.45 ? 0.87 / Math.cos(turn / 2) ** 2 : 0.16;
-    return `M${f(x0)} ${f(y0)}Q${f(((x0 + x1) / 2) * k)} ${f(((y0 + y1) / 2) * k)} ${f(x1)} ${f(y1)}`;
-  };
-  const say1 = (d: Dot) => (d.star ? `${d.star.n}. ${d.seed ? 'A road you could take' : LIT[d.star.is]}${d.star.by ? `, ${dayWord(d.star.by)}` : ''}${late.has(d.id) ? (flagged.has(d.id) ? '. Check on this road' : '. A task is planned after its date') : ''}` : d.n);
-  return (
-    <svg class={`tr ${small ? 'small' : ''} ${over ? 'hot' : ''} ${calm ? 'calm' : ''}`} width={size} height={size} viewBox={`${-half} ${-half} ${size} ${size}`} role="group" aria-label="Map of your goals and their steps">
-      {dots.filter((d) => d.up).map((d) => <path key={'t' + d.id} d={curve(d)} class={`tr-e ${d.seed ? 'seed' : ''} ${way(d.id) || (d.k !== 'star' && dots.some((y) => y.up === d.id && way(y.id))) ? 'way' : ''}`} style={{ '--c': ink(d.c) }} />)}
-      {ties.map((x) => <path key={x.A + x.B} d={tie(x.a, x.b)} class={`tr-x ${way(x.A) && way(x.B) ? 'way' : next.has(x.B) && (x.A === seen || next.has(x.A)) ? 'on' : ''}`} style={{ '--c': ink(by.get(x.A)?.c || 0) }} />)}
-      {dots.map((d) => {
-        const [X, Y] = pos.get(d.id)!, s = d.k === 'root' ? root?.star : d.star, right = Math.cos(d.a) >= 0, deg = (d.a * 180) / Math.PI,
-          r = small ? (d.k === 'root' ? 6 : d.k === 'branch' ? 5 : d.k === 'line' ? 2.4 : 3.4) : d.k === 'root' ? 11 : d.k === 'branch' ? 8.5 : d.k === 'line' ? 4 : 5.6,
-          id = d.k === 'root' ? root?.id || '' : s ? d.id : d.k === 'branch' ? d.id : '',
-          name = d.k === 'line' && crowd && !one ? undefined : names.get(d.id),
-          hit = !!id && d.k !== 'line';
-        return (
-          <g key={d.id} transform={`translate(${f(X)} ${f(Y)})`} style={{ '--c': d.k === 'root' ? 'var(--sun-mark)' : ink(d.c) }}
-            class={`tr-n n-${d.k} s-${s?.is || 'none'} ${d.seed ? 'seed' : ''} ${way(id) || next.has(id) ? 'near' : ''} ${id && id === at ? 'at' : ''} ${keep && d.star && !keep.has(d.id) ? 'dim' : ''} ${late.has(id) ? 'clash' : ''}`}
-            {...(hit ? { tabIndex: 0, role: 'button', 'aria-label': s ? say1({ ...d, star: s }) : d.n, onClick: () => pick(id), onKeyDown: (e: KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(id)) } : {})}
-            {...(hit && !small ? { 'data-tip': s ? say1({ ...d, star: s }) : '', onPointerEnter: (e: PointerEvent) => e.pointerType === 'mouse' && setOver(id), onPointerLeave: () => setOver(''), onFocus: (e: FocusEvent) => (e.target as Element).matches(':focus-visible') && setOver(id), onBlur: () => setOver('') } : {})}>
-            {hit && <circle r={r + (small ? 8 : 10)} fill="transparent" />}
-            {id && id === at && <circle r={r + 6} class="ring" />}
-            <circle r={r} class="body" />
-            {s && s.is !== 'done' && s.part > 0.02 && d.k !== 'root' && <circle r={r} class="part" pathLength={100} stroke-dasharray={`${s.part * 100} 100`} transform="rotate(-90)" />}
-            {!small && d.k === 'star' && <text class="lt" transform={`rotate(${f(right ? deg : deg + 180)})`} x={right ? r + 7 : -(r + 7)} dy="0.33em" text-anchor={right ? 'start' : 'end'}>{cut(d.n, room)}</text>}
-            {name && <text class={`${d.k === 'root' ? 'rt' : d.k === 'branch' ? 'bt' : 'it'} halo`} text-anchor={name.side}>{name.l.map((q, k) => <tspan key={q} x={name.x} y={name.y + 5 + (k - (name.l.length - 1) / 2) * 18}>{q}</tspan>)}</text>}
-          </g>
-        );
-      })}
-    </svg>
-  );
-} // prettier-ignore
-
-// ── the rails, for a phone ───────────────────────────────────────────────
-const unfolded = signal<string[]>([]);
+// ── the roads as a list ──────────────────────────────────────────────────
+const listed = signal(false),
+  unfolded = signal<string[]>([]);
 function Rail({ b, c, pick, at }: { b: Branch; c: number; pick: (id: string) => void; at: string }) {
   const lit = b.all.filter((x) => x.is === 'done').length,
     full = unfolded.value.includes(b.id),
@@ -571,6 +452,8 @@ const Head = ({ children, fresh }: { children?: ComponentChildren; fresh: boolea
     {children}
     {!fresh && (
       <span class="row keep">
+        <ChecksButton />
+        <SortButton />
         {!bare.value && (
           <button
             type="button"
@@ -588,10 +471,68 @@ const Head = ({ children, fresh }: { children?: ComponentChildren; fresh: boolea
     )}
   </header>
 );
+/** For each road, one path of the catalog in its main area that the road has nothing of yet. */
+function sideTracks(roads: Road[]): Side[] {
+  const have = new Set(parts.value.miles.map((m) => plainName(m.n))),
+    cats = parts.value.miles.map((m) => m.cat || ''),
+    used = new Set<string>(),
+    out: Side[] = [];
+  for (const r of roads) {
+    if (r.seed || r.id === 'exams' || !r.goal) continue;
+    const count = new Map<string, Star[]>();
+    for (const s of r.stars.filter((x) => x.is !== 'done')) {
+      const area = domainOf(s, r.n);
+      count.set(area, [...(count.get(area) || []), s]);
+    }
+    for (const [area, l] of [...count].sort((a, b) => b[1].length - a[1].length)) {
+      const path = CATALOG_INDEX.find((a) => a.id === area)?.paths.find(
+        (p) => !used.has(`${area}/${p.id}`) && !cats.some((c) => c.startsWith(`${area}/${p.id}/`)) && !p.first.some(([n]) => have.has(plainName(n))),
+      );
+      if (!path) continue;
+      used.add(`${area}/${path.id}`);
+      const after = [...l].sort((a, b) => (a.by || '9').localeCompare(b.by || '9'))[0];
+      out.push({ road: r.id, after: after.id, id: `side:${area}/${path.id}:${r.id}`, n: path.n });
+      break;
+    }
+  }
+  return out;
+}
+/** Two roads that need the same skill next are joined there. */
+function sharedSkills(roads: Road[]): [string, string][] {
+  const out: [string, string][] = [],
+    first = (r: Road) => {
+      const m = new Map<string, string>();
+      for (const s of [...r.stars].filter((x) => x.is !== 'done').sort((a, b) => (a.by || '9').localeCompare(b.by || '9'))) {
+        const area = domainOf(s, r.n);
+        if (area !== 'other' && area !== 'career' && !m.has(area)) m.set(area, s.id);
+      }
+      return m;
+    };
+  const own = roads.filter((r) => !r.seed && r.id !== 'exams');
+  own.forEach((r, i) => {
+    if (!i) return;
+    const a = first(own[i - 1]),
+      hit = [...first(r)].find(([area]) => a.has(area));
+    if (hit) out.push([a.get(hit[0])!, hit[1]]);
+  });
+  return out;
+}
+function openSide(side: Side, goal: string) {
+  const [area, path] = side.id.split(':')[1].split('/');
+  void loadCatalog().then(
+    (c) => {
+      const p = c.areas.find((a) => a.id === area)?.paths.find((x) => x.id === path);
+      if (p)
+        openSheet(p.n, () => (
+          <TakeSteps id={area} from={`${area}/${path}`} steps={dated(p)} goal={goal} intro="A side track for this road. Untick what you don’t want; each step gets a day you can change." />
+        ));
+    },
+    () => say('This could not be loaded. Try again with a connection.'),
+  );
+}
 export function StarMap() {
-  const box = useRef<HTMLDivElement>(null),
+  const box = useRef<HTMLElement>(null),
     [w, setW] = useState(0),
-    [over, setOver] = useState(''),
     [peekRoad, setPeekRoad] = useState('');
   useEffect(() => {
     const read = () => box.current && setW(box.current.clientWidth),
@@ -603,18 +544,19 @@ export function StarMap() {
   const every = shown(),
     // the steps without a goal are a branch with no id: with nothing picked, no branch is in focus
     focus = every.find((b) => only.value && b.id === only.value && b.all.length > 2),
-    // the student's own goals and exams are drawn; a ready-made road only when it is picked, or pointed at in its list
+    // the student's own goals and exams are drawn; a ready-made road when it is picked or pointed at, or while there is nothing else
     mine = every.filter((b) => !b.seed),
     roads = every.filter((b) => b.seed && b.all.length > 2),
+    fresh = !map.value.some((b) => b.id !== 'exams'),
+    peek = peekRoad || (fresh && !focus ? roads[0]?.id || '' : ''),
     l = useMemo(
-      () => (focus ? [focus] : [...mine, ...roads.filter((b) => b.id === peekRoad)]),
-      [focus, map.value, seeds.value, ideas.value, peekRoad],
+      () => (focus ? [focus] : [...mine, ...roads.filter((b) => b.id === peek)]),
+      [focus, map.value, seeds.value, ideas.value, peek],
     ),
     all = useMemo(() => every.flatMap((b) => [...(b.star ? [{ ...b.star, seed: b.seed }] : []), ...b.all]), [map.value, seeds.value, ideas.value]),
     phone = w > 0 && w < 760,
     t = today.value,
-    open = all.filter((s) => !s.seed && s.k !== 'goal' && (s.is === 'missed' || s.is === 'next')).sort((a, b) => (a.by || '9').localeCompare(b.by || '9')),
-    fresh = !map.value.some((b) => b.id !== 'exams'),
+    open = all.filter((s) => !s.seed && s.k !== 'goal' && s.k !== 'exam' && (s.is === 'missed' || s.is === 'next')).sort((a, b) => (a.by || '9').localeCompare(b.by || '9')),
     first = (fresh && all.find((s) => s.seed && s.k === 'goal')) || open.find((s) => s.is === 'missed') || open.find((s) => s.by && s.by >= t) || open[0] || all[0],
     at = all.find((s) => s.id === chosen.value) || (focus?.star && all.find((s) => s.id === focus.id)) || first,
     lit = all.filter((x) => !x.seed && x.is === 'done').length,
@@ -623,20 +565,29 @@ export function StarMap() {
     areas = layers(all, goalName),
     empty = fresh ? [] : areasFor(world.value.me.branch).filter((id) => !areas.some((a) => a.id === id)),
     keep = layer.value && areas.some((a) => a.id === layer.value) ? new Set(all.filter((x) => domainOf(x, goalName(x.id)) === layer.value).map((x) => x.id)) : null;
-  const pickW = (id: string) => (chosen.value = id),
-    pickP = (id: string) => {
-      const s = all.find((x) => x.id === id);
-      if (!s) return;
-      chosen.value = id;
-      openSheet(KIND[s.k], () => <About s={all.find((x) => x.id === chosen.value) || s} all={all} pick={pickW} />);
-    };
-  // on the phone's small map a star opens what is said about it; a goal without a star of its own leads down to its rail
-  const pickMap = (id: string) => {
-    if (all.some((x) => x.id === id)) return pickP(id);
-    const r = document.getElementById(`rl-${id}`);
-    if (!r) return;
-    r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    r.querySelector<HTMLElement>('header button')?.focus({ preventScroll: true });
+  // the roads as the drawing takes them. Exams wait for nothing, but stand in one line by their dates.
+  const drawn = useMemo(
+      (): Road[] =>
+        l.map((b) => {
+          const own = b.all.filter((x) => x.k !== 'goal');
+          return {
+            id: b.id,
+            n: b.n,
+            seed: b.seed,
+            goal: b.star && { ...b.star, seed: b.seed },
+            stars: b.id === 'exams' ? own.map((s, i) => ({ ...s, needs: i ? [own[i - 1].id] : [] })) : own.map((s) => ({ ...s, seed: b.seed })),
+          };
+        }),
+      [l],
+    ),
+    sides = useMemo(() => sideTracks(drawn), [drawn, parts.value.miles]),
+    shared = useMemo(() => sharedSkills(drawn), [drawn]),
+    colours = useMemo(() => [...mine, ...roads].map((b) => b.id), [map.value, seeds.value, ideas.value]);
+  const pick = (id: string) => {
+    const s = all.find((x) => x.id === id);
+    if (!s) return;
+    chosen.value = id;
+    openSheet(KIND[s.k], () => <About s={all.find((x) => x.id === chosen.value) || s} all={all} pick={(x) => (chosen.value = x)} />);
   };
   const hello = fresh && (
     <div class="sm-hello">
@@ -648,103 +599,108 @@ export function StarMap() {
       </form>
     </div>
   );
-  const size = Math.max(560, Math.min(860, w - 330)),
-    // a goal or road and an area are both picked, and none of the shown stars is in that area
-    none = !!only.value && !!keep && !l.some((b) => (b.star && keep.has(b.star.id)) || b.all.some((x) => keep.has(x.id)));
+  // a goal or road and an area are both picked, and none of the shown stars is in that area
+  const none = !!only.value && !!keep && !l.some((b) => (b.star && keep.has(b.star.id)) || b.all.some((x) => keep.has(x.id)));
   // a goal or road that is no longer drawn (removed, or Ideas turned off) is no filter: forget it, so "Whole map" tells the truth
   useEffect(() => {
     if (only.value && !focus) only.value = '';
     if (layer.value && !areas.some((a) => a.id === layer.value)) layer.value = '';
   }, [only.value, focus?.id, layer.value, areas.map((a) => a.id).join()]);
-  // on a phone the rows scroll sideways: bring the chip that is on into sight
+  // the rows scroll sideways: bring the chip that is on into sight
   useEffect(() => {
     box.current?.querySelectorAll<HTMLElement>('.sm-top .chip.on').forEach((c) => c.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
   }, [layer.value, only.value]);
   // Escape takes off the last filter, when no sheet is open
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || sheets.value.length || isWhole()) return;
+      if (e.key !== 'Escape' || sheets.value.length || isWhole() || document.querySelector('.mt-card')) return;
       e.preventDefault();
       undoFilter();
     };
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, []);
+  const ways = roads.length > 0 && (
+    <div class="sm-roads">
+      <b>Roads you could take</b>
+      <div class="chips" role="group" aria-label="Roads you could take" onPointerLeave={() => setPeekRoad('')}>
+        {roads.map((g) => (
+          <button type="button" key={g.id} class={`chip seed ${focus?.id === g.id ? 'on' : ''}`} aria-pressed={focus?.id === g.id}
+            onPointerEnter={(e) => e.pointerType === 'mouse' && setPeekRoad(g.id)} onFocus={() => setPeekRoad(g.id)} onBlur={() => setPeekRoad('')}
+            onClick={() => tap('only', g.id)}>{g.n}</button>
+        ))}
+      </div>
+    </div>
+  );
   return (
     <section class={`page sm ${phone ? 'phone' : ''}`} aria-label="Star map of your goals" ref={box}>
       {hello}
       {(!fresh || !phone || roads.length > 0) && (
         <Head fresh={fresh}>
-          <div class="chips" role="group" aria-label="Which goal">
+          <div class="chips sm-goals" role="group" aria-label="Which goal">
             {!fresh && (mine.some((b) => b.all.length > 2 && b.id) || roads.length > 0 || areas.length > 1 || empty.length > 0) && (
               <>
                 <button type="button" class={`chip ${isWhole() ? 'on' : ''}`} aria-pressed={isWhole()} onClick={resetAll}>Whole map</button>
                 {mine.filter((b) => b.all.length > 2 && b.id).map((g) => (
-                  <button type="button" key={g.id} class={`chip ${only.value === g.id ? 'on' : ''}`} aria-pressed={only.value === g.id} onClick={() => tap('only', g.id)}>{g.n}</button>
+                  <button type="button" key={g.id} class={`chip ${only.value === g.id ? 'on' : ''}`} aria-pressed={only.value === g.id} title={g.n} onClick={() => tap('only', g.id)}>{cut(g.n, 26)}</button>
                 ))}
               </>
             )}
           </div>
-          {/* somebody new has no areas yet, but may look through all of them */}
-          <div class="sm-layers">
-              <b>Areas</b>
-              <div class="sm-layers-row">
-              {areas.length > 1 && <AreaRing l={areas} />}
-              <div class="chips" role="group" aria-label="Areas of your map">
-                {areas.map((a, i) => (
-                  <button type="button" key={a.id} class={`chip ${layer.value === a.id ? 'on' : ''}`} aria-pressed={layer.value === a.id}
-                    aria-label={`${a.n}: ${a.lit} of ${a.all} stars lit`} onClick={() => tap('layer', a.id)}>
-                    {areas.length > 1 && <i class={`sm-dot sd-${i % 8}`} aria-hidden="true" />}{a.n} <small>{a.lit}/{a.all}</small>
-                  </button>
-                ))}
-                {empty.slice(0, 3).map((id) => (
-                  <button type="button" key={id} class="chip add" aria-label={`${areaName(id)}: nothing yet, see first steps`} onClick={() => firstSteps(id)}>
-                    + {areaName(id)}
-                  </button>
-                ))}
-                <button type="button" class="chip add" onClick={() => openSheet('All of computer science', () => <AllAreas />)}>All areas</button>
-              </div>
-                </div>
-            </div>
-          {roads.length > 0 && (
-            <div class="sm-roads">
-              <b>Roads you could take</b>
-              <div class="chips" role="group" aria-label="Roads you could take" onPointerLeave={() => setPeekRoad('')}>
-                {roads.map((g) => (
-                  <button type="button" key={g.id} class={`chip seed ${focus?.id === g.id ? 'on' : ''}`} aria-pressed={focus?.id === g.id}
-                    onPointerEnter={(e) => e.pointerType === 'mouse' && setPeekRoad(g.id)} onFocus={() => setPeekRoad(g.id)} onBlur={() => setPeekRoad('')}
-                    onClick={() => tap('only', g.id)}>{g.n}</button>
-                ))}
-              </div>
-            </div>
-          )}
         </Head>
       )}
-      <CheckCard />
-      <SortCard />
+      {fresh && ways}
       {!all.length ? (
         <p class="none">Your map begins with one goal.</p>
       ) : none ? (
         <p class="none">Nothing in {areaName(layer.value)} on this road yet. <button type="button" class="mini-btn" onClick={resetAll}>Show the whole map</button></p>
-      ) : phone ? (
-        <div class="rl-all">
-          <div class="rl-map"><Tree l={l} one={!!focus} all={all} at={at?.id || ''} pick={pickMap} over="" setOver={() => {}} size={Math.min(330, w - 32)} small keep={keep} /></div>
-          {own > 0 && <p class="soft rl-sum">{lit} of {own} stars lit. Tap a star or a stop to see what comes first.</p>}
-          {l.map((b, i) => ({ b: keep ? { ...b, all: b.all.filter((x) => keep.has(x.id)), lines: b.lines.map((y) => ({ ...y, l: y.l.filter((x) => keep.has(x.id)) })).filter((y) => y.l.length) } : b, i })).filter(({ b }) => !keep || b.all.length).map(({ b, i }) => <Rail key={b.id} b={b} c={i} pick={pickP} at={at?.id || ''} />)}
-        </div>
       ) : (
-        w > 0 && (
-          <div class="sm-two">
-            <div class="sm-sky"><Tree l={l} one={!!focus} all={all} at={at?.id || ''} pick={pickW} over={over} setOver={setOver} size={size} keep={keep} /></div>
-            {at && <About s={at} all={all} pick={pickW} over={setOver} />}
-          </div>
+        w > 0 && drawn.length > 0 && (
+          <Metro roads={drawn} sides={sides} shared={shared} all={all} here={fresh ? '' : first?.id || ''} at={at?.id || ''}
+            late={new Set(lateStars.value)} keep={keep} phone={phone} hue={(id) => Math.max(0, colours.indexOf(id))} pick={pick}
+            open={(r) => (r.goal ? pick(r.goal.id) : r.id && r.id !== 'exams' && go('ladder', r.id))}
+            side={(x) => openSide(x, x.road.startsWith('am-') || parts.value.goals.some((g) => g.id === x.road) ? x.road : '')} />
         )
       )}
-      {!phone && all.length > 0 && (
+      {all.length > 0 && (
         <p class="sm-key" aria-hidden="true">
-          <span class="k-done">Reached</span><span class="k-next">Open to you now</span><span class="k-later">Waits for another</span>{all.some((x) => x.seed) && <span class="k-seed">An idea, not on your road</span>}
-          <em>{own > 0 && `${lit} of ${own} stars lit. `}The outer ring holds the steps; a bow leads from one to what it opens.</em>
+          <span class="k-done">Reached</span><span class="k-next">Open now</span><span class="k-later">Waits</span><span class="k-warn">Check</span>
+          {own > 0 && <em>{lit} of {own} lit</em>}
         </p>
+      )}
+      <div class="sm-under">
+        {/* somebody new has no areas yet, but may look through all of them */}
+        <div class="sm-layers">
+          <b>Areas</b>
+          <div class="sm-layers-row">
+            {areas.length > 1 && <AreaRing l={areas} />}
+            <div class="chips" role="group" aria-label="Areas of your map">
+              {areas.map((a, i) => (
+                <button type="button" key={a.id} class={`chip ${layer.value === a.id ? 'on' : ''}`} aria-pressed={layer.value === a.id}
+                  aria-label={`${a.n}: ${a.lit} of ${a.all} stars lit`} onClick={() => tap('layer', a.id)}>
+                  {areas.length > 1 && <i class={`sm-dot sd-${i % 8}`} aria-hidden="true" />}{a.n} <small>{a.lit}/{a.all}</small>
+                </button>
+              ))}
+              {empty.slice(0, 3).map((id) => (
+                <button type="button" key={id} class="chip add" aria-label={`${areaName(id)}: nothing yet, see first steps`} onClick={() => firstSteps(id)}>
+                  + {areaName(id)}
+                </button>
+              ))}
+              <button type="button" class="chip add" onClick={() => openSheet('All of computer science', () => <AllAreas />)}>All areas</button>
+            </div>
+          </div>
+        </div>
+        {!fresh && ways}
+        {own > 0 && (
+          <button type="button" class="mini-btn" aria-expanded={listed.value} onClick={() => (listed.value = !listed.value)}>
+            {listed.value ? 'Hide the list' : 'Roads as a list'}
+          </button>
+        )}
+      </div>
+      {listed.value && (
+        <div class="rl-all">
+          {l.map((b) => ({ ...b, all: keep ? b.all.filter((x) => keep.has(x.id)) : b.all, lines: keep ? b.lines.map((y) => ({ ...y, l: y.l.filter((x) => keep.has(x.id)) })).filter((y) => y.l.length) : b.lines })).filter((b) => !keep || b.all.length).map((b) => <Rail key={b.id} b={b} c={Math.max(0, colours.indexOf(b.id))} pick={pick} at={at?.id || ''} />)}
+        </div>
       )}
     </section>
   );

@@ -131,8 +131,28 @@ export function joinGuest(guest: Buckets, cloud: Buckets): Change[] {
       .map((x) => [x.s + '|' + key(x.n), x]),
   );
   const hasBusy = live(cloud.setup).some((x) => x.k === 'busy');
+  // a goal, milestone or step that the account already has under the same name stays the account's: what pointed at the
+  // device's own copy (a task's step, a step's goal, what comes before) points at that one instead
+  const placed = new Map<string, string>();
+  if (!fresh)
+    for (const x of live(guest.setup)) {
+      if (cloud.setup && x.id in cloud.setup) continue;
+      const hit = live(cloud.setup).find((y) => y.k === x.k && key(y.n) === key(x.n));
+      if (hit) placed.set(x.id, hit.id);
+    }
+  const at = (id: unknown) => placed.get(String(id)) || id;
+  const moved = (x: Item): Item =>
+    !placed.size
+      ? x
+      : ({
+          ...x,
+          ...(x.way ? { way: at(x.way) } : {}),
+          ...(x.g ? { g: at(x.g) } : {}),
+          ...(x.l ? { l: at(x.l) } : {}),
+          ...(Array.isArray(x.pq) ? { pq: x.pq.map(at) } : {}),
+        } as Item);
   for (const [b, items] of Object.entries(guest))
-    for (const x of live(items)) {
+    for (const x of live(items).map(moved)) {
       if (cloud[b]?.[x.id]) continue; // already joined earlier
       if (fresh) {
         whole(b, x);
@@ -153,12 +173,13 @@ export function joinGuest(guest: Buckets, cloud: Buckets): Change[] {
       } else if (x.k === 'day') {
         if (!live(cloud[b]).some((y) => y.k === 'day' && y.d === x.d)) whole(b, x);
       } else if (['task', 'exam', 'contest', 'event'].includes(x.k)) {
-        if (
-          !live(cloud[b]).some(
-            (y) => y.k === x.k && key(y.n) === key(x.n) && (y.d ?? y.due ?? '') === (x.d ?? x.due ?? ''),
-          )
-        )
-          whole(b, { ...x, ...s });
+        const twin = live(cloud[b]).find(
+          (y) => y.k === x.k && key(y.n) === key(x.n) && (y.d ?? y.due ?? '') === (x.d ?? x.due ?? ''),
+        );
+        if (!twin) whole(b, { ...x, ...s });
+        // the account's task stays, and takes the place on the road that was said on this device
+        else if (x.k === 'task' && !twin.way && !twin.nw && (x.way || x.nw))
+          out.push({ b, id: twin.id, f: { way: x.way ?? null, fin: x.fin ?? null, nw: x.nw ?? null } });
       } else whole(b, { ...x, ...s });
     }
   return out;

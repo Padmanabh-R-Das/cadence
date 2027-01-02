@@ -1,4 +1,4 @@
-// Checks on the roads: the card above the star map, what a goal's panel says, and the fix behind each button. The rules are in
+// Checks on the roads: the "Checks · N" sheet of the star map, what a goal's panel says, and the fix behind each button. The rules are in
 // model/parts/verdicts.ts and pace.ts; nothing changes until the student taps.
 import { useEffect } from 'preact/hooks';
 import { loadCatalog } from '../content/catalog';
@@ -70,7 +70,7 @@ function Why({ v }: { v: Verdict }) {
   );
 } // prettier-ignore
 
-/** short: the card over the map says the claim in one line and "Add road"; everything else is behind "Explain". */
+/** short: the list of checks says the claim in one line and "Add road"; everything else is behind "Explain". */
 const One = ({ v, short }: { v: Verdict; short?: boolean }) => (
   <li>
     <p class="check-say">{short ? v.claim : v.say}</p>
@@ -96,18 +96,30 @@ const One = ({ v, short }: { v: Verdict; short?: boolean }) => (
 const useNamed = () =>
   useEffect(() => void loadCatalog().then((c) => (catalogNow.value = c), () => {}), []); // prettier-ignore
 
-export function CheckCard() {
+const List = () => (
+  <ul class="sort-list check-list">
+    {checks.value.map((v) => <One key={v.id} v={v} short />)}
+    {!checks.value.length && <li><p>No check stands on a road now.</p></li>}
+  </ul>
+); // prettier-ignore
+/** "Checks · N" in the head of the map. Each check also stands as a mark on its station. */
+export function ChecksButton() {
   useNamed();
-  const l = checks.value;
+  const n = checks.value.length;
+  return n ? (
+    <button type="button" class="chip checks-btn" onClick={() => openSheet('Checks on your roads', () => <List />)}>
+      <i aria-hidden="true">!</i>
+      {`Checks · ${n}`}
+    </button>
+  ) : null;
+}
+/** On a step's card: the checks whose fix moves this step. */
+export function StepChecks({ id }: { id: string }) {
+  const l = checks.value.filter((v) => v.fix?.step === id);
   return l.length ? (
-    <div class="sort-card check-card">
-      <header>
-        <h3>Check on your roads</h3>
-      </header>
-      <ul class="sort-list check-list">
-        {l.map((v) => <One key={v.id} v={v} short />)}
-      </ul>
-    </div>
+    <ul class="sort-list check-list">
+      {l.map((v) => <One key={v.id} v={v} />)}
+    </ul>
   ) : null;
 } // prettier-ignore
 

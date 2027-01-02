@@ -11,9 +11,26 @@ import { branches, starsOf, type Branch, type Star } from '../model/parts/stars'
 import { partsOf } from '../model/parts/types';
 import { apply } from './merge';
 import { buckets, today, world } from './store';
+import { sortedWorld, sorting } from '../model/parts/sort';
 
 export const years = computed(() => courseYears(world.value, branch(world.value.me.branch)?.len));
-export const miles = computed(() => mileViews(world.value, parts.value, tracks.value, today.value));
+/**
+ * Where each task belongs is read from the road's own names, so the road is first drawn from the plan alone, and then
+ * again with the tasks in their places. Nothing of the sorting is stored.
+ */
+const plainMiles = computed(() => mileViews(world.value, parts.value, tracks.value, today.value));
+const plainStars = computed(() => {
+  const m = plainMiles.value;
+  return starsOf(
+    goalViews(parts.value, m),
+    [...m.missed, ...m.open, ...m.done],
+    ladderViews(parts.value, today.value, world.value),
+    parts.value,
+  );
+});
+export const sorted = computed(() => sorting(world.value, parts.value, plainStars.value, today.value));
+export const roadWorld = computed(() => sortedWorld(world.value, sorted.value));
+export const miles = computed(() => mileViews(roadWorld.value, parts.value, tracks.value, today.value));
 export const allMiles = computed(() => {
   const m = miles.value;
   return [...m.missed, ...m.open, ...m.done, ...m.parked];
@@ -35,8 +52,15 @@ export const bare = computed(() => {
 export const stars = computed((): Star[] => {
   const m = miles.value,
     w = world.value;
+  const l = starsOf(goals.value, [...m.missed, ...m.open, ...m.done], ladders.value, parts.value);
+  // a ladder step fills with its tasks too
+  for (const s of l)
+    if (s.k === 'rung' && s.is !== 'done') {
+      const mine = roadWorld.value.tasks.filter((t) => t.way === s.id && !t.del);
+      if (mine.length) s.part = mine.filter((t) => t.d).length / mine.length;
+    }
   return [
-    ...starsOf(goals.value, [...m.missed, ...m.open, ...m.done], ladders.value, parts.value),
+    ...l,
     ...w.dated
       .filter((e) => e.k === 'exam' && e.st !== 'skip' && e.d >= today.value)
       .slice(0, 14)

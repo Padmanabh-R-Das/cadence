@@ -869,172 +869,11 @@ textarea.in.short {
   margin-top: 10px;
   max-width: 620px;
 }
-.sm-two {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
-}
-.sm-sky {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  padding: 6px 0;
-}
-.tr {
-  display: block;
-  max-width: 100%;
-}
-.tr text {
-  font-family: var(--font);
-  fill: var(--text);
-}
-.tr .halo {
-  paint-order: stroke;
-  stroke: var(--paper);
-  stroke-width: 5px;
-  stroke-linejoin: round;
-}
-.tr .lt {
-  font-size: var(--t1);
-  fill: var(--soft);
-}
-.tr .bt {
-  font: 600 var(--t5) var(--serif);
-}
-.tr .it {
-  font-size: var(--t1);
-  font-weight: 600;
-  fill: var(--soft);
-}
-.tr .rt {
-  font: 600 var(--t6) var(--serif);
-}
-.tr-e {
-  fill: none;
-  stroke: color-mix(in srgb, var(--c) 48%, var(--line));
-  stroke-width: 1.2;
-  transition:
-    stroke-width 0.16s,
-    opacity 0.16s;
-}
-.tr-e.seed {
-  stroke: color-mix(in srgb, var(--c) 42%, var(--line));
-  stroke-dasharray: 3 5;
-}
-.tr-e.way {
-  stroke: var(--c);
-  stroke-width: 2.2;
-}
-.tr-x {
-  fill: none;
-  stroke: var(--sun-mark);
-  stroke-width: 1;
-  opacity: 0.22;
-  transition: opacity 0.16s;
-}
-.tr-x.way {
-  stroke-width: 2.2;
-  opacity: 1;
-}
-.tr-x.on {
-  stroke-width: 1.6;
-  opacity: 0.85;
-  stroke-dasharray: 6 5;
-}
-.tr.hot .tr-x:not(.way, .on) {
-  opacity: 0.07;
-}
-.tr-n[role='button'] {
-  cursor: pointer;
-  outline: none;
-}
-.tr-n .body {
-  fill: var(--paper);
-  stroke: color-mix(in srgb, var(--c) 62%, var(--rim));
-  stroke-width: 1.5;
-}
-.tr-n.s-next .body {
-  fill: color-mix(in srgb, var(--c) 30%, var(--card));
-  stroke: var(--c);
-  stroke-width: 2.6;
-}
-.tr-n.s-missed .body {
-  stroke: var(--late);
-  stroke-width: 2.8;
-}
-.tr-n.s-done .body {
-  fill: var(--c);
-  stroke: var(--c);
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--c) 75%, transparent));
-}
-.tr-n.n-branch .body {
-  fill: color-mix(in srgb, var(--c) 34%, var(--card));
-  stroke: var(--c);
-  stroke-width: 2;
-}
-.tr-n.n-line .body {
-  fill: var(--c);
-  stroke: none;
-}
-.tr-n.n-root .body {
-  fill: var(--sun-mark);
-  stroke: color-mix(in srgb, var(--sun-mark) 30%, var(--card));
-  stroke-width: 6;
-}
-.tr-n.seed .body {
-  fill: color-mix(in srgb, var(--c) 10%, var(--card));
-  stroke: var(--c);
-  stroke-width: 1.4;
-  stroke-dasharray: 2.5 2.5;
-  filter: none;
-}
-.tr-n .part {
-  fill: none;
-  stroke: var(--c);
-  stroke-width: 3;
-}
-.tr-n .ring {
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 1.5;
-}
-.tr-n.near .lt,
-.tr-n.s-next .lt {
-  fill: var(--text);
-}
-.tr-n.at .lt,
-.tr-n.near .lt {
-  font-weight: 600;
-}
-.tr-n.seed text {
-  fill: var(--soft);
-}
-.tr-n[role='button']:hover .body {
-  stroke-width: 3.4;
-}
-.tr-n:focus-visible .body {
-  stroke: var(--text);
-  stroke-width: 3;
-}
-.tr.calm .tr-e.way {
-  stroke-width: 1.7;
-}
-.tr.calm .tr-x.way {
-  stroke-width: 1.2;
-  opacity: 0.6;
-}
-.tr.calm .tr-n.near .lt {
-  font-weight: 500;
-}
 .sm-say {
   padding: 18px 20px 20px;
   display: grid;
   gap: 6px;
   align-content: start;
-}
-.sm-two .sm-say {
-  border-left: 1px solid var(--line);
-  max-height: 860px;
-  overflow: auto;
 }
 .sm-say h2 {
   font-size: var(--t7);
@@ -1195,16 +1034,6 @@ dialog .sm-say {
 .rl-all {
   display: grid;
   gap: 12px;
-}
-.rl-map {
-  display: grid;
-  place-items: center;
-  padding: 8px 0 0;
-}
-.rl-sum {
-  text-align: center;
-  font-size: var(--t2);
-  margin-top: -4px;
 }
 .rl {
   background: var(--hi), var(--card);
@@ -1368,7 +1197,6 @@ dialog .sm-say {
 /* C2: the areas of the map. A star outside the chosen area fades, but stays where it is. */
 .sm-layers { display: grid; gap: 6px; } .sm-layers > b { font-size: var(--t2); color: var(--soft); font-weight: 600; }
 .sm-layers .chip small { opacity: 0.7; margin-left: 4px; font-variant-numeric: tabular-nums; }
-.tr-n.dim { opacity: 0.16; transition: opacity 0.2s; }
 .sm-layers-row { display: flex; gap: 10px; align-items: center; min-width: 0; max-width: 100%; }
 .sm-layers > * { min-width: 0; }
 .sm-ring { flex: none; cursor: pointer; }

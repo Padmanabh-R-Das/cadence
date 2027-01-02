@@ -72,7 +72,7 @@ function TaskForm({ t }: { t: Task }) {
           note: String(d.note || '').trim() || null,
           rep: (d.rep as number[])?.length ? d.rep : null,
           // written only when changed, so that a link made on another device meanwhile is not lost
-          ...(d.way !== t.way || d.fin !== t.fin ? { way: d.way || null, fin: (d.way && d.fin) || null, nw: null } : {}),
+          ...(d.way !== t.way || d.fin !== t.fin || d.nw !== t.nw ? { way: d.way || null, fin: (d.way && d.fin) || null, nw: d.way ? null : d.nw || null } : {}),
         });
         closeSheet();
       }}
@@ -131,10 +131,11 @@ function TaskForm({ t }: { t: Task }) {
         </Field>
       ) : null}
       <PartOf
+        task={t.id}
         way={(d.way as string) || null}
         fin={!!d.fin}
         repeats={!!(d.rep as number[])?.length}
-        set={(way, fin) => put({ way, fin: fin ? 1 : null })}
+        set={(way, fin) => put({ way, fin: fin ? 1 : null, nw: way ? null : 1 })}
       />
       <Field label="Note">
         <textarea class="in" maxLength={600} value={String(d.note || '')} onInput={(e) => put({ note: val(e) })} />

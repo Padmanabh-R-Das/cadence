@@ -1,4 +1,4 @@
-// The Roadmap: the whole road on the sky, and under it a book. Its first page says where everything stands and what comes
+// The Roadmap: the star map or the timeline first, and under it a book. Its first page says where everything stands and what comes
 // next; a goal, a phase, a milestone, a ladder or a year opens by turning the leaf, as on Today.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
@@ -28,6 +28,7 @@ import {
 } from './roadmap-pages';
 import { StarMap } from './roadmap-map';
 import { Road } from './roadmap-road';
+import { TimeLine } from './roadmap-time';
 import { aimPage, Explained, pastePage, readyPage, sketchOf, startPage, Ways } from './roadmap-start';
 import './roadmap.css';
 
@@ -353,8 +354,7 @@ function RoadBook({ wide }: { wide: boolean }) {
   );
 }
 
-const kind = signal('map'),
-  zoom = signal(phone.peek() ? 4 : 1); // a whole course is too much for the width of a phone
+const kind = signal('map');
 export function Roadmap() {
   const wide = win.value.w >= 960,
     last = pages.value[pages.value.length - 1];
@@ -382,33 +382,20 @@ export function Roadmap() {
   return (
     <div class="road-page">
       {ph && map && <PageSwitch page="road" l={l} say="How to see your road" />}
-      {(!ph || at !== 'map') && <Title />}
-      {map && (!ph || at === 'time') && (
+      {(!ph || at === 'next') && <Title />}
+      {map && !ph && (
         <div class="road-kind">
-          {!ph && <Seg l={l} v={kind.value} set={(v) => (kind.value = v)} say="How to see your road" />}
-          {at === 'time' && (
-            <Seg
-              l={[
-                ['1', 'Whole course'],
-                ['4', 'A year'],
-                ['14', 'Three months'],
-              ]}
-              v={String(zoom.value)}
-              set={(v) => (zoom.value = Number(v))}
-              say="How close"
-            />
-          )}
-          <small class="soft">
-            {at === 'map' ? 'What has to come first, and what it opens.' : 'When everything comes.'}
-          </small>
+          <Seg l={l} v={kind.value} set={(v) => (kind.value = v)} say="How to see your road" />
         </div>
       )}
       {map && at === 'next' ? null : map && at === 'map' ? (
         <StarMap />
+      ) : map ? (
+        <TimeLine />
       ) : (
-        <Road zoom={map ? zoom.value : 1} sketch={last?.k === 'aim' ? sketchOf(last.id) : null} />
+        <Road sketch={last?.k === 'aim' ? sketchOf(last.id) : null} />
       )}
-      {!(map && at !== 'time') && (goals.value.some((g) => g.by) || (theRoad.value?.dots.length || 0) > 0) && (
+      {!map && (
         <p class="road-key" aria-hidden="true">
           <span class="goal">Goal</span>
           <span class="mile">Milestone</span>

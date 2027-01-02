@@ -60,7 +60,7 @@ const TOURS: Record<string, Stop[]> = {
     { at: '.pr-book', t: 'Today, and what comes back', s: 'One problem a day in order, the ones to try again from a blank file, your mistake notebook and the contests ahead.' },
   ],
   roadmap: [
-    { page: 'road', part: 'time', at: '.road-kind', t: 'Where it leads', s: 'The star map shows your goal and what has to come first. The timeline shows when. Both are drawn from the same steps.' },
+    { page: 'road', part: 'time', at: '.road-kind, .tl', t: 'Where it leads', s: 'The star map shows your goal and what has to come first. The timeline shows when. Both are drawn from the same steps.' },
     { page: 'road', part: 'map', at: '.road-page .sm, .road-book', t: 'Pick a road', s: 'An internship, GATE, a job, your own product. Take a ready road with your own dates, or write a goal in your own words.' },
   ],
   log: [

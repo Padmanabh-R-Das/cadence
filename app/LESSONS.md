@@ -508,3 +508,32 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `app/src/model/movedwhy.ts`, `model/taskrules.ts`, `model/planner.ts`, `ui/moved.tsx`, `tests/movedwhy.test.ts`.
 - **Why ids:** a test can ask for `busy` without caring how it is worded, and a change of wording can't change the logic.
 - **Try it:** add a fifth kind of rule. How many files must know about it, and which test fails first?
+
+## 69. The picture first, its warnings on it
+
+- **What was wrong:** checks and a sorting list stood above the star map, and the map itself was dots whose names came only by tapping.
+- **What changed:** the map is a metro map with every name written, roads that branch and merge, progress as rings, and each check as a mark on the station it concerns. The lists are behind "Checks · N" and "N to check".
+- **Where:** `app/src/model/parts/metro.ts`, `app/src/ui/roadmap-metro.tsx`, `tests/roadmap-layout.test.ts`.
+- **Why positions are pure:** "no name covers another, no line crosses a name" can then be a test, not a hope. One station to a cell makes it true by construction.
+- **Try it:** in `metro.ts`, route a merge straight from dot to dot. Which test fails?
+
+## 70. Work out the obvious, ask about the rest
+
+- **What changed:** a task whose words clearly match one step is placed there by `sorting()`; only the unsure ones are asked, once for all tasks of one name.
+- **Why nothing is written:** every device works out the same place from the same plan, so there is nothing to send, to undo or to disagree about. A write happens only when the student says something.
+- **Where:** `app/src/model/parts/sort.ts`, `data/road.ts` (`roadWorld`).
+- **Try it:** why does a placed task never get `fin`?
+
+## 71. A link is only as good as what it points at
+
+- **What was wrong:** a confirmed place seemed not to sync. The write was fine. Signing in joined a plan made without an account, kept the account's milestone of the same name, and left the task pointing at the dropped copy. A removed step did the same, and hid the task from sorting for ever.
+- **What changed:** `joinGuest` moves `way`, `g`, `l` and `pq` to the item that stays; a link to nothing counts as no link.
+- **Where:** `app/src/data/merge.ts`, `tests/roadmap-sorting.test.ts`.
+- **Try it:** name another field that holds an id of an item. Does `joinGuest` move it?
+
+## 72. Zoom by transform, lay out once
+
+- **What changed:** while two fingers move, only a `transform` changes (with `will-change` for that time); the layout is made anew when they let go. On a phone slowed six times, 95 frames in 100 stayed within 17 ms.
+- **Where:** `app/src/ui/roadmap-zoom.ts`.
+- **Try it:** remove `will-change` and measure a pinch again.
+

@@ -155,6 +155,8 @@ const same = (a: string, b: string) =>
   a.toLowerCase().replace(/[^a-z0-9]/g, '') === b.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 function wordsFor(from: Element): { el: Element; say: string } | null {
+  // a station of the Roadmap has a card of its own
+  if (from.closest('[data-card]')) return null;
   for (let el: Element | null = from; el && el !== document.body && !el.matches('main,.app,dialog,.page,.panel'); el = el.parentElement) {
     const h = el as HTMLElement;
     // the browser's own yellow box would come a second later and say it again

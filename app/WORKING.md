@@ -28,11 +28,13 @@ Decided by Prince on 26 December 2026, after he put it beside his old Cadence: c
 - Scrolling belongs to the page. The wheel turns by dragging it, by its arrows and by the keys, never by a plain vertical scroll; a sideways touchpad swipe, or Shift + scroll with a mouse, turns it.
 - The first page (`welcome.tsx`, also at `#about`) promises nothing that isn't there, and names no price before one is decided.
 
-## The star map (Roadmap)
+## The star map and the timeline (Roadmap)
 
-The areas of the map and their paths come from `content/catalog.json`, which is loaded late; after changing it run `npm run catalog`, which writes the small `content/catalog-index.ts`. A new area also needs its words in `model/parts/domains.ts`.
+The map comes first on both widths; nothing but its own head stands above it. The areas of the map and their paths come from `content/catalog.json`, which is loaded late; after changing it run `npm run catalog`, which writes the small `content/catalog-index.ts`. A new area also needs its words in `model/parts/domains.ts`.
 
-`model/parts/stars.ts` joins goals, milestones and ladder steps by what has to come first. The student's own choice lives in `pq` (a list of ids) on that item; without it the order is worked out. A ladder step that is also a milestone is one star. `branches()` sorts the stars under their goals and `tree()` gives each its place on the ring. `ui/roadmap-map.tsx` draws that twice, on purpose: a tree with names for a laptop, and rails under a small picture for a phone (below 760 px of room). The timeline stays beside it for the question "when", and can be drawn closer. Tasks reach the map only by the student's tap (`model/parts/sort.ts` proposes, `ui/roadmap-sort.tsx` asks), and a step closed by a finished task is worked out from the task each time, never written.
+`model/parts/stars.ts` joins goals, milestones and ladder steps by what has to come first. The student's own choice lives in `pq` (a list of ids) on that item; without it the order is worked out. A ladder step that is also a milestone is one star. `model/parts/metro.ts` gives every station its place as a metro map, with no name over another and no line through a name (tests hold this); `ui/roadmap-metro.tsx` draws it for phone and laptop alike, with its road names in view, pan and zoom (`ui/roadmap-zoom.ts`). `model/parts/timeline.ts` and `ui/roadmap-time.tsx` are the vertical timeline: what shows depends on the zoom, and only what is near the window is drawn. One hover card (`ui/roadmap-card.tsx`) serves both; a tap opens the whole of it (`About`). A check is a mark on its station and an entry in "Checks · N", never a block above the map.
+
+Tasks are placed by `sorting()` in `model/parts/sort.ts`. A sure one is placed without asking and **nothing is written**: every screen of the Roadmap reads `roadWorld` from `data/road.ts`, not `world`. The student's `way` or `nw` always wins, only unsure ones are asked ("N to check"), and only the student's tick (`fin`) lets a task finish a step.
 
 "Explain this step" and "Where this comes from" are in `model/parts/explain.ts` and `ui/roadmap-explain.tsx`: they say only what the catalog and its sources hold, a new ready road needs its paths in `AIM_PATHS` or it says "No source yet", and an AI's explanation is kept in `ex` and changes nothing else.
 
