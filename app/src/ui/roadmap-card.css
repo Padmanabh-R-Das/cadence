@@ -7,6 +7,9 @@
 .mt-card .mt-check.off { border-left-color: var(--late); }
 .mt-card .mt-check small { display: block; }
 .mt-card a { color: var(--act); }
+.mt-list { display: grid; gap: 2px; }
+.mt-list button { display: grid; width: 100%; min-height: 44px; padding: 4px 0; text-align: left; }
+.mt-list b { font-weight: 500; overflow-wrap: anywhere; }
 .mt-acts { display: flex; flex-wrap: wrap; gap: 6px; }
 .mt-bar { position: relative; padding-right: 60px; height: 16px; font-size: var(--t2); color: var(--soft); }
 .mt-bar::before { content: ''; position: absolute; left: 0; right: 60px; top: 5px; height: 6px; border-radius: 3px; background: var(--line); }

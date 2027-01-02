@@ -628,8 +628,8 @@ What was changed, why it works, and one small thing to try. Read one when there 
 
 ## 87. Make overlap impossible instead of repairing it
 
-- **What changed:** every star has a column of its own width, and a row is as tall as its longest name.
-- **Where:** `sky` in `src/model/parts/sky.ts`; `pack` in `timeline.ts` does the same for marks that are close in time.
+- **What changed:** every star has a column of its own width, and a row is as tall as its longest name (two lines at most). On the timeline a lane has three rows at most; the rest is gathered into a "+N".
+- **Where:** `sky` in `src/model/parts/sky.ts`; `pack` and `chips` in `timeline.ts` do the same for marks that are close in time.
 - **Why:** a rule that holds by construction needs no search for a free place, and a test can check it at every width.
 - **Try it:** make the name width `sx - 4` and run `npx vitest run tests/roadmap-layout.test.ts`.
 

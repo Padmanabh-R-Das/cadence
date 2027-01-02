@@ -29,7 +29,7 @@
 .skm-con small { font-size: var(--t1); line-height: 18px; color: var(--night-soft); }
 
 .skm-star { position: absolute; display: block; padding: 0; border-radius: 10px; color: var(--night-text); text-align: center; min-width: 0; }
-.skm-star > span { position: absolute; left: 0; right: 0; top: 32px; display: block; font-size: var(--t1); line-height: 17px; overflow-wrap: anywhere; text-shadow: 0 0 3px var(--night), 0 0 6px var(--night), 0 0 6px var(--night); }
+.skm-star > span { position: absolute; left: 0; right: 0; top: 32px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--fs, var(--t1)); line-height: 1.25; overflow-wrap: anywhere; text-shadow: 0 0 3px var(--night), 0 0 6px var(--night), 0 0 6px var(--night); }
 .skm-star:focus-visible { outline-color: var(--night-gold); }
 /* the star itself: the size says how much it weighs */
 .skm-dot { position: absolute; left: 50%; top: 16px; --d: 10px; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; }
@@ -45,7 +45,7 @@
 .skm-star.k-goal .skm-dot { --d: 32px; border-radius: 0; background: var(--night-gold); box-shadow: none; opacity: 1;
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
 .skm-star.k-goal::before { content: ''; position: absolute; left: 50%; top: 16px; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 217 138 / .45), transparent); pointer-events: none; }
-.skm-star.k-goal > span { top: 32px; font: 700 var(--t3)/19px var(--font); color: var(--night-gold); }
+.skm-star.k-goal > span { top: 32px; font: 700 max(var(--t3), var(--fs, 0px))/1.25 var(--font); color: var(--night-gold); }
 .skm-star.seed .skm-dot { background: var(--night); border: 1.5px dashed color-mix(in srgb, var(--c) 55%, #fff); box-shadow: none; opacity: 1; }
 .skm-star.seed.k-goal .skm-dot { background: var(--night-gold); border: 0; opacity: .6; }
 .skm-star.at .skm-dot { outline: 2px solid var(--night-gold); outline-offset: 6px; }
@@ -59,7 +59,7 @@
 .skm-warn.off { background: #ff9c8a; }
 .skm-here { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); padding: 0 8px; border-radius: 9px; white-space: nowrap; font: 700 var(--t1)/18px var(--font); font-style: normal; background: var(--night-gold); color: var(--night); z-index: 1; }
 
-/* far out only the next stars and the goals keep their names, written larger */
+/* so far out that names would run into each other, only the next stars and the goals keep theirs */
 .skm-box.far .skm-star:not(.s-next, .k-goal, .here) > span { visibility: hidden; }
 .skm-box.far .skm-star.s-next > span { font-size: var(--t4); }
 .skm-box.far .skm-con b { font-size: var(--t7); }

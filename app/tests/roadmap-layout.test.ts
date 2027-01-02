@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { inOrder, linesOf, sky, type Con, type SkyStar } from '../src/model/parts/sky';
-import { byMonth, daysIn, pack, span, ticks, type When } from '../src/model/parts/timeline';
+import { byMonth, chips, daysIn, pack, span, ticks, type When } from '../src/model/parts/timeline';
 
 const star = (id: string, needs: string[] = [], n = id): SkyStar => ({ id, n, needs, by: `2027-0${(id.length % 8) + 1}-10` });
 const long = 'Selected in Google Summer of Code with an open source organisation, Donaudampfschifffahrtsgesellschaftskapitän';
@@ -35,9 +35,17 @@ describe('the star map', () => {
         expect(s.name.x >= c.x && s.name.x + s.name.w <= c.x + c.w && s.y - 10 >= c.y + c.head).toBe(true);
         expect(s.name.y + s.name.h).toBeLessThanOrEqual(c.y + c.h);
       }
-      expect(m.w).toBe(width);
+      // on a phone it is as wide as the screen; wider screens may see it a little smaller
+      if (width < 560) expect(m.w).toBe(width);
+      else expect(m.w).toBeLessThanOrEqual(Math.max(width * 1.6, 680));
     });
   }
+  it('stands them side by side where there is room, so that all can be seen at once', () => {
+    const three = [6, 10, 6].map((n, i): Con => ({ id: 'c' + i, n: 'Road ' + i, stars: Array.from({ length: n }, (_, j) => star(`${i}-${j}`, j ? [`${i}-${j - 1}`] : [])) })); // prettier-ignore
+    const m = sky(three, 806, 648);
+    expect(new Set(m.patches.map((p) => Math.round(p.x))).size).toBeGreaterThan(1);
+    expect(Math.min(1, 806 / m.w, 648 / m.h)).toBeGreaterThanOrEqual(0.7);
+  });
   it('is the same sky every time', () => expect(sky(cons, 700)).toEqual(sky(cons, 700)));
   it('joins what comes first to what it opens, and ends at the goal', () => {
     const m = sky(cons, 800);
@@ -77,6 +85,12 @@ describe('the timeline', () => {
     const r = pack(l);
     expect(r).toEqual([0, 2, 0, 1]);
     l.forEach((p, i) => l.forEach((q, j) => i !== j && r[i] === r[j] && expect(p.a >= q.b || q.a >= p.b).toBe(true)));
+  });
+  it('stops at three rows, keeps what comes first in them, and gathers the rest', () => {
+    const l = Array.from({ length: 6 }, (_, i) => ({ a: i * 10, b: i * 10 + 140 }));
+    expect(pack(l, 6, 3)).toEqual([0, 1, 2, -1, -1, -1]);
+    expect(pack([...l.slice(0, 5), { ...l[5], first: true }], 6, 3)).toEqual([1, 2, -1, -1, -1, 0]);
+    expect(chips([30, 40, 200, 35], 60)).toEqual([{ x: 30, of: [0, 3, 1] }, { x: 200, of: [2] }]); // prettier-ignore
   });
   it('lists month by month, and keeps what has no day', () => {
     const { months, undated } = byMonth(items);

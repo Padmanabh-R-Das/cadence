@@ -3,7 +3,7 @@
 // ones are faint. The sky is drawn once: it scrolls and zooms in its own box, and zoomed far out only the next stars and
 // the goals keep their names.
 import { signal } from '@preact/signals';
-import { useEffect, useLayoutEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { sky, type Con } from '../model/parts/sky';
 import type { Branch, Star } from '../model/parts/stars';
 import { Icon } from './kit';
@@ -12,8 +12,10 @@ import { checksOf, HoverCard, ink, KIND, LIT, useHover } from './roadmap-card';
 import { useZoom } from './roadmap-zoom';
 import './roadmap-sky.css';
 
-/** how close the student has come; 0: not said, the sky stands at its own size */
+/** how close the student has come; 0: not said, a wide screen sees the whole sky where it can still be read */
 const skyZoom = signal(0);
+/** the height the sky's box may take on a wide screen */
+const tall = () => Math.min(innerHeight * 0.72, 760);
 const MIN = 0.3,
   MAX = 2;
 
@@ -33,9 +35,9 @@ export interface DrawingProps {
 }
 export function Sky(p: DrawingProps) {
   const [width, setWidth] = useState(0),
-    z = skyZoom.value || 1,
     hover = useHover(),
-    { box, inner, zoomTo } = useZoom({ z, set: (x) => (skyZoom.value = x), min: MIN, max: MAX });
+    own = useRef(1),
+    { box, inner, zoomTo } = useZoom({ z: skyZoom.value || own.current, set: (x) => (skyZoom.value = x), min: MIN, max: MAX });
   useEffect(() => {
     const read = () => box.current && setWidth(box.current.clientWidth),
       see = new ResizeObserver(read);
@@ -54,8 +56,11 @@ export function Sky(p: DrawingProps) {
         stars: b.id === 'exams' ? [...own].sort((a, c) => (a.by || '9').localeCompare(c.by || '9')).map((s, i, l) => ({ ...s, needs: i ? [l[i - 1].id] : [] })) : own,
       };
     });
-    return sky(cons, width || 320);
+    return sky(cons, width || 320, tall());
   }, [p.roads, width]);
+  const whole = Math.min(1, (width || m.w) / m.w, tall() / Math.max(1, m.h));
+  own.current = (width || 320) >= 560 && whole >= 0.65 ? whole : 1;
+  const z = skyZoom.value || own.current;
   const by = new Map(p.all.map((s) => [s.id, s])),
     stands = m.stars.find((s) => s.id === p.here);
   // the first look: the star where the student stands is in sight
@@ -67,7 +72,7 @@ export function Sky(p: DrawingProps) {
   }, [p.here, width, p.roads.map((r) => r.id).join()]);
   const fit = () => {
     const b = box.current!;
-    zoomTo(Math.max(MIN, Math.min(1, b.clientWidth / m.w, Math.min(innerHeight * 0.72, 760) / m.h)));
+    zoomTo(Math.max(MIN, Math.min(1, b.clientWidth / m.w, tall() / m.h)));
     b.scrollTop = b.scrollLeft = 0;
   };
   const shown = hover.at && by.get(hover.at.id);
@@ -78,7 +83,7 @@ export function Sky(p: DrawingProps) {
         <button type="button" aria-label="Fit the whole sky" onClick={fit}><Icon n="grow" size={16} />Fit</button>
         <button type="button" aria-label="Zoom in" disabled={z >= MAX} onClick={() => zoomTo(z * 1.35)}>+</button>
       </div>
-      <div class={`skm-box ${z < 0.75 ? 'far' : ''}`} ref={box} tabIndex={0} role="group" aria-label="Star map of your goals and their steps. Arrows move, plus and minus zoom" onScroll={() => hover.at && hover.close()}>
+      <div class={`skm-box ${z < 0.55 ? 'far' : ''}`} style={{ '--fs': `${Math.min(20, Math.max(13, 12 / z)).toFixed(1)}px` }} ref={box} tabIndex={0} role="group" aria-label="Star map of your goals and their steps. Arrows move, plus and minus zoom" onScroll={() => hover.at && hover.close()}>
         <div ref={inner} class="skm-space" style={{ width: `${m.w * z}px`, height: `${m.h * z}px` }}>
           <div class="skm-canvas" style={{ width: `${m.w}px`, height: `${m.h}px`, transform: `scale(${z})` }}>
             <svg width={m.w} height={m.h} aria-hidden="true">

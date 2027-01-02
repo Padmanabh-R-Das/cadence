@@ -102,65 +102,90 @@ export function inOrder(l: SkyStar[]): SkyStar[] {
   return out.length < l.length ? [...out, ...l.filter((s) => !out.includes(s))] : out;
 }
 
-/** `width` is the room on the screen. */
-export function sky(cons: Con[], width: number): Sky {
-  const sx = width < 560 ? 136 : 164,
-    most = Math.max(2, Math.floor((width - 2 * EDGE) / sx));
-  const drawn = cons.map((c) => {
-    const order = [...inOrder(c.stars), ...(c.goal ? [c.goal] : [])],
-      cols = Math.max(1, Math.min(most, Math.ceil(Math.sqrt(order.length * 1.7)))),
-      w = cols * sx,
-      head = linesOf(c.n, w - 16, 8.4) * 20 + 30,
-      stars: Placed[] = [];
-    let y = head + 46;
-    for (let r = 0; r * cols < order.length; r++) {
-      let tall = 0;
-      order.slice(r * cols, (r + 1) * cols).forEach((s, i) => {
-        const col = r % 2 ? cols - 1 - i : i,
-          goal = s === c.goal,
-          nw = sx - 24,
-          h = linesOf(s.n, nw, goal ? 9.4 : 7.4) * (goal ? GOAL_LINE : LINE),
-          x = col * sx + sx / 2 + wobble(s.id, 7),
-          at = y + (col % 2 ? 22 : -22) + wobble(s.id + '~', 4);
-        stars.push({ id: s.id, con: c.id, goal, x, y: at, name: { x: x - nw / 2, y: at + NAME_TOP, w: nw, h } });
-        tall = Math.max(tall, h);
-      });
-      y += tall + NAME_TOP + 38;
-    }
-    return { id: c.id, n: c.n, w, h: y, head, stars };
-  });
-  // patches side by side while they fit, each row of them in the middle
-  const W = Math.max(width, ...drawn.map((d) => d.w + 2 * EDGE)),
-    rows: (typeof drawn)[] = [];
-  let used = 0;
-  for (const d of drawn) {
-    if (!rows.length || used + GAP + d.w > W - 2 * EDGE) {
-      rows.push([d]);
-      used = d.w;
-    } else {
-      rows[rows.length - 1].push(d);
-      used += GAP + d.w;
-    }
-  }
-  const patches: Patch[] = [],
+/** A name takes two lines at most; the whole of it is in the star's card. */
+export const NAME_LINES = 2;
+
+interface Drawn {
+  id: string;
+  n: string;
+  w: number;
+  h: number;
+  head: number;
+  stars: Placed[];
+}
+/** One constellation by itself, at most `most` stars wide. */
+function draw(c: Con, most: number, sx: number): Drawn {
+  const order = [...inOrder(c.stars), ...(c.goal ? [c.goal] : [])],
+    cols = Math.max(1, Math.min(most, Math.ceil(Math.sqrt(order.length * 1.7)))),
+    w = cols * sx,
+    head = linesOf(c.n, w - 16, 8.4) * 20 + 30,
     stars: Placed[] = [];
-  let y = EDGE;
-  for (const [i, row] of rows.entries()) {
-    // not in a straight column: each row leans a little to one side, as far as there is room
-    const free = W - row.reduce((n, d) => n + d.w, 0) - GAP * (row.length - 1);
-    let x = free / 2 + (i % 2 ? 1 : -1) * Math.max(0, Math.min(100, free / 2 - EDGE));
-    for (const d of row) {
-      patches.push({ id: d.id, n: d.n, x, y, w: d.w, h: d.h, head: d.head });
-      for (const s of d.stars) stars.push({ ...s, x: s.x + x, y: s.y + y, name: { ...s.name, x: s.name.x + x, y: s.name.y + y } }); // prettier-ignore
-      x += d.w + GAP;
-    }
-    y += Math.max(...row.map((d) => d.h)) + GAP;
+  let y = head + 46;
+  for (let r = 0; r * cols < order.length; r++) {
+    let tall = 0;
+    order.slice(r * cols, (r + 1) * cols).forEach((s, i) => {
+      const col = r % 2 ? cols - 1 - i : i,
+        goal = s === c.goal,
+        nw = sx - 24,
+        h = Math.min(NAME_LINES, linesOf(s.n, nw, goal ? 9.4 : 7.4)) * (goal ? GOAL_LINE : LINE),
+        x = col * sx + sx / 2 + wobble(s.id, 7),
+        at = y + (col % 2 ? 22 : -22) + wobble(s.id + '~', 4);
+      stars.push({ id: s.id, con: c.id, goal, x, y: at, name: { x: x - nw / 2, y: at + NAME_TOP, w: nw, h } });
+      tall = Math.max(tall, h);
+    });
+    y += tall + NAME_TOP + 38;
   }
+  return { id: c.id, n: c.n, w, h: y, head, stars };
+}
+/** Each constellation goes as high as it can, then as far left: columns form by themselves, and nothing overlaps. */
+function pack(l: Drawn[], W: number) {
+  const at: Box[] = [];
+  for (const d of l) {
+    let best = { x: EDGE, y: Infinity };
+    for (const x of [EDGE, ...at.map((p) => p.x + p.w + GAP)].sort((a, b) => a - b)) {
+      if (x + d.w > W - EDGE) continue;
+      const y = Math.max(EDGE, ...at.filter((p) => x < p.x + p.w + GAP && p.x < x + d.w + GAP).map((p) => p.y + p.h + GAP));
+      if (y < best.y) best = { x, y };
+    }
+    at.push({ ...best, w: d.w, h: d.h });
+  }
+  const right = Math.max(0, ...at.map((p) => p.x + p.w)),
+    shift = (W - right - EDGE) / 2;
+  return { at: at.map((p) => ({ ...p, x: p.x + shift })), h: Math.max(0, ...at.map((p) => p.y + p.h + EDGE)) };
+}
+
+/**
+ * `width` and `height` are the room on the screen. Of the ways to set the constellations side by side, the one is taken
+ * that can be seen whole at the largest size.
+ */
+export function sky(cons: Con[], width: number, height = 640): Sky {
+  const sx = width < 560 ? 136 : 160,
+    most = Math.max(2, Math.floor((width - 2 * EDGE) / sx));
+  let best: { fit: number; W: number; drawn: Drawn[]; set: ReturnType<typeof pack> } | null = null;
+  // on a phone the sky is as wide as the screen; on a wider one it may be drawn larger and seen smaller
+  const wider = width < 560 ? [1] : [1, 1.1, 1.2, 1.3, 1.45, 1.6];
+  for (let m = Math.min(most, 4); m >= 2; m--) {
+    const drawn = cons.map((c) => draw(c, m, sx));
+    for (const k of wider) {
+      const W = Math.max(Math.round(width * k), ...drawn.map((d) => d.w + 2 * EDGE)),
+        set = pack(drawn, W),
+        fit = Math.min(1, width / W, width < 560 ? 1 : height / Math.max(1, set.h));
+      if (!best || fit > best.fit + 0.001) best = { fit, W, drawn, set };
+    }
+  }
+  const { W, drawn, set } = best!,
+    patches: Patch[] = [],
+    stars: Placed[] = [];
+  drawn.forEach((d, i) => {
+    const { x, y } = set.at[i];
+    patches.push({ id: d.id, n: d.n, x, y, w: d.w, h: d.h, head: d.head });
+    for (const s of d.stars) stars.push({ ...s, x: s.x + x, y: s.y + y, name: { ...s.name, x: s.name.x + x, y: s.name.y + y } }); // prettier-ignore
+  });
   const there = new Set(stars.map((s) => s.id)),
     lines = cons.flatMap((c) =>
       [...c.stars, ...(c.goal ? [c.goal] : [])].flatMap((s) =>
         s.needs.filter((a) => a !== s.id && there.has(a)).map((a) => ({ a, b: s.id })),
       ),
     );
-  return { w: W, h: rows.length ? y - GAP + EDGE : 0, patches, stars, lines };
+  return { w: W, h: set.h, patches, stars, lines };
 }

@@ -54,6 +54,8 @@ export function useHover() {
   return {
     at,
     close: () => plan(null, 0),
+    /** at once, for a tap */
+    open: (id: string, el: Element) => (clearTimeout(t.current), set({ id, r: el.getBoundingClientRect() })),
     keep: () => clearTimeout(t.current),
     leave: () => plan(null, 220),
     props: (id: string) => ({
@@ -69,15 +71,8 @@ export function useHover() {
   };
 }
 
-export function HoverCard({ s, all, r, keep, leave, close }: { s: Star; all: Star[]; r: DOMRect; keep: () => void; leave: () => void; close: () => void }) {
-  const el = useRef<HTMLDivElement>(null),
-    by = new Map(all.map((x) => [x.id, x])),
-    goal = goalOf(s, all),
-    opens = all.filter((x) => x.needs.includes(s.id)),
-    waits = s.needs.map((x) => by.get(x)!).filter((x) => x && x.is !== 'done'),
-    before = all.filter((x) => x.k !== 'goal' && ahead(all, x.id).has(s.id)),
-    part = s.k === 'goal' && before.length ? before.filter((x) => x.is === 'done').length / before.length : s.part;
-  // beside its star, and never past an edge of the window
+/** Puts a card beside what it belongs to, never past an edge of the window. */
+function useBeside(el: { current: HTMLDivElement | null }, r: DOMRect) {
   useLayoutEffect(() => {
     const c = el.current!,
       host = c.offsetParent!.getBoundingClientRect(),
@@ -90,6 +85,37 @@ export function HoverCard({ s, all, r, keep, leave, close }: { s: Star; all: Sta
     c.style.top = `${y - host.top}px`;
     c.style.visibility = 'visible';
   });
+}
+
+/** What a crowded stretch of the timeline holds, in the same card. */
+export function ListCard({ l, r, keep, leave, pick }: { l: { id: string; n: string; when: string }[]; r: DOMRect; keep: () => void; leave: () => void; pick: (id: string) => void }) {
+  const el = useRef<HTMLDivElement>(null);
+  useBeside(el, r);
+  return (
+    <div class="mt-card" ref={el} role="group" aria-label={`${l.length} more`} onPointerEnter={keep} onPointerLeave={leave} onFocusIn={keep} onFocusOut={leave}>
+      <ul class="mt-list">
+        {l.map((x) => (
+          <li key={x.id}>
+            <button type="button" onClick={() => pick(x.id)}>
+              <b>{x.n}</b>
+              <small>{x.when}</small>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function HoverCard({ s, all, r, keep, leave, close }: { s: Star; all: Star[]; r: DOMRect; keep: () => void; leave: () => void; close: () => void }) {
+  const el = useRef<HTMLDivElement>(null),
+    by = new Map(all.map((x) => [x.id, x])),
+    goal = goalOf(s, all),
+    opens = all.filter((x) => x.needs.includes(s.id)),
+    waits = s.needs.map((x) => by.get(x)!).filter((x) => x && x.is !== 'done'),
+    before = all.filter((x) => x.k !== 'goal' && ahead(all, x.id).has(s.id)),
+    part = s.k === 'goal' && before.length ? before.filter((x) => x.is === 'done').length / before.length : s.part;
+  useBeside(el, r);
   return (
     <div class="mt-card" ref={el} role="group" aria-label={s.n} onPointerEnter={keep} onPointerLeave={leave} onFocusIn={keep} onFocusOut={leave}>
       <small>{[s.seed ? 'A road you could take' : KIND[s.k], s.by && dayWord(s.by)].filter(Boolean).join(' · ')}</small>

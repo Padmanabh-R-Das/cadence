@@ -5,21 +5,23 @@ import { useEffect, useLayoutEffect, useMemo, useState } from 'preact/hooks';
 import { phases, theRoad } from '../data/road';
 import { today, world } from '../data/store';
 import { addDays, gap } from '../model/dates';
-import { byMonth, daysIn, pack, span, ticks, type When } from '../model/parts/timeline';
+import { byMonth, chips, daysIn, pack, span, ticks, type When } from '../model/parts/timeline';
 import { linesOf } from '../model/parts/sky';
 import type { Star } from '../model/parts/stars';
 import { openExam } from './forms';
 import { dayWord, go, monthWord } from './roadmap-bits';
-import { checksOf, HoverCard, ink, KIND, useHover } from './roadmap-card';
+import { checksOf, HoverCard, ink, KIND, ListCard, useHover } from './roadmap-card';
 import { yearName } from './roadmap-road';
 import type { DrawingProps } from './roadmap-sky';
 import { useZoom } from './roadmap-zoom';
 import './roadmap-time.css';
 
-/** the width of the lane names, of a mark's name, and the height of one line of it */
+/** the width of the lane names, of a mark's name, and the height of one line of it; a lane has three rows at most */
 const NAME = 148,
   LABEL = 140,
-  LINE = 17;
+  LINE = 17,
+  ROWS = 3,
+  MORE = 52;
 
 /** What stands on the timeline: the course itself first, then every road that is drawn. */
 function read(p: DrawingProps): { items: When[]; lanes: { id: string; n: string }[] } {
@@ -108,7 +110,7 @@ export function TimeLine(p: Props) {
     </div>
   ) : (
     <div class="tl">
-      <Lanes p={p} items={items} lanes={lanes} attrs={attrs} laneInk={laneInk} dim={dim} warn={warn} />
+      <Lanes p={p} items={items} lanes={lanes} attrs={attrs} laneInk={laneInk} dim={dim} warn={warn} hover={hover} tap={tap} />
       {card}
     </div>
   );
@@ -123,9 +125,13 @@ interface Part {
   dim: (x: When) => boolean;
   warn: (x: When) => unknown;
 }
+interface Across extends Part {
+  hover: ReturnType<typeof useHover>;
+  tap: (x: When) => void;
+}
 
 // ── across, with a lane for every road ───────────────────────────────────
-function Lanes({ p, items, lanes, attrs, laneInk, dim, warn }: Part) {
+function Lanes({ p, items, lanes, attrs, laneInk, dim, warn, hover, tap }: Across) {
   const [width, setWidth] = useState(0),
     t = today.value,
     { box, inner } = useZoom({ z: 1, set: () => {}, min: 1, max: 1 }),
@@ -145,10 +151,12 @@ function Lanes({ p, items, lanes, attrs, laneInk, dim, warn }: Part) {
     x = (d: string) => gap(from, d) * ppd,
     track = all * ppd + LABEL,
     now = x(t),
-    marks = ticks(from, to, ppd);
-  // it opens at today, with a little of what lies behind
+    marks = ticks(from, to, ppd),
+    // it opens at today, with a little of what lies behind
+    start = p.zoom > 1 ? Math.max(0, now - (width - NAME) * 0.08) : 0,
+    edge = start + width - NAME;
   useLayoutEffect(() => {
-    if (width) box.current!.scrollLeft = p.zoom > 1 ? now - (width - NAME) * 0.08 : 0;
+    if (width) box.current!.scrollLeft = start;
   }, [width, p.zoom]);
   const rows = lanes.map((lane) => {
     const mine = items.filter((i) => i.lane === lane.id && i.d),
@@ -156,15 +164,21 @@ function Lanes({ p, items, lanes, attrs, laneInk, dim, warn }: Part) {
         const dot = x(i.d!),
           long = i.k === 'phase' ? Math.max(8, x(i.to!) - dot) : 0,
           w = i.k === 'phase' ? Math.max(long, LABEL) : LABEL,
-          left = i.k === 'phase' ? dot : dot - 9;
-        return { i, dot, long, left, w, lines: linesOf(i.n, w - 26, 7.6) };
+          // a name that would run past the window's edge or the axis ends at its day instead
+          flip = dot >= LABEL && ((dot <= edge && dot + LABEL - 9 > edge) || dot + LABEL - 9 > track),
+          left = flip ? dot - LABEL + (long ? 0 : 9) : long ? dot : dot - 9;
+        return { i, dot, long, left, w: flip && long ? LABEL + long : w, flip, lines: linesOf(i.n, w - 26, 7.6) };
       }),
-      row = pack(at.map((m) => ({ a: m.left, b: m.left + m.w }))),
+      row = pack(at.map((m) => ({ a: m.left, b: m.left + m.w, first: m.i.k === 'goal' || m.i.k === 'end' })), 6, ROWS),
       tall: number[] = [];
-    at.forEach((m, k) => (tall[row[k]] = Math.max(tall[row[k]] || 0, m.lines * LINE + 40)));
-    const top = tall.map((_, k) => 6 + tall.slice(0, k).reduce((a, b) => a + b, 0));
-    return { lane, h: Math.max(48, 12 + tall.reduce((a, b) => a + b, 0)), at: at.map((m, k) => ({ ...m, y: top[row[k]] })) };
+    at.forEach((m, k) => row[k] >= 0 && (tall[row[k]] = Math.max(tall[row[k]] || 0, m.lines * LINE + 40)));
+    const top = tall.map((_, k) => 6 + tall.slice(0, k).reduce((a, b) => a + b, 0)),
+      under = 6 + tall.reduce((a, b) => a + b, 0),
+      over = at.filter((_, k) => row[k] < 0),
+      more = chips(over.map((m) => m.dot), MORE).map((c) => ({ x: c.x - 9, l: c.of.map((k) => over[k].i) }));
+    return { lane, h: Math.max(48, under + 6 + (more.length ? 32 : 0)), under, more, at: at.flatMap((m, k) => (row[k] < 0 ? [] : [{ ...m, y: top[row[k]] }])) };
   }).filter((l) => l.at.length); // prettier-ignore
+  const crowd = rows.flatMap((r) => r.more.map((m) => ({ id: `more:${r.lane.id}:${m.l[0].id}`, l: m.l }))).find((m) => m.id === hover.at?.id); // prettier-ignore
   const undated = items.filter((i) => !i.d);
   return (
     <>
@@ -187,23 +201,33 @@ function Lanes({ p, items, lanes, attrs, laneInk, dim, warn }: Part) {
               {marks.map((m) => <i key={m.d} class={m.year ? 'year' : ''} style={{ left: `${m.x}px` }} />)}
               <i class="now" style={{ left: `${now}px` }} />
             </div>
-            {rows.map(({ lane, h, at }) => (
+            {rows.map(({ lane, h, at, more, under }) => (
               <div class="tl-lane" key={lane.id} style={{ height: `${h}px`, '--c': laneInk(lane.id) }}>
                 <b class="tl-name">{lane.n}</b>
                 <div class="tl-track">
                   {at.map((m) => (
-                    <button key={m.i.id} {...attrs(m.i)} class={`tl-mark ${m.i.k} ${m.i.done ? 'done' : ''} ${m.i.late ? 'late' : ''} ${dim(m.i) ? 'dim' : ''}`} style={{ left: `${m.left}px`, top: `${m.y}px`, width: `${m.w}px` }}>
+                    <button key={m.i.id} {...attrs(m.i)} class={`tl-mark ${m.flip ? 'flip' : ''} ${m.i.k} ${m.i.done ? 'done' : ''} ${m.i.late ? 'late' : ''} ${dim(m.i) ? 'dim' : ''}`} style={{ left: `${m.left}px`, top: `${m.y}px`, width: `${m.w}px` }}>
                       {m.i.k === 'phase' ? <i class="tl-bar" style={{ width: `${m.long}px` }} /> : <i class="tl-dot" aria-hidden="true">{m.i.done ? '✓' : warn(m.i) ? '!' : ''}</i>}
                       <span>{m.i.n}</span>
                       <small>{dayWord(m.i.d!)}</small>
                     </button>
                   ))}
+                  {more.map((m) => {
+                    const id = `more:${lane.id}:${m.l[0].id}`;
+                    return (
+                      <button type="button" key={id} class={`tl-more ${m.l.every(dim) ? 'dim' : ''}`} style={{ left: `${m.x}px`, top: `${under}px` }} aria-expanded={hover.at?.id === id}
+                        aria-label={`${m.l.length} more around ${dayWord(m.l[0].d!)}`} {...hover.props(id)} onClick={(e) => hover.open(id, e.currentTarget)}>
+                        +{m.l.length}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             ))}
           </div>
         </div>
       </div>
+      {crowd && <ListCard l={crowd.l.map((i) => ({ id: i.id, n: i.n, when: dayWord(i.d!) }))} r={hover.at!.r} keep={hover.keep} leave={hover.leave} pick={(id) => tap(crowd.l.find((i) => i.id === id)!)} />}
       {undated.length > 0 && (
         <div class="tl-undated">
           <h3>Not dated yet</h3>

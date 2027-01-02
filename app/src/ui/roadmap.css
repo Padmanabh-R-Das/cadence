@@ -892,6 +892,11 @@ textarea.in.short {
   max-height: 860px;
   overflow: auto;
 }
+/* beside the timeline the panel is as tall as the lanes, and scrolls what is more */
+.sm-two.time .sm-say {
+  contain: size;
+  min-height: 380px;
+}
 .sm-say h2 {
   font-size: var(--t7);
   line-height: 1.22;

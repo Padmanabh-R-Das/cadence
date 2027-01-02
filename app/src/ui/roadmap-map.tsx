@@ -607,7 +607,7 @@ export function StarMap({ zoom, whole }: { zoom?: number; whole?: () => void }) 
         </>
       ) : (
         w > 0 && (
-          <div class="sm-two">
+          <div class={`sm-two ${zoom ? 'time' : ''}`}>
             <div class="sm-sky">{draw}</div>
             {at && <About s={at} all={all} pick={pickW} />}
           </div>

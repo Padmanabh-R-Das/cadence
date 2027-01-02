@@ -44,17 +44,31 @@ export function ticks(from: string, to: string, ppd: number): Tick[] {
   return out;
 }
 
-/** Marks that would cover each other go into further rows. Takes each mark's left and right edge, gives its row. */
-export function pack(l: { a: number; b: number }[], space = 6): number[] {
-  const end: number[] = [],
-    row: number[] = Array(l.length);
-  for (const i of l.map((_, i) => i).sort((p, q) => l[p].a - l[q].a || p - q)) {
-    let r = end.findIndex((e) => e + space <= l[i].a);
-    if (r < 0) r = end.length;
-    end[r] = l[i].b;
+/**
+ * Marks that would cover each other go into further rows, `most` rows at most. Takes each mark's left and right edge and
+ * gives its row, or -1 where none is free. A `first` mark is placed before the others.
+ */
+export function pack(l: { a: number; b: number; first?: boolean }[], space = 6, most = Infinity): number[] {
+  const rows: { a: number; b: number }[][] = [],
+    row: number[] = Array(l.length).fill(-1);
+  for (const i of l.map((_, i) => i).sort((p, q) => +!!l[q].first - +!!l[p].first || l[p].a - l[q].a || p - q)) {
+    let r = rows.findIndex((x) => x.every((m) => m.b + space <= l[i].a || l[i].b + space <= m.a));
+    if (r < 0 && rows.length < most) r = rows.push([]) - 1;
+    if (r < 0) continue;
+    rows[r].push(l[i]);
     row[i] = r;
   }
   return row;
+}
+/** What found no row is gathered into "+N" marks, each `width` wide, that don't cover each other. */
+export function chips(x: number[], width: number): { x: number; of: number[] }[] {
+  const out: { x: number; of: number[] }[] = [];
+  for (const i of x.map((_, i) => i).sort((p, q) => x[p] - x[q] || p - q)) {
+    const last = out[out.length - 1];
+    if (last && x[i] < last.x + width) last.of.push(i);
+    else out.push({ x: x[i], of: [i] });
+  }
+  return out;
 }
 
 export interface Month {

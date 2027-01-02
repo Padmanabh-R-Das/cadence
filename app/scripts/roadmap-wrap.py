@@ -30,7 +30,8 @@ SEED = """async ([LONG, WORD]) => {
 CHECK = """() => {
   const bad = [], name = (e) => (e.closest('[data-id]')?.dataset.id || e.className || e.tagName) + ': ' + e.textContent.slice(0, 30);
   for (const e of document.querySelectorAll('.skm-star > span, .skm-con, .tl-mark, .tl-row, .road-goals button, .mt-card, dialog[open] h2')) {
-    if (!e.getClientRects().length) continue;
+    // a name on the sky ends in "…" after two lines, and is whole in its card
+    if (!e.getClientRects().length || e.matches('.skm-star > span')) continue;
     if (e.scrollWidth > e.clientWidth + 1 || (e.matches('.tl-mark, .tl-row, .skm-con') && e.scrollHeight > e.clientHeight + 1)) bad.push('spills ' + name(e));
   }
   // the names on the sky, and the marks of each lane of the timeline

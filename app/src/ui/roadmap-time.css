@@ -22,6 +22,14 @@
 .tl-mark { position: absolute; display: block; padding: 20px 4px 2px 0; text-align: left; border-radius: 8px; min-width: 0; z-index: 2; }
 .tl-mark > span { display: block; margin-left: 2px; font-size: var(--t2); line-height: 17px; font-weight: 600; overflow-wrap: anywhere; padding-right: 12px; }
 .tl-mark > small { display: block; margin-left: 2px; font-size: var(--t1); line-height: 15px; color: var(--soft); }
+.tl-mark.flip { text-align: right; padding: 20px 0 2px 4px; }
+.tl-mark.flip > span { padding: 0 0 0 12px; margin: 0 2px 0 0; }
+.tl-mark.flip > small { margin: 0 2px 0 0; }
+.tl-mark.flip .tl-dot { left: auto; right: 1px; }
+.tl-mark.phase.flip > span, .tl-mark.phase.flip > small { width: 134px; }
+.tl-mark.phase.flip .tl-bar { left: 140px; }
+.tl-more { position: absolute; z-index: 2; min-width: 44px; height: 26px; padding: 0 8px; text-align: center; border-radius: 13px; font: 700 var(--t1)/26px var(--font); color: var(--act); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--c); }
+.tl-more.dim { opacity: .35; }
 .tl-dot { position: absolute; left: 1px; top: 1px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); box-shadow: inset 0 0 0 3px var(--c); font: 700 var(--t1)/1 var(--font); font-style: normal; color: var(--text); }
 .done .tl-dot { background: var(--c); color: var(--paper); box-shadow: none; }
 .late .tl-dot { box-shadow: inset 0 0 0 3px var(--late); }
