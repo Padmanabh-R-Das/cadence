@@ -51,6 +51,8 @@ const parted = (x: unknown) =>
     : [];
 const num = (x: unknown, a: number, b: number) =>
   typeof x === 'number' && isFinite(x) ? Math.max(a, Math.min(b, Math.round(x))) : null;
+const weekdays = (l: unknown[]) =>
+  [...new Set(l.map((x) => DAYS.indexOf(str(x).slice(0, 3).toLowerCase())).filter((x) => x >= 0))].sort((a, b) => a - b);
 const link = (x: unknown) => {
   const u = str(x, 300);
   try {
@@ -172,6 +174,10 @@ export const COMMANDS = `{"do":"add_task","title":"...","minutes":45,"subject":"
 {"do":"replace_finding","id":"id of the finding that turned out wrong or old","by":"id of the finding that replaces it"}
 {"do":"finding","title":"what was found out","text":"why it matters","action":"what to do with it","effort":"30 min","when":"this week","area":"an area of life, or empty","url":"https://..."}
 {"do":"page","area":"an area of life","title":"...","text":"## a heading, - a point, **bold**"}  (writes or replaces that page in Cadence-Anchor)
+{"do":"profile","branch":"...","semester":3,"session_minutes":45,"focus_days":4,"days_without_classes":["sat","sun"]}  (any of these)
+{"do":"add_weekly","title":"...","days":["mon","thu"],"from":"HH:MM","to":"HH:MM","kind":"class, meal or other"}  (time that is taken every week)
+{"do":"remove_weekly","id":"weekly id from the plan"}
+{"do":"add_goal","title":"a long goal","by":"YYYY-MM-DD, or empty"}
 {"do":"screen_time","date":"YYYY-MM-DD","minutes":400,"by_kind":{"Study":120},"by_subject":{"DSA":60},"by_site":{"youtube.com":40},"noticed":["one sentence"]}`;
 
 /** Finds the JSON in an answer, whatever the AI wrote around it. */
@@ -689,6 +695,53 @@ export function readOps(list: unknown[], by = 'ai'): Read {
         continue;
       }
       ok.push({ say: `Mark "${x.n}" as replaced by "${by.n}"`, changes: [{ b: 'log-' + x.d.slice(0, 7), id: x.id, f: { rb: by.id } }] });
+    } else if (what === 'profile') {
+      const f: Record<string, Flat> = {},
+        said: string[] = [],
+        sem = num(o.semester, 1, 12),
+        len = num(o.session_minutes, 20, 120),
+        focus = num(o.focus_days, 0, 14);
+      if (str(o.branch, 60)) (f.branch = str(o.branch, 60)), said.push(`branch ${f.branch}`);
+      if (sem) (f.sem = sem), said.push(`semester ${sem}`);
+      if (len) (f.len = len), said.push(`sessions of ${len} min`);
+      if (focus != null) (f.focus = focus), said.push(`${focus} days kept for one exam`);
+      if (Array.isArray(o.days_without_classes)) {
+        const l = weekdays(o.days_without_classes);
+        f.offDays = l;
+        said.push(l.length ? `no classes on ${l.map((d) => DAYS[d]).join(', ')}` : 'classes every day');
+      }
+      if (!said.length) {
+        no('it changes nothing');
+        continue;
+      }
+      ok.push({ say: `Change your profile: ${said.join(', ')}`, changes: [{ b: 'setup', id: 'me', f }] });
+    } else if (what === 'add_weekly') {
+      const days = Array.isArray(o.days) ? weekdays(o.days) : [];
+      if (title.length < 2 || !days.length || !a || !b || a >= b) {
+        no('it needs a title, weekdays and two times');
+        continue;
+      }
+      const t = ['class', 'meal'].includes(str(o.kind)) ? str(o.kind) : 'other';
+      ok.push({
+        say: `Every ${days.map((d) => DAYS[d]).join(', ')}: ${title}, ${a} to ${b}`,
+        changes: [{ b: 'setup', id: newId('b'), f: { k: 'busy', n: title, days, a, b, t } }],
+      });
+    } else if (what === 'remove_weekly') {
+      const x = w.busy.find((y) => y.id === o.id);
+      if (!x) {
+        no('no such weekly time');
+        continue;
+      }
+      ok.push({ say: `Remove the weekly time "${x.n}"`, changes: [{ b: 'setup', id: x.id, f: { del: 1 } }] });
+    } else if (what === 'add_goal') {
+      if (title.length < 3 || w.goals.some((g) => String(g.n).toLowerCase() === title.toLowerCase())) {
+        no(title.length < 3 ? 'it has no title' : 'you already have this goal');
+        continue;
+      }
+      ok.push({
+        say: `Add the goal "${title}"`,
+        changes: [{ b: 'setup', id: newId('g'), f: { k: 'goal', n: title, by: inRange(o.by) ? o.by : null, o: w.goals.length } }],
+      });
     } else if (what === 'screen_time') {
       const m = num(o.minutes, 1, 1440);
       if (!o.date || !m) {
@@ -711,7 +764,7 @@ export function readOps(list: unknown[], by = 'ai'): Read {
 }
 
 /** The plan in a form an AI can read. No account details, no email. */
-export function snapshot(w: World, plan: Plan) {
+export function snapshot(w: World, plan: Plan, extra?: Record<string, unknown>) {
   const name = (id?: string | null) => w.subs.find((s) => s.id === id)?.n;
   const from = addDays(plan.today, -7);
   return {
@@ -751,8 +804,13 @@ export function snapshot(w: World, plan: Plan) {
         due: t.due || undefined,
         on: t.pd || undefined,
         subject: name(t.s),
+        steps: t.steps?.length ? t.steps : undefined,
+        steps_done: t.ok && (t.ok as string[]).length ? t.ok : undefined,
+        url: t.url || undefined,
       })),
-    weekly_busy: w.busy.map((b) => ({ title: b.n, days: b.days.map((d) => DAYS[d]), from: b.a, to: b.b })),
+    // never the name or the email
+    profile: { branch: w.me.branch || undefined, semester: w.me.sem, session_minutes: w.me.len, focus_days: w.me.focus },
+    weekly_busy: w.busy.map((b) => ({ id: b.id, title: b.n, days: b.days.map((d) => DAYS[d]), from: b.a, to: b.b })),
     plan: plan.days.slice(0, 7).map((d) => ({
       date: d.d,
       sessions: d.rows
@@ -782,6 +840,13 @@ export function snapshot(w: World, plan: Plan) {
       pages: more.value.pages.filter((x) => x.ar === a.id).map((x) => x.n),
     })),
     findings_known: more.value.finds.slice(0, 60).map((x) => x.n),
+    // what practice is planned again, and minutes at the screen as the laptop companion measured them
+    practice_due: [...w.probs.values()]
+      .filter((p) => p.nx && p.nx <= plan.today)
+      .slice(0, 12)
+      .map((p) => ({ id: p.id, title: str(p.n2) || p.id, since: p.nx })),
+    screen_time: more.value.screens.slice(0, 3).map((x) => ({ date: x.d, minutes: x.m, by_kind: x.ki || [], drift: x.dr || 0 })),
+    ...extra,
   };
 }
 

@@ -318,6 +318,14 @@ They are applied the next time I open Cadence, and I can undo them. The plan you
           >
             Copy the instructions
           </Btn>
+          <Btn
+            wide
+            onClick={async () =>
+              say((await copy(b.key)) ? 'Key copied. Give it to cadence_ai.py login.' : 'Copying was blocked by your browser.')
+            }
+          >
+            Copy only the key
+          </Btn>
           <p class="soft small">
             Anyone who has this key can see your plan. If it was ever pasted into a chat, disconnect it and make a new
             one.

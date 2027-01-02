@@ -16,6 +16,7 @@ import { DayBars, Key } from './log-rays';
 import { Share } from './log-share';
 import { calm } from './round';
 import { ScreenTime } from './screen';
+import { Synced } from './sources';
 import { view } from './size';
 import { PageSwitch, partOf, phone, showPart } from './phone';
 import { TuneLink } from './tune';
@@ -171,6 +172,7 @@ export function Log() {
             {ids.filter((x) => beside.includes(x)).map((x) => <Fragment key={x}>{all[x]()}</Fragment>)}
             {ids.includes('changed') && <div class="panel">{what}</div>}
             <ScreenTime />
+            <Synced />
             <TuneLink p="log" />
           </>
         )}
@@ -201,6 +203,7 @@ export function Log() {
         ),
       )}
       <ScreenTime />
+      <Synced />
       <TuneLink p="log" />
     </div>
   );

@@ -1,5 +1,6 @@
 // The minutes at a screen, as the student's own tracker measured them. Kept apart from study time: being at a screen is not yet work.
 import { signal } from '@preact/signals';
+import { Fragment } from 'preact';
 import { more } from '../data/more';
 import { long, shortDate } from '../model/dates';
 import { pairs, type Screen } from '../model/more';
@@ -38,6 +39,7 @@ export const ScreenDay = ({ x, all }: { x: Screen; all?: boolean }) => (
       <span class="soft">
         {x.best ? `Longest stretch ${long(x.best)}. ` : ''}
         {x.hops ? `${x.hops} changes an hour.` : ''}
+        {x.dr ? ` ${long(x.dr)} away from what was planned.` : ''}
       </span>
     </p>
     <Bars l={pairs(x.ki).slice(0, all ? 12 : 5)} />
@@ -53,6 +55,22 @@ export const ScreenDay = ({ x, all }: { x: Screen; all?: boolean }) => (
         <Bars l={pairs(x.si).slice(0, 8)} />
       </>
     )}
+    {all &&
+      (
+        [
+          ['On your tasks', x.ta],
+          ['Apps', x.ap],
+          ['Files', x.fi],
+        ] as const
+      ).map(
+        ([h, l]) =>
+          pairs(l).length > 0 && (
+            <Fragment key={h}>
+              <h4>{h}</h4>
+              <Bars l={pairs(l).slice(0, 8)} />
+            </Fragment>
+          ),
+      )}
     {all && !!x.f?.length && (
       <>
         <h4>What stood out</h4>

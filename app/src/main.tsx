@@ -1,10 +1,12 @@
-import { effect } from '@preact/signals';
+import { effect, signal } from '@preact/signals';
 import { sheets } from './ui/kit';
 import { render } from 'preact';
 import './styles.css';
 import { emulator } from './config';
 import { bridge, canSignIn, cloud, loadCloud, rememberSignedIn, user, wasSignedIn } from './data/account';
 import { fromAI } from './data/changes';
+import { watchCompanion } from './data/companion';
+import { watchAsks } from './ui/companion';
 import { askToKeep } from './data/local';
 import { takeOld } from './data/old';
 import { keepTime, plan } from './data/plan';
@@ -77,6 +79,8 @@ async function main() {
     }
   });
   agent();
+  watchCompanion();
+  watchAsks();
   counting();
   // short words about what the cursor rests on: only where there is a cursor
   if (matchMedia('(hover: hover)').matches)
@@ -119,6 +123,25 @@ function newest() {
     .catch(() => {});
 }
 
+/** What came of the last messages, kept with the agent's copy of the plan so that it can check what was refused. */
+const receipts = signal<{ at: string; ok: string[]; bad: string[] }[]>(savedReceipts());
+function savedReceipts(): { at: string; ok: string[]; bad: string[] }[] {
+  try {
+    return JSON.parse(localStorage.getItem('cadence-receipts') || '[]');
+  } catch {
+    return [];
+  }
+}
+function receipt(r: ReturnType<typeof readOps>) {
+  const short = (l: string[]) => l.slice(0, 12).map((x) => x.slice(0, 120));
+  receipts.value = [{ at: new Date().toISOString().slice(0, 16), ok: short(r.ok.map((x) => x.say)), bad: short(r.bad) }, ...receipts.value].slice(0, 5);
+  try {
+    localStorage.setItem('cadence-receipts', JSON.stringify(receipts.value));
+  } catch {
+    /* fine */
+  }
+}
+
 /** Keeps a connected AI agent's copy fresh, and applies what it asked for. */
 function agent() {
   let t = 0;
@@ -133,9 +156,11 @@ function agent() {
   effect(() => {
     const c = cloud.value,
       k = bridge.value?.key;
-    if (!c || !k) return;
+    // not before the plan is here: a message is taken out of the inbox as it is read
+    if (!c || !k || !ready.value) return;
     c.watchInbox((ops) => {
       const r = readOps(extract(ops) || []);
+      receipt(r);
       if (r.ok.length + r.lost.length)
         fromAI(
           r.ok,
@@ -152,7 +177,7 @@ function agent() {
     const c = cloud.value,
       b = bridge.value;
     if (!c || !b || !ready.value) return;
-    const s = JSON.stringify(snapshot(world.value, plan.value));
+    const s = JSON.stringify(snapshot(world.value, plan.value, { last_changes: receipts.value }));
     clearTimeout(t);
     t = window.setTimeout(() => void c.refreshSnapshot(s), 6000);
   });

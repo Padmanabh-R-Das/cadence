@@ -1,0 +1,48 @@
+# Cadence companion
+
+A small program on the student's own computer (Windows first; Python 3.10+, standard library only). No AI, no account
+and no server of anyone's.
+
+- Starts a Cadence session when the planned work has been in front for 45 s; nudges after 3 min away; stops after 5
+  (the minutes up to leaving are kept). Quiet times and the lock screen are respected. Ctrl+Alt+F declares a switch.
+- Marks a task's steps as done from evidence (a saved file, a commit, an accepted Codeforces or LeetCode answer, a video
+  watched to the end) only when the step names the thing; otherwise Cadence asks with one tap.
+- Keeps time by task, kind, app, site and file, and puts the day's totals into Cadence's Log.
+- The Chrome extension (`extension/`) reports the tab in front and closes what a lock blocks.
+
+## Install (Windows)
+1. `powershell -ExecutionPolicy Bypass -File install.ps1` (optional: `-Folders`, `-Repos`, `-Codeforces`, `-LeetCode`).
+2. Chrome: `chrome://extensions`, Developer mode, Load unpacked: `%USERPROFILE%\Cadence\companion\extension`.
+3. Open Cadence, Settings, Laptop companion, Connect. Allow the browser's local network question, then answer Yes on
+   the laptop if the code matches.
+`uninstall.ps1` stops it (`-RestoreOld` brings back the earlier tracker and coach). Settings, history and backups stay.
+
+## How Cadence and the companion talk
+`http://127.0.0.1:47616`, this computer only. Host and Origin are checked; everything after pairing needs the token.
+Cadence sends today's plan and holds one request open, in which the companion answers with what to do. Cadence reaches
+for the companion only after the student pressed Connect. Only today's plan is ever acted on.
+
+## Files
+`cadcomp/engine.py` (start, nudge, stop), `match.py` (is this the task?), `evidence.py` (steps), `store.py` (time),
+`server.py` (the link), `win32.py` (the only Windows code; `window.py` is its shape), `importer.py` (old focus.db).
+Data: `%USERPROFILE%\.cadence\companion` (config.json, rules.json, time.db). Tests: `python -m unittest discover -s tests`.
+
+## Kept and dropped
+
+**From the old focus tracker.** Kept: time by app, site, file and kind, its rules, reading a Claude chat's or Samsung
+Notes' title, the phone over adb, blocking in locks, Ctrl+Alt+F, the coach's notifications, and its history (imported).
+Dropped:
+- the dashboard on 47615, the cards and popups (`mind.py`), the pages and `mcsync`: Cadence is the screen now
+- time boxes by item and difficulty (`work.py`), progress and ticking by time: Cadence plans the time, and time
+  never closes a task
+- the reader of Claude Code sessions, and keeping YouTube subscriptions open: not re-made
+
+**From the old `/coach` skill.** Kept: hints only, the budgets, checkpoints, check table, hint ladder, solution study,
+learn and done steps, the journal, `profile.md` and blind re-attempts. Dropped:
+- reading Mission Control's plan and filing ticks in its inbox: `cadence_ai.py` reads and writes Cadence
+- its own notifier tie-in with the tracker's time boxes: the companion runs the nudges
+- ticking solved problems and asking about time spent: Cadence and the companion do it
+- the long instructions for fetching a statement through a browser: one line now, to keep tokens low
+
+It was re-made from a backup of the skill dated 8 December. Anything added to the skill after that is not in it; the
+installer backs the current one up first.

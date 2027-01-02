@@ -64,6 +64,11 @@ export interface Screen extends Item {
   si?: string[] | null;
   /** what stood out, one sentence each */
   f?: string[] | null;
+  /** from the laptop companion: "name|minutes" by task, by app and by file, and minutes away from the plan */
+  ta?: string[] | null;
+  ap?: string[] | null;
+  fi?: string[] | null;
+  dr?: number | null;
   /** the longest stretch without a change, and changes in an hour */
   best?: number | null;
   hops?: number | null;
