@@ -340,3 +340,9 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `src/model/parts/pace.ts` and `verdicts.ts`, screens in `src/ui/roadmap-checks.tsx`.
 - **Why the facts are dated:** deadlines and medians change each year. They carry the day they were checked, and a later GSoC year says that its dates are from the 2027 timeline.
 - **Try it:** why does the pay check stay quiet for "Earn my first ₹5,000"?
+
+## 46. The opening picture moves on its own layers
+
+- **What was wrong:** the C and its dot slid in as parts inside one SVG. The browser moves such parts on the page's main thread, and while Cadence starts (reading the stored copy, drawing the first page) that thread is busy: on a phone the picture stood still for about a third of a second and then jumped.
+- **What changed:** in `index.html` the tile, the C and the dot are three SVGs laid over each other, and each moving one is its own layer (`will-change: transform`), so the browser moves it even while the page is busy. The C now starts at the left edge of the screen and the dot at the right edge (`calc(±50vw ± 36px)`), and the colours are the theme's own (`--card`, `--text`, `--sun-mark`), the same as the logo in the app, so the C can be seen on a light screen too. `main.tsx` waits 790 ms instead of 640 ms before the fade, for the longer way.
+- **Try it:** why does a `transform` on an element inside an SVG stop when the page is busy, while the same `transform` on the `<svg>` itself keeps going?
