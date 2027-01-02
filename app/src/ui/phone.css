@@ -749,7 +749,8 @@ body:not(.has-dock) .app.ph ~ [role='status'] .toast { bottom: calc(env(safe-are
   padding: 0 14px;
   border-radius: 12px;
   text-align: left;
-  background: var(--card);
+  /* solid under the see-through card, or the list reads through it */
+  background: linear-gradient(var(--card), var(--card)), var(--ground);
   box-shadow:
     0 0 0 1px var(--rim),
     var(--lift);
