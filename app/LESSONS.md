@@ -494,3 +494,17 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `endRun` in `app/src/model/run.ts`, `withdrawn` in `model/parts/answers.ts`.
 - **Why:** a planned time and a worked time are different facts. A Log that mixes them can't be trusted for either.
 - **Try it:** in `tests/answers.test.ts`, which test would fail if `endRun` went back to `planned`?
+
+## 67. A phone's bars are one budget
+
+- **What changed:** the title bar, the page switch, the week strip, the dock and the tabs each looked small and together left little room. The title bar lost its slab and slides away, the idle dock became a strip that shows only when Start is out of sight, and under a running session the tabs keep to their signs.
+- **Where:** `app/src/ui/phone.css`, `app/src/model/bars.ts` (tested in `tests/bars.test.ts`), `app/src/ui/thumb.tsx`.
+- **Why:** no one bar is too tall. Only the sum, measured on a real height, shows it.
+- **Try it:** at 390 × 844, add up the heights of every fixed and sticky bar and divide by 844.
+
+## 68. Reasons are data, words are the screen's
+
+- **What changed:** "found a new place" now says where each task was, where it is, and why. The planner hands over ids (`busy`, `full`, `next-in`) and the screen writes the sentences. A student's rule is stored on the task and obeyed at every replanning.
+- **Where:** `app/src/model/movedwhy.ts`, `model/taskrules.ts`, `model/planner.ts`, `ui/moved.tsx`, `tests/movedwhy.test.ts`.
+- **Why ids:** a test can ask for `busy` without caring how it is worded, and a change of wording can't change the logic.
+- **Try it:** add a fifth kind of rule. How many files must know about it, and which test fails first?

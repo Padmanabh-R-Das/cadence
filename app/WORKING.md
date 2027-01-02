@@ -44,14 +44,18 @@ Where a road will not get the student there, `model/parts/verdicts.ts` says so (
 
 A phone (below 760 px) is not the laptop page made narrow. `ui/phone.tsx` and `ui/phone.css` hold what is different:
 
-- The thumb dock (`ui/thumb.tsx`) stands over the tabs on every page and holds the live action: the next step's name with a small Start, or time, Done, Stop and Park. On a phone the clock page has no Done or Stop of its own: the dock's are the only ones. It does all that the small clock of a wider screen does; whatever is added to one belongs in the other.
+- One thumb zone. Idle, there is no dock: only on Today, once the wheel's Start has scrolled away, a slim strip with the next step and Start. While a session runs, one row (time and name, Done, Stop, Park) sits on the tabs on every page, and the tabs keep to their signs. On a phone the clock page has no Done or Stop of its own: the dock's are the only ones. It does all that the small clock of a wider screen does; whatever is added to one belongs in the other.
 - One part at a time. `PageSwitch` stands under the title and stays there; each page lists its parts (`partOf`, `showPart`). A laptop shows the same parts beside each other.
-- The page's title is in the bar, the bar stays, and a second tap on the open tab leads to its beginning. Each tab is found where it was left. Pages change at once: a cross-fade of two pages reads as a fault on a small screen.
+- The page's title is in the bar. The bar has no slab, slides away as a page is read on and returns as it is scrolled back (`model/bars.ts`, `ui/phonebars.ts`, body classes `head-away` and `read-on`; `--tabs-h` says how tall the tabs stand). A second tap on the open tab leads to its beginning. Each tab is found where it was left. Pages change at once: a cross-fade of two pages reads as a fault on a small screen.
 - A tap may close a sheet and open a page. `closeSheet` steps back in the history only when nothing else was opened, so pages may be opened right after it. Test such taps with real taps, not by setting the address.
 - A part of Today or a page of the Roadmap that is open has the whole phone, and the phone's back button closes it (`innerPage`).
 - The wheel does not turn into the clock here. It goes, and the clock comes.
 - Columns of dates and numbers do not grow with the phone's letters; text to be read does. Check every change at 320, 360 and 412 px, and with letters at 130 %.
 - Every rule in `phone.css` begins with `.app.ph`, because pages load their own styles later.
+
+## Why a task moved
+
+The planner returns reasons as data, never prose: `Row.cause` and `Row.slot`, and `model/movedwhy.ts` turns them, with the plan, into ids such as `busy`, `full`, `next-in`. The words are made in `ui/moved.tsx`. A rule the student sets on a task or topic is one string in `rl` (`model/taskrules.ts`: `after:`, `on:`, `before:`, `with:`, `not:`), so it syncs like any field, and the planner obeys it on every replanning. A new kind of rule needs its reading, its check in the planner, its reason and its words, and a case in `tests/movedwhy.test.ts`.
 
 ## Practice results
 
@@ -69,4 +73,4 @@ A result is asked once, in Today: when a problem's session ends (Done or Stop) o
 
 Under `:root[data-look='living']` the page has no ground of its own: `ui/sky.tsx` draws the hour's sky (rules and colours in `model/sky.ts`, never animated on its own) and large surfaces are glass: a see-through fill and a bright edge. Plain (`me.look`, `model/look.ts`) is the look without it, so anything new must read well both ways. Only the strips that the page scrolls under (tabs, bar, switches) get `backdrop-filter`: over the sky alone a blur shows nothing and costs the most. A device with four cores or 4 GB or less has none (`data-lite`, set in `public/theme.js`). While the wheel is away from now the sky shows the hour under the needle (`preview` in `wheel.tsx`); what moves with the wheel draws itself from `eachFrame`, with `transform` and `opacity` only. Frame times are in `PERF.md`. Ink on a filled mark is `var(--paper)`, not `var(--card)`. A colour for words that may stand on the sky goes through `tests/sky.test.ts`. A new animation needs an opacity-only twin in the reduced-motion block at the end of `styles.css`, and a new movement by script has to check for it.
 
-A phone shows three steps on Today, then "N more steps"; up to 700 px high it shows the first, and numbers the next ones. When nothing is left, the middle of the wheel holds the day's close (`model/close.ts`): two rings, tomorrow's first block, one button, and no score. A line that explains is said for a few days and then waits behind "?" (`ui/hint.tsx`). Introductions come one at a time and never over a running countdown; every section and action is there from the first day.
+On a phone the wheel's middle holds the current task and two buttons; its steps are a card under the wheel, "Steps · N", with two shown (one up to 700 px high) and "Show all". When nothing is left, the middle of the wheel holds the day's close (`model/close.ts`): two rings, tomorrow's first block, one button, and no score. A line that explains is said for a few days and then waits behind "?" (`ui/hint.tsx`). Introductions come one at a time and never over a running countdown; every section and action is there from the first day.
