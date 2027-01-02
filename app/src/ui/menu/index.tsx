@@ -1,4 +1,5 @@
 // The menu: everything that isn't used daily, each in exactly one place.
+import { lookName, quietSky } from '../../model/look';
 import { canSignIn, state, user } from '../../data/account';
 import { setMe } from '../../data/actions';
 import { history, undo, world } from '../../data/store';
@@ -78,7 +79,7 @@ function Menu() {
         <Item t="History" s="See what changed, and take it back" onClick={() => openSheet('History', () => <Hist />)} />
         <Item
           t="Look and sound"
-          s={`${{ light: 'Light', paper: 'Light', dark: 'Dark' }[w.me.theme] || 'Follows your device'}, sound ${soundOn.value ? 'on' : 'off'}`}
+          s={`${{ light: 'Light', paper: 'Light', dark: 'Dark' }[w.me.theme] || 'Follows your device'}, ${lookName(w.me) === 'plain' ? 'plain look' : 'living sky'}, sound ${soundOn.value ? 'on' : 'off'}`}
           onClick={() => openSheet('Look and sound', () => <Look />)}
         />
         {!installed() && (
@@ -138,16 +139,44 @@ function Hist() {
 }
 const Look = () => (
   <div class="stack">
-    <Chips
-      label="Look"
-      options={[
-        ['system', 'Same as my device'],
-        ['light', 'Light'],
-        ['dark', 'Dark'],
-      ]}
-      value={world.value.me.theme === 'paper' ? 'light' : world.value.me.theme}
-      onPick={(theme) => setMe({ theme })}
-    />
+    <div class="field">
+      <span>Light or dark</span>
+      <Chips
+        label="Light or dark"
+        options={[
+          ['system', 'Same as my device'],
+          ['light', 'Light'],
+          ['dark', 'Dark'],
+        ]}
+        value={world.value.me.theme === 'paper' ? 'light' : world.value.me.theme}
+        onPick={(theme) => setMe({ theme })}
+      />
+    </div>
+    <div class="field">
+      <span>Look</span>
+      <Chips
+        label="Look"
+        options={[
+          ['living', 'Living sky'],
+          ['plain', 'Plain'],
+        ]}
+        value={lookName(world.value.me)}
+        onPick={(look) => setMe({ look })}
+      />
+    </div>
+    <div class="field">
+      <span>During a session</span>
+      <Chips
+        label="During a session"
+        options={[
+          ['full', 'Full sky'],
+          ['quiet', 'Quiet sky'],
+        ]}
+        value={quietSky(world.value.me) ? 'quiet' : 'full'}
+        onPick={(v) => setMe({ quiet: v === 'quiet' ? 1 : 0 })}
+      />
+    </div>
+    <p class="soft">Living sky: the sky of the hour behind your pages. Quiet sky: while a session runs, its colour stays, without stars, sun or moon.</p>
     {!phone.value && <p class="soft">The switch with the moon, beside the pages, changes between light and dark too.</p>}
     <div class="row apart keep">
       <span class="grow">

@@ -1,6 +1,6 @@
 // The top of Today: the great wheel, what stands at its top, and the clock it turns into.
 import { Inline } from './inline';
-import { DESK, room, view } from './size';
+import { DESK, panelWidth, room, view } from './size';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { minute, plan } from '../data/plan';
 import { clock, dayName, long, near } from '../model/dates';
@@ -37,6 +37,8 @@ function Hello({ room }: { room: number }) {
   );
 }
 
+/** A session was run since the page opened. */
+let ran = false;
 const PAD = 28; // the margin of a page beside the column
 export function Stage() {
   const r = running.value,
@@ -46,7 +48,7 @@ export function Stage() {
     w = room(on),
     phone = view.value.w < 760,
     // on a laptop the wheel rises out of the page itself, and the day lies beside it as a list
-    side = w < 1000 ? 300 : Math.round(Math.min(440, 340 + Math.max(0, w - 1240) * 0.25)),
+    side = panelWidth(w),
     plate = desk ? w - 2 * PAD - side - 20 : w,
     tall = desk ? Math.max(500, Math.min(660, h - 104)) : 0,
     mid = desk ? PAD + plate / 2 : w / 2,
@@ -72,12 +74,17 @@ export function Stage() {
     document.body.classList.toggle('in-hour', on);
     if (!on) asking.value = false;
     if (on) scrollTo({ top: 0 });
-    const t = setTimeout(() => offerTour(on ? 'hour' : 'day'), 900);
+    if (on) ran = true;
+    // after a first session the cards about the clock; never a card while a countdown runs (offerTour sees to that)
+    const t = setTimeout(() => {
+      if (ran) offerTour('hour');
+      offerTour('day');
+    }, 900);
     return () => {
       clearTimeout(t);
       document.body.classList.remove('in-hour');
     };
-  }, [on]);
+  }, [on, !!r]);
   // the last task stays in the clock while the clock becomes the wheel again
   const last = useRef(r);
   if (r) last.current = r;
@@ -184,13 +191,18 @@ function Centre({ pad, phone }: { pad: number; phone: boolean }) {
     mine = !!r && r.type === 'session' && !r.done,
     steps = r && mine ? stepsOf(r) : [],
     n = r?.n || '',
-    fit = n.length > 46 ? 's' : n.length > 26 ? 'm' : 'l';
+    fit = n.length > 46 ? 's' : n.length > 26 ? 'm' : 'l',
+    todo = steps.map((s, i) => ({ s, i })).filter((x) => !x.s.st),
+    // a phone shows two steps, so that the day's list is on the first screen; a tap opens the others in place
+    [opened, setOpened] = useState(''),
+    shown = phone ? (opened === r?.key ? todo : todo.slice(0, 2)) : todo.slice(0, 3),
+    left = todo.length - shown.length;
   const when = !x
     ? ''
     : r!.running
       ? 'Running now'
       : here
-        ? `${x.day === 0 && x.r.a <= minute.value && minute.value < x.r.b ? 'Now' : 'Next'}, ${x.day ? near(x.d, plan.value.today) + ' ' : ''}${clock(r!.a)} to ${clock(r!.b)}`
+        ? `${x.day === 0 && x.r.a <= minute.value && minute.value < x.r.b ? 'Now' : 'Next'}, ${x.day && !(x.day === 1 && minute.value >= 1440) ? near(x.d, plan.value.today) + ' ' : ''}${clock(r!.a)} to ${clock(r!.b)}`
         : `${dayWord(m)}, ${clock(((m % DAY) + DAY) % DAY)}`;
   const inside = x && (here || (x.a <= m && m < x.b));
   return (
@@ -226,23 +238,25 @@ function Centre({ pad, phone }: { pad: number; phone: boolean }) {
             </p>
           )}
           {steps.length > 0 && (
-            <ol class="plan-steps">
-              {steps
-                .map((s, i) => ({ s, i }))
-                .filter((x) => !x.s.st)
-                .slice(0, 3)
-                .map(({ s, i }) => (
-                  <li key={s.id}>
-                    <b>{i + 1}</b>
-                    <span>
-                      <Inline t={s.n} />
-                    </span>
-                  </li>
-                ))}
-              {steps.filter((s) => !s.st).length > 3 && (
+            <ol class={`plan-steps ${opened === r.key ? 'all' : ''}`}>
+              {shown.map(({ s, i }) => (
+                <li key={s.id}>
+                  <b>{i + 1}</b>
+                  <span>
+                    <Inline t={s.n} />
+                  </span>
+                </li>
+              ))}
+              {left > 0 && (
                 <li class="more">
                   <b>+</b>
-                  <span>{steps.filter((s) => !s.st).length - 3} more</span>
+                  {phone ? (
+                    <button type="button" onClick={() => setOpened(r!.key)}>
+                      {left} more {left === 1 ? 'step' : 'steps'}
+                    </button>
+                  ) : (
+                    <span>{left} more</span>
+                  )}
                 </li>
               )}
             </ol>

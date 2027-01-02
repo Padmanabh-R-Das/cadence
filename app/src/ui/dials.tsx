@@ -75,8 +75,8 @@ export const Dot = ({
         cx={f(x)}
         cy={f(y)}
         r={hollow ? size - 1 : size}
-        fill={hollow ? 'var(--card)' : c}
-        stroke={hollow ? c : 'var(--card)'}
+        fill={hollow ? 'var(--paper)' : c}
+        stroke={hollow ? c : 'var(--paper)'}
         stroke-width={hollow ? 2 : k.big ? 1.5 : 1}
       />
       {children != null && k.big && (
@@ -86,7 +86,7 @@ export const Dot = ({
           text-anchor="middle"
           font-size="11.500"
           font-weight="700"
-          fill={hollow ? c : 'var(--card)'}
+          fill={hollow ? c : 'var(--paper)'}
         >
           {children}
         </text>
@@ -231,7 +231,7 @@ export const Dates = ({ l, big }: { l: { n: number; c: string }[]; big?: boolean
   return (
     <>
       <Ring r={r} w={big ? 3 : 7} />
-      {big && Array.from({ length: 30 }, (_, i) => <Dot key={i} a={i * 12} r={r} s={0.7} c="var(--card)" />)}
+      {big && Array.from({ length: 30 }, (_, i) => <Dot key={i} a={i * 12} r={r} s={0.7} c="var(--paper)" />)}
       {first && <Arc a={0} b={first.n * 12} r={r} w={big ? 3 : 7} c={first.c} />}
       <Ray a={0} r0={r - (big ? 5 : 9)} r1={r + (big ? 5 : 9)} w={big ? 1.6 : 5} c="var(--text)" />
       {near.slice(0, big ? 8 : 3).map((x, i) =>

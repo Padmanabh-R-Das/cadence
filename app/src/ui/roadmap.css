@@ -57,21 +57,21 @@
 }
 .road-year {
   fill: var(--sky);
-  stroke: var(--card);
+  stroke: var(--paper);
   stroke-width: 4;
 }
 .road-end {
   fill: var(--teal);
-  stroke: var(--card);
+  stroke: var(--paper);
   stroke-width: 4;
 }
 .road-goal {
-  fill: var(--card);
+  fill: var(--paper);
   stroke: var(--sun);
   stroke-width: 4;
 }
 .road-dot {
-  stroke: var(--card);
+  stroke: var(--paper);
   stroke-width: 1.6;
 }
 .road-dot.mile {
@@ -131,7 +131,7 @@
   border-radius: 50%;
   margin-right: 7px;
   background: var(--act);
-  box-shadow: 0 0 0 1.5px var(--card);
+  box-shadow: 0 0 0 1.5px var(--paper);
 }
 .road-key .event::before {
   background: var(--plum);
@@ -254,7 +254,7 @@
   border-radius: 2px;
   margin-left: -1.5px;
   background: var(--text);
-  box-shadow: 0 0 0 1.5px var(--card);
+  box-shadow: 0 0 0 1.5px var(--paper);
 }
 .road-phases,
 .road-aims {
@@ -474,7 +474,7 @@
 }
 .rung.done .bead {
   background: var(--ok);
-  color: var(--card);
+  color: var(--paper);
 }
 .rung b {
   font-weight: 600;
@@ -592,7 +592,7 @@
   width: 6px;
   height: 11px;
   margin-top: -3px;
-  border: solid var(--card);
+  border: solid var(--paper);
   border-width: 0 2.5px 2.5px 0;
   transform: rotate(45deg);
 }
@@ -810,7 +810,7 @@ textarea.in.short {
 
 .road-now-dot {
   fill: var(--sun);
-  stroke: var(--card);
+  stroke: var(--paper);
   stroke-width: 3;
 }
 .road-word b {
@@ -889,7 +889,7 @@ textarea.in.short {
 }
 .tr .halo {
   paint-order: stroke;
-  stroke: var(--card);
+  stroke: var(--paper);
   stroke-width: 5px;
   stroke-linejoin: round;
 }
@@ -948,7 +948,7 @@ textarea.in.short {
   outline: none;
 }
 .tr-n .body {
-  fill: var(--card);
+  fill: var(--paper);
   stroke: color-mix(in srgb, var(--c) 62%, var(--rim));
   stroke-width: 1.5;
 }
@@ -1145,7 +1145,7 @@ textarea.in.short {
   border-radius: 6px;
   box-shadow: inset 0 0 0 1.5px var(--edge);
   font-style: normal;
-  color: var(--card);
+  color: var(--paper);
 }
 .sm-first [aria-checked='true'] i {
   background: var(--ok);
@@ -1276,7 +1276,7 @@ dialog .sm-say {
   place-items: center;
   font: 700 var(--t1)/1 var(--font);
   font-style: normal;
-  color: var(--card);
+  color: var(--paper);
 }
 .rl li.done i {
   background: var(--c);

@@ -348,3 +348,17 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **The sweep (2 Jan):** the C and the dot start at 3.2 times their size beyond the edges of the screen and shrink as they fly in, on a long soft ease (`cubic-bezier(.16, 1, .3, 1)`, 0.95 s); the tile grows in behind them with a small overshoot, the dot sends out one amber ring as it lands, and on the way out the logo swells a little (`#wait.out`) as it fades. A ring that waits with `animation-fill-mode: both` shows its first keyframe while it waits, so its first keyframe is invisible.
 - **With motion turned off:** nothing travels. The tile, the C and the dot appear in place one after another and the dot glows once, in about 0.7 s. These rules carry `!important`, because the app's own rule for reduced motion (`styles.css`) cuts every animation to nothing, which left only a blank flash.
 - **Try it:** why does a `transform` on an element inside an SVG stop when the page is busy, while the same `transform` on the `<svg>` itself keeps going?
+
+## 47. The sky behind the pages, and what frosted glass breaks
+
+- **What changed:** Cadence draws the sky of the hour behind every page: four colours for each part of the day, a warm foot, stars at night and the sun or moon. Cards, panels, sheets, the column and the bars are frosted glass over it. "Look: Living sky or Plain" (`me.look`, read through `model/look.ts` so that more looks can be added) and "During a session: Full or Quiet sky" (`me.quiet`) are synced like the theme; high contrast or less transparency gets the plain page. The rules are in `src/model/sky.ts`, the layer in `src/ui/sky.tsx`, the glass at the end of `styles.css`, and `public/theme.js` paints the same sky behind the opening picture (a test holds the two copies together).
+- **Glass changes more than colour.** `--card` was also the ink on filled marks: translucent, a tick on green nearly vanished, so ink now uses `--paper`, which stays solid. A `backdrop-filter` makes an element the box that `position: fixed` children are placed in: on the phone's bar it would have taken the tabs along, so the bar's glass is its `::before`. And one page rule with `body:has()` beat the sheet's, and left a sheet with no ground.
+- **Words on a sky:** text scrolls to any height, so each text colour is tested against every height of the sky at all 96 quarter hours. The dark look's foot is held halfway to the low colour to pass.
+- **Dots in a pattern read as lines.** Stars placed by a fixed step stood in dotted rows; they come from a small hash now.
+- **Try it:** why is the layer `100vw` wide and `100lvh` tall, instead of `inset: 0`?
+
+## 48. Motion turned off is a design, not a switch
+
+- **What was wrong:** one rule cut every animation and transition to nothing, so sheets, toasts and panels snapped.
+- **What changed:** inside `prefers-reduced-motion` the same keyframe names are declared again with opacity only (a later `@keyframes` of one name wins), transitions of `transform` and `width` are dropped while colour and opacity still ease, and views cross-fade. Scripts jump to where they would end, and `smooth()` in `kit.tsx` decides how to scroll.
+- **Try it:** why would `transition-property: opacity` on `*` have changed far more than the reduced-motion case asks for?

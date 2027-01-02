@@ -103,7 +103,7 @@ export function Key({ r }: { r: Rays }) {
       <li><Bar g /> The part you showed</li>
       {has((x) => x.late) && <li><Bar dash /> Filled in later, counts in full</li>}
       {has((x) => x.day === 'exam') && <li>{dot('var(--plum)')} Exam day</li>}
-      {has((x) => x.day === 'rest') && <li>{dot('var(--card)', 'var(--sky)')} Day off</li>}
+      {has((x) => x.day === 'rest') && <li>{dot('var(--paper)', 'var(--sky)')} Day off</li>}
       {has((x) => x.is === 'unknown') && <li>{dot('var(--on-soft)', undefined, 3.5)} Nothing known, not a failure</li>}
     </ul>
   );

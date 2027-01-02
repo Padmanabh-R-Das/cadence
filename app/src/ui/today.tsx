@@ -443,7 +443,8 @@ export function HourList() {
       {!d.rows.length && <p class="none">Today is empty. Add a subject in Subjects, or anything with Add.</p>}
       {!open.length && first && next && (
         <p class="none">
-          {near(next.d, p.today) === 'tomorrow' ? 'Tomorrow' : near(next.d, p.today)} opens with {first.n},{' '}
+          {/* past midnight the next day is already here: its time says it, not "tomorrow" */}
+          {near(next.d, p.today) !== 'tomorrow' ? near(next.d, p.today) : minute.value >= 1440 ? 'The next block' : 'Tomorrow'} opens with {first.n},{' '}
           {clock(first.a)}.
         </p>
       )}

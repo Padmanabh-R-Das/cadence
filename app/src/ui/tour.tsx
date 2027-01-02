@@ -31,11 +31,10 @@ const TOURS: Record<string, Stop[]> = {
     { part: 'day', at: '.day-panel > header', t: 'The same day as a list', s: 'Tick what is done, or tap a line to move it or to see its steps. Each line says why it stands there.' },
     { part: 'parts', at: '.book .page', t: 'The rest is below', s: 'Dates, doubts, what changed, why this task is first. Tap a name and its page opens. You choose which parts stay.' },
   ],
+  // offered after a first session, never over a running countdown
   hour: [
-    { at: '.clock', t: 'Two rings, two truths', s: 'The outer ring is time. The inner ring has one piece for each step, and only that one closes a task.', round: true },
-    { at: '.did-row', t: 'Tap, then show', s: 'Tap a step when it is done: that is your word, and its piece turns gold. Show it, with three answers or three lines, and it turns green.' },
-    { at: '.did-add', t: 'Make the steps yours', s: 'Add your own here. With Change you rename, reorder or remove any step. They all count.' },
-    { at: '.hour-tools', t: 'Keep it in sight', s: 'Back to the day makes the clock small in a corner. On a laptop it can also stay on top of every other window.' },
+    { at: '.centre .when', t: 'Two rings, two truths', s: 'In the clock, the outer ring was time, which never closes a task. The inner ring has one piece for each step, and only the steps close it.' },
+    { at: '.row.go, .centre', t: 'Tap, then show', s: 'In the clock, tap a step when it is done. Show it, with three answers or three lines, and its piece turns green. Back to the day keeps the clock small while you work.' },
   ],
   // the first five minutes, by doing: each card waits for the thing it asks for
   first: [
@@ -92,7 +91,7 @@ export function leftFor(tab: string) {
   if (x && x.id !== tab && !['day', 'hour', 'first'].includes(x.id)) on.value = null;
 }
 export function offerTour(id: string) {
-  if (!TOURS[id] || on.value || read().includes(id)) return;
+  if (!TOURS[id] || on.value || running.value || read().includes(id)) return;
   if (id === 'first') tasksAtStart = world.value.tasks.length;
   on.value = { id, i: 0 };
 }
@@ -133,7 +132,14 @@ export function Tour() {
     const t = setInterval(() => w() && next(), 400);
     return () => clearInterval(t);
   }, [x?.id, x?.i]);
-  return x && !sheets.value.length ? <Card key={x.id + x.i} id={x.id} i={x.i} /> : null;
+  // One introduction at a time: no card over a running countdown, and while one shows, the notices and cards of the page
+  // wait out of sight (styles.css)
+  const shows = !!x && !sheets.value.length && !running.value;
+  useEffect(() => {
+    document.body.classList.toggle('touring', shows);
+    return () => document.body.classList.remove('touring');
+  }, [shows]);
+  return shows ? <Card key={x!.id + x!.i} id={x!.id} i={x!.i} /> : null;
 }
 function Card({ id, i }: { id: string; i: number }) {
   const l = TOURS[id],
@@ -157,7 +163,7 @@ function Card({ id, i }: { id: string; i: number }) {
         H = innerHeight,
         whole = el.getBoundingClientRect(),
         // a whole part is too tall for a card to sit beside it: point at its beginning instead
-        r = whole.height > H * 0.5 ? { left: whole.left, right: whole.right, width: whole.width, top: whole.top, height: 140, bottom: whole.top + 140 } : whole,
+        r = whole.height > H * 0.5 && !s.round ? { left: whole.left, right: whole.right, width: whole.width, top: whole.top, height: 140, bottom: whole.top + 140 } : whole,
         gap = 14,
         top = Math.max(6, r.top - 8),
         low = Math.min(H - 6, r.bottom + 8),

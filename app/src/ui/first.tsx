@@ -18,7 +18,7 @@ import { view } from './size';
 import { sample, Wheel } from './wheel';
 import { DEMO, demoDay, Welcome } from './welcome';
 import { incoming, takeShared } from './shared';
-import { Btn, Chips, Field, Logo, say, Switch, val } from './kit';
+import { Btn, Chips, Field, Logo, say, Switch, val, smooth } from './kit';
 
 const step = signal(0);
 const blank = () => ({
@@ -75,7 +75,7 @@ function fail(at: string, t: string) {
   bad.value = { at, t };
   requestAnimationFrame(() => {
     const el = document.getElementById('err-' + at);
-    el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el?.scrollIntoView({ block: 'center', behavior: smooth() });
     el?.focus({ preventScroll: true });
   });
 }

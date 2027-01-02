@@ -300,7 +300,7 @@ p.act {
   display: grid;
   place-items: center;
   background: var(--plum);
-  color: var(--card);
+  color: var(--paper);
   font-size: var(--t3);
 }
 .sj-slips span b {

@@ -3,11 +3,11 @@ import { setMe } from '../data/actions';
 import { today, world } from '../data/store';
 import { settleNow } from '../model/parts/settle';
 import { openAdd } from './forms';
-import { Btn } from './kit';
+import { Btn, smooth } from './kit';
 import { openAI } from './menu/ai';
 
 const GO: Record<string, () => void> = {
-  today: () => scrollTo({ top: 0, behavior: 'smooth' }),
+  today: () => scrollTo({ top: 0, behavior: smooth() }),
   ai: () => openAI(),
   dates: () => openAdd({ kind: 'exam' }),
   roadmap: () => (location.hash = 'roadmap'),

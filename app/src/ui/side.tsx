@@ -4,6 +4,7 @@ import { state, user } from '../data/account';
 import { minute } from '../data/plan';
 import { today, world } from '../data/store';
 import { clock, dayShort, monthShort, shortDate } from '../model/dates';
+import { lookName } from '../model/look';
 import { face } from './account';
 import { openExam, openTask } from './forms';
 import { glide, Icon, Logo } from './kit';
@@ -65,6 +66,9 @@ export function Side({ tabs, at, small, add }: { tabs: readonly (readonly [strin
         <div class="side-tools">
           <button type="button" class="icon" role="switch" aria-checked={dark} aria-label="Dark look" title={dark ? 'Change to light' : 'Change to dark'} onClick={() => glide(() => setMe({ theme: dark ? 'light' : 'dark' }))}>
             <Icon n={dark ? 'moon' : 'sun'} size={19} />
+          </button>
+          <button type="button" class="icon" role="switch" aria-checked={lookName(world.value.me) === 'living'} aria-label="Living sky" title={lookName(world.value.me) === 'plain' ? 'Look: plain. Change to the living sky' : 'Look: living sky. Change to plain'} onClick={() => glide(() => setMe({ look: lookName(world.value.me) === 'plain' ? 'living' : 'plain' }))}>
+            <Icon n={lookName(world.value.me) === 'plain' ? 'plain' : 'sky'} size={19} />
           </button>
           <button type="button" class="icon sound" aria-pressed={soundOn.value} aria-label="Sound of the wheel" title={soundOn.value ? 'Sound is on' : 'Sound is off'} onClick={flipSound}>
             <Icon n={soundOn.value ? 'sound' : 'mute'} size={19} />

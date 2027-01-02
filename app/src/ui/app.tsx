@@ -10,7 +10,7 @@ import { opened, openPart } from './book';
 import { AddLine, openAdd } from './forms';
 import { bringAll, later } from './later';
 import { LookSwitch } from './look';
-import { Btn, closeSheet, glide, Icon, Logo, openSheet, Sheets, sheets, Toast } from './kit';
+import { Btn, closeSheet, glide, Icon, Logo, openSheet, Sheets, sheets, smooth, Toast } from './kit';
 import { openMenu } from './menu';
 import { large, running } from './live';
 import { Mini } from './mini';
@@ -20,9 +20,11 @@ import { phone } from './phone';
 import './phone.css';
 import { flipSound, soundOn } from './sound';
 import { Today } from './today';
+import { Sky } from './sky';
 import { leftFor, offerTour, Tour } from './tour';
 import { Welcome } from './welcome';
 import { minute } from '../data/plan';
+import { lookName, quietSky } from '../model/look';
 
 const TABS = [
   ['today', 'Today', Today],
@@ -126,24 +128,40 @@ function Getting() {
 }
 export function App() {
   const theme = world.value.me.theme,
-    dark = matchMedia('(prefers-color-scheme: dark)');
+    dark = matchMedia('(prefers-color-scheme: dark)'),
+    kept = lookName(world.value.me),
+    // high contrast, or less transparency, asked of the device: no sky and solid surfaces, whatever is kept
+    plain = matchMedia('(forced-colors: active), (prefers-reduced-transparency: reduce)'),
+    look = plain.matches ? 'plain' : kept,
+    [, again] = useState(0),
+    [night, setNight] = useState(() => document.documentElement.dataset.theme === 'dark');
   useEffect(() => {
     const set = () => {
       const on = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme === 'dark' ? 'dark' : 'light';
       document.documentElement.dataset.theme = on;
-      document
-        .querySelector('meta[name=theme-color]')
-        ?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--ground').trim());
+      document.documentElement.dataset.look = look;
+      setNight(on === 'dark');
+      // under the living sky the colour of the browser's bar follows the sky (sky.tsx)
+      if (look === 'plain')
+        document
+          .querySelector('meta[name=theme-color]')
+          ?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--ground').trim());
       try {
         localStorage.setItem('cadence-theme', theme);
+        localStorage.setItem('cadence-look', kept);
       } catch {
         /* fine */
       }
     };
     set();
+    const redo = () => again((n) => n + 1);
     dark.addEventListener('change', set);
-    return () => dark.removeEventListener('change', set);
-  }, [theme]);
+    plain.addEventListener('change', redo);
+    return () => {
+      dark.removeEventListener('change', set);
+      plain.removeEventListener('change', redo);
+    };
+  }, [theme, kept, look, ready.value]);
   // the first visit to each part: two or three cards about it, once (Today has its own, from the wheel)
   const at = tab.value,
     planned = hasPlan.value;
@@ -165,6 +183,9 @@ export function App() {
   if (!ready.value) return null;
   const over = (
     <>
+      {look === 'living' && (
+        <Sky dark={night} quiet={quietSky(world.value.me) && !!running.value} at={!hasPlan.value || about.value || tab.value !== 'today' ? 'other' : large.value && running.value ? 'live' : 'day'} />
+      )}
       <Sheets />
       {!sheets.value.length && <Toast />}
     </>
@@ -221,7 +242,7 @@ export function App() {
                     // a second tap on the part that is open leads back to its beginning
                     if (k !== t) return;
                     if (opened.value) openPart('');
-                    scrollTo({ top: 0, behavior: 'smooth' });
+                    scrollTo({ top: 0, behavior: smooth() });
                   }}
                 >
                   <Icon n={k} />

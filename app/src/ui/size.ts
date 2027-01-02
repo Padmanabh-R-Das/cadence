@@ -61,6 +61,8 @@ export function fold(on: boolean) {
     /* fine */
   }
 }
+/** The day's panel beside the wheel on a laptop, in a page `w` wide. */
+export const panelWidth = (w: number) => (w < 1000 ? 300 : Math.round(Math.min(440, 340 + Math.max(0, w - 1240) * 0.25)));
 /** What is left for the page itself. While the large clock runs, the column is folded. */
 export const room = (clock = false) => {
   const { w } = view.value;

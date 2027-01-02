@@ -67,6 +67,8 @@ const shapes: Record<string, JSX.Element> = {
       />
     </>
   ),
+  sky: <path {...P} d="M3 18h18M6.500 18a5.500 5.500 0 0 1 11 0M12 7V4.500M5.600 10.600L3.900 8.900M18.400 10.600l1.700-1.700" />,
+  plain: <path {...P} d="M3 18h18M5 12h14" />,
   moon: <path {...P} d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z" />,
   sound: <path {...P} d="M4 10v4h3.500L12 18V6L7.500 10zM15.500 9.500a3.500 3.500 0 0 1 0 5M18 7a7 7 0 0 1 0 10" />,
   mute: <path {...P} d="M4 10v4h3.500L12 18V6L7.500 10zM16 10l5 5M21 10l-5 5" />,
@@ -302,10 +304,14 @@ export const say = (text: string) => {
   toast.value = { text, at: Date.now() };
 };
 
+/** How a script scrolls: at once when motion is turned off. */
+export const smooth = (): ScrollBehavior => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
 /** Lets the Now bar glide to its next place instead of jumping. */
 export function glide(f: () => void) {
   const d = document as Document & { startViewTransition?: (f: () => Promise<void>) => void };
-  if (!d.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || sheets.value.length) {
+  // with motion turned off the views still change over, as a short crossfade with nothing moving (styles.css)
+  if (!d.startViewTransition || sheets.value.length) {
     f();
     return;
   }

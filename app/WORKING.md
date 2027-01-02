@@ -59,3 +59,9 @@ A phone (below 760 px) is not the laptop page made narrow. `ui/phone.tsx` and `u
 - An AI's answer to a doubt is kept in `h`, never in `a`, and doesn't settle it.
 - `moved` in `data/plan.ts` is live. What was told, and read, is kept on the device (`told`).
 - `LESSONS.md` gets a short lesson for each change worth learning from.
+
+## The living sky
+
+Under `:root[data-look='living']` the page has no ground of its own: `ui/sky.tsx` draws the hour's sky (rules and colours in `model/sky.ts`, redrawn once a minute, never animated) and large surfaces are glass. Plain (`me.look`, `model/look.ts`) is the look without it, so anything new must read well both ways. Only large surfaces get `backdrop-filter`, never rows or chips. Ink on a filled mark is `var(--paper)`, not `var(--card)`. A colour for words that may stand on the sky goes through `tests/sky.test.ts`. A new animation needs an opacity-only twin in the reduced-motion block at the end of `styles.css`, and a new movement by script has to check for it.
+
+A phone shows two steps on Today, then "N more steps". Introductions come one at a time and never over a running countdown; every section and action is there from the first day.

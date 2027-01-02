@@ -34,6 +34,12 @@ export interface Me extends Item {
   /** coding practice: "a2z" or "off" */
   practice: string;
   theme: string;
+  /** "living": the sky of the hour behind the pages; "plain": the ground alone (model/look.ts). Not there: living */
+  look?: string;
+  /** an earlier name of the same choice ("calm" was plain): only read */
+  sky?: string;
+  /** 1: a quiet sky while a session runs (stored values hold no true and false) */
+  quiet?: number;
   made: string;
   /** days before an exam when only that exam's work is planned */
   focus: number;

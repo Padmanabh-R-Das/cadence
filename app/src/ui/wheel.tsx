@@ -351,7 +351,7 @@ export function Wheel({ size, band }: { size: number; band: number }) {
       stage.classList.remove('held');
       if (swallow) {
         if (e.timeStamp - tm > 80) v = 0;
-        turnBy(v * 90); // it runs on a little, like a real wheel
+        turnBy(calm() ? 0 : v * 90); // it runs on a little, like a real wheel (not with motion turned off)
         settle();
       } else if (!(e.target as HTMLElement).closest('button,a')) {
         // a tap on the rim brings that hour to the top
@@ -413,7 +413,10 @@ export function Wheel({ size, band }: { size: number; band: number }) {
       }}
     >
       <svg ref={g} viewBox={`0 0 ${size} ${size}`} width={size} height={size} fill="none" aria-hidden="true">
-        <circle cx={c} cy={c} r={R} stroke="var(--hole)" stroke-width={band} />
+        <circle class="band" cx={c} cy={c} r={R} stroke="var(--hole)" stroke-width={band} />
+        {/* the edges of the glass band, drawn under the living sky only */}
+        <circle class="edge" cx={c} cy={c} r={R + band / 2} />
+        <circle class="edge" cx={c} cy={c} r={R - band / 2} />
         {marks}
         {drawn}
       </svg>

@@ -17,7 +17,7 @@
 .linked { display: grid; gap: 6px; margin-top: 12px; }
 .linked h3 { margin: 0; font-size: var(--t3); color: var(--soft); }
 .linked ul li i { flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--edge); font-style: normal; font-size: var(--t1); line-height: 16px; text-align: center; }
-.linked ul li i.done { background: var(--ok); color: var(--card); box-shadow: none; }
+.linked ul li i.done { background: var(--ok); color: var(--paper); box-shadow: none; }
 .linked li span { min-width: 0; overflow-wrap: anywhere; }
 .linked li small { display: block; color: var(--soft); }
 .linked .ok { color: var(--ok); font-weight: 600; font-size: var(--t3); }

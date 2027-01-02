@@ -83,7 +83,7 @@ export const MarkDot = ({ m, before }: { m: Mark; before?: boolean }) => (
       <path
         d="M9 14.500l3.500 3.500L19.500 10.500"
         fill="none"
-        stroke={before ? INK.alone : 'var(--card)'}
+        stroke={before ? INK.alone : 'var(--paper)'}
         stroke-width="2.600"
         stroke-linecap="round"
         stroke-linejoin="round"
