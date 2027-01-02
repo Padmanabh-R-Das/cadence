@@ -6,7 +6,7 @@ import { HOWS } from './record';
 import { doneState, oneRowEach, type ListRow } from '../model/todaylist';
 import { Inline } from './inline';
 import { cantToday, dayOff, oneMore, removeItem, saveTask, tickTopic } from '../data/actions';
-import { away, minute, moved, movedNews, plan, readMoves } from '../data/plan';
+import { away, minute, movedNews, plan, readMoves } from '../data/plan';
 import { lateNews, sayMoved, semesterOver } from '../model/day';
 import { buckets, change, history, toast, today, undo, world } from '../data/store';
 import { addDays, clock, dayName, long, monthName, near, shortDate } from '../model/dates';
@@ -24,6 +24,7 @@ import { DESK, view } from './size';
 import { SettleRow } from './settle';
 import { Stage } from './stage';
 import { openMove } from './move';
+import { Moved, openChange } from './moved';
 import { openPlanText } from './plan-text';
 import { openDay } from './weekday';
 import { Btn, buzz, Chips, closeSheet, Icon, openSheet, say, subName, tint } from './kit';
@@ -246,6 +247,18 @@ function RowSheet({ r, day }: { r: Row; day: string }) {
                 onPick={(d) => openMove(r, day, d)}
               />
             </div>
+          )}
+          {(t || r.kind === 'learn') && (
+            <Btn
+              kind="bare"
+              wide
+              onClick={() => {
+                closeSheet(true);
+                openChange(r.key);
+              }}
+            >
+              When it may be planned
+            </Btn>
           )}
           {t && (
             <Btn kind="bare" wide onClick={() => openTask(t)}>
@@ -688,42 +701,6 @@ function WelcomeBack() {
     </div>
   );
 }
-const placeOf = (d: string, a: number | null) => {
-  const n = near(d, today.value);
-  return `${n[0].toUpperCase()}${n.slice(1)}${a == null ? '' : `, ${clock(a)}`}`;
-};
-/** Each with its old place and its new one, in the order in which they come. */
-const Moved = () => {
-  const l = [...moved.value].sort((x, y) => {
-    const at = (m: typeof x) => (m.to ? m.to.d + String(m.to.a).padStart(5, '0') : 'z');
-    return at(x) < at(y) ? -1 : 1;
-  });
-  return (
-    <ul class="list">
-      {l.length ? (
-        l.map((x) => (
-          <li key={x.key} class="mv">
-            <b>{x.n}</b>
-            <s>
-              <span class="vh">Before: </span>
-              {placeOf(x.from.d, x.from.a)}
-            </s>
-            {x.to ? (
-              <span>
-                <span class="vh">Now: </span>
-                {placeOf(x.to.d, x.to.a)}
-              </span>
-            ) : (
-              <span class="soft">No longer planned</span>
-            )}
-          </li>
-        ))
-      ) : (
-        <li class="empty">Nothing was left over.</li>
-      )}
-    </ul>
-  );
-};
 function DidAnyway() {
   const w = world.value,
     l = w.tops.filter((t) => !t.d && w.subs.some((s) => s.id === t.s && !s.off)),

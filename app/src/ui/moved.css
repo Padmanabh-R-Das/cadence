@@ -1,0 +1,82 @@
+/* what moved: the old place and the new one side by side, and under them the reasons */
+.mv-list {
+  display: grid;
+}
+.mv-one {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.mv-one:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.mv-one > b {
+  font-size: var(--t4);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mv-way {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t3);
+}
+.mv-way > * {
+  padding: 5px 10px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--rim);
+}
+.mv-way > s {
+  color: var(--soft);
+}
+.mv-way > strong {
+  background: var(--now-low);
+  box-shadow: inset 0 0 0 1px var(--sun);
+}
+.mv-way > i {
+  padding: 0;
+  box-shadow: none;
+  font-style: normal;
+  color: var(--soft);
+}
+.mv-why {
+  display: grid;
+  gap: 3px;
+  font-size: var(--t3);
+  line-height: 1.4;
+}
+.mv-why li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.mv-why li > span:first-child {
+  color: var(--soft);
+  font-size: var(--t2);
+  font-weight: 600;
+  padding-top: 1px;
+}
+.mv-one > .btn {
+  justify-self: start;
+  min-height: 44px;
+}
+.mv-rules li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+.mv-rules li > span {
+  overflow-wrap: anywhere;
+}
+@media (forced-colors: active) {
+  .mv-way > strong {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

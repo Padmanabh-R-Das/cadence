@@ -8,10 +8,12 @@ import { addDays, clock, dateSaid, dayName, gap, long, mins, monthShort, near, t
 import type { Busy, Change, Dated, Did, Subject, Task, Topic, World } from './types';
 import { practiceMinutes } from './parts/practice';
 import { needsOf } from './series';
+import { barredBy, earliest, ruleOf, type DayFacts } from './taskrules';
 
 export type Kind = 'learn' | 'recall' | 'revise' | 'paper' | 'task' | 'code' | 'again';
 /** What put a session into the plan. `why` says the same in one sentence. */
 export type Cause =
+  | 'rule' // a rule of the student asks for this day
   | 'time' // the student set the hour
   | 'pin' // the student chose the day
   | 'repeat' // it comes back on this weekday
@@ -54,6 +56,15 @@ export interface Row {
   /** true for the one session that makes the day count */
   key1?: boolean;
   ev?: Dated;
+  /** why it stands at this hour, as data: the screens put it into words */
+  slot?: Slot;
+}
+export interface Slot {
+  /** free: the first free study time left. after: right after `n`. hour: the student's own hour.
+   *  rule: not before the time the student gave. with: beside the task the student named. */
+  id: 'free' | 'after' | 'hour' | 'rule' | 'with';
+  n?: string;
+  a?: number;
 }
 export interface DayPlan {
   d: string;
@@ -66,6 +77,8 @@ export interface DayPlan {
   off: boolean;
   /** an exam on this day that isn't over yet */
   exam: Dated | null;
+  /** nothing more fits this day: its places or its free time are used up */
+  full?: boolean;
   /** when the chosen hours don't fit into the free time: what was asked for and what fits, in minutes */
   capped: { asked: number; fits: number } | null;
 }
@@ -299,6 +312,21 @@ const hoursOf = (e: Dated): Span =>
 /** Days without classes: the usual ones, and every day of a vacation. */
 const isOffDay = (w: World, d: string) => w.me.offDays.includes(weekday(d)) || onBreak(w, d);
 export const onBreak = (w: World, d: string) => w.dated.some((e) => e.k === 'break' && e.d <= d && (e.b || e.d) >= d);
+/** Everything that takes time on a day, by name: what repeats, what was said for that day alone, and dates with an hour. */
+export function takenOn(w: World, d: string): { n: string; a: number; b: number }[] {
+  const own = (w.days.get(d)?.busy || []).map((x) => readBusy(x, w.me.flip)).filter((x) => !!x);
+  const dated = w.dated
+    .filter((e) => e.d === d && e.st !== 'skip' && e.a && e.k !== 'break')
+    .map((e) => ({ n: e.n, a: hoursOf(e)[0], b: hoursOf(e)[1] }));
+  return [...busyOn(w, d), ...own, ...dated].map(({ n, a, b }) => ({ n, a, b }));
+}
+/** What a rule may ask about a day. */
+export const dayFacts = (w: World, d: string, today: string): DayFacts => ({
+  d,
+  today,
+  off: isOffDay(w, d),
+  exam: w.dated.some((e) => e.k === 'exam' && e.st !== 'skip' && (e.d === d || (!!e.to && e.d <= d && e.to >= d))),
+});
 const busyOn = (w: World, d: string) =>
   w.busy
     .filter(
@@ -469,7 +497,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       at: null,
     }));
   const topic = new Map(topics.map((x) => [x.t.id, x])),
-    setTopics = topics.filter((x) => x.t.pd);
+    setTopics = topics.filter((x) => x.t.pd || x.t.rl?.length);
   const bySub = new Map<string, SimTopic[]>();
   for (const x of topics) {
     const l = bySub.get(x.t.s);
@@ -662,6 +690,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
           ev: e,
         });
     const examNow = ahead.find((e) => e.d === d) || null;
+    const facts = dayFacts(w, d, today);
 
     // a running session comes first, and the rest of today is planned after it
     let start = isToday ? Math.max(day?.an ?? up5(now.minute), 0) : 0;
@@ -722,7 +751,14 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       asking = false;
     most -= did.reduce((k, x) => k + cost(planned(x)), 0) + (running ? cost(plannedRun(running.key, running.m)) : 0);
     const tooMuch = (m: number, cause: Cause = 'exam') =>
-      !asking && !['pin', 'time', 'repeat'].includes(cause) && cost(m) > most + 0.01;
+      !asking && !['pin', 'time', 'repeat', 'rule'].includes(cause) && cost(m) > most + 0.01;
+    // the student's own rules: a day an item is kept off, and an hour before which nothing of it starts
+    const bars = (x: Topic | Task) => !!barredBy(x, facts);
+    const tooLate = (x: Topic | Task, m: number) => {
+      const from = earliest(x, me.flip);
+      return !!from && !spans.some(([a, b]) => b - Math.max(up5(a), from) >= Math.max(10, Math.min(m, m * 0.6)));
+    };
+    const no = (x: Topic | Task, m: number) => bars(x) || tooLate(x, m);
     const put = (r: New) => {
       const { m, before: limit, at, ...x } = r,
         row: Row = { ...x, type: 'session', a: 0, b: m };
@@ -730,7 +766,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       if (limit != null) before.set(row, limit);
       if (at != null) hour.set(row, at);
       room -= cost(m);
-      if (!asking && !['pin', 'time', 'repeat'].includes(r.cause!)) most -= cost(m);
+      if (!asking && !['pin', 'time', 'repeat', 'rule'].includes(r.cause!)) most -= cost(m);
       if (r.s) {
         count.set(r.s, (count.get(r.s) || 0) + 1);
         touched.set(r.s, d);
@@ -754,7 +790,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       const s = x.t.s,
         part = (x.t.m || 1) - x.left,
         key = `top:${x.t.id}#${part}`;
-      if (blocked(key) || tooMuch(PACE, cause)) return false;
+      if (blocked(key) || tooMuch(PACE, cause) || no(x.t, PACE)) return false;
       put({
         key,
         n: partName(x.t, part),
@@ -779,6 +815,13 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       }
       return true;
     };
+    /** A rule that wants this very day: it was asked for, or it is the last day before the one it must be done ahead of. */
+    const ruleDay = (x: Topic | Task, day: string) => {
+      if (!x.rl?.length) return '';
+      if (ruleOf(x, 'on')?.v === day) return 'You asked for it on this day.';
+      const by = ruleOf(x, 'before')?.v;
+      return by && addDays(day, 1) === by ? `You asked for it before ${onDay(by, day).replace(/^on /, '')}.` : '';
+    };
     const setFor = (pd: string, pt?: string | null, gone = false, at: number | null = null) =>
       gone
         ? `You set it for ${clock(late(pt!))}, and that time has gone by.`
@@ -796,7 +839,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
     const past = (t: string, m: number) => isToday && late(t) + m <= Math.max(start, now.minute);
     const late = (t: string) => (mins(t) < mins(me.flip) ? mins(t) + 1440 : mins(t));
     for (const t of habits)
-      if (repeats(t, d) && !off) {
+      if (repeats(t, d) && !off && !no(t, t.m)) {
         const key = `task:${t.id}:${d}`,
           gone = !!t.pt && past(t.pt, t.m); // the same promise as hourOf: it moves on, and is at its hour again next time
         if (!blocked(key))
@@ -815,8 +858,10 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
           });
       }
     if (!off)
-      for (const x of setTopics)
-        if (
+      for (const x of setTopics) {
+        const asked = ruleDay(x.t, d);
+        if (asked && x.left > 0 && x.at == null) teach(x, asked, 'rule', d);
+        else if (
           x.t.pd &&
           x.t.pd <= d &&
           x.left > 0 &&
@@ -836,11 +881,12 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
             )
               pinnedDone.add(x);
           }
+      }
     const doTask = (x: SimTask, why: string, cause: Cause, by: string | null, at: number | null = null) => {
       const m = x.left <= LEN * 1.4 ? x.left : LEN,
         done = Math.max(0, Math.round(x.t.m - x.left)),
         key = `task:${x.t.id}:${done}`;
-      if (blocked(key) || tooMuch(m, cause) || (waitsFor(x) && !(x.t.due && x.t.due <= d))) return false; // due now: it can't wait
+      if (blocked(key) || tooMuch(m, cause) || no(x.t, m) || (waitsFor(x) && !(x.t.due && x.t.due <= d))) return false; // due now: it can't wait
       x.began = true;
       put({
         key,
@@ -884,6 +930,11 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       )) {
         const t = x.t;
         if (x.left <= 0 || (t.from && t.from > d && !(t.pd && t.pd <= d)) || (t.pd && t.pd > d)) continue;
+        const asked = ruleDay(t, d);
+        if (asked) {
+          for (let k = 0; x.left > 0 && k < 6; k++) if (!doTask(x, asked, 'rule', d)) break;
+          continue;
+        }
         if (t.pd && !pinnedDone.has(x)) {
           // the whole of it on the chosen day, as far as the day holds it
           const at = hourOf(t, x.left);
@@ -1049,7 +1100,8 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
             (x) =>
               x.left > 0 &&
               !(x.t.pd && x.t.pd > d) &&
-              !(cant.has('top:' + x.t.id) && (day?.pl || picked.some((r) => r.ref?.[0] === x.t.id))),
+              !(cant.has('top:' + x.t.id) && (day?.pl || picked.some((r) => r.ref?.[0] === x.t.id))) &&
+              !no(x.t, PACE),
           );
         const part = e ? partOf(e) : all,
           inside = can(part),
@@ -1119,7 +1171,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
                 ? `It is next in ${sub.n}, before ${after.t.n}.`
                 : `It is the last open topic in ${sub.n}.`;
         list.push({
-          score: (cramming ? 10 : 0) + (inRev && !ahead ? 3 : 0) - (tight && ahead ? 5 : 0) + (R / span) * C * F + G,
+          score: (ruleOf(next.t, 'before') ? 5 : 0) + (cramming ? 10 : 0) + (inRev && !ahead ? 3 : 0) - (tight && ahead ? 5 : 0) + (R / span) * C * F + G,
           tie: (e?.d || '9') + s,
           go: () => teach(next, why(), exam ? (cramming ? 'lock' : tight ? 'tight' : 'exam') : 'next', exam?.d || null),
         });
@@ -1141,7 +1193,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
                   ? `It was due ${onDay(x.t.due, d)} and is still open.`
                   : `It is due ${onDay(x.t.due, d)}, so ${x.t.m > LEN * 1.4 ? 'one part' : 'it'} is done early.`;
           list.push({
-            score: Math.ceil(x.left / LEN) / D + 0.3,
+            score: Math.ceil(x.left / LEN) / D + 0.3 + (ruleOf(x.t, 'before') ? 5 : 0),
             tie: (x.t.due || '9') + x.t.id,
             go: () => doTask(x, why(), 'part', x.t.due || null),
           });
@@ -1281,6 +1333,25 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
           picked.splice(picked.indexOf(r), 1);
         }
       }
+      // "with that task": where it is planned this goes too, and without it this waits
+      const ruled = [...tasks, ...topics].filter((x) => x.t.rl?.length);
+      for (const x of ruled) {
+        const mate = simOf.get(ruleOf(x.t, 'with')?.v || '');
+        if (!mate) continue;
+        const isTask = 'late' in x,
+          here = picked.some((r) => r.kind === 'task' && r.ref![0] === mate.t.id),
+          mine = picked.find((r) => r.kind === (isTask ? 'task' : 'learn') && r.ref![0] === x.t.id);
+        if (here && !mine && x.left > 0 && !cant.has(isTask ? '' : 'top:' + x.t.id)) {
+          asking = true;
+          const why = `You asked for it with ${mate.t.n}.`;
+          if (isTask) doTask(x, why, 'rule', d);
+          else teach(x, why, 'rule', d);
+          asking = false;
+        } else if (!here && mine && mate.left > 0) {
+          giveBack(mine);
+          picked.splice(picked.indexOf(mine), 1);
+        }
+      }
       // the session that makes the day count comes first: study before a recall or a problem
       const rank = (r: Row) =>
         r.cause === 'today'
@@ -1333,6 +1404,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       if (a !== want && r.why) r.why = `You set it for ${clock(want)}, but that time is taken.`;
       r.a = a;
       r.b = a + m;
+      r.slot = { id: a === want ? 'hour' : 'free', a };
       walls.push([r.a, r.b]);
       placed.push(r);
       open = open.flatMap(
@@ -1368,23 +1440,70 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       worked = 0;
     const noPlace: Row[] = [];
     // what has an hour it must be ready by goes first
-    for (const r of [...picked].sort((x, y) => (before.get(x) ?? 9999) - (before.get(y) ?? 9999))) {
+    const queue = [...picked].sort((x, y) => (before.get(x) ?? 9999) - (before.get(y) ?? 9999));
+    /** The item behind a row, where a rule can be kept. */
+    const itemOf = (r: Row) =>
+      r.kind === 'task'
+        ? simOf.get(r.ref![0])?.t || habits.find((t) => t.id === r.ref![0])
+        : r.kind === 'learn'
+          ? topic.get(r.ref![0])?.t
+          : undefined;
+    const mateOf = (r: Row) => {
+      const id = ruleOf(itemOf(r) || {}, 'with')?.v;
+      return id ? picked.find((x) => x !== r && x.kind === 'task' && x.ref![0] === id) : undefined;
+    };
+    // what goes with another task is placed right after it
+    for (const r of [...queue]) {
+      const mate = mateOf(r);
+      if (!mate) continue;
+      queue.splice(queue.indexOf(r), 1);
+      queue.splice(queue.indexOf(mate) + 1, 0, r);
+    }
+    for (const r of queue) {
       if (hour.has(r)) continue;
       const m = day?.lite ? Math.min(20, r.b) : r.b,
         limit = before.get(r) ?? 9999,
-        fit = (min: number, end: number) => open.findIndex(([a, b]) => Math.min(b, end) - up5(a) >= min);
-      let at = fit(m, limit);
-      if (at < 0) at = fit(Math.max(15, m * 0.6), limit);
-      if (at < 0 && r.cause !== 'today') at = fit(m, 9999);
-      if (at < 0 && r.cause !== 'today') at = fit(Math.max(15, m * 0.6), 9999);
+        item = itemOf(r),
+        from = item ? earliest(item, me.flip) : 0,
+        mate = mateOf(r),
+        beside = mate && placed.includes(mate) ? mate.b : 0;
+      let floor = Math.max(from, beside);
+      const fit = (min: number, end: number) =>
+        open.findIndex(([a, b]) => Math.min(b, end) - Math.max(up5(a), floor) >= min);
+      const find = () => {
+        let at = fit(m, limit);
+        if (at < 0) at = fit(Math.max(15, m * 0.6), limit);
+        if (at < 0 && r.cause !== 'today') at = fit(m, 9999);
+        if (at < 0 && r.cause !== 'today') at = fit(Math.max(15, m * 0.6), 9999);
+        return at;
+      };
+      let at = find();
+      if (at < 0 && beside > from) {
+        floor = from; // no room after its companion: anywhere that day is still with it
+        at = find();
+      }
       if (at < 0) {
         noPlace.push(r);
         continue;
       }
-      const a = up5(open[at][0]),
-        end = r.cause === 'today' ? Math.min(open[at][1], limit) : open[at][1];
+      const a = Math.max(up5(open[at][0]), floor),
+        waited = a > up5(open[at][0]);
+      // the free time before a later start stays free for what comes next
+      if (a - 5 - open[at][0] >= 10) {
+        open.splice(at, 0, [open[at][0], a - 5]);
+        at++;
+      }
+      const end = r.cause === 'today' ? Math.min(open[at][1], limit) : open[at][1];
       r.a = a;
       r.b = Math.min(a + m, end);
+      const last = [...rows, ...placed].filter((x) => x.b > 0 && x.b <= a && a - x.b <= 35).sort((x, y) => y.b - x.b)[0];
+      r.slot = beside
+        ? { id: 'with', n: mate!.n }
+        : waited && a === from
+          ? { id: 'rule', a: from }
+          : last
+            ? { id: 'after', n: last.n, a }
+            : { id: 'free', a };
       placed.push(r);
       since3 = (since3 + 1) % 3;
       worked += r.b - r.a;
@@ -1432,6 +1551,7 @@ export function makePlan(w: World, now: Now, problems: Problem[] = [], horizon =
       focus,
       off,
       exam: examNow,
+      full: !off && (room < 0.5 || !!noPlace.length || !open.some(([a, b]) => b - up5(a) >= 15)),
       capped: chosen < asked ? { asked: askedMin(w, d), fits: chosen * LEN } : null,
     });
 

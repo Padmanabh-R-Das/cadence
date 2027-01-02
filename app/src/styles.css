@@ -365,7 +365,6 @@ audio { width: 100%; } .code-in { font: var(--t2)/1.5 ui-monospace, monospace; }
 .list > li { border-top: 1px solid var(--line); }
 .list > li:first-child { border-top: 0; }
 .list .row { padding: 11px 0; }
-.mv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 16px; padding: 12px 0; font-size: var(--t3); } .mv > b { grid-column: 1 / -1; font-size: var(--t4); font-weight: 600; overflow-wrap: break-word; } .mv > s { color: var(--soft); text-decoration-color: var(--rim); }
 .empty { padding: 16px 0; color: var(--soft); }
 .entry { display: flex; align-items: center; gap: 14px; width: 100%; padding: 13px 0; min-height: 62px; border-radius: 12px; }
 .entry > svg { color: var(--edge); flex: none; }

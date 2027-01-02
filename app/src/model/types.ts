@@ -95,6 +95,8 @@ export interface Topic extends Item {
   /** fixed to this day by the student, and to this time */
   pd?: string | null;
   pt?: string | null;
+  /** when it may be planned, in the student's own rules (model/taskrules.ts) */
+  rl?: string[] | null;
   /** recalls done so far, and the day the next one is due */
   r?: number | null;
   rn?: string | null;
@@ -133,6 +135,8 @@ export interface Task extends Item {
   fin?: 1 | null;
   /** 1: the student said it is part of no road, so it is never proposed again */
   nw?: 1 | null;
+  /** when it may be planned, in the student's own rules (model/taskrules.ts) */
+  rl?: string[] | null;
 }
 
 /** Something with a date that study is planned around. k is exam, contest or event. */

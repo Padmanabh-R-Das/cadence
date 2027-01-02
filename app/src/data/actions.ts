@@ -166,10 +166,10 @@ export function cantToday(r: Row) {
   change(out, 'Not today: ' + r.n);
 }
 /** Puts a topic or a task on one day, and at one time if the student wants that. */
-export function moveTo(r: Row, d: string, at: string | null = null) {
+export function moveTo(r: Row, d: string, at: string | null = null, also: Record<string, Flat> = {}) {
   const id = r.ref![0],
     isTask = r.kind === 'task',
-    out: Change[] = [{ b: isTask ? 'tasks' : 'study', id, f: { pd: d, pt: at } }];
+    out: Change[] = [{ b: isTask ? 'tasks' : 'study', id, f: { pd: d, pt: at, ...also } }];
   if (d > today.value)
     out.push({
       b: logOf(today.value),
