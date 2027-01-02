@@ -732,9 +732,9 @@ body.touring .app .notes { display: none; } /* the room they held goes too, so t
   --lamp: none; --lift: 0 1px 2px rgb(40 38 30 / .04), 0 22px 48px -34px rgb(40 38 30 / .42);
 }
 :root[data-look='living'][data-theme='dark'] {
-  --card: rgb(18 20 32 / .62); --card-low: rgb(18 20 32 / .62); --raise: rgb(255 255 255 / .1); --well: rgb(255 255 255 / .06); --press: rgb(255 255 255 / .09); --hole: rgb(255 255 255 / .14);
+  --card: rgb(18 20 32 / .8); --card-low: rgb(18 20 32 / .8); --raise: rgb(255 255 255 / .1); --well: rgb(255 255 255 / .06); --press: rgb(255 255 255 / .09); --hole: rgb(255 255 255 / .14);
   --line: rgb(255 255 255 / .12); --rim: rgb(255 255 255 / .22); --edge: #9a9892; --soft: #dddbd3; --faint: #d2d0c8; --on-soft: #dddbd3; --now: #f7cf90; --act: #f7cf90; --act-low: #f7cf90; --late: #ffbcae; --ok: #9fe0c0;
-  --glass-edge: rgb(255 255 255 / .12); --glass-side: rgb(12 13 22 / .55); --glass-nav: rgb(12 13 22 / .72); --veil: rgb(20 22 34 / .96); --sheet-bg: rgb(22 24 36 / .975); --sheet-top: rgb(22 24 36 / .975); --band: rgb(255 255 255 / .07); --band-edge: rgb(255 255 255 / .13); --face: rgb(20 22 34 / .55);
+  --glass-edge: rgb(255 255 255 / .12); --glass-side: rgb(12 13 22 / .82); --glass-nav: rgb(12 13 22 / .72); --veil: rgb(20 22 34 / .96); --sheet-bg: rgb(22 24 36 / .975); --sheet-top: rgb(22 24 36 / .975); --band: rgb(255 255 255 / .07); --band-edge: rgb(255 255 255 / .13); --face: rgb(20 22 34 / .55);
   --lamp: none; --lift: 0 24px 56px -34px rgb(0 0 0 / .85);
 }
 /* the device asks for less transparency: the sky stays, the surfaces on it are solid, with no blur */
@@ -843,3 +843,10 @@ body.touring .app .notes { display: none; } /* the room they held goes too, so t
 
 /* a long word with no spaces (a path, "a/b/c") wraps rather than widening its column */
 :is(.dl > .t, .day-panel, .plan-steps, .card) { overflow-wrap: anywhere; }
+
+/* without blur, a large surface over detail (stars, the wheel's lines) is a little denser, so it reads as frosted glass */
+:root[data-look='living']:not([data-theme='dark']) .day-panel { background-color: rgb(255 255 255 / .72); }
+/* a tick lands with a small pop: transform and opacity only, so it costs nothing on a slow phone */
+@keyframes tick-in { from { opacity: 0; transform: scale(.55); } 60% { opacity: 1; transform: scale(1.08); } to { transform: scale(1); } }
+.dl.done .dl-tick svg { animation: tick-in .22s cubic-bezier(.2, .8, .3, 1.2) both; }
+@media (prefers-reduced-motion: reduce) { .dl.done .dl-tick svg { animation: tick-fade .16s ease-out both; } @keyframes tick-fade { from { opacity: 0; } } }

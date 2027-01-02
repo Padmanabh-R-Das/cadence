@@ -459,3 +459,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **Where:** `bankSubjects` in `app/src/content/checks.ts`, the glass rules in `styles.css` (`data-lite` for weak devices), `slideTo` in `ui/size.ts`, numbers in `PERF.md`.
 - **Why:** a frame has 16.7 ms. A function that takes 100 ms on a laptop takes most of a second on a cheap phone, however smooth the CSS is.
 - **Try it:** record Start in the Performance panel with the CPU slowed 6×. Which is the longest task, and what is at the bottom of it?
+
+## 62. Frosted without the blur
+
+- **What changed:** after the blur came off the large cards to keep frames smooth, at night the stars and the wheel's lines showed faintly through the day panel and the side column. Those surfaces are now a little denser in the dark, so they read as frosted glass again, and a tick lands with a small pop (transform and opacity only; a plain fade with motion turned off).
+- **Where:** the dark `--card` and `--glass-side` in `app/src/styles.css`, `.day-panel` in the light look, and `@keyframes tick-in`.
+- **Why density, not blur:** blur recomputes everything behind a surface on every frame the page moves; a denser colour costs nothing, and over a smooth sky the eye can't tell them apart.
+- **Try it:** in the developer tools, set `--card` back to `.62` at night and look at the "Settling in" card.
