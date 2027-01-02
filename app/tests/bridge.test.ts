@@ -79,7 +79,7 @@ describe('from the old copy to the sealed one', () => {
     expect(linkOf(undefined)).toBeNull();
   });
 
-  it('makes the sealed copy, writes both, and drops the old one when the script says so', async () => {
+  it('makes the sealed copy, writes both, and drops the old one only when asked', async () => {
     const { docs, io } = database();
     docs.set(OLD, { owner: 'asha', snap: '{}' });
     let link = linkOf(item()) as Link;
@@ -95,7 +95,14 @@ describe('from the old copy to the sealed one', () => {
     expect(JSON.parse(docs.get(OLD)!.snap as string).n).toBe(2);
     expect((await plain(docs.get(NEW)!)).n).toBe(2);
 
-    // changes the old script left are applied before the old copy goes
+    // a script has connected: both are still written, and the sealed copy stops asking for an answer
+    link = linkOf(item({ v: 2, old: 1, seen: 1, was: 1 })) as Link;
+    expect(link).toMatchObject({ old: true, seen: true });
+    await refresh(io, link, 'asha', '{"app":"Cadence","n":3}');
+    expect(JSON.parse(docs.get(OLD)!.snap as string).n).toBe(3);
+    expect(await plain(docs.get(NEW)!)).toEqual({ app: 'Cadence', n: 3 });
+
+    // the student removes it: changes an old script left are applied first
     docs.set(OLD + '/inbox/03', { ops: '[1]' });
     const said = await seal(await derive(KEY), '[{"do":"sealed"}]');
     expect(await opened(link, true, { ...said })).toEqual({ ops: '', signal: true });
@@ -104,7 +111,9 @@ describe('from the old copy to the sealed one', () => {
     expect(applied).toEqual(['[1]']);
     expect([...docs.keys()]).toEqual([NEW]);
 
-    link = linkOf(item({ v: 2 })) as Link;
+    // what another device then reads from the plan: nothing writes the old copy again
+    link = linkOf(item({ v: 2, was: 1 })) as Link;
+    expect(link).toMatchObject({ old: false, seen: false, was: true });
     await refresh(io, link, 'asha', SNAP);
     expect(await plain(docs.get(NEW)!)).toEqual({ app: 'Cadence' });
     expect(docs.has(OLD)).toBe(false);

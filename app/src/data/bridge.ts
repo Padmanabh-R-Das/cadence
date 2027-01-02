@@ -53,12 +53,17 @@ export interface Link {
   v2: boolean;
   /** the old unsealed copy is still there */
   old: boolean;
+  /** a script has said that it reads the sealed copy, while the old one is still there */
+  seen: boolean;
+  /** the key is from before sealing, so the database has seen it */
+  was: boolean;
 }
 /** From the plan's own "bridge" item. One made before sealing has no v. */
 export function linkOf(x: Record<string, unknown> | undefined): Link | null {
   if (!x || x.del || !x.key) return null;
   const v2 = x.v === 2;
-  return { key: String(x.key), exp: Number(x.exp), write: x.write === 1, v2, old: !v2 || x.old === 1 };
+  const old = !v2 || x.old === 1;
+  return { key: String(x.key), exp: Number(x.exp), write: x.write === 1, v2, old, seen: old && x.seen === 1, was: old || x.was === 1 };
 }
 
 export interface Io {
@@ -76,7 +81,7 @@ export interface Io {
 }
 const oldPath = (l: Link) => 'bridge/' + l.key;
 
-/** The sealed snapshot says when an old copy is still around, which is what makes the new script answer "sealed". */
+/** The sealed snapshot says when an old copy is around and no script has answered yet: that makes a new script say "sealed". */
 const withNote = (snap: string, old: boolean) => (old ? JSON.stringify({ ...JSON.parse(snap), old_copy: true }) : snap);
 
 export async function create(io: Io, l: Link, owner: string, snap: string) {
@@ -86,7 +91,7 @@ export async function create(io: Io, l: Link, owner: string, snap: string) {
     exp: l.exp,
     write: l.write,
     v: 2,
-    ...(await seal(d, withNote(snap, l.old))),
+    ...(await seal(d, withNote(snap, l.old && !l.seen))),
   });
 }
 
@@ -102,7 +107,7 @@ export async function refresh(io: Io, l: Link, owner: string, snap: string): Pro
   if (l.old) await io.update(oldPath(l), { snap }).catch((e) => (failed = e));
   if (l.v2) {
     const d = await derive(l.key);
-    await io.update('bridge/' + d.id, await seal(d, withNote(snap, l.old)) as unknown as Record<string, unknown>);
+    await io.update('bridge/' + d.id, await seal(d, withNote(snap, l.old && !l.seen)) as unknown as Record<string, unknown>);
   } else if (l.exp > Date.now() && (await io.has(oldPath(l)))) {
     await create(io, l, owner, snap);
     made = true;
@@ -138,8 +143,8 @@ async function drainOld(io: Io, l: Link, apply: (ops: string) => void) {
   }
 }
 /**
- * The script reads the sealed copy now, so the old one goes. Changes still waiting in the old inbox are applied first.
- * Returns false when it couldn't (no connection): the script says "sealed" again the next time it reads.
+ * Only when the student asks for it: other copies of the script may still read the old one. Changes still waiting in the
+ * old inbox are applied first. Returns false when it couldn't (no connection).
  */
 export async function retire(io: Io, l: Link, apply: (ops: string) => void): Promise<boolean> {
   try {

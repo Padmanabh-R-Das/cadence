@@ -1,5 +1,6 @@
 // Changing the plan with an AI: copy a message and paste the answer, or connect an agent.
 import { signal } from '@preact/signals';
+import { useState } from 'preact/hooks';
 import { bridge, cloud, loadCloud, user } from '../../data/account';
 import { accountsOn } from '../../config';
 import { fromAI } from '../../data/changes';
@@ -153,7 +154,7 @@ export function openAI(ask = '') {
 function AI() {
   return (
     <div class="stack">
-      <OldCopy />
+      <OldCopy newKey={() => openSheet('A key for my own script', () => <Script />)} />
       <Field label="1. What should change?">
         <textarea
           class="in"
@@ -259,19 +260,65 @@ function Agent() {
 } // prettier-ignore
 const working = signal(false);
 const SCRIPT = 'https://raw.githubusercontent.com/Padmanabh-R-Das/cadence/main/companion/cadence_ai.py';
-/** While an old key still has its unsealed copy beside the sealed one: the script has to be updated. */
-function OldCopy() {
-  const b = bridge.value;
-  if (!b?.v2 || !b.old) return null;
+const NEWKEY = 'For full protection, make a new key afterwards: the old one was seen by the database.';
+/** For a key from before sealing: update the scripts, then remove the unsealed copy, then make a new key. */
+function OldCopy({ newKey }: { newKey?: () => void }) {
+  const b = bridge.value,
+    [asking, setAsking] = useState(false);
+  if (!b?.v2 || !b.was) return null;
   return (
     <div class="stack tight">
-      <p class="say">Your script still reads the old, unsealed copy. Update cadence_ai.py to seal it.</p>
-      <Btn
-        wide
-        onClick={async () => say((await copy(SCRIPT)) ? 'Download link copied.' : 'Copying was blocked by your browser.')}
-      >
-        Copy the download link
-      </Btn>
+      {b.old && !b.seen && (
+        <>
+          <p class="say">Your script still reads the old, unsealed copy. Update cadence_ai.py to seal it.</p>
+          <Btn
+            wide
+            onClick={async () => say((await copy(SCRIPT)) ? 'Download link copied.' : 'Copying was blocked by your browser.')}
+          >
+            Copy the download link
+          </Btn>
+        </>
+      )}
+      {b.seen && (
+        <>
+          <p class="say">A sealed script has connected. When every script you use is updated, remove the unsealed copy.</p>
+          {asking ? (
+            <>
+              <p class="say" role="alert">
+                <b>Scripts that are not updated will stop working until they are.</b>
+              </p>
+              <Btn
+                kind="warn"
+                wide
+                onClick={async () => {
+                  const done = await (await loadCloud()).removeOld();
+                  say(done ? 'The unsealed copy is removed.' : "That didn't work. Check your connection.");
+                  setAsking(false);
+                }}
+              >
+                Yes, remove it
+              </Btn>
+              <Btn wide onClick={() => setAsking(false)}>
+                Keep it for now
+              </Btn>
+            </>
+          ) : (
+            <Btn wide onClick={() => setAsking(true)}>
+              Remove the unsealed copy
+            </Btn>
+          )}
+        </>
+      )}
+      {(b.seen || !b.old) && (
+        <>
+          <p class="soft small">{NEWKEY}</p>
+          {newKey && (
+            <Btn kind="bare" onClick={newKey}>
+              Make a new key
+            </Btn>
+          )}
+        </>
+      )}
     </div>
   );
 }

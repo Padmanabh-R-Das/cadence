@@ -636,9 +636,9 @@ export async function connectAI(snap: string, canWrite: boolean) {
       .replace(/\//g, '_')
       .replace(/=/g, ''),
     exp = Date.now() + 365 * 864e5;
-  await create(io, { key, exp, write: canWrite, v2: true, old: false }, current, snap);
+  await create(io, { key, exp, write: canWrite, v2: true, old: false, seen: false, was: false }, current, snap);
   lastSnap = snap;
-  return mark({ key, exp, write: canWrite ? 1 : 0, v: 2, old: null });
+  return mark({ key, exp, write: canWrite ? 1 : 0, v: 2, old: null, seen: null, was: null });
 }
 export async function disconnectAI() {
   const b = await loadBridge();
@@ -657,10 +657,18 @@ export async function refreshSnapshot(snap: string) {
   lastSnap = now;
   try {
     // an old key gets its sealed copy the first time, and from then on both are written
-    if (await refresh(io, b, current, snap)) await mark({ v: 2, old: 1 });
+    if (await refresh(io, b, current, snap)) await mark({ v: 2, old: 1, was: 1 });
   } catch {
     lastSnap = ''; // next time
   }
+}
+let inboxApply: (ops: string) => void = () => {};
+/** The student's own choice, once every script is updated. The item syncs, so no device writes the old copy again. */
+export async function removeOld() {
+  const b = bridge.value;
+  if (!b?.v2 || !b.old || !(await retire(io, b, inboxApply))) return false;
+  await mark({ old: null, seen: null, was: 1 });
+  return true;
 }
 /** Takes one message out of the inbox. With two devices open, only one of them gets it. */
 const claim = (r: DocumentReference) =>
@@ -677,6 +685,7 @@ function unwatch() {
 }
 /** Watches the sealed inbox, and the old one too for as long as the old copy exists. */
 export function watchInbox(apply: (ops: string) => void) {
+  inboxApply = apply;
   const b = bridge.value;
   if (!b) return unwatch();
   const sig = `${b.key} ${b.v2} ${b.old}`;
@@ -701,7 +710,7 @@ export function watchInbox(apply: (ops: string) => void) {
                   const got = await opened(b, sealed, m);
                   // the place named "sealed" is open to a read-only key too, so nothing in it is ever applied
                   if (got.ops && c.doc.id !== 'sealed') apply(got.ops);
-                  if (got.signal && b.old && (await retire(io, b, apply))) await mark({ old: null });
+                  if (got.signal && bridge.value?.old && !bridge.value.seen) await mark({ seen: 1 });
                 })
                 .catch(() => {});
         },

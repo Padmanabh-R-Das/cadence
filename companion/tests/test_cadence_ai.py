@@ -139,6 +139,14 @@ class ReadAndWrite(unittest.TestCase):
         self.read(signal=False)
         self.assertEqual(self.db.inbox(ID), {})
 
+    def test_works_whether_or_not_the_old_copy_is_still_there(self):
+        self.sealed()
+        self.db.put(f"bridge/{KEY}", write=True, snap="{}")
+        self.assertEqual(self.read()[0]["snap"], self.SNAP)
+        del self.db.docs[f"bridge/{KEY}"]
+        self.assertEqual(self.read()[0]["snap"], self.SNAP)
+        self.assertEqual(ai.send(KEY, [{"do": "message", "text": "hi"}]), *self.db.inbox(ID))
+
     def test_falls_back_to_the_old_copy_with_one_line(self):
         self.db.put(f"bridge/{KEY}", write=True, snap=json.dumps(self.SNAP))
         got, said = self.read()

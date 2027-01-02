@@ -621,9 +621,9 @@ What was changed, why it works, and one small thing to try. Read one when there 
 
 ## 101. Change a format while old programs still run
 
-- **What changed:** a key made before sealing gets its sealed copy when Cadence opens, and both are written until the new script says "sealed". Then the old copy goes.
+- **What changed:** a key made before sealing gets its sealed copy when Cadence opens, and both are written. When a new script says "sealed", Settings offers "Remove the unsealed copy", and it goes only when the student says so.
 - **Where:** `refresh` and `retire` in `app/src/data/bridge.ts`, `fetch` in `companion/cadence_ai.py`.
-- **Why:** the app updates itself, a script in a folder does not. The side that updates last has to be the one that says when.
+- **Why:** there can be several copies of a script in several folders. One of them answering says nothing about the others, so only the person who has them can say when the old copy may go.
 - **Try it:** `refresh` makes a sealed copy only while the server still has the old one. Which revoked key would come back without that check?
 
 

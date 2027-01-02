@@ -35,11 +35,12 @@ Security:
 Version 1 kept the plan as plain text in `bridge/<key>`. When Cadence opens with such a key it makes the sealed copy,
 writes both and watches both inboxes, so a script that has not been updated keeps working. An updated `cadence_ai.py`
 reads the sealed copy, and answers `{"do":"sealed"}` (in the inbox place named `sealed`, which a read-only key may fill
-too). Cadence then removes the old copy and its inbox. Until the sealed copy exists, the script reads the old one and
-says: "Cadence hasn't sealed this copy yet; open Cadence once".
+too). Cadence does not remove anything on that answer, because other copies of the script may still read the old one.
+Settings, Change the plan with AI, then offers "Remove the unsealed copy"; pressing it (and confirming) removes
+`bridge/<key>` and its inbox and stops writing it, on every device. Until the sealed copy exists, the new script reads the
+old one and says: "Cadence hasn't sealed this copy yet; open Cadence once".
 
-**Update every copy of `cadence_ai.py` that uses the key at the same time.** The first updated one to read ends the old
-copy, and an old script left in another folder then says the key is no longer known.
+The database has seen an old key, so make a new one afterwards for full protection.
 
 ## Setting up
 1. Cadence: Settings, Change the plan with AI, "I run my own script and want a key", "Let it read and change my plan",

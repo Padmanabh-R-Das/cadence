@@ -77,7 +77,7 @@ A result is asked once, in Today: when a problem's session ends (Done or Stop) o
 
 A new answer to "What is this?" goes into `ANSWERS` (`model/companion.ts`) and `AS` (`cadcomp/link.py`); if an older companion would drop it, it also goes into the version gate beside it. `cadcomp/find.py` looks for code folders and repositories; what it finds stays between that computer's `config.json` and the page opened on it.
 
-The script's copy of the plan is sealed (lesson 100): `data/bridge.ts` holds the derivation, the seal and the move from the old plain copy, and `data/cloud.ts` only gives it Firestore. The seal is written twice (`bridge.ts` and `cadence_ai.py`); `companion/tests/seal_vectors.json`, made with Node's WebCrypto, is read by both test suites. The old copy (`bridge/<key>`, in the rules as `plain()`) can be dropped once no student has one.
+The script's copy of the plan is sealed (lesson 100): `data/bridge.ts` holds the derivation, the seal and the move from the old plain copy, and `data/cloud.ts` only gives it Firestore. The seal is written twice (`bridge.ts` and `cadence_ai.py`); `companion/tests/seal_vectors.json`, made with Node's WebCrypto, is read by both test suites. The old copy is removed only by the student's button (`removeOld`), never on the script's signal; the rules' `plain()` can be dropped once no student has one.
 
 ## The living sky
 
