@@ -13,7 +13,8 @@ import type { Word } from '../model/show';
 import { Book, opened } from './book';
 import { PageSwitch, partOf, phone } from './phone';
 import { begin, close, goOn, large, restOf, stepsOf } from './live';
-import { backToNow, colourOf } from './wheel';
+import { backToNow, blocks, colourOf, preview } from './wheel';
+import { effect } from '@preact/signals';
 import { DESK, view } from './size';
 import { SettleRow } from './settle';
 import { Stage } from './stage';
@@ -266,7 +267,7 @@ function Line({ r, now }: { r: ListRow; now: boolean }) {
     state = doneState(r, !!r.done && r.kind === 'task' && !!restOf(r)),
     spent = r.dm ?? r.b - r.a;
   return (
-    <li class={`dl ${r.done ? 'done' : ''} ${state === 'part' ? 'part' : ''} ${now ? 'now' : ''}`} style={{ '--c': colourOf(r) }}>
+    <li data-row={r.key} class={`dl ${r.done ? 'done' : ''} ${state === 'part' ? 'part' : ''} ${now ? 'now' : ''}`} style={{ '--c': colourOf(r) }}>
       <span class="w">{r.a < 0 ? 'All day' : clock(r.a)}</span>
       <button type="button" class="t" onClick={() => openRow(r)}>
         <b>{r.n}</b>
@@ -323,6 +324,20 @@ export function DayPanel() {
     open = d.rows.filter((r) => r.type === 'session' && !r.done),
     mins = open.reduce((a, r) => a + r.b - r.a, 0),
     list = useRef<HTMLDivElement>(null);
+  // the row of the hour under the wheel's needle lights up while the wheel is held. A class, not a redraw: it changes often.
+  useEffect(
+    () =>
+      effect(() => {
+        const m = preview.value,
+          x = m === null ? null : blocks().find((b) => b.r.type !== 'busy' && b.a <= m && m < b.b),
+          key = x?.r.key.split('@')[0];
+        // tomorrow's rows only stand here on a laptop
+        document.querySelectorAll<HTMLElement>('.day-panel [data-row]').forEach((li) => {
+          li.classList.toggle('lit', !!x && x.day === ('next' in li.dataset ? 1 : 0) && li.dataset.row === key);
+        });
+      }),
+    [],
+  );
   // what is over is above: the list begins with what is now
   useEffect(() => {
     const el = list.current,
@@ -364,7 +379,7 @@ function NextRows() {
         {oneRowEach(x.rows)
           .filter((r) => r.type !== 'busy')
           .map((r) => (
-            <li class="dl" key={r.key + r.a} style={{ '--c': colourOf(r) }}>
+            <li class="dl" data-row={r.key} data-next="" key={r.key + r.a} style={{ '--c': colourOf(r) }}>
               <span class="w">{r.a < 0 ? 'All day' : clock(r.a)}</span>
               <button type="button" class="t" onClick={() => openRow(r, x.d)}>
                 <b>{r.n}</b>

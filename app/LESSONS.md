@@ -403,3 +403,10 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **What changed:** the swipe hint is said for 3 days (or until the wheel was turned), the rings and the step lines for 7; then a 44 px "?" stands there and says them again. Live numbers ("0 of 4 shown") stay. The first day is kept on the device (`model/hints.ts`, tested in `tests/hints.test.ts`). The header button is a gear, or your initial, called "Settings", and More ends with "Settings and your data".
 - **Where:** `app/src/model/hints.ts`, `app/src/ui/hint.tsx`, `stage.tsx`, `hour.tsx`, `app.tsx`, `side.tsx`.
 - **Try it:** `firstSeen` takes a function that returns the storage, not the storage itself. Which browser setting makes that difference matter?
+
+## 55. The wheel moves the sky
+
+- **What changed:** while the wheel is held, the sky shows the hour under the needle and that hour's row in the day list lights up; on letting go the sky is the present again. With motion turned off nothing follows the hand: the change cross-fades in on letting go and stays while the wheel is away from now.
+- **Where:** `preview` in `app/src/ui/wheel.tsx`, `sky.tsx`, `DayPanel` in `today.tsx`, numbers in `PERF.md`.
+- **Why a class, not a redraw:** the day list is many components. Switching one class from an `effect` costs almost nothing per step.
+- **Try it:** the preview is rounded to ten minutes. What does that save, and would you see the difference at five?

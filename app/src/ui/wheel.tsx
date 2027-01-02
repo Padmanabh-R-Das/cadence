@@ -116,6 +116,17 @@ const hourName = (h: number) => {
   return x === 0 ? '12 am' : x === 12 ? '12 pm' : String(x % 12);
 };
 
+/** The minute, counted as `top` is, whose sky and row are shown while a hand holds the wheel. null: they show now.
+ *  With motion turned off nothing follows the hand: the change comes once, when it lets go, and lasts while the wheel is away. */
+export const preview = signal<number | null>(null);
+let held = false;
+/** Ten minutes at a time: the sky looks the same in between, and is painted far less often. */
+const shownAt = (m: number) => Math.round(m / 10) * 10;
+function hold(on: boolean) {
+  held = on;
+  if (!on) preview.value = calm() && want ? shownAt(now() + want) : null;
+}
+
 // ── the turning itself lives outside of Preact: 60 pictures a second need no re-drawing, only one number
 let want = 0,
   have = 0,
@@ -135,6 +146,8 @@ function run() {
   }
   const t = Math.abs(have) < 0.5 && !want ? 0 : Math.round(have);
   if (t !== turn.value) turn.value = t;
+  if (held && !calm()) preview.value = shownAt(m);
+  else if (!held && !want) preview.value = null;
   faces.forEach((f) => f(m));
   if (have !== want) raf = requestAnimationFrame(run);
 }
@@ -378,6 +391,7 @@ export function Wheel({ size, band }: { size: number; band: number }) {
       if (moved < 0.7) return;
       if (!swallow) {
         swallow = true; // the finger may have begun on a button: this is a turn, not a tap
+        hold(true);
         stage.classList.add('held');
         try {
           stage.setPointerCapture(id);
@@ -403,6 +417,7 @@ export function Wheel({ size, band }: { size: number; band: number }) {
         if (e.timeStamp - tm > 80) v = 0;
         turnBy(calm() ? 0 : v * 90); // it runs on a little, like a real wheel (not with motion turned off)
         settle();
+        hold(false);
       } else if (!(e.target as HTMLElement).closest('button,a')) {
         // a tap on the rim brings that hour to the top
         const r = el.getBoundingClientRect(),
@@ -420,9 +435,13 @@ export function Wheel({ size, band }: { size: number; band: number }) {
       const m = sideways(e.deltaX, e.deltaY, e.deltaMode, e.ctrlKey, e.shiftKey);
       if (!m) return;
       e.preventDefault(); // also keeps the browser from going back a page on a sideways swipe
+      hold(true);
       turnBy(m);
       clearTimeout(rest);
-      rest = window.setTimeout(settle, 180);
+      rest = window.setTimeout(() => {
+        settle();
+        hold(false);
+      }, 180);
     };
     stage.addEventListener('wheel', side, { passive: false });
     stage.addEventListener('pointerdown', down);
@@ -432,6 +451,7 @@ export function Wheel({ size, band }: { size: number; band: number }) {
     stage.addEventListener('click', click, true);
     return () => {
       onRim = null;
+      hold(false);
       clearTimeout(rest);
       stage.removeEventListener('wheel', side);
       stage.removeEventListener('pointerdown', down);

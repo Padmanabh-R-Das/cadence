@@ -308,6 +308,9 @@ body.float { background: var(--card); margin: 0; overflow: hidden; } .mini.out {
 .counts-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .counts-head .ask-why { margin: -10px -8px -10px 0; } .key-short { font-size: var(--t3); margin-top: 6px; }
 .centre .hint-again .ask-why { margin: -2px 0 -8px; height: 44px; } .did .hint-again { align-items: flex-start; } .did .hint-again .ask-why { margin-left: -9px; }
 .first-week { margin-top: 8px; font-size: var(--t2); line-height: 1.4; color: var(--soft); text-wrap: pretty; }
+.dl.lit { background: var(--now-low); box-shadow: inset 0 0 0 2px var(--sun); }
+.sky-was { position: absolute; inset: 0; opacity: 0; animation: sky-was .35s linear; } @keyframes sky-was { from { opacity: 1; } }
+@media (forced-colors: active) { .dl.lit { outline: 2px solid Highlight; outline-offset: -2px; } }
 .tour-dots { display: flex; gap: 6px; } .tour-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--rim); transition: width .2s; } .tour-dots i.at { width: 22px; background: var(--sun); }
 
 /* showing the work */
