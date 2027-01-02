@@ -440,7 +440,9 @@ export function HourList() {
           <Line key={r.key + r.a} r={r} now={r === open[0]} />
         ))}
       </ol>
-      {!d.rows.length && <p class="none">Today is empty. Add a subject in Subjects, or anything with Add.</p>}
+      {!d.rows.length && (
+        <p class="none">{world.value.subs.length ? 'Nothing left for today.' : 'Today is empty. Add a subject in Subjects, or anything with Add.'}</p>
+      )}
       {!open.length && first && next && (
         <p class="none">
           {/* past midnight the next day is already here: its time says it, not "tomorrow" */}

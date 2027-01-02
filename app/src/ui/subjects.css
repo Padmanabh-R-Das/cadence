@@ -622,3 +622,8 @@ p.act {
     background: var(--press);
   }
 }
+.sj-more { margin-top: 14px; flex-wrap: wrap; gap: 8px; }
+/* on a laptop the list of subjects stays in sight while one subject is read on the right */
+@media (min-width: 1120px) {
+  .page.sj-list { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+}

@@ -120,6 +120,7 @@ export function Anchor() {
       <header class="mo-head">
         <div>
           <h1>Cadence-Anchor</h1>
+          <p>What holds you steady beside your degree: health, languages, arts, earning.</p>
           <p>What you keep beside your degree, each with its own rules, plan and notes.</p>
         </div>
         <Btn onClick={() => openSheet('A new area', () => <AreaForm />)}>Add an area</Btn>

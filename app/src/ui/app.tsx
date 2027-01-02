@@ -43,7 +43,7 @@ const SAY: Record<string, string> = {
   briefing: 'Where things stand, what waits for you',
   roadmap: 'Goals, years, milestones',
   research: 'What was found out, and what to do with it',
-  anchor: 'Your areas beside the degree',
+  anchor: 'What holds you steady beside your degree: health, languages, arts, earning.',
   log: 'What each day became',
 };
 const Further = ({ at }: { at: string }) => (

@@ -185,6 +185,7 @@ main { padding: 0 16px; }
 .clock { width: var(--D); height: var(--D); margin: 0 auto; position: relative; animation: face-in .34s .16s cubic-bezier(.2, .8, .2, 1) backwards; }
 .mid.keep .m-time { opacity: 1; transform: none; visibility: visible; }
 .has-mini .app { padding-bottom: 190px; }
+.has-mini main { padding-bottom: 190px; } /* the mini covers the end of a page's list: main gets the room too */
 .hour.leaving { position: absolute; inset: 0; pointer-events: none; }
 .hour.leaving > * { animation: face-out .16s forwards; }
 @keyframes face-in { from { opacity: 0; transform: scale(1.05); } }
@@ -202,6 +203,7 @@ main { padding: 0 16px; }
 .mid-until { color: var(--soft); font-size: clamp(14.5px, calc(var(--D) * .0245), 17px); max-width: 17em; line-height: 1.3; text-wrap: balance; }
 .act { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
 .act .main { padding-inline: 30px; }
+@media (min-width: 960px) { .act .main { min-width: 140px; } } /* Done is the one word of the clock that matters: it keeps a wide target beside Park */
 .ending { display: grid; justify-items: center; opacity: 0; transform: translateY(16px); pointer-events: none; visibility: hidden; }
 .asked .ending { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition: opacity .2s .08s, transform .26s .06s cubic-bezier(.2, .8, .2, 1); }
 .ending h2 { font-size: clamp(22px, calc(var(--D) * .042), 29px); line-height: 1.14; margin: 6px 0 12px; }
@@ -567,8 +569,8 @@ dialog { color: inherit; }
 .desk .day-panel { position: absolute; z-index: 2; top: 20px; left: calc(28px + var(--plate) + 20px); width: var(--side); height: var(--tall); cursor: auto; animation: come .24s; }
 .day-panel > header { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); } .day-panel h1 { font-size: var(--t6); line-height: 1.25; letter-spacing: -.012em; } .day-panel header p { color: var(--soft); font-size: var(--t2); margin-top: 2px; }
 .day-list { padding: 4px 0 14px; position: relative; } .desk .day-list { flex: 1; min-height: 0; overflow: auto; } /* on a phone the list is part of the page and never scrolls by itself */ .day-list > .row, .day-list > .none { margin: 10px 18px 0; } .day-list .none { padding: 0; }
-.dl { display: grid; grid-template-columns: 76px minmax(0, 1fr) 40px; align-items: start; padding: 0 10px 0 18px; position: relative; } .dl + .dl::before { content: ''; position: absolute; left: 94px; right: 16px; top: 0; border-top: 1px solid var(--line); }
-.dl > .w { font-size: var(--t2); color: var(--soft); padding-top: 12px; white-space: nowrap; font-feature-settings: 'tnum'; } .dl > .t { padding: 10px 6px 11px 0; min-width: 0; }
+.dl { display: grid; grid-template-columns: minmax(76px, max-content) minmax(0, 1fr) 40px; column-gap: 8px; align-items: start; padding: 0 10px 0 18px; position: relative; } .dl + .dl::before { content: ''; position: absolute; left: 94px; right: 16px; top: 0; border-top: 1px solid var(--line); }
+.dl > .w { min-width: max-content; font-size: var(--t2); color: var(--soft); padding-top: 12px; white-space: nowrap; font-feature-settings: 'tnum'; } .dl > .t { padding: 10px 6px 11px 0; min-width: 0; }
 .dl .t b { display: block; font-size: var(--t3); font-weight: 600; line-height: 1.32; overflow-wrap: break-word; } .dl .t small { display: flex; align-items: center; gap: 7px; color: var(--soft); font-size: var(--t2); line-height: 1.35; margin-top: 2px; } .dl .t small i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--c, var(--edge)); } .dl .t em { display: block; font-style: normal; font-size: var(--t2); line-height: 1.38; color: var(--faint); margin-top: 3px; }
 .dl-tick { display: grid; place-items: center; width: 40px; height: 40px; margin-top: 2px; color: transparent; } .dl-tick::before { content: ''; grid-area: 1 / 1; width: 20px; height: 20px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--edge); transition: background .14s, box-shadow .14s; } .dl-tick svg { grid-area: 1 / 1; position: relative; }
 .dl.done .dl-tick { color: var(--paper); } .dl.done .dl-tick::before { background: var(--ok); box-shadow: none; } .dl.done .t b { color: var(--soft); font-weight: 500; }
@@ -682,6 +684,7 @@ h1, .logo, .side-home b, .centre h2, .sheet > header h2, .day-panel h1, .bigbar 
 
 /* one introduction at a time: while a tour card shows, notices, the settling-in card and hover words wait */
 body.touring :is(.app .notice, .settle, .tip) { visibility: hidden; }
+body.touring .app .notes { display: none; } /* the room they held goes too, so the list comes up under the buttons */
 .plan-steps .more button { color: var(--act); font-weight: 600; min-height: 32px; }
 .app.ph .plan-steps .more button { min-height: 40px; margin-block: -8px; padding-inline: 2px; }
 
@@ -699,13 +702,13 @@ body.touring :is(.app .notice, .settle, .tip) { visibility: hidden; }
 :root[data-look='living'] {
   --card: rgb(255 255 255 / .58); --card-low: rgb(255 255 255 / .58); --raise: rgb(255 255 255 / .62); --well: rgb(255 255 255 / .5); --press: rgb(255 255 255 / .5); --hole: rgb(28 30 50 / .12);
   --line: rgb(28 30 50 / .11); --rim: rgb(28 30 50 / .22); --edge: #6f6e68; --soft: #3a3934; --faint: #403f39; --on-soft: #3a3934; --now: #5a3502; --act: #5a3502; --act-low: #5a3502; --late: #771b13; --ok: #0e4530;
-  --glass-edge: rgb(255 255 255 / .8); --glass-side: rgb(255 255 255 / .45); --glass-nav: rgb(255 255 255 / .66); --veil: rgb(255 255 255 / .93); --sheet-bg: rgb(255 255 255 / .96); --sheet-top: #fff; --band: rgb(255 255 255 / .42); --band-edge: rgb(255 255 255 / .8); --face: rgb(255 255 255 / .58); --frost: blur(18px) saturate(1.15);
+  --glass-edge: rgb(255 255 255 / .8); --glass-side: rgb(255 255 255 / .45); --glass-nav: rgb(255 255 255 / .66); --veil: rgb(255 255 255 / .93); --sheet-bg: rgb(255 255 255 / .96); --sheet-top: rgb(255 255 255 / .96); --band: rgb(255 255 255 / .42); --band-edge: rgb(255 255 255 / .8); --face: rgb(255 255 255 / .58); --frost: blur(18px) saturate(1.15);
   --lamp: none; --lift: 0 1px 2px rgb(40 38 30 / .04), 0 22px 48px -34px rgb(40 38 30 / .42);
 }
 :root[data-look='living'][data-theme='dark'] {
   --card: rgb(18 20 32 / .52); --card-low: rgb(18 20 32 / .52); --raise: rgb(255 255 255 / .1); --well: rgb(255 255 255 / .06); --press: rgb(255 255 255 / .09); --hole: rgb(255 255 255 / .14);
   --line: rgb(255 255 255 / .12); --rim: rgb(255 255 255 / .22); --edge: #9a9892; --soft: #dddbd3; --faint: #d2d0c8; --on-soft: #dddbd3; --now: #f7cf90; --act: #f7cf90; --act-low: #f7cf90; --late: #ffbcae; --ok: #9fe0c0;
-  --glass-edge: rgb(255 255 255 / .12); --glass-side: rgb(12 13 22 / .55); --glass-nav: rgb(12 13 22 / .72); --veil: rgb(20 22 34 / .94); --sheet-bg: rgb(22 24 36 / .96); --sheet-top: #161824; --band: rgb(255 255 255 / .07); --band-edge: rgb(255 255 255 / .13); --face: rgb(20 22 34 / .55);
+  --glass-edge: rgb(255 255 255 / .12); --glass-side: rgb(12 13 22 / .55); --glass-nav: rgb(12 13 22 / .72); --veil: rgb(20 22 34 / .94); --sheet-bg: rgb(22 24 36 / .96); --sheet-top: rgb(22 24 36 / .96); --band: rgb(255 255 255 / .07); --band-edge: rgb(255 255 255 / .13); --face: rgb(20 22 34 / .55);
   --lamp: none; --lift: 0 24px 56px -34px rgb(0 0 0 / .85);
 }
 /* the ground goes: the sky is painted behind everything, and this colour only shows where the page is pulled past its end */
@@ -719,6 +722,9 @@ body.touring :is(.app .notice, .settle, .tip) { visibility: hidden; }
 :root[data-look='living'] .sheet { background: var(--sheet-bg); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); --card: transparent; --line: rgb(127 127 127 / .22); --raise: rgb(127 127 127 / .1); --well: rgb(127 127 127 / .07); --press: rgb(127 127 127 / .12); }
 :root[data-look='living'] .sheet > .in-sheet > header { background: var(--sheet-top); }
 :root[data-look='living'] .leaf-turn > .back { background: var(--veil); }
+:root[data-look='living'] .check-card { background: var(--veil); }
+/* the left page sits under the turned leaf's veil and would print through it: it waits out the turn, then fades (the open page on the right stays) */
+.book.open > .left { opacity: 0; transition: opacity .2s .36s; }
 /* the wheel is a glass band with the sky inside it */
 :root[data-look='living'] .disc { background: none; box-shadow: none; }
 :root[data-look='living'] .wheel circle.band { stroke: var(--band); }
@@ -728,6 +734,7 @@ body.touring :is(.app .notice, .settle, .tip) { visibility: hidden; }
 :root[data-look='living'] .clock::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--face); box-shadow: 0 0 0 1px var(--glass-edge), var(--lift-big); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }
 :root[data-look='living'] .btn.main { box-shadow: 0 12px 30px -12px rgb(156 100 18 / .5); }
 :root[data-look='living'] .centre .of.progress { color: var(--now); }
+:root[data-look='living'][data-theme='dark'] .centre { text-shadow: 0 0 3px var(--sky-top), 0 0 8px var(--sky-top); }
 :root[data-look='living'] .first .logo svg, :root[data-look='living'] .face { background: var(--paper); }
 :root[data-look='living'] .enough::before { background: repeating-linear-gradient(var(--rim) 0 4px, transparent 4px 8px); }
 :root[data-look='living'] .setup { overflow-x: clip; } /* the question slides in from the side: on a phone that moment would widen the whole page, and it stayed wide */
@@ -768,6 +775,26 @@ body.touring :is(.app .notice, .settle, .tip) { visibility: hidden; }
   .dock.small, .app.desk.folded main { animation-name: over; }
   .leaf-turn { transition: none !important; animation: come .16s; }
   .open .leaf-turn { animation-name: over; }
+  .book.open > .left { transition-delay: 0s; }
   ::view-transition-group(*) { animation: none !important; }
   ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .14s !important; animation-timing-function: ease !important; }
+}
+
+/* forced colours (Windows high contrast) paint every box ticked: a tick shows only where the work is done or shown */
+@media (forced-colors: active) {
+  .dl:not(.done):not(.part) .dl-tick svg,
+  .did-row:not(.l1):not(.l2) .did-mark svg {
+    visibility: hidden;
+  }
+  /* the chosen tab, page part, week date and chips keep a mark the system colours can draw */
+  [aria-pressed='true'],
+  [aria-current],
+  [aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .cells i,
+  .sj-one i {
+    forced-color-adjust: none;
+  }
 }

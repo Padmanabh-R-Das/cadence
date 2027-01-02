@@ -456,7 +456,17 @@ body:has(.app.ph) .sheet {
   backdrop-filter: var(--frost);
 }
 :root[data-look='living'] .app.ph .part-nav {
-  background: var(--veil);
+  background: none;
+}
+/* the back bar is the same glass as the switch above it, full width, so no opaque slab cuts the card */
+:root[data-look='living'] .app.ph .part-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--glass-nav);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
 }
 :root[data-look='living'] .app.ph ~ .mini {
   background: var(--veil);
@@ -489,4 +499,21 @@ body:has(.app.ph) .sheet {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* the phone's reach: Start and Not today share the row by weight, the toast clears the tab bar, and every control is a 44px target */
+.app.ph .row.go .btn { flex: 1; }
+.app.ph .row.go .btn.main { flex: 2.2; }
+body:not(.has-mini) .app.ph ~ [role='status'] .toast { bottom: calc(env(safe-area-inset-bottom) + 66px); }
+.app.ph .seg button,
+.app.ph .chip,
+.app.ph .mini-btn,
+.app.ph .did-show,
+.app.ph .plan-steps .more button {
+  min-height: 44px;
+}
+.app.ph .home,
+.app.ph .me {
+  min-width: 44px;
+  min-height: 44px;
 }

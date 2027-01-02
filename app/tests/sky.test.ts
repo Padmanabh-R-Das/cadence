@@ -63,6 +63,32 @@ describe('the sky', () => {
           if (r < 4.5) expect.fail(`${name} ${ink} at ${q / 4} h, height ${y.toFixed(2)}: ${r.toFixed(2)}`);
         }
   });
+  // the roadmap check card sits on the veil, which is nearly solid: its words are read against the veil over the sky
+  const veilOver = (dark: boolean, sky: string) => {
+    const head = dark ? ":root[data-look='living'][data-theme='dark'] {" : ":root[data-look='living'] {",
+      block = css.slice(css.indexOf(head), css.indexOf('\n}', css.indexOf(head))),
+      m = block.match(/--veil: rgb\((\d+) (\d+) (\d+) \/ \.(\d+)\)/);
+    const [r, g, b, a] = [m![1], m![2], m![3], m![4]].map(Number);
+    const alpha = a / 100;
+    const mix = (v: number, i: number) => Math.round(alpha * v + (1 - alpha) * parseInt(sky.slice(1 + 2 * i, 3 + 2 * i), 16));
+    return `#${[mix(r, 0), mix(g, 1), mix(b, 2)].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+  };
+  it.each([false, true])('keeps the check card words readable on the veil at all 96 quarter hours (dark: %s)', (dark) => {
+    const inks = tokens(dark);
+    expect(Object.keys(inks)).toEqual(expect.arrayContaining(['text', 'soft', 'act']));
+    for (const name of ['text', 'soft', 'act'])
+      for (let q = 0; q < 96; q++)
+        for (let y = 0; y <= 0.92; y += 0.04) {
+          const bg = veilOver(dark, colourAt(q * 15, dark, y));
+          const r = ratio((inks as Record<string, string>)[name], bg);
+          if (r < 4.5) expect.fail(`check card ${name} at ${q / 4} h, height ${y.toFixed(2)}: ${r.toFixed(2)}`);
+        }
+  });
+  it('writes the wheel hour labels in the soft ink that is tested above', () => {
+    const wheel = readFileSync('src/ui/wheel.tsx', 'utf8');
+    expect(wheel).toMatch(/fill="var\(--soft\)"\s*>\s*\{hourName\(m \/ 60\)\}/);
+    expect(wheel).not.toMatch(/fill="var\(--faint\)"\s*>\s*\{hourName/);
+  });
   it('keeps the sun off the needle', () => {
     for (let q = 0; q < 96; q++) expect(Math.abs(orbX(q / 4, 30, 360, 195, 68) - 195)).toBeGreaterThanOrEqual(68);
     expect(orbX(12.25, 0, 100, null, 0)).toBeCloseTo(50);

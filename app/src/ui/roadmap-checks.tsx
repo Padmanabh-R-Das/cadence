@@ -95,7 +95,7 @@ export function CheckCard() {
   useNamed();
   const l = checks.value;
   return l.length ? (
-    <div class="sort-card">
+    <div class="sort-card check-card">
       <header>
         <h3>Check on your roads</h3>
       </header>

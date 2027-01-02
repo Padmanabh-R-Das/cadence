@@ -109,6 +109,8 @@ function end(skipped = false) {
   const id = on.value?.id;
   on.value = null;
   if (!id) return;
+  // the week's cards end on the day list, as the first look at Today does, not on the part the last card showed
+  if (id === 'week') showPart('week', 'day');
   try {
     localStorage.setItem(KEY, [...new Set([...read(), id])].filter(Boolean).join(','));
   } catch {

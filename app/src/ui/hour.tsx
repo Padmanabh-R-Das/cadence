@@ -18,6 +18,7 @@ import { openSource, sourceFor } from './source';
 import { FreeVideos } from './videos';
 import { chime } from './sound';
 import { openMini, canFloat } from './mini';
+import { phone } from './phone';
 
 export const mmss = (s: number) =>
   s >= 5400
@@ -374,6 +375,17 @@ export function Counts({ r }: { r: Row }) {
     learn = !!r.s && r.kind !== 'task',
     src = sourceFor(r.s, r.ref?.[0]),
     park = useRef<HTMLInputElement>(null);
+  // on a laptop the P key goes to the Park field, from anywhere that is not a field already
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key !== 'p' || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
+      e.preventDefault();
+      park.current?.focus();
+    };
+    addEventListener('keydown', k);
+    return () => removeEventListener('keydown', k);
+  }, []);
   void tick.value;
   void world.value;
   return (
@@ -437,7 +449,8 @@ export function Counts({ r }: { r: Row }) {
       >
         <label>
           <b>Stuck, or a thought that pulls you away?</b>
-          <input ref={park} class="in" placeholder="Park it here and go on" maxLength={200} />
+          <input ref={park} class="in" placeholder="Park it here and go on" maxLength={200} aria-keyshortcuts="p" />
+          {!phone.value && <small class="soft">Press P to write it</small>}
         </label>
       </form>
       <div class="hour-tools">

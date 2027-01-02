@@ -81,7 +81,7 @@ const floorDial = (big?: boolean) => {
 }; // prettier-ignore
 const floor: Part = {
   id: 'floor', g: 0, n: 'Floor',
-  what: 'The least that counts. On a bad day do only this, and the day is kept.',
+  what: 'Floor: the one small thing that still keeps a bad day.',
   line: () => { const f = least(); return f.done ? 'Kept for today' : f.row ? `The least that keeps the day: ${long(f.m)}` : 'Nothing is asked today'; },
   key: () => 'One piece for each day of this week. Full: the day counted. Grey is an exam or a day off, and is never held against you.',
   small: () => <Small>{floorDial()}</Small>,

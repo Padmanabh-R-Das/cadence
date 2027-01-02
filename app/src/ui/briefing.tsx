@@ -66,7 +66,8 @@ export function Briefing() {
             )}
             {road && (
               <p class="br-road">
-                On your road: {road.say} <a href="#roadmap">Open the Roadmap</a>
+                On your road: {road.say}
+                <a class="br-open" href="#roadmap">Open the Roadmap</a>
               </p>
             )}
           </section>

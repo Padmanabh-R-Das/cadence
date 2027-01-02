@@ -122,12 +122,6 @@ export function Subjects() {
               : 'Every subject becomes a bar with one piece for each topic. Its colour shows how well you know it.'}
           </p>
         </div>
-        {w.subs.length > 0 && (
-          <div class="row">
-            <Btn onClick={() => openFar()}>Where am I?</Btn>
-            <Btn onClick={openAddSubject}>Add a subject</Btn>
-          </div>
-        )}
       </header>
       {!w.subs.length ? (
         <div class="page sj-empty">
@@ -188,6 +182,10 @@ export function Subjects() {
                 </div>
               </>
             )}
+            <div class="row sj-more">
+              <Btn tight onClick={() => openFar()}>Where am I?</Btn>
+              <Btn tight onClick={openAddSubject}>Add a subject</Btn>
+            </div>
             {held.length > 0 && (
               <details class="sj-held">
                 <summary>On hold: {held.map((s) => s.n).join(', ')}</summary>

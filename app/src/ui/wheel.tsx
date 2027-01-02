@@ -243,7 +243,7 @@ export function Wheel({ size, band }: { size: number; band: number }) {
             text-anchor="middle"
             font-size={fs}
             font-weight="500"
-            fill="var(--faint)"
+            fill="var(--soft)"
           >
             {hourName(m / 60)}
           </text>,

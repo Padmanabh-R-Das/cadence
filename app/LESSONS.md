@@ -362,3 +362,9 @@ What was changed, why it works, and one small thing to try. Read one when there 
 - **What was wrong:** one rule cut every animation and transition to nothing, so sheets, toasts and panels snapped.
 - **What changed:** inside `prefers-reduced-motion` the same keyframe names are declared again with opacity only (a later `@keyframes` of one name wins), transitions of `transform` and `width` are dropped while colour and opacity still ease, and views cross-fade. Scripts jump to where they would end, and `smooth()` in `kit.tsx` decides how to scroll.
 - **Try it:** why would `transition-property: opacity` on `*` have changed far more than the reduced-motion case asks for?
+
+## 49. A translucent page shows what lies under it
+
+- **What changed:** the back of a turned leaf is a veil of 93 % over the sky, so the page underneath printed through its text. The left page is inert while a page is open, so it now waits out the turn and fades (`.book.open > .left`), and the open page on the right stays as it was. The sheet header takes the sheet's own colour (96 %) instead of plain white, so it no longer reads as a box. The roadmap check card sits on the veil, and the wheel's hour labels use the soft ink; both are tested at every quarter hour of the sky.
+- **Where:** `app/src/styles.css` (the `.book.open > .left` rule, `--sheet-top`, `.check-card`), `app/src/ui/roadmap-checks.tsx`, `app/src/ui/wheel.tsx`, and the two new cases in `app/tests/sky.test.ts`.
+- **Try it:** why does the fade apply to `.left` and not to `.right`, when both sit under the same leaf? Open a roadmap page and look at which of the two is the page you are reading.
